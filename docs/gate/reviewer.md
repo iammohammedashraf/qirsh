@@ -25,6 +25,8 @@ So a head whose diff touches nothing but `lib/l10n/*.arb` and their generated `a
 1. `tool/check_strings.py`, run by the `String-only check` workflow and published as `strings/mechanical`: every ARB parses, no key added or removed, every placeholder kept with the same name and the same number of uses, every placeholder keeps its form, every plural carries Arabic's branches (one, two, few, many, other; `=1` and `=2` accepted), no duplicate key, no empty Arabic value where English has text.
 2. The from-to table in the head's body, read by the person who owns the wording.
 
+**Measured, under the 5,000-token ceiling of 26 December.** Prompt plus patch against the logged total: #114 2,486 characters to 3,530 tokens; #112 2,545 to 3,707; #111 4,617 to 5,257; c6b473d 5,103 to 5,729. Dart heads in the same period show no overhead at all - #80 3,046 to 2,996, #83 3,215 to 2,976. The reviewer counts the diff it renders, with line numbers, three context lines either side of every hunk and a header per file, not the patch GitHub serves, which is why a copy head's cost is dominated by how many hunks it has. #143 raised the ceiling to 7,000, so the line actually enforced is 5,500 rather than 3,500: the ratios above say what the class looks like, not what any particular head will cost.
+
 The generated file matching `flutter gen-l10n` is the required `preview` check's job, and it runs on every head. A finding the reviewer posts on a string-only head still counts: the head is `FINDINGS-OPEN` until it is dispositioned. A head that touches Dart, layout or logic is not string-only, and it gets the ordinary verdict, PARTIAL-REVIEW included. See `docs/DECISIONS.md` D-011.
 
 ## Dispositions
