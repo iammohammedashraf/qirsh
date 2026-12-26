@@ -77,10 +77,17 @@ void main() {
       fail('$what is not on the home screen even with its list scrolled to the '
           'end (${position.maxScrollExtent.round()}px of content)');
     }
-    // Found is not the same as reachable: a row built at the edge of the
-    // viewport is in the tree and still not tappable, so it is brought fully in.
-    await tester.ensureVisible(finder.first);
-    await tester.pump(const Duration(milliseconds: 150));
+    // Found is not the same as reachable: a row built at the edge of the viewport
+    // is in the tree and still not tappable. One more short move brings it in
+    // without leaving the list - ensureVisible scrolled the row out of the built
+    // range instead, which is how a row that had just been found went missing
+    // again one line later.
+    if (position.pixels < position.maxScrollExtent) {
+      final next = position.pixels + 120;
+      position.jumpTo(
+          next > position.maxScrollExtent ? position.maxScrollExtent : next);
+      await tester.pump(const Duration(milliseconds: 150));
+    }
   }
 
   // Whether the current surface has been converted for screenshots.
@@ -126,9 +133,12 @@ void main() {
       await binding.convertFlutterSurfaceToImage();
       converted = true;
     }
-    // One frame, not a settle: the caller has already waited for the content it
-    // is about to assert, and a screen carrying the version dot never settles.
-    await tester.pump(const Duration(milliseconds: 100));
+    // Two frames, not a settle: one to rebuild and one to paint, because a
+    // surface read before it has painted hands back the previous frame - which is
+    // how 01_launch and 02_home_with_data came back identical. A screen carrying
+    // the version dot never settles, so a settle is not an option here either.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
     final bytes = await binding.takeScreenshot(name);
     shots[name] = bytes;
     expect(bytes, isNotEmpty, reason: '$name came back empty');
