@@ -706,3 +706,22 @@ question for Mohamed through the main agent, not a bypass.
 **How it is proven.** By the next release, cut end to end under this order, with the cost
 of each step reported. A release that breaks under it is a finding about the order, and
 the answer to a broken order is to fix the order, not to step over it again.
+
+**The result, measured on 1.22.11.16.171.** That release was cut under this order and it
+held: the record commit went to `record/1.22.11.16.171`, through the gate on its head
+(reviewer, strings and preview), merged as `b9afd478`, and the tag was pushed on that
+merged commit two minutes later. The tag's build published the release and moved the
+pointer exactly as it did before, because both steps key off the tag ref and never off the
+push that used to carry the record.
+
+**What it cost.** About twelve minutes of gate between the record commit and the tag, on a
+five-file head of version numbers and prose. The record and the tag are no longer written
+in one motion: there is a merge between them, and the window D-023 accepted is a merge
+wide rather than an instant. One operational wrinkle worth writing down: a force-push to
+the record branch did not trigger the reviewer, so the pull request needed a close and a
+reopen to get a verdict on the new head - the remedy D-016 already prescribes, now routine
+for records too.
+
+**What assumed the old order.** Nothing in the pipeline. The assumption that had to change
+was the operator's: the record push had been the thing that made a release, and it no
+longer is. The tag does.
