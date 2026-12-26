@@ -62,18 +62,25 @@ void main() {
     expect(vertical, findsWidgets,
         reason: 'the home screen has no vertical list to scroll');
     final position = tester.state<ScrollableState>(vertical.first).position;
-    for (var i = 0; i < 12; i++) {
-      if (position.pixels >= position.maxScrollExtent) break;
+    // From the top every time: after a capture the list can be anywhere, and a
+    // row above the current position would never be reached by scrolling down.
+    position.jumpTo(0);
+    await tester.pump(const Duration(milliseconds: 150));
+    while (finder.evaluate().isEmpty &&
+        position.pixels < position.maxScrollExtent) {
       final next = position.pixels + 300;
       position.jumpTo(
           next > position.maxScrollExtent ? position.maxScrollExtent : next);
       await tester.pump(const Duration(milliseconds: 150));
-      if (finder.evaluate().isNotEmpty) return;
     }
     if (finder.evaluate().isEmpty) {
       fail('$what is not on the home screen even with its list scrolled to the '
           'end (${position.maxScrollExtent.round()}px of content)');
     }
+    // Found is not the same as reachable: a row built at the edge of the
+    // viewport is in the tree and still not tappable, so it is brought fully in.
+    await tester.ensureVisible(finder.first);
+    await tester.pump(const Duration(milliseconds: 150));
   }
 
   // Whether the current surface has been converted for screenshots.
@@ -230,11 +237,13 @@ void main() {
     await shot(tester, 'walk_home_en');
 
     // The row itself opens the account page; the keyed card lives on the
-    // Accounts tab, which is not the screen this test is walking.
-    final row = find.text('Walk Bank').first;
-    await tester.ensureVisible(row);
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(row);
+    // Accounts tab, which is not the screen this test is walking. The row is
+    // found again here rather than held from before the capture: taking the
+    // picture can leave the list somewhere the row is no longer built, and a
+    // finder kept across that is a finder that can go stale.
+    await revealOnHome(tester, find.text('Walk Bank'),
+        'the account row, right before tapping it');
+    await tester.tap(find.text('Walk Bank').first);
     await waitFor(tester, find.textContaining('Walk lunch'),
         'the account page\'s transaction');
     expect(find.text('Walk Bank'), findsWidgets,
