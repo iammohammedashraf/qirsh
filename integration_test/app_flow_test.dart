@@ -239,6 +239,33 @@ void main() {
   // nowhere else. The assertions are about content, not pixels: a blank screen
   // has bytes and differs from another blank screen, so "something was drawn"
   // is not evidence that the right screen was drawn.
+  // The reveal is the one piece of this file that has broken repeatedly, and
+  // always the same way: it held something across a frame while Home rebuilt
+  // underneath it. This forces that rebuild mid-reveal - adding an account
+  // notifies the provider, which is exactly what disposed the position the
+  // earlier helpers were holding - and then holds that the reveal still lands
+  // the row. It is the both-ways proof for the helper: it fails against one that
+  // keeps its position and passes against one that resolves the list each step.
+  testWidgets('the home reveal survives a rebuild while it is running',
+      (tester) async {
+    final p = await boot(tester);
+    await p.addAccount(Account(
+        id: 'rebuild_a1', name: 'Rebuild Bank', type: 'bank', balance: 4000,
+        colorValue: 0xFF2A9D8F));
+
+    final reveal = revealOnHome(tester, find.text('Rebuild Bank'),
+        'the account row, while the screen rebuilds underneath it');
+    // Let the reveal take its first step, then rebuild Home under it.
+    await tester.pump(const Duration(milliseconds: 100));
+    await p.addAccount(Account(
+        id: 'rebuild_a2', name: 'Second Bank', type: 'bank', balance: 2500,
+        colorValue: 0xFF2A9D8F));
+    await reveal;
+
+    expect(find.text('Rebuild Bank'), findsWidgets,
+        reason: 'the reveal lost the row when the screen rebuilt underneath it');
+  });
+
   testWidgets('home and the account page render with their data, both languages',
       (tester) async {
     final p = await boot(tester);
