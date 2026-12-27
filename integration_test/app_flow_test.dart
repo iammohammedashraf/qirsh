@@ -23,6 +23,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
+import 'package:expensy/utils/capture_pairs.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -322,29 +323,15 @@ void main() {
     }
 
     // The assertion that stops this drifting back: a launch, a home screen with
-    // data, and a screen after a restore are three different pictures.
-    for (final pair in [
+    // data, and a screen after a restore are three different pictures. The
+    // comparison is a function so it can be tested both ways without an
+    // emulator - see lib/utils/capture_pairs.dart and its test.
+    final problems = capturePairProblems(shots, [
       ['01_launch', '02_home_with_data'],
       ['02_home_with_data', '03_after_restore'],
       ['01_launch', '03_after_restore'],
-    ]) {
-      final a = shots[pair[0]], b = shots[pair[1]];
-      // A capture that never happened is a failure, not a skip. Continuing on
-      // a missing one let the run go green with four pictures instead of five,
-      // and nothing said which state was never photographed - the exact hole
-      // this assertion exists to close. The reason names the file.
-      final missing = a == null
-          ? pair[0]
-          : (b == null ? pair[1] : null);
-      if (missing != null) {
-        fail('$missing.png was never captured, so the pair '
-            '${pair[0]}/${pair[1]} cannot be compared: the state that file '
-            'names was never photographed');
-      }
-      expect(a, isNot(equals(b)),
-          reason: '${pair[0]} and ${pair[1]} are the same picture: the capture '
-              'is not showing the state its name claims');
-    }
+    ]);
+    expect(problems, isEmpty, reason: problems.join('\n'));
   });
 
 
