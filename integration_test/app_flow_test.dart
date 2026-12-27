@@ -36,14 +36,35 @@ void main() {
 
   /// Pumps until [finder] is in the tree, or fails with the name of the thing
   /// that never came. Never settles the tree: see note 1 at the top of the file.
+  /// What the screen is holding, for a probe line: enough text to tell a screen
+  /// that has no rows from one that has rows with other names.
+  String screenTexts(WidgetTester tester, {int most = 14}) {
+    final all = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => (t.data ?? '').replaceAll('\n', ' '))
+        .where((d) => d.isNotEmpty)
+        .take(most)
+        .toList();
+    return all.join(' | ');
+  }
+
   Future<void> waitFor(WidgetTester tester, Finder finder, String what,
       {Duration timeout = const Duration(seconds: 40)}) async {
     final deadline = DateTime.now().add(timeout);
+    // Counted, and reported when the wait gives up: a wait that does not pump is
+    // a forty-second sleep, and a forty-second sleep produces a row that was
+    // there, gone, and never back with the app doing nothing wrong. If the count
+    // is what forty seconds of 200ms pumps should be, the wait pumped.
+    var pumps = 0;
     while (DateTime.now().isBefore(deadline)) {
       if (finder.evaluate().isNotEmpty) return;
       await tester.pump(const Duration(milliseconds: 200));
+      pumps++;
     }
-    fail('$what did not appear within ${timeout.inSeconds}s');
+    debugPrint('WAIT "$what" gave up after $pumps pumps; screen holds: '
+        '${screenTexts(tester)}');
+    fail('$what did not appear within ${timeout.inSeconds}s '
+        '($pumps pumps; screen holds: ${screenTexts(tester)})');
   }
 
   /// Scrolls Home to the end of its list until [finder] is in the tree.
@@ -75,7 +96,11 @@ void main() {
     }
 
     if (finder.evaluate().isNotEmpty) {
+      final before = screenTexts(tester);
       await runDuring();
+      debugPrint('REVEAL "$what" entry=${foundAtEntry} path=early '
+          'afterDuring=${finder.evaluate().length} '
+          'before=[$before] after=[${screenTexts(tester)}]');
       return;
     }
     final vertical = find.byWidgetPredicate(
