@@ -319,6 +319,16 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.14.0.176] - 2026-12-27 · bank-reader
+
+### Added
+- **A payment he made is written, once.** A payment message was read, accepted and wrote nothing, so the card kept disagreeing with the bank after he paid it. Accepting one now writes it as a transfer onto the card - and the message names the card, never the account the money left, so the row opens with the card as the destination and asks which account it came from. The app does not pick one.
+- **A refund comes back as money returned.** A refund or a reversal is its own kind now rather than being read as a payment: it lands as income on the card, in the same bucket the charges go to, so it nets against what he spent.
+
+### Fixed
+- **Neither is written twice.** Before writing, the reader looks for the entry it would be duplicating - an income of the same amount on the card within a day for a refund, a transfer of the same amount onto the card within a day for a payment - and links to that entry instead. A second scan of the same message, or a payment he had already entered himself, moves no money.
+
+
 ## [1.22.13.1.175] - 2026-12-27 · bank-reader
 
 ### Added
@@ -1632,6 +1642,16 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.14.0.176] - 2026-12-27 · bank-reader
+
+### مضاف
+- **السداد الذي دفعه يُكتب، مرة واحدة.** رسالة السداد كانت تُقرأ وتُقبل ولا تكتب شيئًا، فتبقى البطاقة مخالفة للبنك بعد أن يدفع. وقبولها الآن يكتبها حوالة على البطاقة - والرسالة تسمّي البطاقة ولا تسمّي الحساب الذي خرج منه المال، فيُفتح السطر والبطاقة هي المستقبل ويسأل عن الحساب الذي جاء منه. والتطبيق لا يختار بدلًا عنه.
+- **المرتجع يعود كمال راجع.** المرتجع أو الإلغاء صار نوعًا خاصًا به بدل أن يُقرأ سدادًا: ينزل دخلًا على البطاقة، في نفس البند الذي تذهب إليه المشتريات، فيُحسب مقابل ما أنفقه.
+
+### مصلح
+- **ولا يُكتب أي منهما مرتين.** قبل الكتابة يبحث القارئ عن القيد الذي سيكرره - دخل بالمبلغ نفسه على البطاقة في يوم قريب للمرتجع، أو حوالة بالمبلغ نفسه على البطاقة في يوم قريب للسداد - ويربط بالقيد الموجود بدل أن يكتب ثانيًا. فإعادة قراءة الرسالة نفسها، أو سداد سبق أن أدخله بنفسه، لا تحرّك مالًا.
 
 
 ## [1.22.13.1.175] - 2026-12-27 · bank-reader

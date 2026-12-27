@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.13.1.175';
-const String kChangelogBuild = '175';
+const String kChangelogVersion = '1.22.14.0.176';
+const String kChangelogBuild = '176';
 const String kChangelogWork = 'bank-reader';
 const String kChangelogVersionName = 'Bank Reader';
 
@@ -117,6 +117,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.14.0.176', '2026-12-27', 'bank-reader', 'bank-reader', <ChangelogLine>[
+    ChangelogLine('Added', 'A payment he made is written, once', 'A payment message was read, accepted and wrote nothing, so the card kept disagreeing with the bank after he paid it. Accepting one now writes it as a transfer onto the card - and the message names the card, never the account the money left, so the row opens with the card as the destination and asks which account it came from. The app does not pick one', 'السداد الذي دفعه يُكتب، مرة واحدة', 'رسالة السداد كانت تُقرأ وتُقبل ولا تكتب شيئًا، فتبقى البطاقة مخالفة للبنك بعد أن يدفع. وقبولها الآن يكتبها حوالة على البطاقة - والرسالة تسمّي البطاقة ولا تسمّي الحساب الذي خرج منه المال، فيُفتح السطر والبطاقة هي المستقبل ويسأل عن الحساب الذي جاء منه. والتطبيق لا يختار بدلًا عنه', null),
+    ChangelogLine('Added', 'A refund comes back as money returned', 'A refund or a reversal is its own kind now rather than being read as a payment: it lands as income on the card, in the same bucket the charges go to, so it nets against what he spent', 'المرتجع يعود كمال راجع', 'المرتجع أو الإلغاء صار نوعًا خاصًا به بدل أن يُقرأ سدادًا: ينزل دخلًا على البطاقة، في نفس البند الذي تذهب إليه المشتريات، فيُحسب مقابل ما أنفقه', null),
+    ChangelogLine('Fixed', 'Neither is written twice', 'Before writing, the reader looks for the entry it would be duplicating - an income of the same amount on the card within a day for a refund, a transfer of the same amount onto the card within a day for a payment - and links to that entry instead. A second scan of the same message, or a payment he had already entered himself, moves no money', 'ولا يُكتب أي منهما مرتين', 'قبل الكتابة يبحث القارئ عن القيد الذي سيكرره - دخل بالمبلغ نفسه على البطاقة في يوم قريب للمرتجع، أو حوالة بالمبلغ نفسه على البطاقة في يوم قريب للسداد - ويربط بالقيد الموجود بدل أن يكتب ثانيًا. فإعادة قراءة الرسالة نفسها، أو سداد سبق أن أدخله بنفسه، لا تحرّك مالًا', null),
+  ]),
   ChangelogEntry('1.22.13.1.175', '2026-12-27', 'bank-reader', 'bank-reader', <ChangelogLine>[
     ChangelogLine('Added', 'The statement figure comes from the bank\'s own message', 'A statement message was recognised and accepted and wrote nothing, so the figure on the card was the one he typed. Accepting one now stores the total the message carried, against the statement the message describes - the statement date worked out from the card\'s own statement day and the day the message arrived - so the card reads the bank\'s figure until that statement closes and falls back to its own calculation after. Typing stays as the way in when no message arrives, not the only way', 'رقم الكشف يأتي من رسالة البنك نفسها', 'رسالة الكشف كانت تُعرَف وتُقبل ولا تكتب شيئًا، فكان الرقم على البطاقة هو ما يكتبه بيده. وقبولها الآن يخزّن الإجمالي الذي حملته الرسالة، على الكشف الذي تصفه الرسالة - تاريخ الكشف محسوبًا من يوم كشف البطاقة نفسه ومن يوم وصول الرسالة - فيقرأ الكرت رقم البنك حتى يُغلق ذلك الكشف، ثم يعود إلى حسابه بعد ذلك. والكتابة تبقى الطريق عندما لا تصل رسالة، لا الطريق الوحيد', null),
     ChangelogLine('Fixed', 'The due pill counts days the way Arabic counts them', 'It read «مستحق خلال ١٤ أيام»; fourteen takes the singular accusative, so it reads «مستحق خلال ١٤ يومًا». The rule was already written down for the overdue pill, which had it right, and the same call shape in five other places - the accounts deck\'s due chip, the card row on the account page and three on the recurring screens - goes through it now, so 3 to 10 keep the plural and 11 and above take the singular', 'شريحة الاستحقاق تعدّ الأيام كما تعدّها العربية', 'كانت تُقرأ «مستحق خلال ١٤ أيام»؛ وأربعة عشر تأخذ المفرد المنصوب، فصارت «مستحق خلال ١٤ يومًا». والقاعدة كانت مكتوبة أصلًا في شريحة التأخير التي كانت صحيحة، ونفس شكل النداء في خمسة مواضع أخرى - شريحة الاستحقاق في دفتر الحسابات، وسطر البطاقة في صفحة الحساب، وثلاثة في شاشات المتكرر - صار يمرّ عليها، فـ٣ إلى ١٠ تأخذ الجمع، و١١ وأكثر تأخذ المفرد', null),
