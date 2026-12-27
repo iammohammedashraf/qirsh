@@ -3870,8 +3870,6 @@
     "description": "Settings row"
   },
   "settings_changelog": "Changelog",
-  "settings_lab": "The Lab",
-  "settings_labSub": "Everything experimental or unfinished, each with its own switch",
   "@settings_changelog": {
     "description": "Settings row"
   },
@@ -3879,6 +3877,8 @@
   "@settings_changelogSub": {
     "description": "Settings row"
   },
+  "settings_lab": "The Lab",
+  "settings_labSub": "Everything experimental or unfinished, each with its own switch",
   "settings_activityLog": "Activity log",
   "@settings_activityLog": {
     "description": "Settings row opening the 24-hour activity log"

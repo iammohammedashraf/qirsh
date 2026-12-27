@@ -10687,6 +10687,12 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get settings_changelog;
 
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Every version, newest first ({count})'**
+  String settings_changelogSub(Object count);
+
   /// No description provided for @settings_lab.
   ///
   /// In en, this message translates to:
@@ -10698,12 +10704,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything experimental or unfinished, each with its own switch'**
   String get settings_labSub;
-
-  /// Settings row
-  ///
-  /// In en, this message translates to:
-  /// **'Every version, newest first ({count})'**
-  String settings_changelogSub(Object count);
 
   /// Settings row opening the 24-hour activity log
   ///

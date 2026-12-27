@@ -6444,16 +6444,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_changelog => 'سجل التغييرات';
 
   @override
+  String settings_changelogSub(Object count) {
+    return 'كل النسخ، الأحدث الأول ($count)';
+  }
+
+  @override
   String get settings_lab => 'المختبر';
 
   @override
   String get settings_labSub =>
       'كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه';
-
-  @override
-  String settings_changelogSub(Object count) {
-    return 'كل النسخ، الأحدث الأول ($count)';
-  }
 
   @override
   String get settings_activityLog => 'سجل النشاط';
