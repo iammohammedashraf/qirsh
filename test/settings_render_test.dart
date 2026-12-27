@@ -11,6 +11,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/lab_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:expensy/utils/app_version.dart';
@@ -104,5 +105,34 @@ void main() {
     await tester.pumpWidget(_app(app, _settingsPage()));
     await settle(tester);
     await captureFrame(tester, 'settings-1-top');
+  });
+
+  testWidgets('the Settings page opens the Lab, and the Lab is not empty',
+      (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await _seed();
+    await tester.pumpWidget(_app(app, _settingsPage()));
+    await settle(tester);
+
+    // The route exists on the page he actually uses, not only in the Lab's own
+    // test: the row is what makes the page reachable at all.
+    final row = find.byKey(const Key('openLab'));
+    await tester.scrollUntilVisible(row, 300,
+        scrollable: find.byType(Scrollable).first);
+    await settle(tester, steps: 6);
+    expect(row, findsOneWidget,
+        reason: 'Settings has no row that opens the Lab');
+
+    await tester.tap(row);
+    await settle(tester, steps: 10);
+    expect(find.byType(LabScreen), findsOneWidget);
+    // And it did not open onto an empty page: the thing it was deferred for.
+    expect(find.byKey(const Key('labItem-bank_reader')), findsOneWidget,
+        reason: 'the Lab opened with no feature listed in it');
   });
 }

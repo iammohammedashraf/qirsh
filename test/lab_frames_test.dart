@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/bank_reader_settings_screen.dart';
+import 'package:expensy/screens/bank_reader_screen.dart';
 import 'package:expensy/screens/lab_screen.dart';
 import 'package:expensy/services/lab_features.dart';
 
@@ -102,10 +102,12 @@ void main() {
       await app.load();
 
       await tester
-          .pumpWidget(host(app, const BankReaderSettingsScreen(), lang));
+          .pumpWidget(host(app, const BankReaderScreen(), lang));
       await settle(tester, steps: 8);
 
-      expect(find.byKey(const Key('readerNothingToSet')), findsOneWidget);
+      expect(find.byType(BankReaderScreen), findsOneWidget);
+    // The row opens the reader itself, which is where its settings live - not
+    // a page that only says there is nothing to set.
       expectScriptsFitLocale(tester, Locale(lang));
       await captureFrame(tester, 'lab-settings-bank-$lang');
     });
@@ -124,23 +126,35 @@ void main() {
     await app.load();
 
     await tester.pumpWidget(
-        host(app, const LabScreen(features: [kBankReaderFeature]), 'en'));
+        host(app, LabScreen(features: [kBankReaderFeature]), 'en'));
     await settle(tester, steps: 8);
-    expect(find.byType(BankReaderSettingsScreen), findsNothing);
+    expect(find.byType(BankReaderScreen), findsNothing);
 
     await tester.tap(find.byKey(const Key('labItem-bank_reader')));
     await settle(tester, steps: 10);
-    expect(find.byType(BankReaderSettingsScreen), findsOneWidget);
-    expect(find.byKey(const Key('readerNothingToSet')), findsOneWidget);
+    expect(find.byType(BankReaderScreen), findsOneWidget);
+    // The page behind the row is the reader's real settings, not a stub: the
+    // gap chips are settings a person can actually change.
+    // A settings control a person can actually change, not a page that says
+    // there is nothing to set: the sender field and its add button sit at the
+    // top of the reader's own page.
+    expect(find.byKey(const Key('bank_sender_field')), findsOneWidget,
+        reason: 'the Lab row opened a page with no settings on it');
+    expect(find.byKey(const Key('bank_sender_add')), findsOneWidget);
   });
 
-  // The shipped list is empty until a real settings page sits behind a row.
-  // This fails the day someone adds a row whose page is still a stub, which is
-  // the rule the placeholder exists to keep.
-  test('the Lab ships no row whose page is a stub', () {
-    expect(kLabFeatures, isEmpty,
-        reason: 'a feature is listed before its real settings page exists');
-    expect(kBankReaderFeature.settings, isNotNull);
+  // The Lab must not ship empty - that is why it was deferred three times - and
+  // it must not ship a row whose page is a stub either. The first half is this
+  // test; the second is the widget test above, which opens the row and finds
+  // the feature's real settings on the page it lands on.
+  test('the Lab ships a row, and every row has a page', () {
+    expect(kLabFeatures, isNotEmpty,
+        reason: 'the Lab is shipping empty, which is the one thing it cannot do');
+    for (final f in kLabFeatures) {
+      expect(f.settings, isNotNull, reason: '${f.id} has no page behind its row');
+    }
+    expect(kLabFeatures.map((f) => f.id), contains('bank_reader'),
+        reason: 'the reader is the Lab\'s first tenant');
   });
 
   // A plain test, not a widget test: updateSetting schedules a save, and the
@@ -149,6 +163,9 @@ void main() {
   test('the master switch silences without erasing, across a restart',
       () async {
     final app = await seeded('en');
+    // The master switch is off until someone turns it on, and a feature under
+    // it is off while it is off - so the master goes on first.
+    app.updateSetting('labMaster', true);
     app.updateSetting('labSwitches',
         labSwitchesWith(app.settings.labSwitches, 'bank_reader', true));
     expect(labFeatureOn(app.settings, 'bank_reader'), isTrue);

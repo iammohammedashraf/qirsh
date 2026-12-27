@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../providers/app_provider.dart';
-import '../screens/bank_reader_settings_screen.dart';
+import '../screens/bank_reader_screen.dart';
 
 /// One experimental feature, and the words it is drawn with.
 ///
@@ -41,26 +41,27 @@ class LabFeature {
       languageCode.toLowerCase().startsWith('ar') ? blurbAr : blurb;
 }
 
-/// What the Lab lists. Empty on purpose until a feature's real settings page
-/// is behind its row: a row that opens a page saying only "nothing to set yet"
-/// is scaffolding, and scaffolding does not ship. The page, the master switch
-/// and the routing are here; the rows arrive with the screens.
-const List<LabFeature> kLabFeatures = <LabFeature>[];
+/// What the Lab lists. A feature joins this list in the same round its real
+/// settings page exists behind its row: a row that opens a page saying only
+/// "nothing to set yet" is scaffolding, and scaffolding does not ship.
+final List<LabFeature> kLabFeatures = <LabFeature>[kBankReaderFeature];
 
-/// The bank reader, ready for its row.
+/// The bank reader, and its first tenant row.
 ///
-/// Its real settings page - senders, sender to account, the transfer gap, how
-/// far back the first read goes, the default category, statement filling and
-/// how long raw messages are kept - belongs to the reader lane. This row joins
-/// [kLabFeatures] in the same round that page replaces
-/// [BankReaderSettingsScreen].
-const LabFeature kBankReaderFeature = LabFeature(
+/// The reader's settings - senders, sender to account, the transfer gap, how
+/// far back the first read goes, the default category - live on
+/// [BankReaderScreen] itself, which is one screen holding the list and its
+/// settings. So the row opens that screen: the honest wiring, rather than a
+/// page invented to give the row somewhere to go. Extracting the settings half
+/// into a page of its own is worth doing on its own merits, with its own
+/// frames, and not inside the round whose job is to stop the Lab slipping.
+final LabFeature kBankReaderFeature = LabFeature(
   id: 'bank_reader',
   name: 'Bank message reader',
   nameAr: 'قارئ رسائل البنك',
   blurb: 'Reads a bank message and offers the transaction it describes.',
   blurbAr: 'يقرأ رسالة البنك ويقترح المعاملة التي تصفها.',
-  settings: bankReaderSettingsScreen,
+  settings: (context) => const BankReaderScreen(),
 );
 
 /// Whether [id] is on right now: the master switch is a gate over the whole

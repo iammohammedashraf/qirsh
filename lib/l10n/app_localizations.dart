@@ -10687,6 +10687,18 @@ abstract class AppLocalizations {
   /// **'Changelog'**
   String get settings_changelog;
 
+  /// No description provided for @settings_lab.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lab'**
+  String get settings_lab;
+
+  /// No description provided for @settings_labSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything experimental or unfinished, each with its own switch'**
+  String get settings_labSub;
+
   /// Settings row
   ///
   /// In en, this message translates to:

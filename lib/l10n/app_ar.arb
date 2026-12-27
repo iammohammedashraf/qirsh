@@ -2185,6 +2185,8 @@
   "settings_whatsNew": "الجديد",
   "settings_whatsNewSub": "ما تغيّر في هذه النسخة",
   "settings_changelog": "سجل التغييرات",
+  "settings_lab": "المختبر",
+  "settings_labSub": "كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه",
   "settings_changelogSub": "كل النسخ، الأحدث الأول ({count})",
   "settings_activityLog": "سجل النشاط",
   "settings_activityLogSub": "كل ما تغيّر في آخر {hours} ساعة",

@@ -6375,6 +6375,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_changelog => 'Changelog';
 
   @override
+  String get settings_lab => 'The Lab';
+
+  @override
+  String get settings_labSub =>
+      'Everything experimental or unfinished, each with its own switch';
+
+  @override
   String settings_changelogSub(Object count) {
     return 'Every version, newest first ($count)';
   }

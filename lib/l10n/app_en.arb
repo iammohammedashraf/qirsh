@@ -3870,6 +3870,8 @@
     "description": "Settings row"
   },
   "settings_changelog": "Changelog",
+  "settings_lab": "The Lab",
+  "settings_labSub": "Everything experimental or unfinished, each with its own switch",
   "@settings_changelog": {
     "description": "Settings row"
   },

@@ -13,11 +13,12 @@ import '../theme/ember.dart';
 /// individual choices, so turning it back on restores exactly what the person
 /// had.
 class LabScreen extends StatelessWidget {
-  /// The features this page lists. Injectable so a frame can show the empty
-  /// page and the one-item page without pretending the app ships that way.
+  /// The features this page lists. Required rather than defaulted: a Lab that
+  /// silently ships empty is the one thing this page must never do, and a
+  /// default would let a caller forget the list without any test noticing.
   final List<LabFeature> features;
 
-  const LabScreen({super.key, this.features = kLabFeatures});
+  const LabScreen({super.key, required this.features});
 
   @override
   Widget build(BuildContext context) {
@@ -91,13 +92,10 @@ class LabScreen extends StatelessWidget {
                     key: Key('labItem-${f.id}'),
                     icon: Icons.tune_rounded,
                     label: f.nameIn(lang),
-                    // What the feature does, when it has something to say.
-                    // A feature with no description is the row it was: the
-                    // caption never adds an empty line.
-                    caption: f.blurbIn(lang),
-                    captionColor: s.labMaster
-                        ? null
-                        : Ember.faint.withValues(alpha: 0.5),
+                    // EmberRow has no caption any more, so the row is the
+                    // name, the switch and the chevron - the same shape every
+                    // other settings row in the app has. The feature's blurb
+                    // stays on the model and belongs on the feature's own page.
                     value: '',
                     // The row goes through to the feature's own settings. It
                     // stays open with the master switch off: silencing a
