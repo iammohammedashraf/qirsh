@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.14.0.176';
-const String kChangelogBuild = '176';
+const String kChangelogVersion = '1.22.15.0.177';
+const String kChangelogBuild = '177';
 const String kChangelogWork = 'bank-reader';
 const String kChangelogVersionName = 'Bank Reader';
 
@@ -117,6 +117,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.15.0.177', '2026-12-28', 'bank-reader', 'bank-reader', <ChangelogLine>[
+    ChangelogLine('Added', 'The minimum the bank asks for, and the day it asks by', 'A statement message carried the minimum it wanted and the date it wanted it by, and both were thrown away: the card kept offering its own rule and its own day of the month. Accepting a statement now stores both against the statement the message describes, and the card reads them while that statement is the current one. The due pill shows the date the bank wrote, as a date - a bank that moved it past a weekend means the day it moved to, and the card\'s own due day would put it back where the bank did not mean - and paying offers the minimum the bank stated instead of 5% of the balance. When the statement closes, both go back to the card\'s own rule', 'الحد الأدنى الذي يطلبه البنك، واليوم الذي يطلبه فيه', 'رسالة الكشف كانت تحمل الحد الأدنى الذي يريده والتاريخ الذي يريده فيه، وكان الاثنان يُرميان: تبقى البطاقة تعرض قاعدتها ويومها من الشهر. وقبول الكشف الآن يخزّن الاثنين على الكشف الذي تصفه الرسالة، ويقرأهما الكرت ما دام ذلك الكشف هو الحالي. شريحة الاستحقاق تعرض التاريخ الذي كتبه البنك، تاريخًا لا يومًا في الشهر - فبنك نقل الاستحقاق بعد عطلة يعني اليوم الذي نقله إليه، ويوم البطاقة نفسه كان سيعيده إلى يوم لم يقصده - والسداد يعرض الحد الأدنى الذي قاله البنك بدل ٥٪ من الرصيد. ولما يُغلق الكشف يعود الاثنان إلى قاعدة البطاقة', null),
+  ]),
   ChangelogEntry('1.22.14.0.176', '2026-12-27', 'bank-reader', 'bank-reader', <ChangelogLine>[
     ChangelogLine('Added', 'A payment he made is written, once', 'A payment message was read, accepted and wrote nothing, so the card kept disagreeing with the bank after he paid it. Accepting one now writes it as a transfer onto the card - and the message names the card, never the account the money left, so the row opens with the card as the destination and asks which account it came from. The app does not pick one', 'السداد الذي دفعه يُكتب، مرة واحدة', 'رسالة السداد كانت تُقرأ وتُقبل ولا تكتب شيئًا، فتبقى البطاقة مخالفة للبنك بعد أن يدفع. وقبولها الآن يكتبها حوالة على البطاقة - والرسالة تسمّي البطاقة ولا تسمّي الحساب الذي خرج منه المال، فيُفتح السطر والبطاقة هي المستقبل ويسأل عن الحساب الذي جاء منه. والتطبيق لا يختار بدلًا عنه', null),
     ChangelogLine('Added', 'A refund comes back as money returned', 'A refund or a reversal is its own kind now rather than being read as a payment: it lands as income on the card, in the same bucket the charges go to, so it nets against what he spent', 'المرتجع يعود كمال راجع', 'المرتجع أو الإلغاء صار نوعًا خاصًا به بدل أن يُقرأ سدادًا: ينزل دخلًا على البطاقة، في نفس البند الذي تذهب إليه المشتريات، فيُحسب مقابل ما أنفقه', null),

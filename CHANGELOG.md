@@ -319,6 +319,11 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.15.0.177] - 2026-12-28 · bank-reader
+
+### Added
+- **The minimum the bank asks for, and the day it asks by.** A statement message carried the minimum it wanted and the date it wanted it by, and both were thrown away: the card kept offering its own rule and its own day of the month. Accepting a statement now stores both against the statement the message describes, and the card reads them while that statement is the current one. The due pill shows the date the bank wrote, as a date - a bank that moved it past a weekend means the day it moved to, and the card's own due day would put it back where the bank did not mean - and paying offers the minimum the bank stated instead of 5% of the balance. When the statement closes, both go back to the card's own rule.
+
 ## [1.22.14.0.176] - 2026-12-27 · bank-reader
 
 ### Added
@@ -1643,6 +1648,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.15.0.177] - 2026-12-28 · bank-reader
+
+### مضاف
+- **الحد الأدنى الذي يطلبه البنك، واليوم الذي يطلبه فيه.** رسالة الكشف كانت تحمل الحد الأدنى الذي يريده والتاريخ الذي يريده فيه، وكان الاثنان يُرميان: تبقى البطاقة تعرض قاعدتها ويومها من الشهر. وقبول الكشف الآن يخزّن الاثنين على الكشف الذي تصفه الرسالة، ويقرأهما الكرت ما دام ذلك الكشف هو الحالي. شريحة الاستحقاق تعرض التاريخ الذي كتبه البنك، تاريخًا لا يومًا في الشهر - فبنك نقل الاستحقاق بعد عطلة يعني اليوم الذي نقله إليه، ويوم البطاقة نفسه كان سيعيده إلى يوم لم يقصده - والسداد يعرض الحد الأدنى الذي قاله البنك بدل ٥٪ من الرصيد. ولما يُغلق الكشف يعود الاثنان إلى قاعدة البطاقة.
 
 ## [1.22.14.0.176] - 2026-12-27 · bank-reader
 
