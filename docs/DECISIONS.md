@@ -512,6 +512,20 @@ a way to satisfy the gate, so nobody spends another cycle on it.
 to pass a head no bindable review named, which is what it is for; the fault is in the
 path that offered a review the gate could not use.
 
+**A reopen fired in the same command as a push names the head it replaced.** Observed on
+#175, Dec 27, 2026. The push and the close/reopen went out in one breath, and the
+`pull_request` run the reopen started carried the *previous* head as its `head_sha`: the new
+head had no run at all, and the gate published "no PR Agent run names this head" - absent,
+not a coverage red. Reopening again once the pull request reported the new head put the
+reviewer on it, first time.
+
+The wait is the whole of it. A reopen's event is built from the pull request as GitHub holds
+it at that moment, and a push that has not yet landed in the pull request's own state leaves
+the reopen naming the head it replaced. So after a push, read the pull request's head back
+and reopen only once it is the head you pushed. Absent is the one state that must never be
+mistaken for a pass: it produces the same failure the gate publishes for a head nobody
+reviewed, which is indistinguishable from a head the reviewer refused.
+
 ## D-017 - A guard is proven both ways, or it is decoration
 
 **Decided** by Mohamed through the main agent, Dec 26, 2026, on the guard that came out
