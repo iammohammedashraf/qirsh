@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/theme/app_theme.dart';
-import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/capture.dart';
