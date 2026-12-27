@@ -725,3 +725,45 @@ for records too.
 **What assumed the old order.** Nothing in the pipeline. The assumption that had to change
 was the operator's: the record push had been the thing that made a release, and it no
 longer is. The tag does.
+
+## D-024 - A due figure counts commitments only, and one function decides what is due
+
+**Decided** by Mohamed through the main agent, Dec 27, 2026, after the calendar slice
+measured the Position screen's forward card against the list it opens.
+
+**What was measured.** The card and the sheet it opens were handed the same 30 days of
+lines and printed two different figures. On a window holding a 1,000 bill, a 300 savings
+goal and a 2,000 salary, the card said **1,000 EGP** and the sheet said **3,300 EGP**,
+under a title the card had written. The card counted the four commitments he has to meet;
+the sheet summed every line it was given, so it added his salary to what he owed. A sheet
+titled "due in 30 days" that counts the salary in the total is telling him he owes himself
+his own salary.
+
+**The rule.** A due figure counts commitments only: a bill, an instalment, a loan, money
+owed to a person. Money coming in is not due - it is money arriving. A savings goal is not
+due either: a month passing does not make him late on it, which is the whole difference
+between a bill and an intention. Savings and incoming lines are still shown, under their
+own headings, each with its own figure; the gap between the list and the due total stays
+visible and named, and is never added into what he owes.
+
+**One function, two readers.** `countsAsDue` in `lib/utils/position_parts.dart` is the only
+place that decides what is due. `partitionDue` totals with it and the sheet groups with it,
+so a figure and the list under it cannot disagree. Its switch is exhaustive on
+`ForecastSource`, so a new source has to say whether it is due instead of defaulting into
+the total. The answer to two numbers drifting apart is not "set both to the same value"
+but "make them one figure with two readers", the same rule the allowance slice applies.
+
+**What would have been wrong.** Editing the sheet's total down to 1,000 while leaving its
+list summing everything would have made two wrong things agree with each other. The card's
+own doc comment had the definition right all along; the sheet had never been given it.
+
+**How it is proven.** `test/position_forward_list_test.dart` states the partition and the
+list, and opens the sheet to read the headline against the card's figure. It goes red
+against the previous sheet. `test/position_day_sheet_test.dart` holds the day sheet to the
+same standard in both languages: a day carrying an expense of 250 with a fee of 10, a
+transfer of 500 with a fee of 5 and an income of 100 reads 265, the sum of what it lists,
+and not 765.
+
+**For the release card, in his terms.** The forward card said 1,000 and the list it opened
+said 3,300 for the same 30 days, because the list counted his salary as something he owed;
+both now come from one figure.

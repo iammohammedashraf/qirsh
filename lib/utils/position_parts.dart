@@ -43,6 +43,34 @@ class DueParts {
       billsCount + instalmentsCount + loansCount + owedCount + savingsCount;
 }
 
+/// Whether a forecast line is one of the commitments a due figure counts.
+///
+/// The one place that decides it. [partitionDue] totals with it, and the sheet
+/// that lists the same lines groups with it, so a figure and the list under it
+/// cannot disagree about what is due - which is how the 30-day card came to say
+/// 1,000 while the sheet it opened said 3,300, the list counting his salary as
+/// something he owed.
+///
+/// Money coming in is not due: it is money arriving. A savings goal is not due
+/// either - a month passing does not make him late on it, which is the whole
+/// difference between a bill and an intention. Both are still shown, named, with
+/// their own figure; neither is added into what he owes.
+///
+/// The switch is exhaustive on purpose: a new [ForecastSource] has to say here
+/// whether it is due, instead of defaulting into the total.
+bool countsAsDue(ForecastItem i) {
+  if (i.isIncome) return false;
+  return switch (i.source) {
+    ForecastSource.recurring ||
+    ForecastSource.card ||
+    ForecastSource.installment ||
+    ForecastSource.loan ||
+    ForecastSource.person =>
+      true,
+    ForecastSource.savings || ForecastSource.gam3ya => false,
+  };
+}
+
 /// Groups by where each line came from, not by its money kind: a bank loan and
 /// money borrowed from a person share a kind but not a part.
 DueParts partitionDue(Iterable<ForecastItem> items) {
