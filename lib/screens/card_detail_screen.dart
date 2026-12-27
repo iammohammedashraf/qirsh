@@ -295,8 +295,28 @@ class CardDetailScreen extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
+                  // Where the figure above came from, on its own line because
+                  // it qualifies the number rather than decorating the line
+                  // under it: the bank's own statement while it describes this
+                  // cycle, his own typing, or the app's arithmetic once the
+                  // cycle has moved on and the statement it read is closed.
+                  // Inside that line it pushed the limit's label away from its
+                  // figure, which reads as a typo.
+                  Text(
+                    statementSourceWords(l10n, statement.statementSource),
+                    key: const Key('statementSource'),
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.3,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.1,
+                      color: Ember.text,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
                   Text.rich(
+                    key: const Key('statementMeta'),
                     TextSpan(
                       style: TextStyle(
                         fontSize: 11.5,
@@ -648,3 +668,16 @@ class _DuePill extends StatelessWidget {
     );
   }
 }
+
+/// Where the statement figure came from, in the screen's own words: the bank
+/// said so in a message he accepted, he typed it, or the app worked it out.
+///
+/// The engine already prefers the stated figure while it belongs to this
+/// statement, so this is the same fact said out loud - a figure with no source
+/// beside it reads as the app's own arithmetic even when it is the bank's.
+String statementSourceWords(AppLocalizations l10n, StatementSource source) =>
+    switch (source) {
+      StatementSource.bank => l10n.bank_statementSourceBank,
+      StatementSource.typed => l10n.bank_statementSourceTyped,
+      StatementSource.calculated => l10n.bank_statementSourceCalculated,
+    };
