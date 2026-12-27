@@ -85,7 +85,7 @@ void main() {
       // What the bank sends, with the period it closed.
       const body = 'CIB Credit Card statement for card ending 4417, '
           'period ending DAY/MONTH/YEAR. Total due EGP 7,420.50. '
-          'Minimum due EGP 371.03. Due date 10/01/2027.';
+          'Minimum due EGP 371.03. Due date 12/01/2027.';
       final text = body
           .replaceFirst('DAY/MONTH/YEAR', '$day/$month/${closed.year}');
       final received = DateTime(closed.year, closed.month, closed.day, 9);
@@ -114,6 +114,11 @@ void main() {
       expect(statement.statementBalance, 7420.50,
           reason: 'the figure is the one the message carried');
       expect(statement.statementSource, StatementSource.bank);
+      // The bank's due date is a date, not the card's due day: it said the
+      // 12th, and the card would have said the 10th.
+      expect(statement.dueDate, DateTime(2027, 1, 12));
+      expect(statement.minPaymentAmount, 371.03,
+          reason: 'the bank stated the minimum, so the card reads it');
 
       await tester.pumpWidget(_app(
           app, CardDetailScreen(account: app.accountById('acc_card')!), entry.value));

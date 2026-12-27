@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 49 is the bank reader's schema, already on main; this branch is 50's
   // successor, so it takes 51.
-  static const int currentSchemaVersion = 52;
+  static const int currentSchemaVersion = 53;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -231,6 +231,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 53) {
+            await m.addColumn(accounts, accounts.statementMinimumDue);
+            await m.addColumn(accounts, accounts.statementMinimumDueDate);
+            await m.addColumn(accounts, accounts.statementDueDate);
           }
           if (from < 52) {
             // An instalment plan keeps its own interest now: a rate on what is

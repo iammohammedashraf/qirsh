@@ -58,6 +58,18 @@ class Account {
   final String? statementAmountDate;
   final String? statementAmountSource;
 
+  /// What the bank said the minimum payment is, and the day it must be paid,
+  /// for the statement [statementMinimumDueDate] names. Both belong to that
+  /// statement: once the cycle moves they stop applying, the same way a stated
+  /// total does, and the card goes back to its own rule.
+  final double? statementMinimumDue;
+  final String? statementMinimumDueDate;
+
+  /// The due date the bank wrote, as a date rather than a day of the month: a
+  /// bank that moves a due date past a weekend or a holiday means the date it
+  /// wrote, not the day the card was set up with.
+  final String? statementDueDate;
+
   Account({
     required this.id,
     required this.name,
@@ -92,6 +104,9 @@ class Account {
     this.statementAmount,
     this.statementAmountDate,
     this.statementAmountSource,
+    this.statementMinimumDue,
+    this.statementMinimumDueDate,
+    this.statementDueDate,
   })  : setAside = setAside ?? (type == 'savings'),
         createdAt = createdAt ?? DateTime.now();
 
@@ -163,6 +178,9 @@ class Account {
         'statement_amount': statementAmount,
         'statement_amount_date': statementAmountDate,
         'statement_amount_source': statementAmountSource,
+        'statement_minimum_due': statementMinimumDue,
+        'statement_minimum_due_date': statementMinimumDueDate,
+        'statement_due_date': statementDueDate,
       };
 
   static Account fromMap(Map<String, dynamic> m) => Account(
@@ -204,6 +222,9 @@ class Account {
         statementAmount: (m['statement_amount'] as num?)?.toDouble(),
         statementAmountDate: m['statement_amount_date'] as String?,
         statementAmountSource: m['statement_amount_source'] as String?,
+        statementMinimumDue: (m['statement_minimum_due'] as num?)?.toDouble(),
+        statementMinimumDueDate: m['statement_minimum_due_date'] as String?,
+        statementDueDate: m['statement_due_date'] as String?,
       );
 
   Account copyWith({
@@ -238,6 +259,9 @@ class Account {
     double? statementAmount,
     String? statementAmountDate,
     String? statementAmountSource,
+    double? statementMinimumDue,
+    String? statementMinimumDueDate,
+    String? statementDueDate,
     bool clearStatement = false,
     bool clearGold = false,
     bool clearCredit = false,
@@ -295,6 +319,14 @@ class Account {
         statementAmountSource: clearStatement
             ? null
             : (statementAmountSource ?? this.statementAmountSource),
+        statementMinimumDue: clearStatement
+            ? null
+            : (statementMinimumDue ?? this.statementMinimumDue),
+        statementMinimumDueDate: clearStatement
+            ? null
+            : (statementMinimumDueDate ?? this.statementMinimumDueDate),
+        statementDueDate:
+            clearStatement ? null : (statementDueDate ?? this.statementDueDate),
         orderIndex: orderIndex ?? this.orderIndex,
       );
 }

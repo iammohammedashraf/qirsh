@@ -265,11 +265,20 @@ extension BankReaderEngine on AppProvider {
     required double? amount,
     required DateTime? closedOn,
     required StatementSource source,
+    double? minimumDue,
+    DateTime? dueDate,
   }) async {
     await updateAccount(account.copyWith(
       statementAmount: amount,
       statementAmountDate: closedOn?.toIso8601String(),
       statementAmountSource: source.key,
+      // The minimum and the due date belong to the statement the amount does:
+      // the card reads them while that statement is current and goes back to
+      // its own rule when the cycle moves.
+      statementMinimumDue: minimumDue,
+      statementMinimumDueDate:
+          minimumDue == null ? null : closedOn?.toIso8601String(),
+      statementDueDate: dueDate?.toIso8601String(),
       clearStatement: amount == null,
     ));
     notifyChanged();
@@ -286,6 +295,16 @@ extension BankReaderEngine on AppProvider {
 /// copies of it would let the figure be stored against a statement the page
 /// never considers current, which is a feature that looks wired and does
 /// nothing.
+/// A date stored as text, or null when it is missing or unreadable.
+DateTime? _statementDateFor(String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  return DateTime.tryParse(raw);
+}
+
+/// Whether two dates are the same calendar day, whatever their times.
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
 DateTime cardStatementDateFor(Account acc, DateTime asOf) {
   final day = acc.statementDay;
   final today = DateTime(asOf.year, asOf.month, asOf.day);

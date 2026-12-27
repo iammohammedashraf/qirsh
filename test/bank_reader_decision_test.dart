@@ -338,4 +338,44 @@ void main() {
         reason: 'the card must not be paid twice for one payment');
     expect(app.accountById('bank1')!.balance, 4700.0);
   });
+
+  test('the bank\'s minimum and due date are stored and read', () async {
+    final app = await seeded();
+    final m = await store(app,
+        'CIB Credit Card statement for card ending 4821, period ending 25/12/2026. '
+        'Total due EGP 7,420.50. Minimum due EGP 371.03. Due date 12/01/2027.');
+
+    final outcome = await app.decideBankMessage(m, accept: true);
+    expect(outcome, BankDecision.statementStored);
+
+    final stored = app.accounts.first;
+    expect(stored.statementMinimumDue, 371.03);
+    expect(stored.statementDueDate, isNotNull);
+
+    final statement = app.getCreditCardStatement(app.accounts.first);
+    // The bank said 12 January; the card's own due day would have said the
+    // 10th, and the bank's date is the one that is true.
+    expect(statement.dueDate, DateTime(2027, 1, 12));
+    expect(statement.minPaymentAmount, 371.03,
+        reason: 'the bank stated the minimum, so the settings rule does not');
+  });
+
+  test('when the cycle moves, the bank\'s minimum and due date stop applying',
+      () async {
+    final app = await seeded();
+    // A statement for the cycle before this one: stored, but not this card's
+    // current statement.
+    final m = await store(app,
+        'CIB Credit Card statement for card ending 4821, period ending 25/11/2026. '
+        'Total due EGP 7,420.50. Minimum due EGP 371.03. Due date 12/12/2026.');
+
+    expect(await app.decideBankMessage(m, accept: true),
+        BankDecision.statementStored);
+
+    final statement = app.getCreditCardStatement(app.accounts.first);
+    expect(statement.dueDate, DateTime(2027, 1, 10),
+        reason: 'the card goes back to its own due day');
+    expect(statement.minPaymentAmount, isNot(371.03),
+        reason: 'and to its own minimum rule');
+  });
 }

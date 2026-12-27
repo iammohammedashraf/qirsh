@@ -41,6 +41,12 @@ class Accounts extends Table {
   RealColumn get statementAmount => real().named('statement_amount').nullable()();
   TextColumn get statementAmountDate => text().named('statement_amount_date').nullable()();
   TextColumn get statementAmountSource => text().named('statement_amount_source').nullable()();
+  RealColumn get statementMinimumDue =>
+      real().named('statement_minimum_due').nullable()();
+  TextColumn get statementMinimumDueDate =>
+      text().named('statement_minimum_due_date').nullable()();
+  TextColumn get statementDueDate =>
+      text().named('statement_due_date').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
