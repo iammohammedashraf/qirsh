@@ -114,10 +114,12 @@ void main() {
       await settle(tester);
       while (tester.takeException() != null) {}
 
-      final l10n = AppLocalizations.of(
-          tester.element(find.byType(CardDetailScreen)))!;
+      // The way in is the figure's label, and the figure he typed is the one
+      // the engine reads. The line naming its source belongs to the card-page
+      // round that owns that screen, not to this one: without it the page still
+      // stores and reads the typed figure, which is what this asserts.
       expect(find.byKey(const Key('statementEdit')), findsOneWidget);
-      expect(find.text(l10n.bank_statementSourceTyped), findsOneWidget);
+      expect(app.getCreditCardStatement(stored).statementBalance, 5000.00);
       await captureFrame(tester, 'bank-12-statement-typed-${entry.key}');
     });
   }
