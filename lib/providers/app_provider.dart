@@ -2413,6 +2413,26 @@ class AppProvider extends ChangeNotifier {
       isDueSoon = daysUntilDue >= 0 && daysUntilDue <= 5 && debt > 0.0;
     }
 
+    // The bank's own due date wins while it belongs to this statement. It is a
+    // date, not a day of the month: a bank that moves a due date past a
+    // weekend or a holiday means the date it wrote, and the card's due day
+    // would put it back on a day the bank did not mean.
+    // What binds the bank's due date to a statement is the statement the
+    // message was for, not the due date itself: a due date falls after its
+    // statement, never on it.
+    final statedFor = _statementDateFor(acc.statementMinimumDueDate) ??
+        _statementDateFor(acc.statementAmountDate);
+    final statedDue = _statementDateFor(acc.statementDueDate);
+    if (statedDue != null &&
+        statedFor != null &&
+        _sameDay(statedFor, statementDate) &&
+        !isFullyPaid) {
+      dueDate = statedDue;
+      daysUntilDue = dueDate.difference(today).inDays;
+      isOverdue = daysUntilDue < 0;
+      isDueSoon = daysUntilDue >= 0 && daysUntilDue <= 5;
+    }
+
     // Isolate statement window vs unbilled post-statement charges (B11)
     double unbilledNetExpenses = 0.0;
 
@@ -2477,7 +2497,17 @@ class AppProvider extends ChangeNotifier {
 
     double minPayment = 0.0;
     if (!isFullyPaid) {
-      if (acc.minPaymentAmount != null && acc.minPaymentAmount! > 0) {
+      // What the bank stated for this statement beats the card's own rule, the
+      // same way a stated total does. Its date is the statement it was stated
+      // for, so it stops applying when the cycle moves.
+      final statedMinimum = acc.statementMinimumDue;
+      final statedMinimumOn = _statementDateFor(acc.statementMinimumDueDate);
+      if (statedMinimum != null &&
+          statedMinimum > 0 &&
+          statedMinimumOn != null &&
+          _sameDay(statedMinimumOn, statementDate)) {
+        minPayment = math.min(statedMinimum, debt);
+      } else if (acc.minPaymentAmount != null && acc.minPaymentAmount! > 0) {
         minPayment = math.min(acc.minPaymentAmount!, debt);
       } else if (acc.minPaymentPercent != null &&
           acc.minPaymentPercent! > 0) {
@@ -9989,6 +10019,10 @@ class AppProvider extends ChangeNotifier {
         amount: amount,
         closedOn: cardStatementDateFor(card, when),
         source: StatementSource.bank,
+        // The bank stated both, so both are stored against the same statement
+        // rather than left for the card to guess from its own settings.
+        minimumDue: parse?.minimumDue,
+        dueDate: parse?.dueDate,
       );
       await _writeBankDecision(m.id, 'accepted', null);
       await loadBankMessages();

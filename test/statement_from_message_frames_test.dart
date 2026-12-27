@@ -23,6 +23,7 @@ import 'support/capture.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
+import 'package:expensy/widgets/credit_card_settlement_sheet.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -85,7 +86,7 @@ void main() {
       // What the bank sends, with the period it closed.
       const body = 'CIB Credit Card statement for card ending 4417, '
           'period ending DAY/MONTH/YEAR. Total due EGP 7,420.50. '
-          'Minimum due EGP 371.03. Due date 10/01/2027.';
+          'Minimum due EGP 371.03. Due date 12/01/2027.';
       final text = body
           .replaceFirst('DAY/MONTH/YEAR', '$day/$month/${closed.year}');
       final received = DateTime(closed.year, closed.month, closed.day, 9);
@@ -114,6 +115,11 @@ void main() {
       expect(statement.statementBalance, 7420.50,
           reason: 'the figure is the one the message carried');
       expect(statement.statementSource, StatementSource.bank);
+      // The bank's due date is a date, not the card's due day: it said the
+      // 12th, and the card would have said the 10th.
+      expect(statement.dueDate, DateTime(2027, 1, 12));
+      expect(statement.minPaymentAmount, 371.03,
+          reason: 'the bank stated the minimum, so the card reads it');
 
       await tester.pumpWidget(_app(
           app, CardDetailScreen(account: app.accountById('acc_card')!), entry.value));
@@ -127,6 +133,23 @@ void main() {
           findsWidgets);
 
       await captureFrame(tester, 'statement-from-message-$lang');
+
+      // Where the minimum is actually seen: the sheet he opens to pay the
+      // card offers it as the least he must pay, with the bank's figure.
+      CreditCardSettlementSheet.show(
+          tester.element(find.byType(CardDetailScreen)),
+          app.accountById('acc_card')!);
+      await settle(tester);
+      // The amount row carries the choice; opening it shows what the minimum
+      // option says, which is the figure the bank stated. No frame here: the
+      // sheet is drawn over the page and the capture boundary is the page, so
+      // a picture of it would be the page again - the assertion is the proof.
+      await tester.tap(find.byKey(const Key('settlementAmountChoice')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(formatAmount(371.03, card.currency)),
+          findsWidgets,
+          reason: 'the minimum the bank stated is the one offered');
+
     });
   }
 }

@@ -221,6 +221,24 @@ class $AccountsTable extends Accounts
   late final GeneratedColumn<String> statementAmountSource =
       GeneratedColumn<String>('statement_amount_source', aliasedName, true,
           type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statementMinimumDueMeta =
+      const VerificationMeta('statementMinimumDue');
+  @override
+  late final GeneratedColumn<double> statementMinimumDue =
+      GeneratedColumn<double>('statement_minimum_due', aliasedName, true,
+          type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _statementMinimumDueDateMeta =
+      const VerificationMeta('statementMinimumDueDate');
+  @override
+  late final GeneratedColumn<String> statementMinimumDueDate =
+      GeneratedColumn<String>('statement_minimum_due_date', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statementDueDateMeta =
+      const VerificationMeta('statementDueDate');
+  @override
+  late final GeneratedColumn<String> statementDueDate = GeneratedColumn<String>(
+      'statement_due_date', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -255,7 +273,10 @@ class $AccountsTable extends Accounts
         savingsLockUntil,
         statementAmount,
         statementAmountDate,
-        statementAmountSource
+        statementAmountSource,
+        statementMinimumDue,
+        statementMinimumDueDate,
+        statementDueDate
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -457,6 +478,25 @@ class $AccountsTable extends Accounts
           statementAmountSource.isAcceptableOrUnknown(
               data['statement_amount_source']!, _statementAmountSourceMeta));
     }
+    if (data.containsKey('statement_minimum_due')) {
+      context.handle(
+          _statementMinimumDueMeta,
+          statementMinimumDue.isAcceptableOrUnknown(
+              data['statement_minimum_due']!, _statementMinimumDueMeta));
+    }
+    if (data.containsKey('statement_minimum_due_date')) {
+      context.handle(
+          _statementMinimumDueDateMeta,
+          statementMinimumDueDate.isAcceptableOrUnknown(
+              data['statement_minimum_due_date']!,
+              _statementMinimumDueDateMeta));
+    }
+    if (data.containsKey('statement_due_date')) {
+      context.handle(
+          _statementDueDateMeta,
+          statementDueDate.isAcceptableOrUnknown(
+              data['statement_due_date']!, _statementDueDateMeta));
+    }
     return context;
   }
 
@@ -534,6 +574,13 @@ class $AccountsTable extends Accounts
       statementAmountSource: attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}statement_amount_source']),
+      statementMinimumDue: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}statement_minimum_due']),
+      statementMinimumDueDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}statement_minimum_due_date']),
+      statementDueDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}statement_due_date']),
     );
   }
 
@@ -582,6 +629,9 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final double? statementAmount;
   final String? statementAmountDate;
   final String? statementAmountSource;
+  final double? statementMinimumDue;
+  final String? statementMinimumDueDate;
+  final String? statementDueDate;
   const AccountEntry(
       {required this.id,
       required this.name,
@@ -615,7 +665,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       this.savingsLockUntil,
       this.statementAmount,
       this.statementAmountDate,
-      this.statementAmountSource});
+      this.statementAmountSource,
+      this.statementMinimumDue,
+      this.statementMinimumDueDate,
+      this.statementDueDate});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -694,6 +747,16 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     }
     if (!nullToAbsent || statementAmountSource != null) {
       map['statement_amount_source'] = Variable<String>(statementAmountSource);
+    }
+    if (!nullToAbsent || statementMinimumDue != null) {
+      map['statement_minimum_due'] = Variable<double>(statementMinimumDue);
+    }
+    if (!nullToAbsent || statementMinimumDueDate != null) {
+      map['statement_minimum_due_date'] =
+          Variable<String>(statementMinimumDueDate);
+    }
+    if (!nullToAbsent || statementDueDate != null) {
+      map['statement_due_date'] = Variable<String>(statementDueDate);
     }
     return map;
   }
@@ -775,6 +838,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       statementAmountSource: statementAmountSource == null && nullToAbsent
           ? const Value.absent()
           : Value(statementAmountSource),
+      statementMinimumDue: statementMinimumDue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementMinimumDue),
+      statementMinimumDueDate: statementMinimumDueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementMinimumDueDate),
+      statementDueDate: statementDueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementDueDate),
     );
   }
 
@@ -822,6 +894,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           serializer.fromJson<String?>(json['statementAmountDate']),
       statementAmountSource:
           serializer.fromJson<String?>(json['statementAmountSource']),
+      statementMinimumDue:
+          serializer.fromJson<double?>(json['statementMinimumDue']),
+      statementMinimumDueDate:
+          serializer.fromJson<String?>(json['statementMinimumDueDate']),
+      statementDueDate: serializer.fromJson<String?>(json['statementDueDate']),
     );
   }
   @override
@@ -863,6 +940,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       'statementAmountDate': serializer.toJson<String?>(statementAmountDate),
       'statementAmountSource':
           serializer.toJson<String?>(statementAmountSource),
+      'statementMinimumDue': serializer.toJson<double?>(statementMinimumDue),
+      'statementMinimumDueDate':
+          serializer.toJson<String?>(statementMinimumDueDate),
+      'statementDueDate': serializer.toJson<String?>(statementDueDate),
     };
   }
 
@@ -899,7 +980,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           Value<String?> savingsLockUntil = const Value.absent(),
           Value<double?> statementAmount = const Value.absent(),
           Value<String?> statementAmountDate = const Value.absent(),
-          Value<String?> statementAmountSource = const Value.absent()}) =>
+          Value<String?> statementAmountSource = const Value.absent(),
+          Value<double?> statementMinimumDue = const Value.absent(),
+          Value<String?> statementMinimumDueDate = const Value.absent(),
+          Value<String?> statementDueDate = const Value.absent()}) =>
       AccountEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -959,6 +1043,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         statementAmountSource: statementAmountSource.present
             ? statementAmountSource.value
             : this.statementAmountSource,
+        statementMinimumDue: statementMinimumDue.present
+            ? statementMinimumDue.value
+            : this.statementMinimumDue,
+        statementMinimumDueDate: statementMinimumDueDate.present
+            ? statementMinimumDueDate.value
+            : this.statementMinimumDueDate,
+        statementDueDate: statementDueDate.present
+            ? statementDueDate.value
+            : this.statementDueDate,
       );
   AccountEntry copyWithCompanion(AccountsCompanion data) {
     return AccountEntry(
@@ -1036,6 +1129,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       statementAmountSource: data.statementAmountSource.present
           ? data.statementAmountSource.value
           : this.statementAmountSource,
+      statementMinimumDue: data.statementMinimumDue.present
+          ? data.statementMinimumDue.value
+          : this.statementMinimumDue,
+      statementMinimumDueDate: data.statementMinimumDueDate.present
+          ? data.statementMinimumDueDate.value
+          : this.statementMinimumDueDate,
+      statementDueDate: data.statementDueDate.present
+          ? data.statementDueDate.value
+          : this.statementDueDate,
     );
   }
 
@@ -1074,7 +1176,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           ..write('savingsLockUntil: $savingsLockUntil, ')
           ..write('statementAmount: $statementAmount, ')
           ..write('statementAmountDate: $statementAmountDate, ')
-          ..write('statementAmountSource: $statementAmountSource')
+          ..write('statementAmountSource: $statementAmountSource, ')
+          ..write('statementMinimumDue: $statementMinimumDue, ')
+          ..write('statementMinimumDueDate: $statementMinimumDueDate, ')
+          ..write('statementDueDate: $statementDueDate')
           ..write(')'))
         .toString();
   }
@@ -1113,7 +1218,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         savingsLockUntil,
         statementAmount,
         statementAmountDate,
-        statementAmountSource
+        statementAmountSource,
+        statementMinimumDue,
+        statementMinimumDueDate,
+        statementDueDate
       ]);
   @override
   bool operator ==(Object other) =>
@@ -1151,7 +1259,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           other.savingsLockUntil == this.savingsLockUntil &&
           other.statementAmount == this.statementAmount &&
           other.statementAmountDate == this.statementAmountDate &&
-          other.statementAmountSource == this.statementAmountSource);
+          other.statementAmountSource == this.statementAmountSource &&
+          other.statementMinimumDue == this.statementMinimumDue &&
+          other.statementMinimumDueDate == this.statementMinimumDueDate &&
+          other.statementDueDate == this.statementDueDate);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountEntry> {
@@ -1188,6 +1299,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   final Value<double?> statementAmount;
   final Value<String?> statementAmountDate;
   final Value<String?> statementAmountSource;
+  final Value<double?> statementMinimumDue;
+  final Value<String?> statementMinimumDueDate;
+  final Value<String?> statementDueDate;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -1223,6 +1337,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.statementAmount = const Value.absent(),
     this.statementAmountDate = const Value.absent(),
     this.statementAmountSource = const Value.absent(),
+    this.statementMinimumDue = const Value.absent(),
+    this.statementMinimumDueDate = const Value.absent(),
+    this.statementDueDate = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -1259,6 +1376,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.statementAmount = const Value.absent(),
     this.statementAmountDate = const Value.absent(),
     this.statementAmountSource = const Value.absent(),
+    this.statementMinimumDue = const Value.absent(),
+    this.statementMinimumDueDate = const Value.absent(),
+    this.statementDueDate = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -1300,6 +1420,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     Expression<double>? statementAmount,
     Expression<String>? statementAmountDate,
     Expression<String>? statementAmountSource,
+    Expression<double>? statementMinimumDue,
+    Expression<String>? statementMinimumDueDate,
+    Expression<String>? statementDueDate,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1342,6 +1465,11 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
         'statement_amount_date': statementAmountDate,
       if (statementAmountSource != null)
         'statement_amount_source': statementAmountSource,
+      if (statementMinimumDue != null)
+        'statement_minimum_due': statementMinimumDue,
+      if (statementMinimumDueDate != null)
+        'statement_minimum_due_date': statementMinimumDueDate,
+      if (statementDueDate != null) 'statement_due_date': statementDueDate,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1380,6 +1508,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       Value<double?>? statementAmount,
       Value<String?>? statementAmountDate,
       Value<String?>? statementAmountSource,
+      Value<double?>? statementMinimumDue,
+      Value<String?>? statementMinimumDueDate,
+      Value<String?>? statementDueDate,
       Value<int>? rowid}) {
     return AccountsCompanion(
       id: id ?? this.id,
@@ -1418,6 +1549,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       statementAmountDate: statementAmountDate ?? this.statementAmountDate,
       statementAmountSource:
           statementAmountSource ?? this.statementAmountSource,
+      statementMinimumDue: statementMinimumDue ?? this.statementMinimumDue,
+      statementMinimumDueDate:
+          statementMinimumDueDate ?? this.statementMinimumDueDate,
+      statementDueDate: statementDueDate ?? this.statementDueDate,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1529,6 +1664,17 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       map['statement_amount_source'] =
           Variable<String>(statementAmountSource.value);
     }
+    if (statementMinimumDue.present) {
+      map['statement_minimum_due'] =
+          Variable<double>(statementMinimumDue.value);
+    }
+    if (statementMinimumDueDate.present) {
+      map['statement_minimum_due_date'] =
+          Variable<String>(statementMinimumDueDate.value);
+    }
+    if (statementDueDate.present) {
+      map['statement_due_date'] = Variable<String>(statementDueDate.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1571,6 +1717,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
           ..write('statementAmount: $statementAmount, ')
           ..write('statementAmountDate: $statementAmountDate, ')
           ..write('statementAmountSource: $statementAmountSource, ')
+          ..write('statementMinimumDue: $statementMinimumDue, ')
+          ..write('statementMinimumDueDate: $statementMinimumDueDate, ')
+          ..write('statementDueDate: $statementDueDate, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15979,6 +16128,9 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<double?> statementAmount,
   Value<String?> statementAmountDate,
   Value<String?> statementAmountSource,
+  Value<double?> statementMinimumDue,
+  Value<String?> statementMinimumDueDate,
+  Value<String?> statementDueDate,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -16015,6 +16167,9 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<double?> statementAmount,
   Value<String?> statementAmountDate,
   Value<String?> statementAmountSource,
+  Value<double?> statementMinimumDue,
+  Value<String?> statementMinimumDueDate,
+  Value<String?> statementDueDate,
   Value<int> rowid,
 });
 
@@ -16139,6 +16294,18 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<String> get statementAmountSource => $composableBuilder(
       column: $table.statementAmountSource,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get statementMinimumDue => $composableBuilder(
+      column: $table.statementMinimumDue,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get statementMinimumDueDate => $composableBuilder(
+      column: $table.statementMinimumDueDate,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get statementDueDate => $composableBuilder(
+      column: $table.statementDueDate,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -16267,6 +16434,18 @@ class $$AccountsTableOrderingComposer
   ColumnOrderings<String> get statementAmountSource => $composableBuilder(
       column: $table.statementAmountSource,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get statementMinimumDue => $composableBuilder(
+      column: $table.statementMinimumDue,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get statementMinimumDueDate => $composableBuilder(
+      column: $table.statementMinimumDueDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get statementDueDate => $composableBuilder(
+      column: $table.statementDueDate,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$AccountsTableAnnotationComposer
@@ -16376,6 +16555,15 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<String> get statementAmountSource => $composableBuilder(
       column: $table.statementAmountSource, builder: (column) => column);
+
+  GeneratedColumn<double> get statementMinimumDue => $composableBuilder(
+      column: $table.statementMinimumDue, builder: (column) => column);
+
+  GeneratedColumn<String> get statementMinimumDueDate => $composableBuilder(
+      column: $table.statementMinimumDueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get statementDueDate => $composableBuilder(
+      column: $table.statementDueDate, builder: (column) => column);
 }
 
 class $$AccountsTableTableManager extends RootTableManager<
@@ -16434,6 +16622,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<double?> statementAmount = const Value.absent(),
             Value<String?> statementAmountDate = const Value.absent(),
             Value<String?> statementAmountSource = const Value.absent(),
+            Value<double?> statementMinimumDue = const Value.absent(),
+            Value<String?> statementMinimumDueDate = const Value.absent(),
+            Value<String?> statementDueDate = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion(
@@ -16470,6 +16661,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             statementAmount: statementAmount,
             statementAmountDate: statementAmountDate,
             statementAmountSource: statementAmountSource,
+            statementMinimumDue: statementMinimumDue,
+            statementMinimumDueDate: statementMinimumDueDate,
+            statementDueDate: statementDueDate,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -16506,6 +16700,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<double?> statementAmount = const Value.absent(),
             Value<String?> statementAmountDate = const Value.absent(),
             Value<String?> statementAmountSource = const Value.absent(),
+            Value<double?> statementMinimumDue = const Value.absent(),
+            Value<String?> statementMinimumDueDate = const Value.absent(),
+            Value<String?> statementDueDate = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion.insert(
@@ -16542,6 +16739,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             statementAmount: statementAmount,
             statementAmountDate: statementAmountDate,
             statementAmountSource: statementAmountSource,
+            statementMinimumDue: statementMinimumDue,
+            statementMinimumDueDate: statementMinimumDueDate,
+            statementDueDate: statementDueDate,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

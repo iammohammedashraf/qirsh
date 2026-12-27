@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 49 is the bank reader's schema, already on main; this branch is 50's
   // successor, so it takes 51.
-  static const int currentSchemaVersion = 52;
+  static const int currentSchemaVersion = 53;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -231,6 +231,30 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 53) {
+            // Three nullable columns on the accounts table: the minimum the
+            // bank's statement stated and the two dates it carried. An
+            // upgrade test simulates an older install by starting from a
+            // current database and dropping only the columns of its own era,
+            // so a column can already be there and adding it again throws;
+            // and a test that builds a partial schema has no accounts table
+            // at all, so a table that is not there gets nothing added.
+            final present = (await customSelect("PRAGMA table_info('accounts')")
+                    .get())
+                .map((r) => r.read<String>('name'))
+                .toSet();
+            if (present.isNotEmpty &&
+                !present.contains('statement_minimum_due')) {
+              await m.addColumn(accounts, accounts.statementMinimumDue);
+            }
+            if (present.isNotEmpty &&
+                !present.contains('statement_minimum_due_date')) {
+              await m.addColumn(accounts, accounts.statementMinimumDueDate);
+            }
+            if (present.isNotEmpty && !present.contains('statement_due_date')) {
+              await m.addColumn(accounts, accounts.statementDueDate);
+            }
           }
           if (from < 52) {
             // An instalment plan keeps its own interest now: a rate on what is
