@@ -107,6 +107,12 @@ class _TileWhen {
   const _TileWhen(this.date, {this.late = false, this.open});
 }
 
+/// The Budgets tile's value when there is no budget set. The one tile whose
+/// value is a word rather than a figure, so it goes through the same translator
+/// as its subtitle: before this it printed the Latin "None" on an Arabic Home
+/// while every card around it read «لا شيء».
+String budgetsEmptyValue(BuildContext c) => dash(c, 'None');
+
 class _TileData {
   final String value;
   final String subtitle;
@@ -551,7 +557,7 @@ List<_Spec> _buildSpecs() {
         }
         rows.sort((a, b) => b.value.compareTo(a.value));
         if (rows.isEmpty) {
-          return const _TileData('None', 'Tap to set a budget');
+          return _TileData(budgetsEmptyValue(c), 'Tap to set a budget');
         }
         final over = rows.where((r) => r.value >= 1).length;
         return _TileData(

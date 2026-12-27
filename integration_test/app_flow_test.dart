@@ -329,7 +329,18 @@ void main() {
       ['01_launch', '03_after_restore'],
     ]) {
       final a = shots[pair[0]], b = shots[pair[1]];
-      if (a == null || b == null) continue;
+      // A capture that never happened is a failure, not a skip. Continuing on
+      // a missing one let the run go green with four pictures instead of five,
+      // and nothing said which state was never photographed - the exact hole
+      // this assertion exists to close. The reason names the file.
+      final missing = a == null
+          ? pair[0]
+          : (b == null ? pair[1] : null);
+      if (missing != null) {
+        fail('$missing.png was never captured, so the pair '
+            '${pair[0]}/${pair[1]} cannot be compared: the state that file '
+            'names was never photographed');
+      }
       expect(a, isNot(equals(b)),
           reason: '${pair[0]} and ${pair[1]} are the same picture: the capture '
               'is not showing the state its name claims');

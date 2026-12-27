@@ -17,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../services/bank_message_parser.dart';
+import '../theme/ember.dart';
 import '../utils/numerals.dart';
 
 class BankEntryEditScreen extends StatefulWidget {
@@ -146,6 +147,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               labelText: l10n.bank_editAmount,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -155,6 +157,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             key: const Key('bank_edit_description'),
             controller: _description,
             decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               labelText: l10n.bank_editDescription,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -164,6 +167,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             key: const Key('bank_edit_account'),
             initialValue: _accountId,
             decoration: InputDecoration(
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               labelText: l10n.bank_editAccount,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -189,7 +193,8 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
               key: const Key('bank_edit_to_account'),
               initialValue: _toAccountId,
               decoration: InputDecoration(
-                labelText: l10n.bank_editToAccount,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelText: l10n.bank_editToAccount,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -206,7 +211,8 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: l10n.bank_editFee,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelText: l10n.bank_editFee,
                 helperText: l10n.bank_editFeeSub,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -218,7 +224,8 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
               key: const Key('bank_edit_category'),
               initialValue: _categoryId,
               decoration: InputDecoration(
-                labelText: l10n.bank_editCategory,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+              labelText: l10n.bank_editCategory,
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
@@ -247,11 +254,19 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             onTap: _pickDate,
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          // The app's own save: solid dark with the record's hue along the
+          // edge, never a filled pill. His rule, and the reason is visible in
+          // the frame that had this one cyan: it was the lightest thing on the
+          // screen while every other form's save is the quietest.
+          EmberSaveButton(
             key: const Key('bank_edit_save'),
+            label: l10n.bank_editSave,
+            color: _isTransfer
+                ? Ember.saveTransfer
+                : (widget.message.parse?.kind == BankMessageKind.payment
+                    ? Ember.saveIncome
+                    : Ember.saveExpense),
             onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.check),
-            label: Text(l10n.bank_editSave),
           ),
           const SizedBox(height: 10),
           Text(

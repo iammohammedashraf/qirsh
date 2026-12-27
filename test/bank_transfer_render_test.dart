@@ -14,6 +14,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/bank_entry_edit_screen.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/screens/bank_review_screen.dart';
 import 'package:expensy/services/bank_message_parser.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -192,6 +193,29 @@ void main() {
       final l10n =
           AppLocalizations.of(tester.element(find.byType(BankEntryEditScreen)))!;
       expect(find.text(l10n.bank_editTitle), findsOneWidget);
+      // The save is the app's own dark save, not a filled pill: the frame that
+      // showed it cyan was the one screen where the action was the lightest
+      // thing on it. EmberSaveButton is solid dark on every sheet.
+      expect(find.byType(EmberSaveButton), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, l10n.bank_editSave), findsNothing);
+      // And every field's label floats, so an empty field reads like a filled
+      // one instead of turning its label into a placeholder.
+      for (final key in [
+        'bank_edit_amount',
+        'bank_edit_description',
+        'bank_edit_account',
+        'bank_edit_fee',
+      ]) {
+        final field = tester.widget(find.byKey(Key(key)));
+        final decoration = field is TextField
+            ? field.decoration
+            : field is DropdownButtonFormField
+                ? field.decoration
+                : null;
+        if (decoration == null) continue;
+        expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.always,
+            reason: '$key does not float its label');
+      }
       await captureFrame(tester,
           lang == 'en' ? 'bank-6-edited-after' : 'bank-6-edited-after-$lang');
     });
