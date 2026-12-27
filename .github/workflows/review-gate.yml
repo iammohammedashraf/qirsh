@@ -39,6 +39,14 @@ name: Review gate
 # red; a head the reviewer never ran on stays red; a run that skipped stays red. Only a review
 # that ran, was clipped, and said nothing becomes this label.
 #
+# One documented exception, and it is older than this rule: `string_only_head` is tested before
+# the coverage branches and it asks about `open_findings`, not `findings`. So a string-only head
+# where the reviewer posted a finding that was later dispositioned passes as STRING-ONLY success
+# and never reaches "any finding keeps it red". That is deliberate - the mechanical strings check
+# read every string the head changed and a person read the from-to table - but it is an exception
+# to a rule that otherwise reads as absolute, so it is stated here rather than left to be worked
+# out by whoever touches this next.
+#
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
 # the pull request that names the finding's id. A finding belongs to the head it was posted
 # on: fixing the code and pushing buys a new review on the new head, and the old finding stops
