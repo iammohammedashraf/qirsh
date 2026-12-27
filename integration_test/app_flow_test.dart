@@ -57,6 +57,9 @@ void main() {
   /// said out loud rather than left to look like a flick that fell short.
   Future<void> revealOnHome(WidgetTester tester, Finder finder, String what,
       {Future<void> Function()? during}) async {
+    // What the reveal found when it was called, for the one line it prints at
+    // the end: an entry count taken after the loop is not an entry count.
+    final foundAtEntry = finder.evaluate().length;
     // [during] runs once, from inside this helper, after its first step: a test
     // that wants the screen to change while the reveal is running hands the
     // change in rather than pumping beside it. Pumping from the test body while
@@ -105,24 +108,14 @@ void main() {
       fail('$what is not on the home screen even with its list scrolled to the '
           'end (${moved.round()}px of content scrolled)');
     }
-    // What the reveal saw, printed so a failing run says whether the row was
-    // ever there: a device run's log is the only place this is visible, and the
-    // last two failures could be read as the helper losing the row or the
-    // screen dropping it. One line answers which.
-    void report(String when) {
-      final found = finder.evaluate().length;
-      var pixels = -1.0;
-      var max = -1.0;
-      if (vertical.evaluate().isNotEmpty) {
-        final position = tester.state<ScrollableState>(vertical.first).position;
-        if (position.hasPixels) pixels = position.pixels;
-        if (position.hasContentDimensions) max = position.maxScrollExtent;
-      }
-      debugPrint('REVEAL $when: "$what" found=$found pixels=$pixels max=$max '
-          'lists=${vertical.evaluate().length}');
-    }
-
-    report('before the final move');
+    // What the reveal saw, printed once, at the end.
+    //
+    // It was two lines first - one before the final move and one after - and a
+    // run printed the second without the first, which left a gap that read like
+    // evidence. A probe that prints one of its two lines is worse than no probe,
+    // so the states are recorded and reported together: one line, one place,
+    // nothing to lose between them.
+    final foundBefore = finder.evaluate().length;
     // Found is not the same as reachable: a row built at the edge of the viewport
     // is in the tree and still not tappable. One more short move brings it in
     // without leaving the list.
@@ -135,9 +128,18 @@ void main() {
         position.jumpTo(
             next > position.maxScrollExtent ? position.maxScrollExtent : next);
         await tester.pump(const Duration(milliseconds: 150));
-        report('after the final move');
       }
     }
+    var pixels = -1.0;
+    var max = -1.0;
+    if (vertical.evaluate().isNotEmpty) {
+      final position = tester.state<ScrollableState>(vertical.first).position;
+      if (position.hasPixels) pixels = position.pixels;
+      if (position.hasContentDimensions) max = position.maxScrollExtent;
+    }
+    debugPrint('REVEAL "$what" entry=$foundAtEntry before=$foundBefore '
+        'after=${finder.evaluate().length} pixels=$pixels max=$max '
+        'lists=${vertical.evaluate().length}');
   }
 
   // Whether the current surface has been converted for screenshots.
@@ -303,8 +305,11 @@ void main() {
           colorValue: 0xFF2A9D8F));
     });
 
-    expect(find.text('Rebuild Bank'), findsWidgets,
-        reason: 'the reveal lost the row when the screen rebuilt underneath it');
+    // A bounded wait, not an instant check: an instant check fails on a frame,
+    // and a frame is exactly what a rebuild takes. This fails only if the row
+    // never comes back, and that is the app reading.
+    await waitFor(tester, find.text('Rebuild Bank'),
+        'the account row, after the screen rebuilt underneath the reveal');
   });
 
   testWidgets('home and the account page render with their data, both languages',
@@ -322,11 +327,10 @@ void main() {
     expect(p.accounts.any((a) => a.id == 'walk_a1'), isTrue,
         reason: 'the provider did not take the account the walk added');
 
-    debugPrint('AFTER REVEAL: exact=${find.text('Walk Bank').evaluate().length} '
-        'any=${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((d) => d != null && d.contains('Walk')).toList()} '
-        'texts=${tester.widgetList<Text>(find.byType(Text)).length}');
-    expect(find.text('Walk Bank'), findsWidgets,
-        reason: 'the home screen did not render the account it was given');
+    // The same bounded wait: the reveal hands back a row that may be one frame
+    // from being drawn, and this is the assertion that used to check instantly.
+    await waitFor(tester, find.text('Walk Bank'),
+        'the account the walk created, on the home screen, after the reveal');
     await shot(tester, 'walk_home_en');
 
     // The row itself opens the account page; the keyed card lives on the
