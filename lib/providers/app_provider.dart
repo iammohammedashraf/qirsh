@@ -140,6 +140,15 @@ class AppSettings {
   /// this is the key it sets.
   bool labBankReader;
 
+  /// The Lab: the master switch over everything experimental or incomplete,
+  /// and each feature's own switch. The master is a gate, not an eraser - a
+  /// feature turned off stays off after the master goes off and on again.
+  bool labMaster;
+
+  /// The per-feature switches, as JSON so a feature can be added and removed
+  /// without a migration. Empty means nothing has been touched.
+  String labSwitches;
+
   /// The gap between the two legs of one transfer: money out of one account
   /// and into another, for the same amount, inside this many minutes, is one
   /// transfer. He ruled the default at three hours.
@@ -227,6 +236,8 @@ class AppSettings {
     this.pinnedWidgetAccountIds = const [],
     this.bankSenders = const [],
     this.labBankReader = true,
+    this.labMaster = false,
+    this.labSwitches = '',
     this.bankTransferGapMinutes = 180,
     this.bankSenderAccounts = const {},
     this.bankScanMonths = 12,
@@ -268,6 +279,8 @@ class AppSettings {
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
     'bankSenders': bankSenders,
     'labBankReader': labBankReader,
+    'labMaster': labMaster,
+    'labSwitches': labSwitches,
     'bankTransferGapMinutes': bankTransferGapMinutes,
     'bankSenderAccounts': bankSenderAccounts,
     'bankScanMonths': bankScanMonths,
@@ -362,6 +375,8 @@ class AppSettings {
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       bankSenders: (j['bankSenders'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       labBankReader: (j['labBankReader'] as bool?) ?? true,
+      labMaster: (j['labMaster'] as bool?) ?? false,
+      labSwitches: (j['labSwitches'] as String?) ?? '',
       bankTransferGapMinutes: ((j['bankTransferGapMinutes'] as num?)?.toInt() ?? 180).clamp(5, 1440),
       bankSenderAccounts: (j['bankSenderAccounts'] as Map?)?.map((k, v) => MapEntry(k.toString(), v.toString())) ?? const {},
       bankScanMonths: (j['bankScanMonths'] as num?)?.toInt() ?? 12,
@@ -1139,13 +1154,40 @@ class AppProvider extends ChangeNotifier {
       case 'defaultPeriod': settings.defaultPeriod = value as String; break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
       case 'bankSenders': settings.bankSenders = List<String>.from(value as List); break;
-      case 'labBankReader': settings.labBankReader = value as bool; break;
-      case 'bankTransferGapMinutes': settings.bankTransferGapMinutes = (value as num).toInt(); break;
-      case 'bankSenderAccounts': settings.bankSenderAccounts = Map<String, String>.from(value as Map); break;
-      case 'bankScanMonths': settings.bankScanMonths = (value as num).toInt(); break;
-      case 'bankDefaultCategory': settings.bankDefaultCategory = value as String; break;
-      case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
-      case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
+      // The nine below are hardened: a value of the wrong type leaves the
+      // setting alone rather than being coerced into something plausible, and
+      // a correctly typed value does exactly what it did before.
+      case 'labBankReader':
+        if (value is bool) settings.labBankReader = value;
+        break;
+      case 'bankTransferGapMinutes':
+        if (value is num) settings.bankTransferGapMinutes = value.toInt();
+        break;
+      case 'bankSenderAccounts':
+        if (value is Map && value.values.every((v) => v is String)) {
+          settings.bankSenderAccounts = Map<String, String>.from(value);
+        }
+        break;
+      case 'bankScanMonths':
+        if (value is num) settings.bankScanMonths = value.toInt();
+        break;
+      case 'bankDefaultCategory':
+        if (value is String) settings.bankDefaultCategory = value;
+        break;
+      case 'minCashReserve':
+        if (value is num) settings.minCashReserve = value.toDouble();
+        break;
+      case 'homeLayout':
+        if (value is List && value.every((v) => v is String)) {
+          settings.homeLayout = List<String>.from(value);
+        }
+        break;
+      case 'labMaster':
+        if (value is bool) settings.labMaster = value;
+        break;
+      case 'labSwitches':
+        if (value is String) settings.labSwitches = value;
+        break;
     }
 
     _saveSettings();
