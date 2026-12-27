@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-number:
+  en: One Number
+  ar: رقم واحد
+  opened: 1.22.11.17.172
 own-path:
   en: Own Path
   ar: مسار خاص
@@ -305,6 +309,13 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.11.17.172] - 2026-12-27 · own-number
+
+### Fixed
+- **The 30-day card and the list it opens read one figure.** The card said 1,000.00 EGP for the next 30 days and the sheet it opened said 3,300.00 for the same 30 days, because the list counted his salary as something he owed and added it to the bills. The card counted the commitments - a bill, an instalment, a loan, money owed to a person - and it was the honest one. One function now decides what is due and both readers use it; savings goals and money coming in are still listed, under their own headings with their own figures, so the gap stays visible and is no longer added to what he owes.
+- **The budgets card prints what is his, and an unpaid instalment stays reserved.** The card printed what was left after spending and called that available, while the pacing on the same card already treated the bills still to come as spent: it read 1,160.00 EGP left with a 450.00 EGP bill still to come out of it. It prints the pacing's own figure now, with the bills it took out named beside it - 710.00 EGP left · 450.00 EGP due. And a budget no longer hands back money an instalment is holding: an instalment that fell due and was not paid is overdue and still owed, while one that was skipped has moved its date and correctly stops being this month's commitment. The engine reads those two states apart instead of inferring a skip from a date passing.
 
 
 ## [1.22.11.16.171] - 2026-12-26 · own-path
@@ -1323,6 +1334,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-number:
+  en: One Number
+  ar: رقم واحد
+  opened: 1.22.11.17.172
 own-path:
   en: Own Path
   ar: مسار خاص
@@ -1565,6 +1580,13 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.11.17.172] - 2026-12-27 · own-number
+
+### مصلح
+- **كرت الثلاثين يومًا والقائمة التي يفتحها يقرآن رقمًا واحدًا.** قال الكرت 1,000.00 ج.م للثلاثين يومًا القادمة، وقالت القائمة التي يفتحها 3,300.00 للثلاثين يومًا نفسها، لأن القائمة كانت تعدّ راتبه شيئًا عليه وتجمعه إلى الفواتير. والكرت كان يعدّ الالتزامات - فاتورة، قسط، قرض، مال مستحق لشخص - وكان هو الصادق. صارت دالة واحدة تقرر ما هو مستحق ويقرأ بها الموضعان، والمدخرات والمال الداخل ما زالا مذكورين، تحت عنوانيهما وبرقميهما، فالفارق يبقى ظاهرًا ولا يُجمع بعد اليوم إلى ما عليه.
+- **كرت الميزانية يطبع ما هو له، والقسط الذي لم يُدفع يبقى محفوظًا.** كان الكرت يطبع ما بقي بعد الإنفاق ويسمّيه متاحًا، بينما حساب الوتيرة في الكرت نفسه يعتبر فواتير الشهر القادمة مصروفة: كان يُقرأ «متبقي 1,160.00 ج.م» وعليه فاتورة 450.00 ج.م لم تُخصم بعد. صار يطبع رقم الوتيرة نفسه، ومعه الفواتير التي خصمها مسمّاة - «متبقي 710.00 ج.م · مستحق 450.00 ج.م». والميزانية لم تعد تُعيد إليه مالًا يحتفظ به قسط: القسط الذي حلّ ولم يُدفع متأخر وما زال عليه، والذي تخطّاه تحرّك تاريخه فلم يبق التزامًا هذا الشهر. والمحرك يقرأ الحالتين منفصلتين بدل أن يستنتج التخطي من مرور تاريخ.
 
 
 ## [1.22.11.16.171] - 2026-12-26 · own-path
