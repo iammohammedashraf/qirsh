@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.12.0.173';
-const String kChangelogBuild = '173';
-const String kChangelogWork = 'bank-reader';
-const String kChangelogVersionName = 'Bank Reader';
+const String kChangelogVersion = '1.22.13.0.174';
+const String kChangelogBuild = '174';
+const String kChangelogWork = 'lab';
+const String kChangelogVersionName = 'The Lab';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'lab': ChangelogWork('lab', 'The Lab', 'المختبر', '1.22.13.0.174'),
   'bank-reader': ChangelogWork('bank-reader', 'Bank Reader', 'قارئ البنك', '1.22.12.0.173'),
   'own-number': ChangelogWork('own-number', 'One Number', 'رقم واحد', '1.22.11.17.172'),
   'own-path': ChangelogWork('own-path', 'Own Path', 'مسار خاص', '1.22.11.16.171'),
@@ -116,6 +117,12 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.13.0.174', '2026-12-27', 'lab', 'lab', <ChangelogLine>[
+    ChangelogLine('Added', 'The Lab, with the bank reader as its first tenant', 'Settings has one row that opens it: everything experimental or unfinished, each with its own switch, under one master switch that turns them all off without erasing the choices he made. The reader\'s row opens its real sender settings rather than a page invented to give the row somewhere to go, and it is named «قارئ البنك» - the same words 1.22.12.0.173\'s card used, so the row and the changelog do not read as two features', 'المختبر، وقارئ البنك أول ساكنيه', 'في الإعدادات سطر واحد يفتحه: كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه، تحت مفتاح رئيسي واحد يوقفها جميعًا ولا يمحو ما اختاره. وسطر القارئ يفتح إعدادات المرسلين الحقيقية لا صفحة اختُرعت ليكون للسطر مكان يذهب إليه، واسمه «قارئ البنك» - الكلمات نفسها التي جاءت في بطاقة 1.22.12.0.173، فالسطر وسجل التغييرات لا يُقرآن ميزتين', null),
+    ChangelogLine('Added', 'The statement figure says where it came from', '«من البنك», «مكتوب بيدك» or «محسوب» now sits under the figure on the card page. The engine has preferred the bank\'s own statement while it describes the current cycle since the reader landed; nothing on the page said which figure he was looking at, and when the cycle moved the number changed with no word about why. The words change with it now', 'رقم الكشف يقول من أين جاء', '«من البنك» أو «مكتوب بيدك» أو «محسوب» تحت الرقم في صفحة البطاقة. المحرك يفضّل كشف البنك نفسه ما دام يصف الدورة الحالية منذ أن نزل القارئ؛ ولم يكن على الصفحة ما يقول أي رقم ينظر إليه، ولما تحرّكت الدورة تغيّر الرقم بلا كلمة تقول لماذا. والكلمة تتغيّر معه الآن', null),
+    ChangelogLine('Changed', 'The Lab\'s master switch says it turns things off, not that it silences them', 'Silencing is a notification word, and this switch does not silence anything', 'المفتاح الرئيسي في المختبر يقول إنه يوقف الأشياء، لا أنه يُسكتها', 'الإسكات كلمة إشعارات، وهذا المفتاح لا يُسكت شيئًا', null),
+    ChangelogLine('Fixed', 'A setting saved with the wrong type leaves the setting alone', 'Nine keys in the settings switch cast their value straight to a type, so a wrong-typed value would throw at the cast. It now does nothing instead of throwing, and nothing instead of being coerced into something plausible, which is harder to notice than a setting that never changed. Seven of the nine predate this build and two arrive with the Lab; a correctly typed value behaves exactly as it did', 'الإعداد المحفوظ بنوع خاطئ يُترك كما هو', 'تسعة مفاتيح في مفتاح الإعدادات تحوّل قيمتها إلى نوع مباشرة، فقيمة بنوع خاطئ كانت ستُرمى عند التحويل. صارت لا تفعل شيئًا بدل أن تُرمى، ولا شيئًا بدل أن تُحوَّل إلى شيء معقول، وهو أصعب في الملاحظة من إعداد لم يتغيّر. سبعة من التسعة أقدم من هذا البناء واثنان يصلان مع المختبر؛ والقيمة الصحيحة النوع تعمل كما كانت تمامًا', null),
+  ]),
   ChangelogEntry('1.22.12.0.173', '2026-12-27', 'bank-reader', 'bank-reader', <ChangelogLine>[
     ChangelogLine('Added', 'A message that moves money between two of his own accounts is read as a transfer', 'The app names the two accounts, says what it thinks the fee is, and asks before writing anything: one transfer out of two messages, with the outgoing line and the incoming one paired, and the pair drawn once. A message that does not say where the money went is not guessed at - it stays one line, and it is his to edit', 'الرسالة التي تنقل مالًا بين حسابين من حساباته تُقرأ حوالة', 'التطبيق يسمّي الحسابين، ويقول ما يظنه رسومًا، ويسأل قبل أن يكتب شيئًا: حوالة واحدة من رسالتين، مع ربط السطر الصادر بالوارد ويُعرض الزوج مرة واحدة. والرسالة التي لا تقول إلى أين ذهب المال لا يُخمَّن فيها - تبقى سطرًا واحدًا، وهو من يعدّله', null),
     ChangelogLine('Added', 'Every item the reader brings in has its own editing screen', 'Amount, category, account, date and note, the same fields he would have typed himself, opened from the item, with the message it came from beside it. Nothing the reader understood is final until he has seen it', 'لكل بند يجلبه القارئ شاشته الخاصة', 'المبلغ والتصنيف والحساب والتاريخ والملاحظة، الحقول نفسها التي كان سيكتبها بنفسه، تُفتح من البند، والرسالة التي جاء منها بجانبه. ولا شيء مما فهمه القارئ نهائي قبل أن يراه', null),

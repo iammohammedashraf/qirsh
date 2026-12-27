@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+lab:
+  en: The Lab
+  ar: المختبر
+  opened: 1.22.13.0.174
 bank-reader:
   en: Bank Reader
   ar: قارئ البنك
@@ -313,6 +317,19 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.13.0.174] - 2026-12-27 · lab
+
+### Added
+- **The Lab, with the bank reader as its first tenant.** Settings has one row that opens it: everything experimental or unfinished, each with its own switch, under one master switch that turns them all off without erasing the choices he made. The reader's row opens its real sender settings rather than a page invented to give the row somewhere to go, and it is named «قارئ البنك» - the same words 1.22.12.0.173's card used, so the row and the changelog do not read as two features.
+- **The statement figure says where it came from.** «من البنك», «مكتوب بيدك» or «محسوب» now sits under the figure on the card page. The engine has preferred the bank's own statement while it describes the current cycle since the reader landed; nothing on the page said which figure he was looking at, and when the cycle moved the number changed with no word about why. The words change with it now.
+
+### Changed
+- **The Lab's master switch says it turns things off, not that it silences them.** Silencing is a notification word, and this switch does not silence anything.
+
+### Fixed
+- **A setting saved with the wrong type leaves the setting alone.** Nine keys in the settings switch cast their value straight to a type, so a wrong-typed value would throw at the cast. It now does nothing instead of throwing, and nothing instead of being coerced into something plausible, which is harder to notice than a setting that never changed. Seven of the nine predate this build and two arrive with the Lab; a correctly typed value behaves exactly as it did.
 
 
 ## [1.22.12.0.173] - 2026-12-27 · bank-reader
@@ -1606,6 +1623,19 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.13.0.174] - 2026-12-27 · lab
+
+### مضاف
+- **المختبر، وقارئ البنك أول ساكنيه.** في الإعدادات سطر واحد يفتحه: كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه، تحت مفتاح رئيسي واحد يوقفها جميعًا ولا يمحو ما اختاره. وسطر القارئ يفتح إعدادات المرسلين الحقيقية لا صفحة اختُرعت ليكون للسطر مكان يذهب إليه، واسمه «قارئ البنك» - الكلمات نفسها التي جاءت في بطاقة 1.22.12.0.173، فالسطر وسجل التغييرات لا يُقرآن ميزتين.
+- **رقم الكشف يقول من أين جاء.** «من البنك» أو «مكتوب بيدك» أو «محسوب» تحت الرقم في صفحة البطاقة. المحرك يفضّل كشف البنك نفسه ما دام يصف الدورة الحالية منذ أن نزل القارئ؛ ولم يكن على الصفحة ما يقول أي رقم ينظر إليه، ولما تحرّكت الدورة تغيّر الرقم بلا كلمة تقول لماذا. والكلمة تتغيّر معه الآن.
+
+### متغير
+- **المفتاح الرئيسي في المختبر يقول إنه يوقف الأشياء، لا أنه يُسكتها.** الإسكات كلمة إشعارات، وهذا المفتاح لا يُسكت شيئًا.
+
+### مصلح
+- **الإعداد المحفوظ بنوع خاطئ يُترك كما هو.** تسعة مفاتيح في مفتاح الإعدادات تحوّل قيمتها إلى نوع مباشرة، فقيمة بنوع خاطئ كانت ستُرمى عند التحويل. صارت لا تفعل شيئًا بدل أن تُرمى، ولا شيئًا بدل أن تُحوَّل إلى شيء معقول، وهو أصعب في الملاحظة من إعداد لم يتغيّر. سبعة من التسعة أقدم من هذا البناء واثنان يصلان مع المختبر؛ والقيمة الصحيحة النوع تعمل كما كانت تمامًا.
 
 
 ## [1.22.12.0.173] - 2026-12-27 · bank-reader
