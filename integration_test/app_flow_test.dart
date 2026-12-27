@@ -55,8 +55,26 @@ void main() {
   /// the row. jumpTo has no such dependency. A row that is still missing when
   /// the list is at its end is a screen that did not render it, and that is
   /// said out loud rather than left to look like a flick that fell short.
-  Future<void> revealOnHome(WidgetTester tester, Finder finder, String what) async {
-    if (finder.evaluate().isNotEmpty) return;
+  Future<void> revealOnHome(WidgetTester tester, Finder finder, String what,
+      {Future<void> Function()? during}) async {
+    // [during] runs once, from inside this helper, after its first step: a test
+    // that wants the screen to change while the reveal is running hands the
+    // change in rather than pumping beside it. Pumping from the test body while
+    // this is in flight is two chains driving one tester, which the framework
+    // refuses outright - "Guarded function conflict. You must use await with
+    // all Future-returning test APIs" - and that is what this parameter exists
+    // to make impossible.
+    var ran = false;
+    Future<void> runDuring() async {
+      if (ran || during == null) return;
+      ran = true;
+      await during();
+    }
+
+    if (finder.evaluate().isNotEmpty) {
+      await runDuring();
+      return;
+    }
     final vertical = find.byWidgetPredicate(
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
     expect(vertical, findsWidgets,
@@ -81,6 +99,7 @@ void main() {
       moved = next > position.maxScrollExtent ? position.maxScrollExtent : next;
       position.jumpTo(moved);
       await tester.pump(const Duration(milliseconds: 150));
+      await runDuring();
     }
     if (finder.evaluate().isEmpty) {
       fail('$what is not on the home screen even with its list scrolled to the '
@@ -253,14 +272,17 @@ void main() {
         id: 'rebuild_a1', name: 'Rebuild Bank', type: 'bank', balance: 4000,
         colorValue: 0xFF2A9D8F));
 
-    final reveal = revealOnHome(tester, find.text('Rebuild Bank'),
-        'the account row, while the screen rebuilds underneath it');
-    // Let the reveal take its first step, then rebuild Home under it.
-    await tester.pump(const Duration(milliseconds: 100));
-    await p.addAccount(Account(
-        id: 'rebuild_a2', name: 'Second Bank', type: 'bank', balance: 2500,
-        colorValue: 0xFF2A9D8F));
-    await reveal;
+    // The rebuild is handed to the helper and happens inside its own run, after
+    // its first step. Pumping here instead - which is what this test used to do -
+    // drives the tester from two chains at once, and the framework refuses that
+    // before the reveal ever gets to prove anything.
+    await revealOnHome(tester, find.text('Rebuild Bank'),
+        'the account row, while the screen rebuilds underneath it',
+        during: () async {
+      await p.addAccount(Account(
+          id: 'rebuild_a2', name: 'Second Bank', type: 'bank', balance: 2500,
+          colorValue: 0xFF2A9D8F));
+    });
 
     expect(find.text('Rebuild Bank'), findsWidgets,
         reason: 'the reveal lost the row when the screen rebuilt underneath it');
