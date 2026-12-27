@@ -23,6 +23,7 @@ import 'support/capture.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
+import 'package:expensy/widgets/credit_card_settlement_sheet.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -132,6 +133,23 @@ void main() {
           findsWidgets);
 
       await captureFrame(tester, 'statement-from-message-$lang');
+
+      // Where the minimum is actually seen: the sheet he opens to pay the
+      // card offers it as the least he must pay, with the bank's figure.
+      CreditCardSettlementSheet.show(
+          tester.element(find.byType(CardDetailScreen)),
+          app.accountById('acc_card')!);
+      await settle(tester);
+      // The amount row carries the choice; opening it shows what the minimum
+      // option says, which is the figure the bank stated. No frame here: the
+      // sheet is drawn over the page and the capture boundary is the page, so
+      // a picture of it would be the page again - the assertion is the proof.
+      await tester.tap(find.byKey(const Key('settlementAmountChoice')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(formatAmount(371.03, card.currency)),
+          findsWidgets,
+          reason: 'the minimum the bank stated is the one offered');
+
     });
   }
 }
