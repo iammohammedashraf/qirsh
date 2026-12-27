@@ -17,7 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
-import 'package:expensy/providers/app_provider.dart';
 
 import 'support/allowance_table.dart';
 
