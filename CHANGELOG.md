@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+bank-reader:
+  en: Bank Reader
+  ar: قارئ البنك
+  opened: 1.22.12.0.173
 own-number:
   en: One Number
   ar: رقم واحد
@@ -309,6 +313,28 @@ graft: 1.22.7.1.148
 prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
+
+
+## [1.22.12.0.173] - 2026-12-27 · bank-reader
+
+### Added
+- **A message that moves money between two of his own accounts is read as a transfer.** The app names the two accounts, says what it thinks the fee is, and asks before writing anything: one transfer out of two messages, with the outgoing line and the incoming one paired, and the pair drawn once. A message that does not say where the money went is not guessed at - it stays one line, and it is his to edit.
+- **Every item the reader brings in has its own editing screen.** Amount, category, account, date and note, the same fields he would have typed himself, opened from the item, with the message it came from beside it. Nothing the reader understood is final until he has seen it.
+- **The statement figure is typed, and it belongs to a statement date.** The setting that promised a bank message would fill it is gone - «كشف الحساب بيوصلني ايميل» - so the figure is typed on a screen reached from the pencil beside Statement Balance: the amount, the statement it belongs to, the app's own figure beside it for comparison, and a way to clear it and go back to the calculation. A statement message is still recognised, and accepting one writes nothing.
+- **A card's charges come from the bank's own messages.** The purchases the bank reports are the charges on the card, not a second set the app invented beside them.
+
+### Changed
+- **A stated statement figure owns its cycle.** What is unbilled is the debt less the statement, not the entries after the statement date: computed from dates, a bank statement that disagrees with the app's own entries - the case the reader exists for - subtracted the same money twice and made available credit disagree with the balance on the card face.
+
+### Fixed
+- **The transfer line reads in the language it is written in.** Two Latin account names on an Arabic screen stayed left-to-right and the transfer appeared to run backwards. The line is three pieces in the page's direction now, each name laid out in the direction of its own letters, so the source sits on the right in Arabic and the arrow points left.
+- **One unit formatter for every chip, because English has two forms and Arabic has three.** 1 hour, 3 hours; ١ شهر، ٣ أشهر، ١٢ شهرًا، and the dual carrying its own count: رسالتان.
+- **A small transfer is no longer hidden by its fee.** The near-match window is the larger of five percent of what left and 25, so 25 out against 20 in still offers him the pairing instead of falling outside a window that five percent made too narrow to see.
+- **The expiry follows the app's digits on every page, not only the card page.** The card face in the accounts deck and the linked-card row on an account page still wrote 09/29 in Latin on an Arabic screen.
+- **«متأخر (١٤ يومًا)».** Eleven and above takes the singular accusative with the tanween, the rule the reader's own unit chips already follow.
+- **The check that proves his data survives an update was reading the wrong screen.** Every device run since 166 was looking for the home screen from behind «ما الجديد» - the card the app puts in front of it on the first launch after an update - so a walk that had lost nothing reported that the account was gone. The walk now closes that card with its own «تم» before it looks for anything, which is what makes the device proof mean what it says.
+- **The entry screen's save is the app's own save, and every field says what it is.** The bank entry form was the one screen whose save was a filled pill brighter than anything else on it; it is solid dark like every other save now, with the record's colour along its edge. And an empty Description carried its label inside the box while the four fields around it floated theirs, so all five float now.
+- **The Budgets card reads Arabic when it is empty.** It printed the Latin "None" while every card around it read «لا شيء» - the one tile whose value is a word rather than a figure, and it was the only word on that screen that never went through the translator.
 
 
 ## [1.22.11.17.172] - 2026-12-27 · own-number
@@ -1580,6 +1606,28 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.12.0.173] - 2026-12-27 · bank-reader
+
+### مضاف
+- **الرسالة التي تنقل مالًا بين حسابين من حساباته تُقرأ حوالة.** التطبيق يسمّي الحسابين، ويقول ما يظنه رسومًا، ويسأل قبل أن يكتب شيئًا: حوالة واحدة من رسالتين، مع ربط السطر الصادر بالوارد ويُعرض الزوج مرة واحدة. والرسالة التي لا تقول إلى أين ذهب المال لا يُخمَّن فيها - تبقى سطرًا واحدًا، وهو من يعدّله.
+- **لكل بند يجلبه القارئ شاشته الخاصة.** المبلغ والتصنيف والحساب والتاريخ والملاحظة، الحقول نفسها التي كان سيكتبها بنفسه، تُفتح من البند، والرسالة التي جاء منها بجانبه. ولا شيء مما فهمه القارئ نهائي قبل أن يراه.
+- **رقم الكشف يُكتب بيده، وله تاريخ كشف ينتمي إليه.** الإعداد الذي كان يَعِد بأن رسالة بنك تملؤه ذهب - «كشف الحساب بيوصلني ايميل» - فصار الرقم يُكتب على شاشة تُفتح من القلم بجانب رصيد الكشف: المبلغ، والكشف الذي ينتمي إليه، ورقم التطبيق بجانبه للمقارنة، وطريقة لمسحه والعودة إلى الحساب المحسوب. ورسالة الكشف ما زالت تُعرَف، وقبولها لا يكتب شيئًا.
+- **مشتريات البطاقة تأتي من رسائل البنك نفسها.** ما يبلّغ به البنك هو المشتريات على البطاقة، لا مجموعة ثانية اخترعها التطبيق بجانبها.
+
+### متغير
+- **رقم الكشف المكتوب يحكم الدورة التي ينتمي إليها.** غير المفوتر هو الدين ناقص الكشف، لا القيود التي بعد تاريخ الكشف: محسوبًا من التواريخ، كان كشف بنك يخالف قيود التطبيق - وهي الحالة التي وُجد القارئ من أجلها - يطرح المال نفسه مرتين ويجعل المتاح يخالف الرصيد على وجه البطاقة.
+
+### مصلح
+- **سطر الحوالة يمشي مع اتجاه الصفحة.** اسمان لاتينيان لحسابين على شاشة عربية بقيا من اليسار إلى اليمين فبدت الحوالة تسير إلى الخلف. السطر ثلاث قطع في اتجاه الصفحة الآن، وكل اسم في اتجاه حروفه، فيقع المصدر على اليمين في العربية والسهم يشير إلى اليسار.
+- **مُنسّق واحد للوحدات في كل شريحة، لأن الإنجليزية لها صيغتان والعربية ثلاث.** ١ ساعة، ٣ ساعات؛ ١ شهر، ٣ أشهر، ١٢ شهرًا، والمثنى يحمل عدده: رسالتان.
+- **الحوالة الصغيرة لم تعد تُخفى برسومها.** نافذة التقارب صارت الأكبر من بين خمسة بالمئة من المبلغ الصادر و٢٥، فـ٢٥ خارجًا مقابل ٢٠ داخلًا ما زال يعرض عليه الربط بدل أن يسقط خارج نافذة ضيّقتها الخمسة.
+- **الانتهاء يتبع أرقام التطبيق في كل صفحة، لا صفحة البطاقة وحدها.** وجه البطاقة في دفتر الحسابات وسطر البطاقة المرتبطة في صفحة الحساب ما زالا يكتبان 09/29 لاتينيًا على شاشة عربية.
+- **«متأخر (١٤ يومًا)».** أحد عشر وأكثر يأخذ المفرد المنصوب بالتنوين، وهي القاعدة التي تتبعها شرائح الوحدات في القارئ نفسها.
+- **الفحص الذي يثبت أن بياناته تبقى بعد التحديث كان يقرأ الشاشة الخطأ.** كل تشغيل على الجهاز منذ 166 كان يبحث عن الشاشة الرئيسية من خلف «ما الجديد» - البطاقة التي يضعها التطبيق أمامها في أول تشغيل بعد التحديث - فكان مشوارٌ لم يضع فيه شيء يبلّغ أن الحساب ذهب. والمشوار الآن يغلق تلك البطاقة بـ«تم» قبل أن يبحث عن أي شيء، وهذا ما يجعل دليل الجهاز يعني ما يقوله.
+- **زر الحفظ في شاشة التعديل هو زر التطبيق، وكل حقل يقول ما هو.** شاشة تعديل بند البنك كانت الشاشة الوحيدة التي زر حفظها زر ممتلئ أفتح من كل شيء حوله؛ صار داكنًا صلبًا كبقية أزرار الحفظ، ولون السجل على حده. وحقل الوصف الفارغ كان يحمل تسميته داخل الصندوق بينما الحقول الأربعة حوله تُظهر تسميتها فوقه، فصارت الخمسة تُظهرها فوقها.
+- **بطاقة الميزانيات تقرأ بالعربية وهي فارغة.** كانت تطبع «None» لاتينية بينما كل بطاقة حولها تقول «لا شيء» - البطاقة الوحيدة التي قيمتها كلمة لا رقم، وكانت الكلمة الوحيدة على تلك الشاشة التي لم تمرّ على المترجم.
 
 
 ## [1.22.11.17.172] - 2026-12-27 · own-number
