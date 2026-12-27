@@ -531,6 +531,12 @@
   "budget_monthlyLabel": "Monthly",
   "budget_overAmount": "{amount} over",
   "budget_leftAmount": "{amount} left",
+  "@budget_leftAmount": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "budget_leftAfterBills": "{amount} left · {due} due",
   "budget_percentUsed": "{percent} used",
   "budget_editBudget": "Edit Budget",
   "budget_setBudget": "Add New Budget",

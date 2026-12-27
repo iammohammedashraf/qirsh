@@ -476,9 +476,18 @@ class _BudgetCard extends StatelessWidget {
                     weight: FontWeight.w800,
                   ),
                   Text(
+                    // One figure, the pacing's own: what is left once the bills
+                    // still to be taken are set aside. The bills it took out are
+                    // named beside it, so the number is not a promise the rest of
+                    // the card does not keep.
                     exceeded
                         ? l10n.budget_overAmount(formatAmount(spent - allowance, cur))
-                        : l10n.budget_leftAmount(formatAmount(allowance - spent, cur)),
+                        : pacing.committed > 0.005
+                            ? l10n.budget_leftAfterBills(
+                                formatAmount(pacing.spendable, cur),
+                                formatAmount(pacing.committed, cur))
+                            : l10n.budget_leftAmount(
+                                formatAmount(pacing.spendable, cur)),
                     style: TextStyle(
                         fontSize: 10,
                         color: exceeded

@@ -767,3 +767,47 @@ and not 765.
 **For the release card, in his terms.** The forward card said 1,000 and the list it opened
 said 3,300 for the same 30 days, because the list counted his salary as something he owed;
 both now come from one figure.
+
+## D-025 - A missed instalment stays reserved, and the card prints the figure the pacing paces against
+
+**Decided** by Mohamed through the main agent, Dec 27, 2026, from the allowance table - the
+first thing written from the shapes his budgets actually have, before any function.
+
+**What the table found.** A 600 instalment fell due on the 5th and was not paid; on the 10th
+the allowance counted only the 400 bill still to come, so it told him 1,400 was free when
+600 of it was owed. The reason was structural: `recurringCommittedUntil` only looks forward
+from today, so a bill already paid and an instalment never paid were the same nothing to it.
+
+**Skipped and unpaid are different states, and he had already ruled on it.** On Dec 22 he
+settled the debts engine: skipping an instalment moves only the date. A skipped instalment is
+therefore rescheduled by definition - its date has moved - and correctly stops being this
+month's commitment. An instalment that fell due and was simply not paid has not moved; it is
+overdue and still owed. `recurringOverdue` reads that state from the record: paying and
+skipping both advance the next date, so a series still pointing at a date that has passed has
+had nothing answer it. It counts every missed occurrence, not only the first.
+
+**It is not inferred from a date passing.** Inferring "the date passed, so he must have
+skipped it" is exactly the reasoning that produced the wrong number. The two states are
+different records, and the engine reads them apart.
+
+**The card.** The Budgets card printed "left" - the allowance minus spent - and called that
+available, while the pacing computed a few lines away on the same card already treated the
+bills still to come as spent. Two figures on one card, one of them promising money that was
+not his. The card now prints `budgetPacing(...).spendable` - the allowance minus spent minus
+the bills still to be taken, including the overdue ones - with the committed bills named
+beside it ("710.00 EGP left · 450.00 EGP due"). One function, three readers: the pacing, the
+card, and anything else that asks what is his to spend.
+
+**Measured.** On the seeded card: 710.00 left and 450.00 due, where the card previously said
+1,160.00 left with the same 450.00 still to come out of it.
+
+**How it is proven.** `test/budget_allowance_table_test.dart` states all seven cases - a
+plain month, a carried surplus, a carried deficit, a bill already paid, an overdue instalment,
+a budget carrying its subcategory's bill, and a skipped instalment whose date moved - and
+reads every figure from `budgetPacing`, so the table is a test of the one function rather than
+of a copy of its arithmetic. `test/budget_card_spendable_test.dart` opens the card in both
+languages and reads its figure against the pacing's, and goes red against the previous card.
+
+**For the release card, in his terms.** The Budgets card used to say what was left after
+spending and called that available, while the pacing beside it already treated the unpaid
+bills as spent; now both read one figure, and the bills it took out are named under it.

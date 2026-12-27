@@ -260,6 +260,7 @@
   "budget_monthlyLabel": "شهرياً",
   "budget_overAmount": "تجاوز بـ {amount}",
   "budget_leftAmount": "متبقي {amount}",
+  "budget_leftAfterBills": "متبقي {amount} · مستحق {due}",
   "budget_percentUsed": "تم استخدام {percent}",
   "budget_editBudget": "تعديل الميزانية",
   "budget_setBudget": "إضافة ميزانية جديدة",
