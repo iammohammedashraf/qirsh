@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.11.16.171';
-const String kChangelogBuild = '171';
-const String kChangelogWork = 'own-path';
-const String kChangelogVersionName = 'Own Path';
+const String kChangelogVersion = '1.22.11.17.172';
+const String kChangelogBuild = '172';
+const String kChangelogWork = 'own-number';
+const String kChangelogVersionName = 'One Number';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'own-number': ChangelogWork('own-number', 'One Number', 'رقم واحد', '1.22.11.17.172'),
   'own-path': ChangelogWork('own-path', 'Own Path', 'مسار خاص', '1.22.11.16.171'),
   'own-figure': ChangelogWork('own-figure', 'Own Figure', 'رقم يملكه', '1.22.11.15.170'),
   'own-run': ChangelogWork('own-run', 'Own Run', 'تشغيل خاص', '1.22.11.15.169'),
@@ -114,6 +115,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.11.17.172', '2026-12-27', 'own-number', 'own-number', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The 30-day card and the list it opens read one figure', 'The card said 1,000.00 EGP for the next 30 days and the sheet it opened said 3,300.00 for the same 30 days, because the list counted his salary as something he owed and added it to the bills. The card counted the commitments - a bill, an instalment, a loan, money owed to a person - and it was the honest one. One function now decides what is due and both readers use it; savings goals and money coming in are still listed, under their own headings with their own figures, so the gap stays visible and is no longer added to what he owes', 'كرت الثلاثين يومًا والقائمة التي يفتحها يقرآن رقمًا واحدًا', 'قال الكرت 1,000.00 ج.م للثلاثين يومًا القادمة، وقالت القائمة التي يفتحها 3,300.00 للثلاثين يومًا نفسها، لأن القائمة كانت تعدّ راتبه شيئًا عليه وتجمعه إلى الفواتير. والكرت كان يعدّ الالتزامات - فاتورة، قسط، قرض، مال مستحق لشخص - وكان هو الصادق. صارت دالة واحدة تقرر ما هو مستحق ويقرأ بها الموضعان، والمدخرات والمال الداخل ما زالا مذكورين، تحت عنوانيهما وبرقميهما، فالفارق يبقى ظاهرًا ولا يُجمع بعد اليوم إلى ما عليه', null),
+    ChangelogLine('Fixed', 'The budgets card prints what is his, and an unpaid instalment stays reserved', 'The card printed what was left after spending and called that available, while the pacing on the same card already treated the bills still to come as spent: it read 1,160.00 EGP left with a 450.00 EGP bill still to come out of it. It prints the pacing\'s own figure now, with the bills it took out named beside it - 710.00 EGP left · 450.00 EGP due. And a budget no longer hands back money an instalment is holding: an instalment that fell due and was not paid is overdue and still owed, while one that was skipped has moved its date and correctly stops being this month\'s commitment. The engine reads those two states apart instead of inferring a skip from a date passing', 'كرت الميزانية يطبع ما هو له، والقسط الذي لم يُدفع يبقى محفوظًا', 'كان الكرت يطبع ما بقي بعد الإنفاق ويسمّيه متاحًا، بينما حساب الوتيرة في الكرت نفسه يعتبر فواتير الشهر القادمة مصروفة: كان يُقرأ «متبقي 1,160.00 ج.م» وعليه فاتورة 450.00 ج.م لم تُخصم بعد. صار يطبع رقم الوتيرة نفسه، ومعه الفواتير التي خصمها مسمّاة - «متبقي 710.00 ج.م · مستحق 450.00 ج.م». والميزانية لم تعد تُعيد إليه مالًا يحتفظ به قسط: القسط الذي حلّ ولم يُدفع متأخر وما زال عليه، والذي تخطّاه تحرّك تاريخه فلم يبق التزامًا هذا الشهر. والمحرك يقرأ الحالتين منفصلتين بدل أن يستنتج التخطي من مرور تاريخ', null),
+  ]),
   ChangelogEntry('1.22.11.16.171', '2026-12-26', 'own-path', 'own-path', <ChangelogLine>[
     ChangelogLine('Fixed', 'The device walk waits for the screen instead of asking it to settle', 'The walk asked the app to come to rest, and the version dot on Home pulses for as long as it has something to say, so the first test sat for ten minutes and then failed - which is how this build\'s predecessor lost its device run. Every settle is a bounded wait for the widget the next step uses now, failing with its name when it is missing; Home is scrolled by its own list position, so a row below the fold is found instead of being mistaken for a row that was never drawn; and the account page is opened by tapping the row, which is what opens it; and each test converts its own surface before it captures, so the second test\'s pictures are not refused with the first test\'s answer', 'جولة الجهاز تنتظر الشاشة بدل أن تطلب منها أن تستقر', 'كانت الجولة تطلب من التطبيق أن يسكن، ونقطة الإصدار على الرئيسية تنبض ما دام عندها ما تقوله، فجلس الاختبار الأول عشر دقائق ثم فشل - وهذا ما أضاع تشغيل الجهاز للبناء السابق. صار كل انتظار انتظارًا محدودًا للودجة التي تحتاجها الخطوة التالية، ويفشل باسمها إن غابت؛ والرئيسية تُمرَّر بموضع قائمتها نفسه، فيُوجد السطر الذي تحت الطية بدل أن يُحسب سطرًا لم يُرسم؛ وصفحة الحساب تُفتح بالضغط على السطر، وهو ما يفتحها؛ وكل اختبار يحوّل سطحه هو قبل أن يصوّر، فلا تُرفض صور الاختبار الثاني بجواب الاختبار الأول', null),
     ChangelogLine('Changed', 'A release\'s record goes through its own pull request', 'The record commit is made on a branch, reviewed by the same gate as everything else, merged, and only then is the tag pushed on the merged commit, so no release needs to step over main\'s protection. The owner\'s token is bound by it too', 'سجل الإصدار يمرّ بطلب دمجه هو', 'يُكتب commit السجل على فرع، ويُراجع بنفس البوابة، ويُدمج، ثم يُدفع الوسم على الـcommit المدموج، فلا يحتاج إصدار إلى تجاوز حماية main. وتوكن المالك ملتزم بها أيضًا', null),
