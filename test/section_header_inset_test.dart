@@ -140,6 +140,14 @@ void main() {
       await tester.scrollUntilVisible(find.text(l10n.presets_title), 300,
           scrollable: find.byType(Scrollable).first);
       await settle(tester, steps: 10);
+      // A capture that is only wrong when someone happens to notice it is the
+      // same hole as a capture that was never taken. 360 dp is the narrowest
+      // width the app ships on and Arabic is the longer of the two strings, so
+      // this is where a figure or a currency would clip - and an overflow here
+      // is a red, not something to spot in a frame.
+      expect(tester.takeException(), isNull,
+          reason: 'a layout overflowed at ${width.toInt()} dp in '
+              '${locale.languageCode}: the frame would show a clipped figure');
       await captureFrame(tester, 'home-templates-$tag',
           onStage: find.byType(HomeScreen));
     });
