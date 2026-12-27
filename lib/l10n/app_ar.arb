@@ -65,7 +65,7 @@
   "recurring_totalAmount": "الإجمالي: {amount}",
   "recurring_overdue": "متأخر!",
   "recurring_dueToday": "مستحق اليوم",
-  "recurring_dueInDays": "مستحق خلال {days} أيام",
+  "recurring_dueInDays": "مستحق خلال {days}",
   "recurring_edit": "تعديل",
   "recurring_skipBtn": "تخطي",
   "recurring_nextDate": "التالي: {date}",

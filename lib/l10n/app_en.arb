@@ -172,7 +172,7 @@
   },
   "recurring_overdue": "Overdue!",
   "recurring_dueToday": "Due Today",
-  "recurring_dueInDays": "Due in {days}d",
+  "recurring_dueInDays": "Due in {days}",
   "@recurring_dueInDays": {
     "placeholders": {
       "days": {}

@@ -264,7 +264,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                               ? l10n.recurring_overdue.toUpperCase()
                               : (days == 0
                                   ? l10n.recurring_dueToday.toUpperCase()
-                                  : l10n.recurring_dueInDays(days.toString()).toUpperCase()),
+                                  : l10n
+                                      .recurring_dueInDays(l10n.creditCard_dayCount(
+                                          days, Numerals.count(days)))
+                                      .toUpperCase()),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
@@ -783,7 +786,9 @@ class _UpcomingRow extends StatelessWidget {
                                     ? l10n.recurring_overdue
                                     : (days == 0
                                         ? l10n.recurring_dueToday
-                                        : l10n.recurring_dueInDays(days.toString())),
+                                        : l10n.recurring_dueInDays(
+                                            l10n.creditCard_dayCount(
+                                                days, Numerals.count(days)))),
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w800,

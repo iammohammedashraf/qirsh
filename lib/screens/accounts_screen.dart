@@ -706,7 +706,8 @@ class _AccountCard extends StatelessWidget {
                             isDueSoon
                                 ? (diff == 0
                                     ? l10n.recurring_dueToday
-                                    : l10n.recurring_dueInDays(diff))
+                                    : l10n.recurring_dueInDays(l10n
+                                        .creditCard_dayCount(diff, Numerals.count(diff))))
                                 : l10n.accounts_dueOnDay(Numerals.count(acc.dueDay!)),
                             style: TextStyle(
                               fontSize: 9,
@@ -2854,8 +2855,10 @@ class _RealWorldCard extends StatelessWidget {
                                     : statement.daysUntilDue == 0
                                         ? l10n.recurring_dueToday
                                         : l10n.recurring_dueInDays(
-                                            Numerals.count(
-                                                statement.daysUntilDue!)),
+                                            l10n.creditCard_dayCount(
+                                                statement.daysUntilDue!,
+                                                Numerals.count(statement
+                                                    .daysUntilDue!))),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,

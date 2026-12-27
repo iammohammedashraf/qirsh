@@ -250,7 +250,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recurring_dueInDays(Object days) {
-    return 'مستحق خلال $days أيام';
+    return 'مستحق خلال $days';
   }
 
   @override

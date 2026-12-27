@@ -248,7 +248,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recurring_dueInDays(Object days) {
-    return 'Due in ${days}d';
+    return 'Due in $days';
   }
 
   @override

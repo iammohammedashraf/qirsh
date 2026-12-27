@@ -536,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @recurring_dueInDays.
   ///
   /// In en, this message translates to:
-  /// **'Due in {days}d'**
+  /// **'Due in {days}'**
   String recurring_dueInDays(Object days);
 
   /// No description provided for @recurring_edit.

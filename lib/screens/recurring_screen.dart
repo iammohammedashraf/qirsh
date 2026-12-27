@@ -812,8 +812,9 @@ class _RecurringCardState extends State<_RecurringCard> {
                                 ? l10n.recurring_overdue
                                 : days == 0
                                     ? l10n.recurring_dueToday
-                                    : l10n
-                                        .recurring_dueInDays(days.toString())),
+                                    : l10n.recurring_dueInDays(
+                                        l10n.creditCard_dayCount(
+                                            days, Numerals.count(days)))),
                         style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
