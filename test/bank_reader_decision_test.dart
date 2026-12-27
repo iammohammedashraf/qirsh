@@ -133,14 +133,15 @@ void main() {
     expect(app.bankMessages.first.transactionId, 'existing');
   });
 
-  test('an accepted payment adds no entry', () async {
+  test('an accepted payment asks for the account it came from', () async {
     final app = await seeded();
     final m = await store(
         app, 'CIB: Payment received of EGP 1,000.00 on card ending 4821');
 
     final outcome = await app.decideBankMessage(m, accept: true);
 
-    expect(outcome, BankDecision.acceptedNothing);
+    expect(outcome, BankDecision.needsDestination,
+        reason: 'the message names the card, never the account it came from');
     expect(app.transactions, isEmpty);
   });
 
@@ -240,5 +241,101 @@ void main() {
     final statement = app.getCreditCardStatement(app.accounts.first);
     expect(statement.statementSource, StatementSource.calculated);
     expect(statement.statementBalance, isNot(999));
+  });
+
+  test('a refund is written as money coming back, and never twice', () async {
+    final app = await seeded();
+    // A category the refund can land in, the same bucket the charges use -
+    // not the system transfer category, which would make the entry a transfer.
+    final spendCat =
+        app.categories.firstWhere((c) => c.id != 'sys_transfer');
+    app.updateSetting('bankDefaultCategory', spendCat.id);
+
+    final m = await store(app,
+        'CIB: Refund of EGP 250.00 on card ending 4821 at CARREFOUR on 22/12');
+
+    expect(m.parse?.kind, BankMessageKind.refund,
+        reason: 'a refund is money returned, not a payment he made');
+    final outcome = await app.decideBankMessage(m, accept: true);
+
+    expect(outcome, BankDecision.refundWritten);
+    expect(app.transactions.length, 1);
+    expect(app.accounts.first.balance, -250.0,
+        reason: 'the card owes 250 less than it did');
+
+    // The same refund again, as a second scan of the same message would send
+    // it. It links to the entry already there and writes nothing.
+    final again = await store(app,
+        'CIB: Refund of EGP 250.00 on card ending 4821 at CARREFOUR on 22/12',
+        id: 'sms:2');
+    final second = await app.decideBankMessage(again, accept: true);
+
+    expect(second, BankDecision.alreadyRecorded);
+    expect(app.transactions.length, 1, reason: 'one refund, one entry');
+    expect(app.accounts.first.balance, -250.0,
+        reason: 'the card must not be credited twice for one refund');
+  });
+
+  test('a payment with no source account asks instead of inventing one',
+      () async {
+    final app = await seeded();
+    final m = await store(app,
+        'CIB: Payment received EGP 300.00 on card ending 4821. Thank you.');
+
+    expect(m.parse?.kind, BankMessageKind.payment);
+    final outcome = await app.decideBankMessage(m, accept: true);
+
+    expect(outcome, BankDecision.needsDestination,
+        reason: 'the message names the card, never the account it came from');
+    expect(app.transactions, isEmpty);
+    expect(app.accounts.first.balance, -500.0);
+    expect(app.bankMessages.first.isPending, isTrue);
+  });
+
+  test('a payment he places is a transfer onto the card, and never twice',
+      () async {
+    final app = await seeded();
+    await app.addAccount(Account(
+      id: 'bank1',
+      name: 'CIB Current',
+      type: 'bank',
+      balance: 5000,
+      currency: 'EGP',
+      colorValue: 0xFF1565C0,
+    ));
+    await app.load();
+
+    final m = await store(app,
+        'CIB: Payment received EGP 300.00 on card ending 4821. Thank you.');
+    // What the edit screen saves when he picks the account it came from.
+    await app.saveBankEdit(
+        m,
+        const BankDraft(
+            accountId: 'bank1', toAccountId: 'card1', isTransfer: true));
+    final edited = app.bankMessages.firstWhere((x) => x.id == m.id);
+
+    final outcome = await app.decideBankMessage(edited, accept: true);
+    expect(outcome, BankDecision.paymentWritten);
+    expect(app.accountById('card1')!.balance, -200.0,
+        reason: 'the card owes 300 less than it did');
+    expect(app.accountById('bank1')!.balance, 4700.0,
+        reason: 'the money left the account he named');
+
+    // A second scan of the same payment links to the transfer already there.
+    final again = await store(app,
+        'CIB: Payment received EGP 300.00 on card ending 4821. Thank you.',
+        id: 'sms:2');
+    await app.saveBankEdit(
+        again,
+        const BankDraft(
+            accountId: 'bank1', toAccountId: 'card1', isTransfer: true));
+    final second = await app.decideBankMessage(
+        app.bankMessages.firstWhere((x) => x.id == again.id),
+        accept: true);
+
+    expect(second, BankDecision.alreadyRecorded);
+    expect(app.accountById('card1')!.balance, -200.0,
+        reason: 'the card must not be paid twice for one payment');
+    expect(app.accountById('bank1')!.balance, 4700.0);
   });
 }

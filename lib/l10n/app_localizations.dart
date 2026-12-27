@@ -13179,6 +13179,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get bank_editAccount;
 
+  /// No description provided for @bank_editPaidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get bank_editPaidFrom;
+
   /// No description provided for @bank_editTransfer.
   ///
   /// In en, this message translates to:
@@ -13460,6 +13466,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accepted. The statement\'s figure is on the card now.'**
   String get bank_decidedStatementStored;
+
+  /// No description provided for @bank_decidedRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. The refund is on the card as money coming back.'**
+  String get bank_decidedRefund;
+
+  /// No description provided for @bank_decidedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. The payment is written as a transfer from the account you chose.'**
+  String get bank_decidedPayment;
 
   /// No description provided for @bank_statementByEmail.
   ///

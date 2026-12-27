@@ -65,8 +65,18 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
 
     final from = _findAccount(app, draft?.accountId, parse?.last4);
     final to = _findAccount(app, draft?.toAccountId, parse?.toLast4);
-    _accountId = from?.id ?? (app.accounts.isEmpty ? null : app.accounts.first.id);
-    _toAccountId = to?.id;
+    if (parse?.kind == BankMessageKind.payment) {
+      // He paid the card. The message names the card and never the account the
+      // money left, so the card is the destination and the account is his to
+      // pick: an empty picker is the question, not a missing value.
+      _isTransfer = true;
+      _toAccountId = to?.id ?? from?.id;
+      _accountId = draft?.accountId;
+    } else {
+      _accountId =
+          from?.id ?? (app.accounts.isEmpty ? null : app.accounts.first.id);
+      _toAccountId = to?.id;
+    }
     _categoryId = draft?.categoryId ?? app.settings.bankDefaultCategory;
   }
 
@@ -130,6 +140,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
+    final parse = widget.message.parse;
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final fmt = DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
@@ -168,7 +179,9 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             initialValue: _accountId,
             decoration: InputDecoration(
               floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editAccount,
+              labelText: parse?.kind == BankMessageKind.payment
+                  ? l10n.bank_editPaidFrom
+                  : l10n.bank_editAccount,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             items: [
