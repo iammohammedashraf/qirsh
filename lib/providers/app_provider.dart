@@ -430,6 +430,11 @@ class HighlightRequest {
 }
 
 class AppProvider extends ChangeNotifier {
+  /// Lets the reader's engine part notify its listeners: an extension is
+  /// not a subclass of ChangeNotifier, so it cannot call the protected
+  /// notifyListeners itself. Nothing else uses this.
+  void notifyChanged() => notifyListeners();
+
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
 

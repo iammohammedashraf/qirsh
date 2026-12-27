@@ -160,7 +160,7 @@ extension BankReaderEngine on AppProvider {
       await _writeBankDecision(pair.out.id, 'rejected', null);
       await _writeBankDecision(pair.incoming.id, 'rejected', null);
       await loadBankMessages();
-      notifyListeners();
+      notifyChanged();
       return BankDecision.rejected;
     }
 
@@ -182,7 +182,7 @@ extension BankReaderEngine on AppProvider {
     await _writeBankDecision(pair.out.id, 'accepted', entry.id);
     await _writeBankDecision(pair.incoming.id, 'accepted', entry.id);
     await loadBankMessages();
-    notifyListeners();
+    notifyChanged();
     return BankDecision.transferWritten;
   }
 
@@ -216,7 +216,7 @@ extension BankReaderEngine on AppProvider {
           orElse: () => fresh);
       return decideBankMessage(again, accept: true);
     }
-    notifyListeners();
+    notifyChanged();
     return BankDecision.acceptedNothing;
   }
 
@@ -228,7 +228,7 @@ extension BankReaderEngine on AppProvider {
       "DELETE FROM bank_messages WHERE state != 'pending'",
     );
     await loadBankMessages();
-    notifyListeners();
+    notifyChanged();
     return before - bankMessages.length;
   }
 
@@ -271,7 +271,7 @@ extension BankReaderEngine on AppProvider {
       statementAmountSource: source.key,
       clearStatement: amount == null,
     ));
-    notifyListeners();
+    notifyChanged();
   }
 
 }
