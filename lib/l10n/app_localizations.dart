@@ -13242,7 +13242,7 @@ abstract class AppLocalizations {
   /// No description provided for @bank_labSwitch.
   ///
   /// In en, this message translates to:
-  /// **'Bank message reader'**
+  /// **'Bank reader'**
   String get bank_labSwitch;
 
   /// No description provided for @bank_labSwitchSub.

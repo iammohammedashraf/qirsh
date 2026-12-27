@@ -57,8 +57,8 @@ final List<LabFeature> kLabFeatures = <LabFeature>[kBankReaderFeature];
 /// frames, and not inside the round whose job is to stop the Lab slipping.
 final LabFeature kBankReaderFeature = LabFeature(
   id: 'bank_reader',
-  name: 'Bank message reader',
-  nameAr: 'قارئ رسائل البنك',
+  name: 'Bank reader',
+  nameAr: 'قارئ البنك',
   blurb: 'Reads a bank message and offers the transaction it describes.',
   blurbAr: 'يقرأ رسالة البنك ويقترح المعاملة التي تصفها.',
   settings: (context) => const BankReaderScreen(),

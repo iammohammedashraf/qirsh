@@ -7987,7 +7987,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحفظ يعيد كتابة المعاملة التي كتبتها هذه الرسالة. والمعاملة القديمة تذهب إلى المهملات، فيمكن استرجاعها.';
 
   @override
-  String get bank_labSwitch => 'قارئ رسائل البنك';
+  String get bank_labSwitch => 'قارئ البنك';
 
   @override
   String get bank_labSwitchSub =>

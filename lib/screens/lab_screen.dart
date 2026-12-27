@@ -58,8 +58,8 @@ class LabScreen extends StatelessWidget {
               arabic
                   ? 'إيقاف هذا المفتاح يوقف كل شيء هنا، ولا يمحو اختياراتك - '
                       'إعادته ترجعها كما كانت.'
-                  : 'Turning this off silences everything here without erasing '
-                      'your choices - turning it back on restores them.',
+                  : 'This turns everything here off without erasing your '
+                      'choices - turning it back on restores them.',
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.45,
