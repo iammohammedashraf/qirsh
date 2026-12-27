@@ -257,8 +257,9 @@ extension BankReaderEngine on AppProvider {
     );
   }
 
-  /// Stores a statement figure he typed himself, on the same slot the bank's
-  /// message fills, so the card page has one figure and one source for it.
+  /// Stores the statement figure he typed, with the statement it belongs to.
+  /// This is the only way the slot is filled: the statement arrives in his
+  /// email, and the reader never sets it.
   Future<void> setCardStatement({
     required Account account,
     required double? amount,
