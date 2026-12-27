@@ -4,7 +4,6 @@
 // transfer, and one that does not say where it went is not guessed at.
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
