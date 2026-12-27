@@ -363,6 +363,14 @@ jobs:
                   state, target = "COVERAGE-UNKNOWN", "failure"
                   detail = ("the review's run log could not be read, so what it covered is "
                             "unknown")
+              elif failed_chunks and failed_chunks > 0 and budget == 0:
+                  # A log that shows failed chunks but prints no token arithmetic is a log we
+                  # could not read properly. D-026's label carries the arithmetic, so without
+                  # it there is no label: this stays red rather than publishing a partial read
+                  # whose size nobody can state.
+                  state, target = "COVERAGE-UNKNOWN", "failure"
+                  detail = ("the review's log shows failed chunks but not the token "
+                            "arithmetic, so how much it read cannot be stated")
               elif failed_chunks < 0:
                   state, target = "NOT-RUN", "failure"
                   detail = "the reviewer skipped this head and read nothing" 
@@ -386,10 +394,16 @@ jobs:
                   # that posted a finding does not - one finding, even dispositioned, keeps the
                   # required check red, because a review that found something is a real review
                   # and the head has to answer it.
-                  if not findings:
+                  if not findings and budget:
                       state, target = "PARTIAL-REVIEW", "success"
                       detail = ("partial read: %s read, nothing found; merge rests on preview, "
                                 "generated code and the suite" % arithmetic)
+                  elif not findings:
+                      # Clipped, nothing found, but the log printed no token arithmetic: the
+                      # label D-026 requires cannot be written, so the head stays red.
+                      state, target = "COVERAGE-UNKNOWN", "failure"
+                      detail = ("the review was clipped but its log does not say how large the "
+                                "diff was, so how much it read cannot be stated")
                   else:
                       state, target = "PARTIAL-REVIEW", "failure"
                       detail = ("the review did not read the whole diff: %d chunk(s) failed, "
@@ -400,9 +414,34 @@ jobs:
                   call("/repos/%s/statuses/%s" % (REPO, head), {
                       "state": "failure",
                       "context": "review/coverage",
-                      "description": ("partial read: %s; clipped: %s" % (arithmetic, names))[:140],
+                      "description": ("partial read: %s" % arithmetic)[:140],
                       "target_url": "%s/%s/actions/runs/%s" % (SERVER, REPO, RUN_ID),
                   })
+                  # The status description is capped at 140 characters, so it carries the
+                  # arithmetic and only what fits of the names. The job summary is not capped:
+                  # every clipped file and the whole arithmetic go there, so nothing about
+                  # what was not read is lost.
+                  summary = [
+                      "## Review coverage on %s" % head,
+                      "",
+                      "- diff: **%s tokens**" % "{:,}".format(diff_tokens),
+                      "- model ceiling: **%s tokens**" % "{:,}".format(ceiling),
+                      "- effective budget: **%s tokens** (ceiling less the 1,500-token output "
+                      "reserve)" % "{:,}".format(budget),
+                      "- read: **%.1f%% of the budget**" % share,
+                      "- failed chunks: **%d**" % failed_chunks,
+                      "- clipped files (**%d**):" % len(clipped_names),
+                      "",
+                  ] + ["  - `%s`" % name for name in clipped_names] + [
+                      "",
+                      "D-026: a partial read with no finding may merge on this record; the "
+                      "required check says so in its own description, and this status stays "
+                      "red so the partial read is never mistaken for a whole one.",
+                  ]
+                  path = os.environ.get("GITHUB_STEP_SUMMARY")
+                  if path:
+                      with open(path, "a", encoding="utf-8") as summary_file:
+                          summary_file.write("\n".join(summary) + "\n")
               elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
