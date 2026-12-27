@@ -617,7 +617,26 @@ String signedAmount(double amount, String code, String sign) =>
 /// left-to-right order. A surface must never strip the unit off a finished
 /// amount string: that is how the Accounts overview came to print "EGP EGP"
 /// when the amount grew an isolate and the strip stopped matching.
+/// Whether [amount] is nothing once it is written at two decimals: zero, and
+/// anything that rounds to it. 0.004 printed "0.00" before this and reads as
+/// nothing now, for the same reason: it is not a figure he can spend.
+bool readsAsNothing(num amount) {
+  final v = amount.toDouble();
+  if (v.isNaN || v.isInfinite) return false;
+  return (v.abs() * 100).round() == 0;
+}
+
+/// The word a zero amount reads instead of a figure.
+///
+/// Ruled Dec 27, 2026: an amount that is zero reads «لا شيء», not «٠.٠٠». The
+/// decimals rule is untouched - every figure with a value still writes its two
+/// decimals, which he ruled twice (20 and 22 December) and which stands until
+/// he says otherwise.
+String zeroAmountText() =>
+    Numerals.languageCode == 'ar' ? 'لا شيء' : 'Nothing';
+
 String moneyFigure(num amount, {String sign = ''}) {
+  if (readsAsNothing(amount)) return zeroAmountText();
   var v = amount.toDouble();
   if (v.isNaN || v.isInfinite) v = 0;
   final rounded = (v.abs() * 100).round() / 100;
@@ -632,6 +651,8 @@ String moneyFigure(num amount, {String sign = ''}) {
 }
 
 String moneyAmount(num amount, String code, {String sign = ''}) {
+  // Nothing takes no currency and no sign: the word stands on its own.
+  if (readsAsNothing(amount)) return zeroAmountText();
   final unit = Numerals.currency(code);
   // Two isolates, and the order of the two pieces follows the language.
   //

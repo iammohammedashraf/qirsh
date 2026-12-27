@@ -110,7 +110,8 @@ void main() {
     final nextMonth = _headline(tester);
     expect(nextMonth, isNot(thisMonth),
         reason: 'the total above the cards must follow the month');
-    expect(nextMonth, contains('0.00'),
-        reason: 'nothing bills next month, so the headline is zero');
+    expect(nextMonth, contains('Nothing'),
+        reason: 'nothing bills next month, so the headline reads nothing - '
+            'a zero amount is written in words, not as 0.00 (ruled 27 Dec)');
   });
 }
