@@ -70,10 +70,17 @@ void main() {
       expect(p.merchant, isNull);
     });
 
-    test('a refund is a payment', () {
+    test('a refund is money returned, not a payment he made', () {
+      // The two are written differently: a refund reduces what he spent, a
+      // payment moves money from an account onto the card. Reading a refund as
+      // a payment would ask him for a source account that never existed.
       final p = read('Refund of EGP 120.00 credited to card ending 4821');
-      expect(p.kind, BankMessageKind.payment);
+      expect(p.kind, BankMessageKind.refund);
       expect(p.amount, 120.00);
+
+      final arabic = read('استرداد مبلغ 120.00 جنيه على البطاقة المنتهية 4821');
+      expect(arabic.kind, BankMessageKind.refund);
+      expect(arabic.amount, 120.00);
     });
   });
 

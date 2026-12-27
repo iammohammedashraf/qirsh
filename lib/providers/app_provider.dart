@@ -9996,6 +9996,53 @@ class AppProvider extends ChangeNotifier {
       return BankDecision.statementStored;
     }
 
+    if (parse?.kind == BankMessageKind.payment) {
+      // He paid the card. The message names the card and never the account the
+      // money came from, so the source is his to say: the row opens with the
+      // card as the destination and asks for the account it left, rather than
+      // the app picking one.
+      final card = _accountForLast4(parse?.last4) ??
+          _accountByIdOrNull(draft?.toAccountId);
+      if (card == null || !card.isCreditLike) return BankDecision.needsAccount;
+      // The card is the destination; the account he picks is the source. Until
+      // he picks one the row stays in review, because a payment with an
+      // invented source is a wrong line in an account he never touched.
+      final source = _accountByIdOrNull(draft?.accountId);
+      if (source == null || source.id == card.id) {
+        return BankDecision.needsDestination;
+      }
+      final sameDay = DateTime(date.year, date.month, date.day);
+      final alreadyThere = transactions.where((t) =>
+          t.accountId == card.id &&
+          t.isTransfer &&
+          (t.amount - amount).abs() < 0.01 &&
+          DateTime(t.date.year, t.date.month, t.date.day)
+                  .difference(sameDay)
+                  .inDays
+                  .abs() <=
+              1);
+      if (alreadyThere.isNotEmpty) {
+        // A payment of this size is already on the card for that day. Linking
+        // it is what stops the card being paid twice.
+        await _writeBankDecision(m.id, 'accepted', alreadyThere.first.id);
+        await loadBankMessages();
+        notifyListeners();
+        return BankDecision.alreadyRecorded;
+      }
+      final entry = await addTransfer(
+        fromId: source.id,
+        toId: card.id,
+        fromAmount: amount,
+        note: m.body,
+        date: date,
+      );
+      if (entry == null) return BankDecision.needsDestination;
+      await _writeBankDecision(m.id, 'accepted', entry.id);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.paymentWritten;
+    }
+
     if (isTransfer) {
       // Both ends have to be accounts he holds. One that does not resolve is
       // not guessed at: the row stays in review until he says which account,
@@ -10021,11 +10068,59 @@ class AppProvider extends ChangeNotifier {
       return BankDecision.transferWritten;
     }
 
-    if (parse?.kind == BankMessageKind.payment) {
-      await _writeBankDecision(m.id, 'accepted', null);
+    if (parse?.kind == BankMessageKind.refund) {
+      // Money came back from a shop. It is not a transfer and it has no
+      // source account: it reduces what he spent, so it lands as income on the
+      // card in the same bucket the charges go to.
+      final card = _accountForLast4(parse?.last4) ??
+          _accountByIdOrNull(draft?.accountId);
+      if (card == null || !card.isCreditLike) return BankDecision.needsAccount;
+      final sameDay = DateTime(date.year, date.month, date.day);
+      final alreadyThere = transactions.where((t) =>
+          t.accountId == card.id &&
+          t.type == 'income' &&
+          !t.isTransfer &&
+          (t.amount - amount).abs() < 0.01 &&
+          DateTime(t.date.year, t.date.month, t.date.day)
+                  .difference(sameDay)
+                  .inDays
+                  .abs() <=
+              1);
+      if (alreadyThere.isNotEmpty) {
+        // He entered the refund himself, or an earlier scan of the same
+        // message did. Linking is the whole point: the card must not be
+        // credited twice for one refund.
+        await _writeBankDecision(m.id, 'accepted', alreadyThere.first.id);
+        await loadBankMessages();
+        notifyListeners();
+        return BankDecision.alreadyRecorded;
+      }
+      final categoryId = (draft?.categoryId?.isNotEmpty ?? false)
+          ? draft!.categoryId!
+          : settings.bankDefaultCategory;
+      if (categoryId.isEmpty) return BankDecision.needsCategory;
+      final entryId = _uuid.v4();
+      await addTransaction(AppTransaction(
+        id: entryId,
+        type: 'income',
+        amount: amount,
+        description: (draft?.description?.isNotEmpty ?? false)
+            ? draft!.description!
+            : ((parse?.merchant?.isNotEmpty ?? false)
+                ? parse!.merchant!
+                : m.sender),
+        accountId: card.id,
+        categoryId: categoryId,
+        date: date,
+        note: m.body,
+        currency: (draft?.currency ?? parse?.currency ?? '').isEmpty
+            ? card.currency
+            : (draft?.currency ?? parse!.currency),
+      ));
+      await _writeBankDecision(m.id, 'accepted', entryId);
       await loadBankMessages();
       notifyListeners();
-      return BankDecision.acceptedNothing;
+      return BankDecision.refundWritten;
     }
 
     if (account == null) return BankDecision.needsAccount;
@@ -10104,6 +10199,13 @@ enum BankDecision {
   /// statement date it describes, so the card reads the bank's own number
   /// until that statement closes.
   statementStored,
+
+  /// A refund was written as income on the card, reducing what he spent.
+  refundWritten,
+
+  /// A payment was written as a transfer from the account he named onto the
+  /// card.
+  paymentWritten,
 
   /// A transfer was written: two legs, one transaction, with its fee if the
   /// message named one.

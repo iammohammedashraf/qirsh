@@ -7891,6 +7891,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bank_editAccount => 'Account';
 
   @override
+  String get bank_editPaidFrom => 'Paid from';
+
+  @override
   String get bank_editTransfer => 'This is a transfer';
 
   @override
@@ -8049,6 +8052,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get bank_decidedStatementStored =>
       'Accepted. The statement\'s figure is on the card now.';
+
+  @override
+  String get bank_decidedRefund =>
+      'Accepted. The refund is on the card as money coming back.';
+
+  @override
+  String get bank_decidedPayment =>
+      'Accepted. The payment is written as a transfer from the account you chose.';
 
   @override
   String get bank_statementByEmail =>

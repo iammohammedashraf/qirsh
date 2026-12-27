@@ -7954,6 +7954,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bank_editAccount => 'الحساب';
 
   @override
+  String get bank_editPaidFrom => 'دُفع من';
+
+  @override
   String get bank_editTransfer => 'هذا تحويل';
 
   @override
@@ -8111,6 +8114,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get bank_decidedStatementStored =>
       'قُبلت. ورقم الكشف صار على البطاقة الآن.';
+
+  @override
+  String get bank_decidedRefund => 'قُبلت. والمرتجع على البطاقة كمال راجع.';
+
+  @override
+  String get bank_decidedPayment =>
+      'قُبلت. والسداد مكتوب حوالة من الحساب الذي اخترته.';
 
   @override
   String get bank_statementByEmail =>

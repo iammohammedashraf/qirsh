@@ -26,6 +26,12 @@ enum BankMessageKind {
   /// Money came back to the card: a payment, a refund, a reversal.
   payment,
 
+  /// Money came back from a shop: a refund or a reversal of a charge. It is
+  /// money returned, not a payment he made, and the two are written
+  /// differently - a refund reduces what he spent, a payment moves money from
+  /// an account onto the card.
+  refund,
+
   /// The monthly statement: what is due, by when.
   statement,
 
@@ -180,11 +186,21 @@ class BankMessageParser {
     'شراء', 'خصم', 'مدين', 'سحب', 'مشتريات', 'دفع',
   ];
 
-  /// Words that say money came back to the card.
+  /// Words that say money came back to the card. Whether it came back from a
+  /// shop or from an account of his is the next list's question.
   static const List<String> _paymentWords = [
     'payment received', 'received payment', 'credit', 'credited', 'refund',
     'reversal', 'reversed', 'settlement received',
-    'سداد', 'إيداع', 'دائن', 'استرداد', 'دفعة',
+    'سداد', 'إيداع', 'دائن', 'استرداد', 'دفعة', 'مرتجع',
+  ];
+
+  /// Words that say the money came back from a shop rather than from an
+  /// account of his: a refund or a reversal of a charge he made. A payment
+  /// moves money from an account onto the card and is his to place; a refund
+  /// is money returned on a purchase and lands as income on the card.
+  static const List<String> _refundWords = [
+    'refund', 'refunded', 'reversal', 'reversed', 'chargeback',
+    'استرداد', 'مرتجع', 'إلغاء العملية',
   ];
 
   /// Words that say the money moved between two accounts rather than out to
@@ -263,9 +279,15 @@ class BankMessageParser {
       );
     }
 
+    // Money came back to the card: from a shop, or from an account of his.
+    // The words decide, because the two are written differently and guessing
+    // wrong would either invent a source account or hide a payment.
+    final isRefund = _refundWords.any(lower.contains);
+
     final kind = switch (direction) {
       _Direction.charge => BankMessageKind.charge,
-      _Direction.payment => BankMessageKind.payment,
+      _Direction.payment =>
+        isRefund ? BankMessageKind.refund : BankMessageKind.payment,
       _Direction.none => BankMessageKind.unknown,
     };
 
