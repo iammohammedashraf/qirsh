@@ -19,6 +19,33 @@ void main() {
     expect(parseHomeLayout([]).any((e) => e.id == 'cards'), isFalse);
   });
 
+  testWidgets('the empty budgets value reads in the app language', (tester) async {
+    late String ar;
+    late String en;
+    await tester.pumpWidget(Column(children: [
+      Localizations(
+        locale: const Locale('ar'),
+        delegates: const [DefaultWidgetsLocalizations.delegate],
+        child: Builder(builder: (c) {
+          ar = budgetsEmptyValue(c);
+          return const SizedBox();
+        }),
+      ),
+      Localizations(
+        locale: const Locale('en'),
+        delegates: const [DefaultWidgetsLocalizations.delegate],
+        child: Builder(builder: (c) {
+          en = budgetsEmptyValue(c);
+          return const SizedBox();
+        }),
+      ),
+    ]));
+    // The card's value, not only its subtitle: this is the word that stayed
+    // Latin on an Arabic Home while every card around it read «لا شيء».
+    expect(ar, 'لا شيء');
+    expect(en, 'None');
+  });
+
   testWidgets('dashboard labels translate in Arabic only', (tester) async {
     late String ar;
     late String en;
