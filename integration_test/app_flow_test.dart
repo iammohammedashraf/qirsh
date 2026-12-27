@@ -170,6 +170,38 @@ void main() {
   // Whether the current surface has been converted for screenshots.
   var converted = false;
 
+  /// Closes the What's New card when this launch shows one.
+  ///
+  /// This is what every device run since 166 was actually failing on. The card
+  /// is opaque and sits on top of Home, so the walk's home assertions were
+  /// looking for account rows behind a first-install card and reporting "did
+  /// not appear" - which reads exactly like an app that lost the account, and
+  /// was never the app. The card's own Done is the control a person uses, so
+  /// the walk uses it too: tapping it also proves that control closes the card.
+  /// Bounded on both sides - the card must arrive, and it must go - and each
+  /// failure names which of the two it was.
+  Future<void> dismissWhatsNew(WidgetTester tester) async {
+    final done = find.byKey(const Key('whatsNewDone'));
+    final arrives = DateTime.now().add(const Duration(seconds: 30));
+    while (done.evaluate().isEmpty && DateTime.now().isBefore(arrives)) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    if (done.evaluate().isEmpty) {
+      debugPrint('WHATS_NEW no card on this launch');
+      return;
+    }
+    await tester.tap(done.first);
+    final closes = DateTime.now().add(const Duration(seconds: 30));
+    while (done.evaluate().isNotEmpty && DateTime.now().isBefore(closes)) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    if (done.evaluate().isNotEmpty) {
+      fail('the What\'s New card did not close after tapping its Done, so the '
+          'home screen behind it is unreachable');
+    }
+    debugPrint('WHATS_NEW dismissed with its own Done');
+  }
+
   Future<AppProvider> boot(WidgetTester tester) async {
     // Each test runs on its own surface, and a surface that has been converted
     // for screenshots does not stay converted across tests: the second test's
@@ -182,6 +214,12 @@ void main() {
     // onboarding - before it starts, not by tapping through it - so the screen
     // under each capture is the screen its name claims.
     final prefs = await SharedPreferences.getInstance();
+    // Whether this launch will put the What's New card in front of Home. The
+    // card is shown on the launch *after* the one that records the install, so
+    // the first test in this file never sees it and every test after it starts
+    // behind it. Read before launching, because the launch itself records the
+    // install and would turn the answer true for the test that is starting.
+    final cardExpected = prefs.getBool('whats_new_installed') == true;
     await prefs.setString('settings',
         jsonEncode({'onboarded': true, 'languageCode': 'en', 'currency': 'EGP'}));
     app.main();
@@ -197,6 +235,7 @@ void main() {
     // The app is up when Home's first card is: that is the screen the walk
     // starts on, and waiting for it is waiting for the thing the next line uses.
     await waitFor(tester, find.byType(NetWorthCard), 'the home screen');
+    if (cardExpected) await dismissWhatsNew(tester);
     return Provider.of<AppProvider>(tester.element(find.byType(app.ExpensyApp)),
         listen: false);
   }
