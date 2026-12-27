@@ -811,3 +811,48 @@ languages and reads its figure against the pacing's, and goes red against the pr
 **For the release card, in his terms.** The Budgets card used to say what was left after
 spending and called that available, while the pacing beside it already treated the unpaid
 bills as spent; now both read one figure, and the bills it took out are named under it.
+
+## D-026 - A head this size merges on a recorded PARTIAL-REVIEW, not on a green verdict
+
+**Decided** by the main agent, Dec 27, 2026, as the working rule for the bank-reader batch,
+and put to Mohamed before it is used to merge anything. If he says no, the batch waits.
+
+**The arithmetic is what forced it.** The reviewer's own log on `85057dbf` prints the budget:
+the diff is 85,463 tokens, the model ceiling is 7,000, and the effective budget is 5,500 -
+the ceiling less a 1,500-token output reserve. Anything over it is pruned, and a file whose
+own patch is over the remaining budget is clipped. So on a piece of real work the reviewer
+reads roughly six per cent of the diff. That is not a fault of one branch: every green verdict
+this project has recorded today was read at the same fraction. A green verdict has therefore
+never meant "this was read", and the project has been treating it as if it did.
+
+**The rule.** A head may merge on a recorded PARTIAL-REVIEW when all five hold:
+
+1. the `preview` check-run is completed and successful on that exact head;
+2. the "the generated code must match its source" step is green on that head;
+3. the full test suite is green on that head;
+4. every finding the reviewer did post is answered and dispositioned on the pull request;
+5. the main agent has read the frames and the diff's own file list, not a summary of either.
+
+The merge note says PARTIAL-REVIEW and carries the arithmetic that produced it: the diff's
+token size, the budget it was measured against, and the names of the clipped files. It never
+says "gate green", because that is the claim that has been untrue.
+
+**What this is not.** It is not a lower bar and not a waiver. At this diff size the mechanical
+evidence - preview, generated-code match, the full suite - is the strong signal and the
+reviewer is the weak one; the rule says so out loud instead of pretending the weak one carried
+the weight. A review that finds something still blocks: a finding is answered or fixed, never
+merged past.
+
+**It narrows D-018, and D-018 stays.** D-018 says a red verdict blocks the head and no
+stated-read waiver applies. That stands for findings. What changes is one case: a verdict that
+is red **only** for review coverage - "did not read the whole diff, N file(s) clipped" with no
+finding attached - no longer blocks by itself, provided all five conditions above hold and the
+merge note records the partial read. D-018's own reason was that a green line over a diff
+nobody read is worth nothing; this rule does not produce that green line, it records the
+partial read where anyone can see it.
+
+**The reviewer's model must be on the record too.** On this same head the reviewer hit Groq's
+daily token limit - 198,045 of 200,000 used - and fell back to `gpt-oss-20b` mid-run, which is
+why the same false finding returns worded differently on each run. From now on a verdict's
+notes carry the model that produced it and the remaining daily budget, so its weight is
+visible without opening the log.
