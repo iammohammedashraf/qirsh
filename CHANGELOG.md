@@ -319,6 +319,15 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.13.1.175] - 2026-12-27 · bank-reader
+
+### Added
+- **The statement figure comes from the bank's own message.** A statement message was recognised and accepted and wrote nothing, so the figure on the card was the one he typed. Accepting one now stores the total the message carried, against the statement the message describes - the statement date worked out from the card's own statement day and the day the message arrived - so the card reads the bank's figure until that statement closes and falls back to its own calculation after. Typing stays as the way in when no message arrives, not the only way.
+
+### Fixed
+- **The due pill counts days the way Arabic counts them.** It read «مستحق خلال ١٤ أيام»; fourteen takes the singular accusative, so it reads «مستحق خلال ١٤ يومًا». The rule was already written down for the overdue pill, which had it right, and the same call shape in five other places - the accounts deck's due chip, the card row on the account page and three on the recurring screens - goes through it now, so 3 to 10 keep the plural and 11 and above take the singular.
+
+
 ## [1.22.13.0.174] - 2026-12-27 · lab
 
 ### Added
@@ -1623,6 +1632,15 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
+
+
+## [1.22.13.1.175] - 2026-12-27 · bank-reader
+
+### مضاف
+- **رقم الكشف يأتي من رسالة البنك نفسها.** رسالة الكشف كانت تُعرَف وتُقبل ولا تكتب شيئًا، فكان الرقم على البطاقة هو ما يكتبه بيده. وقبولها الآن يخزّن الإجمالي الذي حملته الرسالة، على الكشف الذي تصفه الرسالة - تاريخ الكشف محسوبًا من يوم كشف البطاقة نفسه ومن يوم وصول الرسالة - فيقرأ الكرت رقم البنك حتى يُغلق ذلك الكشف، ثم يعود إلى حسابه بعد ذلك. والكتابة تبقى الطريق عندما لا تصل رسالة، لا الطريق الوحيد.
+
+### مصلح
+- **شريحة الاستحقاق تعدّ الأيام كما تعدّها العربية.** كانت تُقرأ «مستحق خلال ١٤ أيام»؛ وأربعة عشر تأخذ المفرد المنصوب، فصارت «مستحق خلال ١٤ يومًا». والقاعدة كانت مكتوبة أصلًا في شريحة التأخير التي كانت صحيحة، ونفس شكل النداء في خمسة مواضع أخرى - شريحة الاستحقاق في دفتر الحسابات، وسطر البطاقة في صفحة الحساب، وثلاثة في شاشات المتكرر - صار يمرّ عليها، فـ٣ إلى ١٠ تأخذ الجمع، و١١ وأكثر تأخذ المفرد.
 
 
 ## [1.22.13.0.174] - 2026-12-27 · lab
