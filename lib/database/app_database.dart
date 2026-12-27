@@ -33,7 +33,8 @@ LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await sqflite.getDatabasesPath();
     final file = File(p.join(dbFolder, 'expensy.db'));
-    return NativeDatabase.createInBackground(file, setup: configureExpensyRawDb);
+    return NativeDatabase.createInBackground(file,
+        setup: configureExpensyRawDb);
   });
 }
 
@@ -137,7 +138,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(accounts, accounts.dontLinkToCard);
           }
           if (from < 25) {
-            await m.addColumn(recurringPayments, recurringPayments.autoPayEnabled);
+            await m.addColumn(
+                recurringPayments, recurringPayments.autoPayEnabled);
             await m.addColumn(recurringPayments, recurringPayments.autoPayTime);
           }
           if (from < 26) {
@@ -173,7 +175,8 @@ class AppDatabase extends _$AppDatabase {
           if (from < 31) {
             await m.addColumn(recurringPayments, recurringPayments.toAccountId);
             await m.addColumn(recurringPayments, recurringPayments.toAmount);
-            await m.addColumn(transactionPresets, transactionPresets.toAccountId);
+            await m.addColumn(
+                transactionPresets, transactionPresets.toAccountId);
             await m.addColumn(transactionPresets, transactionPresets.toAmount);
           }
           if (from < 32) {
@@ -217,7 +220,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(lendedPayments, lendedPayments.noTransaction);
           }
           if (from < 36) {
-            final cols = await customSelect('PRAGMA table_info(lended_people)').get();
+            final cols =
+                await customSelect('PRAGMA table_info(lended_people)').get();
             if (!cols.any((c) => c.data['name'] == 'folder')) {
               await m.addColumn(lendedPeople, lendedPeople.folder);
             }
@@ -237,17 +241,22 @@ class AppDatabase extends _$AppDatabase {
             // current database and dropping only the columns of its own era,
             // so these three can already be present. Adding one that exists
             // throws, so each is added only when it is missing.
-            final present = (await customSelect("PRAGMA table_info('accounts')")
-                    .get())
-                .map((r) => r.read<String>('name'))
-                .toSet();
-            if (!present.contains('statement_minimum_due')) {
+            // A table that is not there at all (an upgrade test builds a
+            // partial schema) gets nothing added to it, the same guard the
+            // recurring_payments columns use below.
+            final present =
+                (await customSelect("PRAGMA table_info('accounts')").get())
+                    .map((r) => r.read<String>('name'))
+                    .toSet();
+            if (present.isNotEmpty &&
+                !present.contains('statement_minimum_due')) {
               await m.addColumn(accounts, accounts.statementMinimumDue);
             }
-            if (!present.contains('statement_minimum_due_date')) {
+            if (present.isNotEmpty &&
+                !present.contains('statement_minimum_due_date')) {
               await m.addColumn(accounts, accounts.statementMinimumDueDate);
             }
-            if (!present.contains('statement_due_date')) {
+            if (present.isNotEmpty && !present.contains('statement_due_date')) {
               await m.addColumn(accounts, accounts.statementDueDate);
             }
           }
@@ -256,8 +265,9 @@ class AppDatabase extends _$AppDatabase {
             // financed, or a fixed amount financed the same way. Additive only
             // - two nullable columns, nothing rewritten, and every plan
             // written before this build reads exactly as it did.
-            final cols = await customSelect(
-                'PRAGMA table_info(recurring_payments)').get();
+            final cols =
+                await customSelect('PRAGMA table_info(recurring_payments)')
+                    .get();
             if (cols.isNotEmpty &&
                 !cols.any((c) => c.data['name'] == 'interest_type')) {
               await m.addColumn(
@@ -278,7 +288,8 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(
                   recurringPayments, recurringPayments.advanceFeeAmount);
             }
-            if (cols.isNotEmpty && !cols.any((c) => c.data['name'] == 'price')) {
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'price')) {
               await m.addColumn(recurringPayments, recurringPayments.price);
             }
           }
@@ -288,7 +299,8 @@ class AppDatabase extends _$AppDatabase {
             // month paid. 49 is the bank reader's schema and 50 is the number
             // this branch would have taken if the reader had landed second;
             // both are below this block so neither can skip it.
-            final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
+            final cols =
+                await customSelect('PRAGMA table_info(loan_payments)').get();
             if (cols.isNotEmpty) {
               // Guarded one column at a time: a crash between the two used to
               // leave origin permanently missing, because the guard keyed on
@@ -438,8 +450,7 @@ class AppDatabase extends _$AppDatabase {
                 'statement_amount_source',
               ]) {
                 if (!await _hasColumn('accounts', col)) {
-                  await customStatement(
-                      'ALTER TABLE accounts ADD COLUMN $col '
+                  await customStatement('ALTER TABLE accounts ADD COLUMN $col '
                       '${col == 'statement_amount' ? 'REAL' : 'TEXT'}');
                 }
               }
@@ -630,8 +641,9 @@ class AppDatabase extends _$AppDatabase {
   /// Idempotent: entries that already have rows are left alone, which is why
   /// it is safe to run on every upgrade into this schema.
   Future<int> backfillSettledLendPayments() async {
-    final settled = await customSelect(
-        'SELECT * FROM lended_money WHERE is_settled = 1').get();
+    final settled =
+        await customSelect('SELECT * FROM lended_money WHERE is_settled = 1')
+            .get();
     var written = 0;
     for (final row in settled) {
       final id = row.data['id'] as String;
@@ -664,7 +676,8 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> insertMap(String table, Map<String, dynamic> map) async {
-    final tableInfo = allTables.firstWhereOrNull((t) => t.actualTableName == table);
+    final tableInfo =
+        allTables.firstWhereOrNull((t) => t.actualTableName == table);
     final validCols = tableInfo?.$columns.map((c) => c.$name).toSet();
     final filteredEntries = map.entries
         .where((e) => validCols == null || validCols.contains(e.key))
@@ -675,12 +688,13 @@ class AppDatabase extends _$AppDatabase {
     final placeholders = List.filled(keys.length, '?').join(', ');
     final cols = keys.join(', ');
     final sql = 'INSERT OR REPLACE INTO $table ($cols) VALUES ($placeholders)';
-    final values = filteredEntries.map((e) => Variable<Object>(e.value)).toList();
+    final values =
+        filteredEntries.map((e) => Variable<Object>(e.value)).toList();
     await customInsert(sql, variables: values);
   }
 
-  Future<void> updateMap(
-      String table, Map<String, dynamic> map, String idCol, String idVal) async {
+  Future<void> updateMap(String table, Map<String, dynamic> map, String idCol,
+      String idVal) async {
     final keys = map.keys.where((k) => k != idCol).toList();
     final setClause = keys.map((k) => '$k = ?').join(', ');
     final sql = 'UPDATE $table SET $setClause WHERE $idCol = ?';
@@ -698,12 +712,14 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Accounts ─────────────────────────────────────────────────────────────
   Future<List<Account>> getAccounts() async {
-    final rows = await customSelect(
-        'SELECT * FROM accounts ORDER BY order_index ASC').get();
+    final rows =
+        await customSelect('SELECT * FROM accounts ORDER BY order_index ASC')
+            .get();
     return rows.map((r) => Account.fromMap(r.data)).toList();
   }
 
-  Future<void> insertAccount(Account a) async => insertMap('accounts', a.toMap());
+  Future<void> insertAccount(Account a) async =>
+      insertMap('accounts', a.toMap());
 
   /// Saves an account's fields and, when the balance moves, writes the
   /// balance change in the same transaction as the move.
@@ -833,9 +849,7 @@ class AppDatabase extends _$AppDatabase {
           ? 'SELECT * FROM balance_edits ORDER BY created_at DESC'
           : 'SELECT * FROM balance_edits WHERE account_id = ? '
               'ORDER BY created_at DESC',
-      variables: accountId == null
-          ? const []
-          : [Variable<String>(accountId)],
+      variables: accountId == null ? const [] : [Variable<String>(accountId)],
     ).get();
     return rows.map((r) => BalanceEdit.fromMap(r.data)).toList();
   }
@@ -853,8 +867,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Categories ───────────────────────────────────────────────────────────
   Future<List<AppCategory>> getCategories() async {
-    final rows = await customSelect(
-        'SELECT * FROM categories ORDER BY order_index ASC').get();
+    final rows =
+        await customSelect('SELECT * FROM categories ORDER BY order_index ASC')
+            .get();
     return rows.map((r) => AppCategory.fromMap(r.data)).toList();
   }
 
@@ -889,8 +904,7 @@ class AppDatabase extends _$AppDatabase {
   /// Deletes [id] and files everything that pointed at it under
   /// [replacementId], in one transaction, so no row is ever left pointing at a
   /// category that is gone. Subcategories are promoted to root, as before.
-  Future<void> deleteCategoryReplacing(
-          String id, String replacementId) =>
+  Future<void> deleteCategoryReplacing(String id, String replacementId) =>
       transaction(() async {
         if (id == replacementId) {
           throw ArgumentError('A category cannot replace itself');
@@ -970,7 +984,8 @@ class AppDatabase extends _$AppDatabase {
       });
 
   // ── Transactions ─────────────────────────────────────────────────────────
-  Future<List<AppTransaction>> getTransactions({int? limit, int offset = 0}) async {
+  Future<List<AppTransaction>> getTransactions(
+      {int? limit, int offset = 0}) async {
     String query = 'SELECT * FROM transactions ORDER BY date DESC';
     if (limit != null) {
       query += ' LIMIT $limit OFFSET $offset';
@@ -983,14 +998,16 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<AppTransaction>> getTransactionsForAccount(String accountId,
       {int? limit, int offset = 0}) async {
-    String query = 'SELECT * FROM transactions WHERE account_id = ? ORDER BY date DESC';
+    String query =
+        'SELECT * FROM transactions WHERE account_id = ? ORDER BY date DESC';
     if (limit != null) {
       query += ' LIMIT $limit OFFSET $offset';
     } else if (offset > 0) {
       query += ' LIMIT -1 OFFSET $offset';
     }
-    final rows = await customSelect(query,
-        variables: [Variable<String>(accountId)]).get();
+    final rows =
+        await customSelect(query, variables: [Variable<String>(accountId)])
+            .get();
     return rows.map((r) => AppTransaction.fromMap(r.data)).toList();
   }
 
@@ -1029,8 +1046,7 @@ class AppDatabase extends _$AppDatabase {
       // gam3ya_payments is deliberately left alone: its row is not a
       // bystander, it is the payment itself, and the provider's two-way sync
       // deletes it (and un-marks the circle's month) right after this call.
-      await customUpdate(
-          'DELETE FROM bill_shares WHERE transaction_id = ?',
+      await customUpdate('DELETE FROM bill_shares WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       // A hand edit's log row names the entry it wrote, so the entry going
       // takes the log row with it: deleting the correction is the undo, and
@@ -1295,7 +1311,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Certificates ──────────────────────────────────────────────────────────
   Future<List<Certificate>> getCertificates() async {
     final rows = await customSelect(
-        'SELECT * FROM certificates ORDER BY start_date DESC').get();
+            'SELECT * FROM certificates ORDER BY start_date DESC')
+        .get();
     return rows.map((r) => Certificate.fromMap(r.data)).toList();
   }
 
@@ -1311,7 +1328,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Recurring Payments ───────────────────────────────────────────────────
   Future<List<RecurringPayment>> getRecurring() async {
     final rows = await customSelect(
-        'SELECT * FROM recurring_payments ORDER BY start_date ASC').get();
+            'SELECT * FROM recurring_payments ORDER BY start_date ASC')
+        .get();
     return rows.map((r) => RecurringPayment.fromMap(r.data)).toList();
   }
 
@@ -1334,8 +1352,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Wishlist ─────────────────────────────────────────────────────────────
   Future<List<WishlistItem>> getWishlist() async {
-    final rows = await customSelect(
-        'SELECT * FROM wishlist ORDER BY created_at DESC').get();
+    final rows =
+        await customSelect('SELECT * FROM wishlist ORDER BY created_at DESC')
+            .get();
     return rows.map((r) => WishlistItem.fromMap(r.data)).toList();
   }
 
@@ -1350,17 +1369,18 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Trash ────────────────────────────────────────────────────────────────
   Future<List<TrashEntry>> getTrash() async {
-    final rows = await customSelect(
-        'SELECT * FROM trash_items ORDER BY deleted_at DESC').get();
+    final rows =
+        await customSelect('SELECT * FROM trash_items ORDER BY deleted_at DESC')
+            .get();
     return rows.map((r) => TrashEntry.fromMap(r.data)).toList();
   }
 
   Future<void> insertTrash(TrashEntry t) async =>
       insertMap('trash_items', t.toMap());
 
-  Future<void> deleteTrash(String id) async => customUpdate(
-      'DELETE FROM trash_items WHERE id = ?',
-      variables: [Variable<String>(id)]);
+  Future<void> deleteTrash(String id) async =>
+      customUpdate('DELETE FROM trash_items WHERE id = ?',
+          variables: [Variable<String>(id)]);
 
   Future<void> clearTrash() async => customUpdate('DELETE FROM trash_items');
 
@@ -1388,9 +1408,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// Drops what has aged out of the window. Runs on open as well as on every
   /// write, so a phone left alone for days comes back to an empty log.
-  Future<void> pruneActivity(DateTime keepFrom) async => customUpdate(
-      'DELETE FROM activity_log WHERE at < ?',
-      variables: [Variable<String>(keepFrom.toIso8601String())]);
+  Future<void> pruneActivity(DateTime keepFrom) async =>
+      customUpdate('DELETE FROM activity_log WHERE at < ?',
+          variables: [Variable<String>(keepFrom.toIso8601String())]);
 
   Future<void> clearActivity() async =>
       customUpdate('DELETE FROM activity_log');
@@ -1398,7 +1418,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Lended People ────────────────────────────────────────────────────────
   Future<List<LendedPerson>> getLendedPeople() async {
     final rows = await customSelect(
-        'SELECT * FROM lended_people ORDER BY created_at ASC').get();
+            'SELECT * FROM lended_people ORDER BY created_at ASC')
+        .get();
     return rows.map((r) => LendedPerson.fromMap(r.data)).toList();
   }
 
@@ -1434,7 +1455,8 @@ class AppDatabase extends _$AppDatabase {
         'WHERE person_id = ? OR lended_id IN '
         '(SELECT id FROM lended_money WHERE person_id = ?)',
         variables: [Variable<String>(personId), Variable<String>(personId)]);
-    await customUpdate('UPDATE bill_shares SET lended_id = NULL '
+    await customUpdate(
+        'UPDATE bill_shares SET lended_id = NULL '
         'WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
         variables: [Variable<String>(personId)]);
   }
@@ -1465,8 +1487,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Lended Money ─────────────────────────────────────────────────────────
   Future<List<LendedMoney>> getLended() async {
-    final rows = await customSelect(
-        'SELECT * FROM lended_money ORDER BY date DESC').get();
+    final rows =
+        await customSelect('SELECT * FROM lended_money ORDER BY date DESC')
+            .get();
     return rows.map((r) => LendedMoney.fromMap(r.data)).toList();
   }
 
@@ -1488,7 +1511,8 @@ class AppDatabase extends _$AppDatabase {
   /// record: nothing is left pointing at a row that is already gone.
   Future<void> deleteLended(String id) async {
     await transaction(() async {
-      await customUpdate('UPDATE bill_shares SET lended_id = NULL WHERE lended_id = ?',
+      await customUpdate(
+          'UPDATE bill_shares SET lended_id = NULL WHERE lended_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM lended_payments WHERE lended_id = ?',
           variables: [Variable<String>(id)]);
@@ -1510,7 +1534,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Assets ───────────────────────────────────────────────────────────────
   Future<List<AssetItem>> getAssets() async {
     final rows =
-        await customSelect('SELECT * FROM assets ORDER BY created_at ASC').get();
+        await customSelect('SELECT * FROM assets ORDER BY created_at ASC')
+            .get();
     return rows.map((r) => AssetItem.fromMap(r.data)).toList();
   }
 
@@ -1524,7 +1549,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Budgets ──────────────────────────────────────────────────────────────
   Future<List<Budget>> getBudgets() async {
     final rows =
-        await customSelect('SELECT * FROM budgets ORDER BY created_at ASC').get();
+        await customSelect('SELECT * FROM budgets ORDER BY created_at ASC')
+            .get();
     return rows.map((r) => Budget.fromMap(r.data)).toList();
   }
 
@@ -1538,7 +1564,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Savings Goals ────────────────────────────────────────────────────────
   Future<List<SavingsGoal>> getSavingsGoals() async {
     final rows = await customSelect(
-        'SELECT * FROM savings_goals ORDER BY created_at ASC').get();
+            'SELECT * FROM savings_goals ORDER BY created_at ASC')
+        .get();
     return rows.map((r) => SavingsGoal.fromMap(r.data)).toList();
   }
 
@@ -1550,8 +1577,7 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteSavingsGoal(String id) async {
     await transaction(() async {
-      await customUpdate(
-          'DELETE FROM savings_contributions WHERE goal_id = ?',
+      await customUpdate('DELETE FROM savings_contributions WHERE goal_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM savings_goals WHERE id = ?',
           variables: [Variable<String>(id)]);
@@ -1569,7 +1595,8 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<SavingsContribution>> getAllSavingsContributions() async {
     final rows = await customSelect(
-        'SELECT * FROM savings_contributions ORDER BY date DESC').get();
+            'SELECT * FROM savings_contributions ORDER BY date DESC')
+        .get();
     return rows.map((r) => SavingsContribution.fromMap(r.data)).toList();
   }
 
@@ -1589,8 +1616,9 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<List<RecurringHistoryEntry>> getAllRecurringHistory() async {
-    final rows = await customSelect(
-        'SELECT * FROM recurring_history ORDER BY date DESC').get();
+    final rows =
+        await customSelect('SELECT * FROM recurring_history ORDER BY date DESC')
+            .get();
     return rows.map((r) => RecurringHistoryEntry.fromMap(r.data)).toList();
   }
 
@@ -1623,9 +1651,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Loans ────────────────────────────────────────────────────────────────
   Future<List<Gam3ya>> getGam3yas() async {
-    final rows = await customSelect(
-            'SELECT * FROM gam3yas ORDER BY created_at ASC')
-        .get();
+    final rows =
+        await customSelect('SELECT * FROM gam3yas ORDER BY created_at ASC')
+            .get();
     return rows.map((r) => Gam3ya.fromMap(r.data)).toList();
   }
 
@@ -1647,9 +1675,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Gam3ya payments (tracked contributions, two-way linked to txs) ─────
   Future<List<Gam3yaPaymentRecord>> getGam3yaPayments() async {
-    final rows = await customSelect(
-            'SELECT * FROM gam3ya_payments ORDER BY date ASC')
-        .get();
+    final rows =
+        await customSelect('SELECT * FROM gam3ya_payments ORDER BY date ASC')
+            .get();
     return rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
   }
 
@@ -1665,9 +1693,8 @@ class AppDatabase extends _$AppDatabase {
   Future<List<Gam3yaPaymentRecord>> deleteGam3yaPaymentsByTransaction(
       String transactionId) async {
     final rows = await customSelect(
-            'SELECT * FROM gam3ya_payments WHERE transaction_id = ?',
-            variables: [Variable.withString(transactionId)])
-        .get();
+        'SELECT * FROM gam3ya_payments WHERE transaction_id = ?',
+        variables: [Variable.withString(transactionId)]).get();
     final found = rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
     if (found.isNotEmpty) {
       await customStatement(
@@ -1679,9 +1706,9 @@ class AppDatabase extends _$AppDatabase {
 
   // ── Lended payments (partial payments against a lend/borrow entry) ───────
   Future<List<LendedPayment>> getLendedPayments() async {
-    final rows = await customSelect(
-            'SELECT * FROM lended_payments ORDER BY date ASC')
-        .get();
+    final rows =
+        await customSelect('SELECT * FROM lended_payments ORDER BY date ASC')
+            .get();
     return rows.map((r) => LendedPayment.fromMap(r.data)).toList();
   }
 
@@ -1726,8 +1753,9 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<List<LoanPayment>> getAllLoanPayments() async {
-    final rows = await customSelect(
-        'SELECT * FROM loan_payments ORDER BY date DESC').get();
+    final rows =
+        await customSelect('SELECT * FROM loan_payments ORDER BY date DESC')
+            .get();
     return rows.map((r) => LoanPayment.fromMap(r.data)).toList();
   }
 
@@ -1746,7 +1774,8 @@ class AppDatabase extends _$AppDatabase {
   // ── Transaction Presets ──────────────────────────────────────────────────
   Future<List<TransactionPreset>> getPresets() async {
     final rows = await customSelect(
-        'SELECT * FROM transaction_presets ORDER BY order_index ASC, created_at DESC').get();
+            'SELECT * FROM transaction_presets ORDER BY order_index ASC, created_at DESC')
+        .get();
     return rows.map((r) => TransactionPreset.fromMap(r.data)).toList();
   }
 
@@ -1960,7 +1989,8 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<ImportBatch>> getImportBatches() async {
     final rows = await customSelect(
-        'SELECT * FROM import_batches ORDER BY imported_at DESC').get();
+            'SELECT * FROM import_batches ORDER BY imported_at DESC')
+        .get();
     return rows.map((r) => ImportBatch.fromMap(r.data)).toList();
   }
 
@@ -1992,8 +2022,8 @@ class AppDatabase extends _$AppDatabase {
     return rows.map((r) => AppTransaction.fromMap(r.data)).toList();
   }
 
-  Future<void> stampTransactions(List<String> ids, String batchId,
-      Map<String, String> rowHashes) async {
+  Future<void> stampTransactions(
+      List<String> ids, String batchId, Map<String, String> rowHashes) async {
     await transaction(() async {
       for (final id in ids) {
         await customUpdate(
@@ -2192,8 +2222,8 @@ class AppDatabase extends _$AppDatabase {
     ).get();
     var filled = 0;
     for (final row in rows) {
-      final arabic =
-          kCategoryArabicByEnglishName[categoryNameKey((row.data['name'] as String?) ?? '')];
+      final arabic = kCategoryArabicByEnglishName[
+          categoryNameKey((row.data['name'] as String?) ?? '')];
       if (arabic == null || arabic.isEmpty) continue;
       await customUpdate(
         'UPDATE categories SET name_ar = ? WHERE id = ?',
@@ -2460,14 +2490,14 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<Map<String, dynamic>> exportAll() => transaction(() async {
-    final out = <String, dynamic>{};
-    for (final t in backupTables) {
-      final rows = await customSelect('SELECT * FROM $t').get();
-      out[t] = rows.map((r) => r.data).toList();
-    }
-    out['version'] = currentSchemaVersion;
-    return out;
-  });
+        final out = <String, dynamic>{};
+        for (final t in backupTables) {
+          final rows = await customSelect('SELECT * FROM $t').get();
+          out[t] = rows.map((r) => r.data).toList();
+        }
+        out['version'] = currentSchemaVersion;
+        return out;
+      });
 
   Future<Map<String, dynamic>> exportSelective(Set<String> tables) =>
       transaction(() async {
@@ -2754,7 +2784,9 @@ class AppDatabase extends _$AppDatabase {
 
     final accCurrencyById = <String, String>{
       for (final a in _rows(data, 'accounts'))
-        if (a['id'] is String && a['currency'] is String && (a['currency'] as String).isNotEmpty)
+        if (a['id'] is String &&
+            a['currency'] is String &&
+            (a['currency'] as String).isNotEmpty)
           a['id'] as String: a['currency'] as String,
     };
 
@@ -2763,8 +2795,8 @@ class AppDatabase extends _$AppDatabase {
           row['currency'] == null ||
           (row['currency'] as String).isEmpty) {
         final accId = row['account_id'] as String?;
-        row['currency'] = (accId != null ? accCurrencyById[accId] : null) ??
-            fallbackCurrency;
+        row['currency'] =
+            (accId != null ? accCurrencyById[accId] : null) ?? fallbackCurrency;
       }
     }
 
@@ -2864,8 +2896,11 @@ class AppDatabase extends _$AppDatabase {
     for (final row in _rows(data, 'balance_edits')) {
       _ensureDefault(row, 'source', 'edit');
       _ensureDefault(row, 'created_at', nowIso);
-      _ensureDefault(row, 'delta',
-          ((row['new_balance'] as num?) ?? 0) - ((row['old_balance'] as num?) ?? 0));
+      _ensureDefault(
+          row,
+          'delta',
+          ((row['new_balance'] as num?) ?? 0) -
+              ((row['old_balance'] as num?) ?? 0));
       row.putIfAbsent('note', () => null);
       // A backup written before the link existed has none, and the row comes
       // back unlinked rather than pointing at an entry it does not carry.
