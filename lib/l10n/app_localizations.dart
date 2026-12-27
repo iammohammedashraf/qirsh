@@ -12969,12 +12969,6 @@ abstract class AppLocalizations {
   /// **'Accepted. This amount is already recorded on that day, so nothing was added.'**
   String get bank_decidedAlready;
 
-  /// No description provided for @bank_decidedStatement.
-  ///
-  /// In en, this message translates to:
-  /// **'Accepted. The statement figure was stored on the card.'**
-  String get bank_decidedStatement;
-
   /// No description provided for @bank_decidedNeedsAccount.
   ///
   /// In en, this message translates to:
@@ -13100,6 +13094,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported on'**
   String get cashew_importedOn;
+
+  /// No description provided for @bank_kindTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer between your accounts'**
+  String get bank_kindTransfer;
+
+  /// No description provided for @bank_factFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get bank_factFrom;
+
+  /// No description provided for @bank_factTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get bank_factTo;
+
+  /// No description provided for @bank_factFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get bank_factFee;
+
+  /// No description provided for @bank_transferUnclear.
+  ///
+  /// In en, this message translates to:
+  /// **'This reads as a transfer, but one end is not an account in the app. Nothing is written until you choose the account.'**
+  String get bank_transferUnclear;
+
+  /// No description provided for @bank_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bank_edit;
+
+  /// No description provided for @bank_decidedTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. The transfer was written, with its fee inside it.'**
+  String get bank_decidedTransfer;
+
+  /// No description provided for @bank_decidedNeedsDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: this reads as a transfer, so both accounts have to be chosen first.'**
+  String get bank_decidedNeedsDestination;
+
+  /// No description provided for @bank_editTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the entry'**
+  String get bank_editTitle;
+
+  /// No description provided for @bank_editAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bank_editAmount;
+
+  /// No description provided for @bank_editDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get bank_editDescription;
+
+  /// No description provided for @bank_editAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bank_editAccount;
+
+  /// No description provided for @bank_editTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a transfer'**
+  String get bank_editTransfer;
+
+  /// No description provided for @bank_editTransferSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Money moving between two of your accounts, not a payment to someone else.'**
+  String get bank_editTransferSub;
+
+  /// No description provided for @bank_editToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'To account'**
+  String get bank_editToAccount;
+
+  /// No description provided for @bank_editFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get bank_editFee;
+
+  /// No description provided for @bank_editFeeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept inside the transfer, never a row of its own.'**
+  String get bank_editFeeSub;
+
+  /// No description provided for @bank_editCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get bank_editCategory;
+
+  /// No description provided for @bank_editDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bank_editDate;
+
+  /// No description provided for @bank_editSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bank_editSave;
+
+  /// No description provided for @bank_editNotePending.
+  ///
+  /// In en, this message translates to:
+  /// **'The message stays in review with these values until you accept it.'**
+  String get bank_editNotePending;
+
+  /// No description provided for @bank_editNoteAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.'**
+  String get bank_editNoteAccepted;
+
+  /// No description provided for @bank_labSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank message reader'**
+  String get bank_labSwitch;
+
+  /// No description provided for @bank_labSwitchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the bank\'s messages and review what the app understood before anything is written'**
+  String get bank_labSwitchSub;
+
+  /// No description provided for @bank_pairExact.
+  ///
+  /// In en, this message translates to:
+  /// **'One transfer, found by its two messages'**
+  String get bank_pairExact;
+
+  /// No description provided for @bank_pairProbable.
+  ///
+  /// In en, this message translates to:
+  /// **'Probably one transfer, with a fee'**
+  String get bank_pairProbable;
+
+  /// No description provided for @bank_pairConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This is one transfer'**
+  String get bank_pairConfirm;
+
+  /// No description provided for @bank_decidedNeedsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was written: this charge needs a category first.'**
+  String get bank_decidedNeedsCategory;
+
+  /// No description provided for @bank_mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which account each sender is about'**
+  String get bank_mapTitle;
+
+  /// No description provided for @bank_mapSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when a message does not carry the card\'s last four digits. A message that still cannot be placed stays in review.'**
+  String get bank_mapSub;
+
+  /// No description provided for @bank_mapNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get bank_mapNone;
+
+  /// No description provided for @bank_gapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The transfer gap'**
+  String get bank_gapTitle;
+
+  /// No description provided for @bank_gapSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.'**
+  String get bank_gapSub;
+
+  /// No description provided for @bank_scanWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How far back the first read goes'**
+  String get bank_scanWindowTitle;
+
+  /// No description provided for @bank_scanWindowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A first read is a list you have to get through, so it does not start at the beginning of time.'**
+  String get bank_scanWindowSub;
+
+  /// No description provided for @bank_months.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String bank_months(String count);
+
+  /// No description provided for @bank_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String bank_minutes(String count);
+
+  /// No description provided for @bank_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String bank_hours(String count);
+
+  /// No description provided for @bank_clearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the messages I have decided about'**
+  String get bank_clearTitle;
+
+  /// No description provided for @bank_clearSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes the messages already accepted or rejected. The entries they wrote stay.'**
+  String get bank_clearSub;
+
+  /// No description provided for @bank_cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {count} message(s).'**
+  String bank_cleared(String count);
+
+  /// No description provided for @bank_unitMonthOne.
+  ///
+  /// In en, this message translates to:
+  /// **'month'**
+  String get bank_unitMonthOne;
+
+  /// No description provided for @bank_unitMonthFew.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthFew;
+
+  /// No description provided for @bank_unitMonthMany.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthMany;
+
+  /// No description provided for @bank_unitHourOne.
+  ///
+  /// In en, this message translates to:
+  /// **'hour'**
+  String get bank_unitHourOne;
+
+  /// No description provided for @bank_unitHourFew.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourFew;
+
+  /// No description provided for @bank_unitHourMany.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourMany;
+
+  /// No description provided for @bank_unitMinuteOne.
+  ///
+  /// In en, this message translates to:
+  /// **'minute'**
+  String get bank_unitMinuteOne;
+
+  /// No description provided for @bank_unitMinuteFew.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteFew;
+
+  /// No description provided for @bank_unitMinuteMany.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteMany;
+
+  /// No description provided for @bank_unitMessageOne.
+  ///
+  /// In en, this message translates to:
+  /// **'message'**
+  String get bank_unitMessageOne;
+
+  /// No description provided for @bank_unitMessageFew.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageFew;
+
+  /// No description provided for @bank_unitMessageMany.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageMany;
+
+  /// No description provided for @bank_reviewPendingPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your decision:'**
+  String get bank_reviewPendingPrefix;
+
+  /// No description provided for @bank_unitMonthTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'months'**
+  String get bank_unitMonthTwo;
+
+  /// No description provided for @bank_unitHourTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get bank_unitHourTwo;
+
+  /// No description provided for @bank_unitMinuteTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get bank_unitMinuteTwo;
+
+  /// No description provided for @bank_unitMessageTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'messages'**
+  String get bank_unitMessageTwo;
+
+  /// No description provided for @bank_decidedStatementMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.'**
+  String get bank_decidedStatementMessage;
+
+  /// No description provided for @bank_statementByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a statement. It arrives in your email, so the card\'s figure is the one you type - accepting writes nothing.'**
+  String get bank_statementByEmail;
+
+  /// No description provided for @bank_statementEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement balance'**
+  String get bank_statementEntryTitle;
+
+  /// No description provided for @bank_statementEntryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Your statement arrives in your email. Type the amount here with the statement it belongs to; the card page shows it while that statement is the open one, and goes back to its own calculation once the cycle moves on.'**
+  String get bank_statementEntryIntro;
+
+  /// No description provided for @bank_statementEntryAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement amount'**
+  String get bank_statementEntryAmount;
+
+  /// No description provided for @bank_statementEntryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement date'**
+  String get bank_statementEntryDate;
+
+  /// No description provided for @bank_statementEntrySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bank_statementEntrySave;
+
+  /// No description provided for @bank_statementEntryClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear it, and use the calculated figure'**
+  String get bank_statementEntryClear;
+
+  /// No description provided for @bank_statementEntryCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s own figure right now: {amount}'**
+  String bank_statementEntryCalculated(String amount);
+
+  /// No description provided for @bank_statementEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to type the statement amount'**
+  String get bank_statementEditHint;
 }
 
 class _AppLocalizationsDelegate
