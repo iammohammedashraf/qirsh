@@ -28,6 +28,25 @@ name: Review gate
 #     cannot read it: Arabic costs about 1.6 tokens a character against Dart and a copy head
 #     is many small hunks, so it clips and every copy change would be red. D-011.
 #
+# What publishes success on a partial read (D-026, approved by Mohamed on 27 December 2026,
+# «انا موافق باقتراحك الخاص بالمراجعة»): a head whose only defect is coverage - the review ran,
+# read part of the diff, and posted ZERO findings - publishes `review/pr-agent` as success, and
+# a separate, non-required `review/coverage` status stays red carrying the arithmetic and the
+# clipped file names. That is not a weaker bar: it is an honest label on a bar that was already
+# weaker than it looked, because at 87,000 tokens of diff against a 5,500-token budget every
+# green verdict this project recorded was a partial read presented as a full one. The conditions
+# are deliberately narrow: one finding on the head, even dispositioned, keeps `review/pr-agent`
+# red; a head the reviewer never ran on stays red; a run that skipped stays red. Only a review
+# that ran, was clipped, and said nothing becomes this label.
+#
+# One documented exception, and it is older than this rule: `string_only_head` is tested before
+# the coverage branches and it asks about `open_findings`, not `findings`. So a string-only head
+# where the reviewer posted a finding that was later dispositioned passes as STRING-ONLY success
+# and never reaches "any finding keeps it red". That is deliberate - the mechanical strings check
+# read every string the head changed and a person read the from-to table - but it is an exception
+# to a rule that otherwise reads as absolute, so it is stated here rather than left to be worked
+# out by whoever touches this next.
+#
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
 # the pull request that names the finding's id. A finding belongs to the head it was posted
 # on: fixing the code and pushing buys a new review on the new head, and the old finding stops
@@ -244,7 +263,7 @@ jobs:
                       location = redirect.headers.get("Location") or ""
                   if not location:
                       print("The log of run %s was not behind a redirect; cannot fetch it." % run_id)
-                      return None, None
+                      return None, None, [], 0, 0
                   with urllib.request.urlopen(location, timeout=60) as response:
                       blob = response.read()
                   text = ""
@@ -254,15 +273,23 @@ jobs:
                               text += archive.read(name).decode("utf-8", "replace")
               except Exception as error:
                   print("Could not read the log of run %s: %s" % (run_id, error))
-                  return None, None
+                  return None, None, [], 0, 0
               # The action answers a push with "Skipping action: synchronize" and exits zero.
               # Its step then reports success and this gate used to call that a review. A run
               # that said it skipped is not evidence, whatever its step and run concluded.
               if re.search(r"Skipping action: \w+", text):
-                  return -1, 0
+                  return -1, 0, [], 0, 0
               failed = len(re.findall(r"Failed to review chunk \d+", text))
-              clipped = len(re.findall(r"Clipped large patch for file:", text))
-              return failed, clipped
+              names = re.findall(r"Clipped large patch for file: (\S+)", text)
+              clipped = len(names)
+              # The budget arithmetic, from the same log: the reviewer prints the diff's token
+              # size and the ceiling, and the ceiling less the 1,500-token output reserve is
+              # what was actually enforced. D-026's label carries these numbers.
+              tokens, ceiling = 0, 0
+              found = re.search(r"Tokens: (\d+), total tokens over limit: (\d+)", text)
+              if found:
+                  tokens, ceiling = int(found.group(1)), int(found.group(2))
+              return failed, clipped, names, tokens, ceiling
 
           STRING_FILE = re.compile(
               r"^lib/l10n/(app_[A-Za-z_]+\.arb|app_localizations[A-Za-z_]*\.dart)$")
@@ -336,11 +363,22 @@ jobs:
                       continue
                   open_findings.append(fid)
               latest = max(done, key=lambda r: r.get("created_at") or "")
-              failed_chunks, clipped_files = coverage(latest.get("id"))
+              failed_chunks, clipped_files, clipped_names, diff_tokens, ceiling = coverage(
+                  latest.get("id"))
+              budget = max(ceiling - 1500, 0) if ceiling else 0
+              share = (100.0 * diff_tokens / budget) if budget and diff_tokens else 0.0
               if failed_chunks is None:
                   state, target = "COVERAGE-UNKNOWN", "failure"
                   detail = ("the review's run log could not be read, so what it covered is "
                             "unknown")
+              elif failed_chunks and failed_chunks > 0 and budget == 0:
+                  # A log that shows failed chunks but prints no token arithmetic is a log we
+                  # could not read properly. D-026's label carries the arithmetic, so without
+                  # it there is no label: this stays red rather than publishing a partial read
+                  # whose size nobody can state.
+                  state, target = "COVERAGE-UNKNOWN", "failure"
+                  detail = ("the review's log shows failed chunks but not the token "
+                            "arithmetic, so how much it read cannot be stated")
               elif failed_chunks < 0:
                   state, target = "NOT-RUN", "failure"
                   detail = "the reviewer skipped this head and read nothing" 
@@ -356,9 +394,62 @@ jobs:
                   if fallback:
                       detail = "FALLBACK %s · %s" % (fallback, detail)
               elif failed_chunks or clipped_files:
-                  state, target = "PARTIAL-REVIEW", "failure"
-                  detail = ("the review did not read the whole diff: %d chunk(s) failed, "
-                            "%d file(s) clipped" % (failed_chunks, clipped_files))
+                  names = ", ".join(clipped_names[:4]) or "none named"
+                  arithmetic = ("%s of %s tokens (%.0f%%)" % (
+                      "{:,}".format(diff_tokens), "{:,}".format(budget), share)
+                      if budget else "the log did not print the token arithmetic")
+                  # D-026: a partial read that found nothing merges, labelled. A partial read
+                  # that posted a finding does not - one finding, even dispositioned, keeps the
+                  # required check red, because a review that found something is a real review
+                  # and the head has to answer it.
+                  if not findings and budget:
+                      state, target = "PARTIAL-REVIEW", "success"
+                      detail = ("partial read: %s read, nothing found; merge rests on preview, "
+                                "generated code and the suite" % arithmetic)
+                  elif not findings:
+                      # Clipped, nothing found, but the log printed no token arithmetic: the
+                      # label D-026 requires cannot be written, so the head stays red.
+                      state, target = "COVERAGE-UNKNOWN", "failure"
+                      detail = ("the review was clipped but its log does not say how large the "
+                                "diff was, so how much it read cannot be stated")
+                  else:
+                      state, target = "PARTIAL-REVIEW", "failure"
+                      detail = ("the review did not read the whole diff: %d chunk(s) failed, "
+                                "%d file(s) clipped, and it posted %d finding(s)"
+                                % (failed_chunks, clipped_files, len(findings)))
+                  # The partial read stays visible under its own name, never required, so it
+                  # cannot block a merge and cannot be missed on the pull request either.
+                  call("/repos/%s/statuses/%s" % (REPO, head), {
+                      "state": "failure",
+                      "context": "review/coverage",
+                      "description": ("partial read: %s" % arithmetic)[:140],
+                      "target_url": "%s/%s/actions/runs/%s" % (SERVER, REPO, RUN_ID),
+                  })
+                  # The status description is capped at 140 characters, so it carries the
+                  # arithmetic and only what fits of the names. The job summary is not capped:
+                  # every clipped file and the whole arithmetic go there, so nothing about
+                  # what was not read is lost.
+                  summary = [
+                      "## Review coverage on %s" % head,
+                      "",
+                      "- diff: **%s tokens**" % "{:,}".format(diff_tokens),
+                      "- model ceiling: **%s tokens**" % "{:,}".format(ceiling),
+                      "- effective budget: **%s tokens** (ceiling less the 1,500-token output "
+                      "reserve)" % "{:,}".format(budget),
+                      "- read: **%.1f%% of the budget**" % share,
+                      "- failed chunks: **%d**" % failed_chunks,
+                      "- clipped files (**%d**):" % len(clipped_names),
+                      "",
+                  ] + ["  - `%s`" % name for name in clipped_names] + [
+                      "",
+                      "D-026: a partial read with no finding may merge on this record; the "
+                      "required check says so in its own description, and this status stays "
+                      "red so the partial read is never mistaken for a whole one.",
+                  ]
+                  path = os.environ.get("GITHUB_STEP_SUMMARY")
+                  if path:
+                      with open(path, "a", encoding="utf-8") as summary_file:
+                          summary_file.write("\n".join(summary) + "\n")
               elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
@@ -369,6 +460,12 @@ jobs:
                             "finding it posted here is dispositioned")
                   if fallback:
                       detail = "FALLBACK %s · %s" % (fallback, detail)
+                  call("/repos/%s/statuses/%s" % (REPO, head), {
+                      "state": "success",
+                      "context": "review/coverage",
+                      "description": "the review read the whole diff",
+                      "target_url": "%s/%s/actions/runs/%s" % (SERVER, REPO, RUN_ID),
+                  })
 
           # The head is re-read before anything is written: a push that landed while this ran
           # must not get a verdict about the head before it. That head's own review run starts
