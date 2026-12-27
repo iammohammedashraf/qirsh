@@ -5352,6 +5352,41 @@ class AppProvider extends ChangeNotifier {
     return sum;
   }
 
+  /// Recurring bills that have come and gone without being answered.
+  ///
+  /// Paying a bill and skipping one both move its next date forward, so a
+  /// series still pointing at a date that has passed has had nothing answer it:
+  /// the money is overdue and still owed. A skipped instalment is rescheduled by
+  /// definition - its date moved - and never lands here.
+  ///
+  /// This is not inferred from a date passing on its own. The date passing
+  /// while the series still points at it is what says nothing answered it; the
+  /// two states are different records, and reading them as one is what let a
+  /// budget tell him money was free while an unpaid instalment sat on it.
+  double recurringOverdue({DateTime? today, String? categoryId}) {
+    final now = today ?? DateTime.now();
+    final dayStart = DateTime(now.year, now.month, now.day);
+    final family = categoryId == null ? null : categoryFamilyIds(categoryId);
+    double sum = 0.0;
+    for (final r in recurring) {
+      if (r.paymentType != 'expense') continue;
+      if (r.isInstallmentEnded) continue;
+      // A paused series is not going to be charged, so nothing is owed on it.
+      if (isRecurringPaused(r.id)) continue;
+      if (family != null && !family.contains(r.categoryId)) continue;
+      final next = DateTime(r.nextDate.year, r.nextDate.month, r.nextDate.day);
+      // Due today or later is not overdue; it is counted by the forward window.
+      if (!next.isBefore(dayStart)) continue;
+      final cur = accountById(r.accountId)?.currency ?? settings.currency;
+      // Every missed occurrence, not only the first: a series left three months
+      // un-answered owes three bills.
+      final missed = recurringOccurrences(r, next, dayStart).length;
+      if (missed == 0) continue;
+      sum += convertToMain(r.amount, cur) * missed;
+    }
+    return sum;
+  }
+
   /// Computes the daily Safe-to-Spend pacing analysis for [budget].
   BudgetPacingInfo budgetPacing(Budget budget, [DateTime? referenceDate]) {
     final now = referenceDate ?? DateTime.now();
@@ -5375,8 +5410,11 @@ class AppProvider extends ChangeNotifier {
     final periodEnd = budget.period == 'weekly'
         ? periodStart.add(const Duration(days: 6))
         : DateTime(now.year, now.month + 1, 0);
+    // What is still to be taken out of the allowance: the bills still to come,
+    // and the ones that already fell due unanswered.
     final committed = recurringCommittedUntil(periodEnd,
-        from: now, categoryId: budget.categoryId);
+            from: now, categoryId: budget.categoryId) +
+        recurringOverdue(today: now, categoryId: budget.categoryId);
     final afterCommitted = remaining - committed;
     final safeDaily = (allowance > 0 && afterCommitted > 0)
         ? afterCommitted / daysRemaining

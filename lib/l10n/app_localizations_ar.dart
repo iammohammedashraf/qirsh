@@ -919,6 +919,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String budget_leftAfterBills(Object amount, Object due) {
+    return 'متبقي $amount · مستحق $due';
+  }
+
+  @override
   String budget_percentUsed(Object percent) {
     return 'تم استخدام $percent';
   }

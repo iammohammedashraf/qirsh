@@ -914,6 +914,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String budget_leftAfterBills(Object amount, Object due) {
+    return '$amount left · $due due';
+  }
+
+  @override
   String budget_percentUsed(Object percent) {
     return '$percent 使用';
   }

@@ -1544,6 +1544,17 @@ class BudgetPacingInfo {
     required this.status,
   });
 
+  /// What is actually his to spend: the allowance, minus what he has spent,
+  /// minus the bills still to be taken out of it - including the ones that have
+  /// already fallen due and were not paid.
+  ///
+  /// This is the card's figure and the one the pacing paces against, so the two
+  /// cannot promise different money.
+  double get spendable {
+    final v = remainingAmount - committed;
+    return v < 0 ? 0.0 : v;
+  }
+
   bool get isOnTrack => status == BudgetPacingStatus.onTrack;
   bool get isCaution => status == BudgetPacingStatus.caution;
   bool get isOverPaced => status == BudgetPacingStatus.overPaced;

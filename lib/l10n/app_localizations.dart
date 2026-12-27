@@ -1685,6 +1685,12 @@ abstract class AppLocalizations {
   /// **'{amount} left'**
   String budget_leftAmount(Object amount);
 
+  /// No description provided for @budget_leftAfterBills.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left · {due} due'**
+  String budget_leftAfterBills(Object amount, Object due);
+
   /// No description provided for @budget_percentUsed.
   ///
   /// In en, this message translates to:
