@@ -32,10 +32,10 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.13.0.174';
-const String kChangelogBuild = '174';
-const String kChangelogWork = 'lab';
-const String kChangelogVersionName = 'The Lab';
+const String kChangelogVersion = '1.22.13.1.175';
+const String kChangelogBuild = '175';
+const String kChangelogWork = 'bank-reader';
+const String kChangelogVersionName = 'Bank Reader';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'lab': ChangelogWork('lab', 'The Lab', 'المختبر', '1.22.13.0.174'),
@@ -117,6 +117,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.13.1.175', '2026-12-27', 'bank-reader', 'bank-reader', <ChangelogLine>[
+    ChangelogLine('Added', 'The statement figure comes from the bank\'s own message', 'A statement message was recognised and accepted and wrote nothing, so the figure on the card was the one he typed. Accepting one now stores the total the message carried, against the statement the message describes - the statement date worked out from the card\'s own statement day and the day the message arrived - so the card reads the bank\'s figure until that statement closes and falls back to its own calculation after. Typing stays as the way in when no message arrives, not the only way', 'رقم الكشف يأتي من رسالة البنك نفسها', 'رسالة الكشف كانت تُعرَف وتُقبل ولا تكتب شيئًا، فكان الرقم على البطاقة هو ما يكتبه بيده. وقبولها الآن يخزّن الإجمالي الذي حملته الرسالة، على الكشف الذي تصفه الرسالة - تاريخ الكشف محسوبًا من يوم كشف البطاقة نفسه ومن يوم وصول الرسالة - فيقرأ الكرت رقم البنك حتى يُغلق ذلك الكشف، ثم يعود إلى حسابه بعد ذلك. والكتابة تبقى الطريق عندما لا تصل رسالة، لا الطريق الوحيد', null),
+    ChangelogLine('Fixed', 'The due pill counts days the way Arabic counts them', 'It read «مستحق خلال ١٤ أيام»; fourteen takes the singular accusative, so it reads «مستحق خلال ١٤ يومًا». The rule was already written down for the overdue pill, which had it right, and the same call shape in five other places - the accounts deck\'s due chip, the card row on the account page and three on the recurring screens - goes through it now, so 3 to 10 keep the plural and 11 and above take the singular', 'شريحة الاستحقاق تعدّ الأيام كما تعدّها العربية', 'كانت تُقرأ «مستحق خلال ١٤ أيام»؛ وأربعة عشر تأخذ المفرد المنصوب، فصارت «مستحق خلال ١٤ يومًا». والقاعدة كانت مكتوبة أصلًا في شريحة التأخير التي كانت صحيحة، ونفس شكل النداء في خمسة مواضع أخرى - شريحة الاستحقاق في دفتر الحسابات، وسطر البطاقة في صفحة الحساب، وثلاثة في شاشات المتكرر - صار يمرّ عليها، فـ٣ إلى ١٠ تأخذ الجمع، و١١ وأكثر تأخذ المفرد', null),
+  ]),
   ChangelogEntry('1.22.13.0.174', '2026-12-27', 'lab', 'lab', <ChangelogLine>[
     ChangelogLine('Added', 'The Lab, with the bank reader as its first tenant', 'Settings has one row that opens it: everything experimental or unfinished, each with its own switch, under one master switch that turns them all off without erasing the choices he made. The reader\'s row opens its real sender settings rather than a page invented to give the row somewhere to go, and it is named «قارئ البنك» - the same words 1.22.12.0.173\'s card used, so the row and the changelog do not read as two features', 'المختبر، وقارئ البنك أول ساكنيه', 'في الإعدادات سطر واحد يفتحه: كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه، تحت مفتاح رئيسي واحد يوقفها جميعًا ولا يمحو ما اختاره. وسطر القارئ يفتح إعدادات المرسلين الحقيقية لا صفحة اختُرعت ليكون للسطر مكان يذهب إليه، واسمه «قارئ البنك» - الكلمات نفسها التي جاءت في بطاقة 1.22.12.0.173، فالسطر وسجل التغييرات لا يُقرآن ميزتين', null),
     ChangelogLine('Added', 'The statement figure says where it came from', '«من البنك», «مكتوب بيدك» or «محسوب» now sits under the figure on the card page. The engine has preferred the bank\'s own statement while it describes the current cycle since the reader landed; nothing on the page said which figure he was looking at, and when the cycle moved the number changed with no word about why. The words change with it now', 'رقم الكشف يقول من أين جاء', '«من البنك» أو «مكتوب بيدك» أو «محسوب» تحت الرقم في صفحة البطاقة. المحرك يفضّل كشف البنك نفسه ما دام يصف الدورة الحالية منذ أن نزل القارئ؛ ولم يكن على الصفحة ما يقول أي رقم ينظر إليه، ولما تحرّكت الدورة تغيّر الرقم بلا كلمة تقول لماذا. والكلمة تتغيّر معه الآن', null),
