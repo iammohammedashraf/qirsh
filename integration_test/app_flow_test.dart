@@ -61,32 +61,44 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
     expect(vertical, findsWidgets,
         reason: 'the home screen has no vertical list to scroll');
-    final position = tester.state<ScrollableState>(vertical.first).position;
-    // From the top every time: after a capture the list can be anywhere, and a
-    // row above the current position would never be reached by scrolling down.
-    position.jumpTo(0);
-    await tester.pump(const Duration(milliseconds: 150));
-    while (finder.evaluate().isEmpty &&
-        position.pixels < position.maxScrollExtent) {
+    // The list's ScrollPosition is resolved again on every step: Home rebuilds
+    // while this runs - a provider notification is enough - and a position held
+    // across a rebuild is a disposed position, which is how this threw
+    // "A ScrollPositionWithSingleContext was used after being disposed".
+    var moved = 0.0;
+    for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
+      if (vertical.evaluate().isEmpty) {
+        await tester.pump(const Duration(milliseconds: 100));
+        continue;
+      }
+      final position = tester.state<ScrollableState>(vertical.first).position;
+      if (!position.hasContentDimensions || !position.hasPixels) {
+        await tester.pump(const Duration(milliseconds: 100));
+        continue;
+      }
+      if (position.pixels >= position.maxScrollExtent) break;
       final next = position.pixels + 300;
-      position.jumpTo(
-          next > position.maxScrollExtent ? position.maxScrollExtent : next);
+      moved = next > position.maxScrollExtent ? position.maxScrollExtent : next;
+      position.jumpTo(moved);
       await tester.pump(const Duration(milliseconds: 150));
     }
     if (finder.evaluate().isEmpty) {
       fail('$what is not on the home screen even with its list scrolled to the '
-          'end (${position.maxScrollExtent.round()}px of content)');
+          'end (${moved.round()}px of content scrolled)');
     }
     // Found is not the same as reachable: a row built at the edge of the viewport
     // is in the tree and still not tappable. One more short move brings it in
-    // without leaving the list - ensureVisible scrolled the row out of the built
-    // range instead, which is how a row that had just been found went missing
-    // again one line later.
-    if (position.pixels < position.maxScrollExtent) {
-      final next = position.pixels + 120;
-      position.jumpTo(
-          next > position.maxScrollExtent ? position.maxScrollExtent : next);
-      await tester.pump(const Duration(milliseconds: 150));
+    // without leaving the list.
+    if (vertical.evaluate().isNotEmpty) {
+      final position = tester.state<ScrollableState>(vertical.first).position;
+      if (position.hasContentDimensions &&
+          position.hasPixels &&
+          position.pixels < position.maxScrollExtent) {
+        final next = position.pixels + 120;
+        position.jumpTo(
+            next > position.maxScrollExtent ? position.maxScrollExtent : next);
+        await tester.pump(const Duration(milliseconds: 150));
+      }
     }
   }
 
@@ -227,6 +239,33 @@ void main() {
   // nowhere else. The assertions are about content, not pixels: a blank screen
   // has bytes and differs from another blank screen, so "something was drawn"
   // is not evidence that the right screen was drawn.
+  // The reveal is the one piece of this file that has broken repeatedly, and
+  // always the same way: it held something across a frame while Home rebuilt
+  // underneath it. This forces that rebuild mid-reveal - adding an account
+  // notifies the provider, which is exactly what disposed the position the
+  // earlier helpers were holding - and then holds that the reveal still lands
+  // the row. It is the both-ways proof for the helper: it fails against one that
+  // keeps its position and passes against one that resolves the list each step.
+  testWidgets('the home reveal survives a rebuild while it is running',
+      (tester) async {
+    final p = await boot(tester);
+    await p.addAccount(Account(
+        id: 'rebuild_a1', name: 'Rebuild Bank', type: 'bank', balance: 4000,
+        colorValue: 0xFF2A9D8F));
+
+    final reveal = revealOnHome(tester, find.text('Rebuild Bank'),
+        'the account row, while the screen rebuilds underneath it');
+    // Let the reveal take its first step, then rebuild Home under it.
+    await tester.pump(const Duration(milliseconds: 100));
+    await p.addAccount(Account(
+        id: 'rebuild_a2', name: 'Second Bank', type: 'bank', balance: 2500,
+        colorValue: 0xFF2A9D8F));
+    await reveal;
+
+    expect(find.text('Rebuild Bank'), findsWidgets,
+        reason: 'the reveal lost the row when the screen rebuilt underneath it');
+  });
+
   testWidgets('home and the account page render with their data, both languages',
       (tester) async {
     final p = await boot(tester);
