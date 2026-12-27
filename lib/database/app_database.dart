@@ -233,9 +233,23 @@ class AppDatabase extends _$AppDatabase {
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           }
           if (from < 53) {
-            await m.addColumn(accounts, accounts.statementMinimumDue);
-            await m.addColumn(accounts, accounts.statementMinimumDueDate);
-            await m.addColumn(accounts, accounts.statementDueDate);
+            // An upgrade test simulates an older install by starting from a
+            // current database and dropping only the columns of its own era,
+            // so these three can already be present. Adding one that exists
+            // throws, so each is added only when it is missing.
+            final present = (await customSelect("PRAGMA table_info('accounts')")
+                    .get())
+                .map((r) => r.read<String>('name'))
+                .toSet();
+            if (!present.contains('statement_minimum_due')) {
+              await m.addColumn(accounts, accounts.statementMinimumDue);
+            }
+            if (!present.contains('statement_minimum_due_date')) {
+              await m.addColumn(accounts, accounts.statementMinimumDueDate);
+            }
+            if (!present.contains('statement_due_date')) {
+              await m.addColumn(accounts, accounts.statementDueDate);
+            }
           }
           if (from < 52) {
             // An instalment plan keeps its own interest now: a rate on what is
