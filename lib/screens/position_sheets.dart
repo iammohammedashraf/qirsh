@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/numerals.dart';
+import '../utils/position_parts.dart';
 import '../utils/transfer_pairs.dart';
 import '../widgets/motion.dart';
 import 'accounts_screen.dart';
@@ -195,24 +196,54 @@ Future<void> showForwardListSheet(
   required String currency,
 }) {
   final l10n = AppLocalizations.of(context)!;
+  // One figure, and it is the card's: `partitionDue` totals with
+  // [countsAsDue] and the groups below split with the same function, so the
+  // headline is the sum of the due rows and of nothing else. The lines that are
+  // not due keep their own heading and their own figure - the gap stays
+  // visible and named, it just stops being added into what he owes.
+  final parts = partitionDue(items);
+  final due = items.where(countsAsDue).toList();
+  final savings = items
+      .where((i) =>
+          !i.isIncome &&
+          (i.source == ForecastSource.savings ||
+              i.source == ForecastSource.gam3ya))
+      .toList();
+  final incoming = items.where((i) => i.isIncome).toList();
+  final savingsTotal = savings.fold<double>(0, (a, i) => a + i.amount);
+  final incomingTotal = incoming.fold<double>(0, (a, i) => a + i.amount);
+
+  Widget line(ForecastItem i) => _SRow(
+        label: i.label,
+        value: formatAmount(i.amount, currency),
+        subtitle: _day(i.date, _loc(context)),
+      );
+
   return showGlassSheet(
     context,
     builder: (_) => _SheetShell(
       title: title,
-      headline: formatAmount(
-          items.fold<double>(0, (a, i) => a + i.amount), currency),
+      headline: formatAmount(parts.total, currency),
+      headlineLabel: l10n.position_committed,
       children: [
         _SRow(
             label: l10n.position_itemsCount(
                 items.length, Numerals.count(items.length)),
             value: ''),
         const _SHeading(),
-        for (final i in items)
-          _SRow(
-            label: i.label,
-            value: formatAmount(i.amount, currency),
-            subtitle: _day(i.date, _loc(context)),
-          ),
+        for (final i in due) line(i),
+        if (savings.isNotEmpty) ...[
+          _SGroupTitle('${l10n.accounts_savings} · '
+              '${formatAmount(savingsTotal, currency)}'),
+          for (final i in savings) line(i),
+        ],
+        if (incoming.isNotEmpty) ...[
+          _SGroupTitle('${l10n.home_income} · '
+              '${formatAmount(incomingTotal, currency)}'),
+          for (final i in incoming) line(i),
+        ],
+        if (items.isEmpty)
+          _SRow(label: l10n.position_nothingThatDay, value: ''),
       ],
     ),
   );
