@@ -257,9 +257,9 @@ extension BankReaderEngine on AppProvider {
     );
   }
 
-  /// Stores the statement figure he typed, with the statement it belongs to.
-  /// This is the only way the slot is filled: the statement arrives in his
-  /// email, and the reader never sets it.
+  /// Stores the statement figure with the statement it belongs to: what the
+  /// bank stated when he accepts a statement message, or what he typed on the
+  /// card's own screen when the message never arrived.
   Future<void> setCardStatement({
     required Account account,
     required double? amount,
@@ -275,6 +275,28 @@ extension BankReaderEngine on AppProvider {
     notifyChanged();
   }
 
+}
+
+/// The date of the statement a card's cycle last closed on, as of [asOf]: the
+/// card's own statement day in that month once the day has passed, and the
+/// month before until then.
+///
+/// One rule, read by the card page when it decides which statement is current
+/// and by the reader when it stores the figure a bank message carried. Two
+/// copies of it would let the figure be stored against a statement the page
+/// never considers current, which is a feature that looks wired and does
+/// nothing.
+DateTime cardStatementDateFor(Account acc, DateTime asOf) {
+  final day = acc.statementDay;
+  final today = DateTime(asOf.year, asOf.month, asOf.day);
+  if (day == null) return DateTime(asOf.year, asOf.month, 1);
+  final daysInMonth = DateTime(asOf.year, asOf.month + 1, 0).day;
+  final thisMonth = DateTime(asOf.year, asOf.month, day.clamp(1, daysInMonth));
+  if (!today.isBefore(thisMonth)) return thisMonth;
+  final prevYear = asOf.month == 1 ? asOf.year - 1 : asOf.year;
+  final prevMonth = asOf.month == 1 ? 12 : asOf.month - 1;
+  final prevDays = DateTime(prevYear, prevMonth + 1, 0).day;
+  return DateTime(prevYear, prevMonth, day.clamp(1, prevDays));
 }
 
 /// One side of a possible transfer: the message, the account it belongs to,

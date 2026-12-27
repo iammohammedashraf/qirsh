@@ -8109,8 +8109,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bank_unitMessageTwo => 'رسالتان';
 
   @override
-  String get bank_decidedStatementMessage =>
-      'قُبلت. ولم يُكتب شيء: كشف حسابك يصلك على بريدك الإلكتروني، فالمبلغ على البطاقة هو ما تكتبه بنفسك.';
+  String get bank_decidedStatementStored =>
+      'قُبلت. ورقم الكشف صار على البطاقة الآن.';
 
   @override
   String get bank_statementByEmail =>
