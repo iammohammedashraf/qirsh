@@ -157,13 +157,11 @@ void main() {
     expect(app.bankMessages.first.isPending, isTrue);
   });
 
-  test('an accepted statement message writes nothing at all', () async {
-    // His statement comes by email («كشف الحساب بيوصلني ايميل»), so a statement
-    // message can be recognised and accepted, and still write nothing: the
-    // figure on the card is the one he types.
+  test('an accepted statement message stores the figure the bank stated',
+      () async {
     final app = await seeded();
     final card = app.accounts.first;
-    final before = app.getCreditCardStatement(card).statementBalance;
+    final closed = app.getCreditCardStatement(card).statementDate!;
 
     final m = await store(app,
         'CIB Credit Card statement for card ending 4821, period ending 25/12/2026. '
@@ -171,12 +169,44 @@ void main() {
 
     final outcome = await app.decideBankMessage(m, accept: true);
 
-    expect(outcome, BankDecision.statementMessage);
-    expect(app.transactions, isEmpty);
-    expect(app.accounts.first.statementAmount, isNull,
-        reason: 'a message never fills the statement figure');
-    expect(app.getCreditCardStatement(app.accounts.first).statementBalance,
-        before);
+    expect(outcome, BankDecision.statementStored);
+    expect(app.transactions, isEmpty, reason: 'a statement is not an entry');
+    final stored = app.accounts.first;
+    expect(stored.statementAmount, 7420.50);
+    expect(stored.statementAmountSource, StatementSource.bank.key,
+        reason: 'the figure is the bank\'s, not his typing');
+    // The figure is stored against the statement the message describes, which
+    // is the one the card page reads right now - the whole point of computing
+    // the date from the card's own statement day.
+    expect(DateTime.parse(stored.statementAmountDate!), closed);
+
+    final statement = app.getCreditCardStatement(app.accounts.first);
+    expect(statement.statementBalance, 7420.50);
+    expect(statement.statementSource, StatementSource.bank);
+  });
+
+  test('a statement message from a closed cycle does not govern this one',
+      () async {
+    final app = await seeded();
+    final card = app.accounts.first;
+    final closed = app.getCreditCardStatement(card).statementDate!;
+    final calculatedNow = app.getCreditCardStatement(card).statementBalance;
+
+    // The same total, one cycle earlier. That statement has closed, so the
+    // card keeps its own calculation and the stored figure is not read.
+    final m = await store(app,
+        'CIB Credit Card statement for card ending 4821, period ending 25/11/2026. '
+        'Total due EGP 7,420.50. Minimum due EGP 371.03. Due date 10/12/2026.');
+
+    final outcome = await app.decideBankMessage(m, accept: true);
+    expect(outcome, BankDecision.statementStored);
+    expect(app.accounts.first.statementAmount, 7420.50);
+
+    final statement = app.getCreditCardStatement(app.accounts.first);
+    expect(statement.statementSource, StatementSource.calculated);
+    expect(statement.statementBalance, calculatedNow);
+    expect(statement.statementBalance, isNot(7420.50));
+    expect(closed, isNot(DateTime(2026, 11, 25)));
   });
 
   test('the typed figure is stored, and the card reads it', () async {

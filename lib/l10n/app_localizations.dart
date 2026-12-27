@@ -536,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @recurring_dueInDays.
   ///
   /// In en, this message translates to:
-  /// **'Due in {days}d'**
+  /// **'Due in {days}'**
   String recurring_dueInDays(Object days);
 
   /// No description provided for @recurring_edit.
@@ -13455,11 +13455,11 @@ abstract class AppLocalizations {
   /// **'messages'**
   String get bank_unitMessageTwo;
 
-  /// No description provided for @bank_decidedStatementMessage.
+  /// No description provided for @bank_decidedStatementStored.
   ///
   /// In en, this message translates to:
-  /// **'Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.'**
-  String get bank_decidedStatementMessage;
+  /// **'Accepted. The statement\'s figure is on the card now.'**
+  String get bank_decidedStatementStored;
 
   /// No description provided for @bank_statementByEmail.
   ///

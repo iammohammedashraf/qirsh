@@ -248,7 +248,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recurring_dueInDays(Object days) {
-    return 'Due in ${days}d';
+    return 'Due in $days';
   }
 
   @override
@@ -8007,8 +8007,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bank_unitMessageTwo => 'messages';
 
   @override
-  String get bank_decidedStatementMessage =>
-      'Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.';
+  String get bank_decidedStatementStored =>
+      'Accepted. The statement\'s figure is on the card now.';
 
   @override
   String get bank_statementByEmail =>

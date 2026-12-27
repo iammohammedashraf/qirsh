@@ -642,7 +642,8 @@ class _DuePill extends StatelessWidget {
             ? null
             : days == 0
                 ? l10n.recurring_dueToday
-                : l10n.recurring_dueInDays(Numerals.count(days));
+                : l10n.recurring_dueInDays(
+                    l10n.creditCard_dayCount(days, Numerals.count(days)));
     final date = AppDate('d MMM', l10n.localeName)
         .format(statement.dueDate!);
     return Container(

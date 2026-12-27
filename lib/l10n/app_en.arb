@@ -172,7 +172,7 @@
   },
   "recurring_overdue": "Overdue!",
   "recurring_dueToday": "Due Today",
-  "recurring_dueInDays": "Due in {days}d",
+  "recurring_dueInDays": "Due in {days}",
   "@recurring_dueInDays": {
     "placeholders": {
       "days": {}
@@ -4983,7 +4983,7 @@
   "bank_unitHourTwo": "hours",
   "bank_unitMinuteTwo": "minutes",
   "bank_unitMessageTwo": "messages",
-  "bank_decidedStatementMessage": "Accepted. Nothing was written: your statement comes by email, so the figure on the card is the one you type.",
+  "bank_decidedStatementStored": "Accepted. The statement's figure is on the card now.",
   "bank_statementByEmail": "This is a statement. It arrives in your email, so the card's figure is the one you type - accepting writes nothing.",
   "bank_statementEntryTitle": "Statement balance",
   "bank_statementEntryIntro": "Your statement arrives in your email. Type the amount here with the statement it belongs to; the card page shows it while that statement is the open one, and goes back to its own calculation once the cycle moves on.",

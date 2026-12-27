@@ -2374,39 +2374,12 @@ class AppProvider extends ChangeNotifier {
     bool isDueSoon = false;
     bool isOverdue = false;
 
-    if (acc.statementDay != null) {
-      final sDay = acc.statementDay!;
-      final daysInThisMonth = DateTime(now.year, now.month + 1, 0).day;
-      final thisMonthStatement =
-          DateTime(now.year, now.month, sDay.clamp(1, daysInThisMonth));
-
-      if (today.isBefore(thisMonthStatement)) {
-        // Latest closed statement was previous month
-        final prevYear = now.month == 1 ? now.year - 1 : now.year;
-        final prevMonth = now.month == 1 ? 12 : now.month - 1;
-        final prevDays = DateTime(prevYear, prevMonth + 1, 0).day;
-        statementDate = DateTime(prevYear, prevMonth, sDay.clamp(1, prevDays));
-
-        final p2Year = prevMonth == 1 ? prevYear - 1 : prevYear;
-        final p2Month = prevMonth == 1 ? 12 : prevMonth - 1;
-        final p2Days = DateTime(p2Year, p2Month + 1, 0).day;
-        prevStatementDate = DateTime(p2Year, p2Month, sDay.clamp(1, p2Days));
-      } else {
-        // Latest closed statement is this month
-        statementDate = thisMonthStatement;
-
-        final prevYear = now.month == 1 ? now.year - 1 : now.year;
-        final prevMonth = now.month == 1 ? 12 : now.month - 1;
-        final prevDays = DateTime(prevYear, prevMonth + 1, 0).day;
-        prevStatementDate = DateTime(prevYear, prevMonth, sDay.clamp(1, prevDays));
-      }
-    } else {
-      // Default statement period to start of calendar month
-      statementDate = DateTime(now.year, now.month, 1);
-      final prevYear = now.month == 1 ? now.year - 1 : now.year;
-      final prevMonth = now.month == 1 ? 12 : now.month - 1;
-      prevStatementDate = DateTime(prevYear, prevMonth, 1);
-    }
+    // One rule for which statement is current, shared with the reader so a
+    // figure it stores lands on the statement the page will read it on.
+    statementDate = cardStatementDateFor(acc, now);
+    prevStatementDate = cardStatementDateFor(
+        acc, DateTime(statementDate.year, statementDate.month,
+            statementDate.day - 1));
 
     // Nothing owed: show the NEXT cycle's dates instead of the closed one.
     if (isFullyPaid && acc.statementDay != null) {
@@ -9999,14 +9972,28 @@ class AppProvider extends ChangeNotifier {
     }
 
     if (!isTransfer && parse?.kind == BankMessageKind.statement) {
-      // His statement arrives by email, not as a message («كشف الحساب
-      // بيوصلني ايميل»), so a statement message is recognised and nothing
-      // more: accepting it writes nothing, and the figure on the card is the
-      // one he types. Marking it accepted is all this can honestly do.
+      // The statement message carries the bank's own total, so accepting it
+      // stores that figure against the statement date of the cycle the
+      // message describes. The card page reads it until the cycle moves and
+      // falls back to the calculation after, which makes typing the figure
+      // the fallback rather than the only way in.
+      final card =
+          _accountByIdOrNull(draft?.accountId) ?? _accountForLast4(parse?.last4);
+      // A statement belongs to a card. A message that resolves to no card the
+      // app holds stays in review rather than being written to whatever
+      // account happens to share its last four digits.
+      if (card == null || !card.isCreditLike) return BankDecision.needsAccount;
+      final when = draft?.date ?? parse?.date ?? m.receivedAt;
+      await setCardStatement(
+        account: card,
+        amount: amount,
+        closedOn: cardStatementDateFor(card, when),
+        source: StatementSource.bank,
+      );
       await _writeBankDecision(m.id, 'accepted', null);
       await loadBankMessages();
       notifyListeners();
-      return BankDecision.statementMessage;
+      return BankDecision.statementStored;
     }
 
     if (isTransfer) {
@@ -10113,9 +10100,10 @@ enum BankDecision {
   /// the entry rather than doubling it.
   alreadyRecorded,
 
-  /// A statement message was accepted and nothing was written: the statement
-  /// arrives by email, and the card's figure is the one he types.
-  statementMessage,
+  /// A statement message was accepted and its figure was stored against the
+  /// statement date it describes, so the card reads the bank's own number
+  /// until that statement closes.
+  statementStored,
 
   /// A transfer was written: two legs, one transaction, with its fee if the
   /// message named one.
