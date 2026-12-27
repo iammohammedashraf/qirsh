@@ -105,6 +105,24 @@ void main() {
       fail('$what is not on the home screen even with its list scrolled to the '
           'end (${moved.round()}px of content scrolled)');
     }
+    // What the reveal saw, printed so a failing run says whether the row was
+    // ever there: a device run's log is the only place this is visible, and the
+    // last two failures could be read as the helper losing the row or the
+    // screen dropping it. One line answers which.
+    void report(String when) {
+      final found = finder.evaluate().length;
+      var pixels = -1.0;
+      var max = -1.0;
+      if (vertical.evaluate().isNotEmpty) {
+        final position = tester.state<ScrollableState>(vertical.first).position;
+        if (position.hasPixels) pixels = position.pixels;
+        if (position.hasContentDimensions) max = position.maxScrollExtent;
+      }
+      debugPrint('REVEAL $when: "$what" found=$found pixels=$pixels max=$max '
+          'lists=${vertical.evaluate().length}');
+    }
+
+    report('before the final move');
     // Found is not the same as reachable: a row built at the edge of the viewport
     // is in the tree and still not tappable. One more short move brings it in
     // without leaving the list.
@@ -117,6 +135,7 @@ void main() {
         position.jumpTo(
             next > position.maxScrollExtent ? position.maxScrollExtent : next);
         await tester.pump(const Duration(milliseconds: 150));
+        report('after the final move');
       }
     }
   }
@@ -303,6 +322,9 @@ void main() {
     expect(p.accounts.any((a) => a.id == 'walk_a1'), isTrue,
         reason: 'the provider did not take the account the walk added');
 
+    debugPrint('AFTER REVEAL: exact=${find.text('Walk Bank').evaluate().length} '
+        'any=${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).where((d) => d != null && d.contains('Walk')).toList()} '
+        'texts=${tester.widgetList<Text>(find.byType(Text)).length}');
     expect(find.text('Walk Bank'), findsWidgets,
         reason: 'the home screen did not render the account it was given');
     await shot(tester, 'walk_home_en');
