@@ -6449,6 +6449,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_lab => 'المختبر';
+
+  @override
+  String get settings_labSub =>
+      'كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه';
+
+  @override
   String get settings_activityLog => 'سجل النشاط';
 
   @override
@@ -7980,7 +7987,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحفظ يعيد كتابة المعاملة التي كتبتها هذه الرسالة. والمعاملة القديمة تذهب إلى المهملات، فيمكن استرجاعها.';
 
   @override
-  String get bank_labSwitch => 'قارئ رسائل البنك';
+  String get bank_labSwitch => 'قارئ البنك';
 
   @override
   String get bank_labSwitchSub =>

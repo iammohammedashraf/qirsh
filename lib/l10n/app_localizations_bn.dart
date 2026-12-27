@@ -6360,6 +6360,13 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get settings_lab => 'The Lab';
+
+  @override
+  String get settings_labSub =>
+      'Everything experimental or unfinished, each with its own switch';
+
+  @override
   String get settings_activityLog => 'Activity log';
 
   @override
@@ -7877,7 +7884,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.';
 
   @override
-  String get bank_labSwitch => 'Bank message reader';
+  String get bank_labSwitch => 'Bank reader';
 
   @override
   String get bank_labSwitchSub =>

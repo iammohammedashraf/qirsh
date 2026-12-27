@@ -17,6 +17,8 @@ import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
+import 'lab_screen.dart';
+import '../services/lab_features.dart';
 import 'trash_screen.dart';
 import 'categories_screen.dart';
 import 'backup_screen.dart';
@@ -752,6 +754,23 @@ class _SettingsBodyState extends State<SettingsBody> {
                         },
                       )),
                     ],
+                    const Divider(height: 1, indent: 56),
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                      key: const Key('openLab'),
+                      leading: Icon(Icons.science_outlined, color: cs.primary),
+                      title: Text(l10n.settings_lab,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settings_labSub),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => LabScreen(
+                                  features: kLabFeatures))),
+                    )),
                     const Divider(height: 1, indent: 56),
                     PressLift(
         listenOnly: true,

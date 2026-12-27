@@ -3877,6 +3877,8 @@
   "@settings_changelogSub": {
     "description": "Settings row"
   },
+  "settings_lab": "The Lab",
+  "settings_labSub": "Everything experimental or unfinished, each with its own switch",
   "settings_activityLog": "Activity log",
   "@settings_activityLog": {
     "description": "Settings row opening the 24-hour activity log"
@@ -4917,7 +4919,7 @@
   "bank_editSave": "Save",
   "bank_editNotePending": "The message stays in review with these values until you accept it.",
   "bank_editNoteAccepted": "Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.",
-  "bank_labSwitch": "Bank message reader",
+  "bank_labSwitch": "Bank reader",
   "bank_labSwitchSub": "Read the bank's messages and review what the app understood before anything is written",
   "bank_pairExact": "One transfer, found by its two messages",
   "bank_pairProbable": "Probably one transfer, with a fee",

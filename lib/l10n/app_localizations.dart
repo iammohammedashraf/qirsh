@@ -10693,6 +10693,18 @@ abstract class AppLocalizations {
   /// **'Every version, newest first ({count})'**
   String settings_changelogSub(Object count);
 
+  /// No description provided for @settings_lab.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lab'**
+  String get settings_lab;
+
+  /// No description provided for @settings_labSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything experimental or unfinished, each with its own switch'**
+  String get settings_labSub;
+
   /// Settings row opening the 24-hour activity log
   ///
   /// In en, this message translates to:
@@ -13230,7 +13242,7 @@ abstract class AppLocalizations {
   /// No description provided for @bank_labSwitch.
   ///
   /// In en, this message translates to:
-  /// **'Bank message reader'**
+  /// **'Bank reader'**
   String get bank_labSwitch;
 
   /// No description provided for @bank_labSwitchSub.
