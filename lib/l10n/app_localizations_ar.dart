@@ -757,6 +757,28 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get categories_leaveUncategorized => 'سيبهم «غير مصنف»';
+
+  @override
+  String get categories_moveToCategory => 'انقلهم لتصنيف';
+
+  @override
+  String get categories_childrenBecomeOwn =>
+      'التصنيفات الفرعية بتبقى تصنيفات مستقلة، ومعاملاتها تفضل عليها.';
+
+  @override
+  String categories_deleteHasChildren(
+      Object childrenNote, num count, Object countText, Object name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '«$name» فيه $countText تصنيفات فرعية. $childrenNote',
+      one: '«$name» فيه تصنيف فرعي واحد. $childrenNote',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get common_cancel => 'إلغاء';
 
   @override
@@ -5578,6 +5600,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactions_bulkEdit => 'تعديل';
+
+  @override
+  String get transactions_bulkMove => 'نقل إلى تصنيف';
+
+  @override
+  String get transactions_bulkMoveOneKind =>
+      'النقل لنوع واحد: مصروفات أو دخل، مش الاتنين.';
 
   @override
   String get bulkEdit_chooseField => 'غيّر شيئًا واحدًا لكل المحددة';

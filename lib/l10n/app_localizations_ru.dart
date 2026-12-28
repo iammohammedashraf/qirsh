@@ -759,6 +759,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get categories_leaveUncategorized => 'Leave them uncategorized';
+
+  @override
+  String get categories_moveToCategory => 'Move them to a category';
+
+  @override
+  String get categories_childrenBecomeOwn =>
+      'Its sub-categories become categories of their own, and their rows stay on them.';
+
+  @override
+  String categories_deleteHasChildren(
+      Object childrenNote, num count, Object countText, Object name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '\"$name\" has $countText sub-categories. $childrenNote',
+      one: '\"$name\" has 1 sub-category. $childrenNote',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get common_cancel => 'Cancel';
 
   @override
@@ -5551,6 +5573,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get transactions_bulkEdit => 'Edit';
+
+  @override
+  String get transactions_bulkMove => 'Move to a category';
+
+  @override
+  String get transactions_bulkMoveOneKind =>
+      'A move takes rows of one kind: expenses or incomes, not both.';
 
   @override
   String get bulkEdit_chooseField => 'Change one thing for all selected';

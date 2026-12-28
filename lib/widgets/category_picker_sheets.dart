@@ -85,6 +85,7 @@ Future<PickerPick?> showCategoryGridSheet(
   Map<String, double>? initialSplit,
   required String Function(double value) splitFormat,
   String? splitCurrency,
+  bool showModeToggle = true,
 }) {
   return showGlassSheet<PickerPick>(
     context,
@@ -95,6 +96,7 @@ Future<PickerPick?> showCategoryGridSheet(
       initialSplit: initialSplit,
       splitFormat: splitFormat,
       splitCurrency: splitCurrency,
+      showModeToggle: showModeToggle,
     ),
   );
 }
@@ -109,12 +111,19 @@ class _EmberCategoryPicker extends StatefulWidget {
   /// its own way was one caller away from Latin digits on an Arabic screen.
   final String Function(double value) splitFormat;
   final String? splitCurrency;
+
+  /// Whether the sheet offers its two ways through - Multiple, where each
+  /// choice carries an amount, and Pick 1. A caller that is choosing one
+  /// destination for a set of rows has no use for the multiple side, so it
+  /// hides the switch rather than showing it locked.
+  final bool showModeToggle;
   const _EmberCategoryPicker({
     required this.type,
     this.selectedId,
     this.splitTotal,
     this.initialSplit,
     required this.splitFormat,
+    this.showModeToggle = true,
     this.splitCurrency,
   });
 
@@ -221,15 +230,16 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
                 ),
               ),
             ),
-          pickerModeRow(
-            context,
-            l10n,
-            multiple: _multiple,
-            onMultiple: () => setState(() => _multiple = true),
-            onSingle: () => setState(() => _multiple = false),
-            canFinish: _ready,
-            onDone: _finish,
-          ),
+          if (widget.showModeToggle)
+            pickerModeRow(
+              context,
+              l10n,
+              multiple: _multiple,
+              onMultiple: () => setState(() => _multiple = true),
+              onSingle: () => setState(() => _multiple = false),
+              canFinish: _ready,
+              onDone: _finish,
+            ),
           if (_multiple)
             pickerLeftLine(l10n, _fmt(_left < 0 ? -_left : _left),
                 over: _left < -0.01)
