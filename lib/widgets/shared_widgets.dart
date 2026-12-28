@@ -257,6 +257,10 @@ class AccountTypeIcon extends StatelessWidget {
       case 'savings':
         return Icons.savings_outlined;
       case 'credit':
+      // A debit or prepaid card is a card: it used to fall to the bank glyph
+      // and read as a second account beside the one it belongs to.
+      case 'debit':
+      case 'prepaid':
         return Icons.credit_card_outlined;
       case 'wallet':
         return Icons.account_balance_wallet_outlined;
