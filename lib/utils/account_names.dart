@@ -31,9 +31,14 @@ String cardKindLabel(String type) {
 /// What [a] is called when it is drawn: its parent's name and its own kind for
 /// a card that hangs under an account, `<parent> <label>` for any other child,
 /// and its stored name for a top-level account.
-String accountDisplayName(Account a, Iterable<Account> all) {
+///
+/// [languageCode] is the language the name is drawn in: an account may carry an
+/// Arabic name beside its English one, and the name shown is the one for the
+/// language on screen, falling back to the other when that field is empty.
+String accountDisplayName(Account a, Iterable<Account> all,
+    {String languageCode = 'en'}) {
   final parentId = a.linkedAccountId;
-  if (parentId == null || parentId.isEmpty) return a.name;
+  if (parentId == null || parentId.isEmpty) return a.nameIn(languageCode);
   Account? parent;
   for (final p in all) {
     if (p.id == parentId) {
@@ -41,9 +46,9 @@ String accountDisplayName(Account a, Iterable<Account> all) {
       break;
     }
   }
-  if (parent == null || parent.id == a.id) return a.name;
-  final parentName = parent.name.trim();
-  if (parentName.isEmpty) return a.name;
+  if (parent == null || parent.id == a.id) return a.nameIn(languageCode);
+  final parentName = parent.nameIn(languageCode).trim();
+  if (parentName.isEmpty) return a.nameIn(languageCode);
   if (a.isCard) {
     final kind = cardKindLabel(a.type);
     final last4 = (a.cardNumberLast4 ?? '').trim();
@@ -51,7 +56,7 @@ String accountDisplayName(Account a, Iterable<Account> all) {
         ? '$parentName $kind Card'
         : '$parentName $kind Card ***$last4';
   }
-  final own = a.name.trim();
+  final own = a.nameIn(languageCode).trim();
   if (own.isEmpty || own.toLowerCase() == parentName.toLowerCase()) {
     return parentName;
   }

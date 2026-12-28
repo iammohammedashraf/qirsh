@@ -337,7 +337,8 @@
   "accounts_editAccount": "Edit Account",
   "accounts_addAccount": "Add New Account",
   "accounts_accountName": "Account Name",
-  "accounts_weightInGrams": "Weight in grams",
+
+  "accounts_accountNameArabicOptional": "Arabic name (optional)",  "accounts_weightInGrams": "Weight in grams",
   "accounts_initialBalance": "Initial Balance",
   "accounts_wontCountTowardYourHome": "Won't count toward your home screen total",
   "accounts_saveChanges": "Save Changes",
