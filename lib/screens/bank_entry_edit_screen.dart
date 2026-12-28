@@ -243,7 +243,10 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             currencyLabel: _currencyLabel,
             eyebrow: l10n.bank_editAmount,
             accent: Ember.accent,
-            dotColor: Ember.accent,
+            // No dot: it is decoration with no meaning, and on this card it
+            // was the only one, so it read as an unread badge beside the
+            // figure.
+            dotColor: null,
             onTapAmount: () => setState(() => _showKeypad = true),
           ),
           rows: [

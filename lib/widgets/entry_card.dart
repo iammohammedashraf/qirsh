@@ -132,7 +132,13 @@ class _EntryCardState extends State<EntryCard> {
       pinned.add(const SizedBox(height: 10));
     }
     final pinAction = widget.pinnedSave || widget.keypad != null;
-    if (pinAction) pinned.add(action);
+    if (pinAction) {
+      pinned.add(action);
+      // The same air under the action that the card's top has above its
+      // title. Without it the action sat on the card's bottom edge while the
+      // top of the card had room, and the sheet read as if it had been cut.
+      pinned.add(const SizedBox(height: 12));
+    }
 
     final pinTop = widget.pinnedTop;
     final titleRow = Row(
@@ -231,7 +237,9 @@ class EntryAmountHero extends StatelessWidget {
   final String? meta;
 
   final Color accent;
-  final Color dotColor;
+
+  /// The dot beside the eyebrow, or null for none: see [EmberHero].
+  final Color? dotColor;
   final String? errorText;
   final String? helperText;
   final VoidCallback onTapAmount;
