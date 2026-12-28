@@ -152,9 +152,15 @@ TransactionRowData transactionRowData(
             ? t.description
                 .replaceFirst(RegExp(r'^Certificate Principal:\s*'), '')
             : t.description)
-        : (mainCat != null
-            ? app.categoryDisplayName(mainCat.id, fallback: mainCat.name)
-            : (cat?.name ?? t.type)),
+        // The title names the category the entry was filed under, and when
+        // that is a sub-category it names the sub-category: the chip below
+        // already carries the parent, so a title that printed the parent said
+        // the same word twice and never said which child it was.
+        : (cat != null
+            ? app.categoryOwnName(cat.id, fallback: cat.name)
+            : (mainCat != null
+                ? app.categoryDisplayName(mainCat.id, fallback: mainCat.name)
+                : t.type)),
     // A record saved without a time carries midnight; the app never shows
     // that as 12:00, so the row prints the day alone when no time was picked.
     // The row's trailing column is narrow: the long form overflows it, so the
