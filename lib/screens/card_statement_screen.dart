@@ -16,7 +16,11 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../theme/ember.dart';
 import '../utils/numerals.dart';
+import '../widgets/app_numeric_keypad.dart';
+import '../widgets/entry_card.dart';
+import '../widgets/motion.dart';
 
 class CardStatementScreen extends StatefulWidget {
   const CardStatementScreen({super.key, required this.account});
@@ -30,6 +34,7 @@ class CardStatementScreen extends StatefulWidget {
 class _CardStatementScreenState extends State<CardStatementScreen> {
   late final TextEditingController _amount;
   late DateTime _date;
+  bool _showKeypad = false;
 
   @override
   void initState() {
@@ -91,76 +96,188 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
     if (mounted) Navigator.of(context).pop(true);
   }
 
+  /// The amount's unit, as the card writes it.
+  String _currencyLabel(AppProvider app, Account account) =>
+      emberCurrencyLabel(
+          account.currency, Localizations.localeOf(context).languageCode);
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final account = app.accountById(widget.account.id) ?? widget.account;
-    final calculated = app.getCreditCardStatement(account);
-    final fmt = DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
+    // The three figures the card draws, as plain numbers from the provider:
+    // the statement's own, the app's own count, and the distance between them.
+    final figures = app.statementFiguresFor(account.id);
+    final fmt =
+        DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
     final hasStored = account.statementAmount != null;
+    final gap = figures.gap;
+    final hasGap = gap != null && gap.abs() >= 0.005;
+    // One unit for the whole card: the hero writes it through the same helper,
+    // so the block below cannot say "ج.م" under a figure that says
+    // "جنيه مصري".
+    final unit = _currencyLabel(app, account);
+    String money(double v) => '${Numerals.amount(v.abs())} $unit';
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bank_statementEntryTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-        children: [
-          Text(l10n.bank_statementEntryIntro,
+      body: SafeArea(
+        child: EntryCard(
+          title: l10n.bank_statementEntryTitle,
+          hero: EntryAmountHero(
+            key: const Key('card_statement_amount'),
+            controller: _amount,
+            currencyLabel: _currencyLabel(app, account),
+            eyebrow: l10n.bank_statementEntryAmount,
+            accent: Ember.accent,
+            dotColor: null,
+            onTapAmount: () => setState(() => _showKeypad = true),
+          ),
+          rows: [
+            EntryChoiceRow(
+              rowKey: const Key('card_statement_date'),
+              icon: Icons.event_outlined,
+              label: l10n.bank_statementEntryDate,
+              value: fmt.format(_date),
+              placeholder: l10n.bank_statementEntryDate,
+              onTap: _pickDate,
+            ),
+          ],
+          extras: [
+            Text(
+              l10n.bank_statementEntryIntro,
               style: TextStyle(
                   fontSize: 12.5,
                   height: 1.5,
-                  color: cs.onSurface.withValues(alpha: 0.7))),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('card_statement_amount'),
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.bank_statementEntryAmount,
-              border:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  color: cs.onSurface.withValues(alpha: 0.7)),
             ),
-          ),
-          const SizedBox(height: 12),
-          Material(
-            color: Colors.transparent,
-            child: ListTile(
-              key: const Key('card_statement_date'),
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.event_outlined, color: cs.primary),
-              title: Text(l10n.bank_statementEntryDate,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(fmt.format(_date)),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: _pickDate,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.bank_statementEntryCalculated(
-                '${Numerals.amount(calculated.statementBalance)} '
-                '${Numerals.currency(account.currency)}'),
-            style: TextStyle(
-                fontSize: 11.5,
-                color: cs.onSurface.withValues(alpha: 0.5)),
-          ),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            key: const Key('card_statement_save'),
-            onPressed: _save,
-            icon: const Icon(Icons.check),
-            label: Text(l10n.bank_statementEntrySave),
-          ),
-          if (hasStored) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              key: const Key('card_statement_clear'),
-              onPressed: _clear,
-              child: Text(l10n.bank_statementEntryClear),
-            ),
+            // The gap: the statement's own figure against the app's, both
+            // shown, the distance named, and one tap to write it down. It is
+            // drawn only when the two disagree, and it never acts by itself.
+            if (hasGap) ...[
+              const SizedBox(height: 14),
+              Container(
+                key: const Key('card_statement_gap'),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainerHigh.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.statementGap_title,
+                      style: const TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.statementGap_stated(money(figures.stated ?? 0)),
+                      style: const TextStyle(fontSize: 12.5, height: 1.4),
+                    ),
+                    Text(
+                      l10n.statementGap_computed(money(figures.computed)),
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: cs.onSurface.withValues(alpha: 0.7)),
+                    ),
+                    const SizedBox(height: 2),
+                    // The figure the whole block exists for. Both figures are
+                    // above it, so the gap is printed as a number of its own
+                    // and says which side is higher: the amount the tap is
+                    // about to record, before he taps.
+                    Text(
+                      gap > 0
+                          ? l10n.statementGap_statementHigher(money(gap))
+                          : l10n.statementGap_appHigher(money(gap)),
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.statementGap_note,
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.4,
+                          color: cs.onSurface.withValues(alpha: 0.55)),
+                    ),
+                    const SizedBox(height: 6),
+                    PressLift(
+                      listenOnly: true,
+                      borderRadius: BorderRadius.circular(12),
+                      shadowBlur: 8,
+                      child: InkWell(
+                        key: const Key('card_statement_gapRecord'),
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () async {
+                          await app.recordStatementGap(account.id);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 12),
+                          child: Row(
+                            children: [
+                              Icon(Icons.rule_rounded,
+                                  size: 18, color: cs.primary),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  l10n.statementGap_record,
+                                  style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right_rounded,
+                                  size: 18),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            // The app's own figure stands on its own only when there is no gap
+            // block above it: inside the block it is already named, and the
+            // same number twice on one card reads as two different numbers.
+            if (!hasGap) ...[
+              const SizedBox(height: 10),
+              Text(
+                l10n.bank_statementEntryCalculated(
+                    '${Numerals.amount(figures.computed)} '
+                    '${Numerals.currency(account.currency)}'),
+                style: TextStyle(
+                    fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.5)),
+              ),
+            ],
+            if (hasStored) ...[
+              const SizedBox(height: 6),
+              TextButton(
+                key: const Key('card_statement_clear'),
+                onPressed: _clear,
+                child: Text(l10n.bank_statementEntryClear),
+              ),
+            ],
           ],
-        ],
+          keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
+              ? AppNumericKeypad(
+                  key: const Key('card_statement_keypad'),
+                  compact: true,
+                  controller: _amount,
+                  onChanged: (_) => setState(() {}),
+                )
+              : null,
+          saveLabel: l10n.bank_statementEntrySave,
+          saveKey: const Key('card_statement_save'),
+          onSave: _save,
+        ),
       ),
     );
   }

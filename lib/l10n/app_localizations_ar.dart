@@ -8127,7 +8127,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه رسالة كشف حساب. والكشف يصلك على بريدك الإلكتروني، فمبلغ البطاقة هو ما تكتبه بنفسك، والقبول لا يكتب شيئًا.';
 
   @override
-  String get bank_statementEntryTitle => 'مبلغ الكشف';
+  String get bank_statementEntryTitle => 'رصيد الكشف';
 
   @override
   String get bank_statementEntryIntro =>
@@ -8141,6 +8141,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_statementEntrySave => 'حفظ';
+
+  @override
+  String get statementGap_title => 'الكشف والتطبيق لا يتفقان';
+
+  @override
+  String statementGap_stated(Object amount) {
+    return 'الكشف يقول $amount';
+  }
+
+  @override
+  String statementGap_computed(Object amount) {
+    return 'التطبيق حسب $amount';
+  }
+
+  @override
+  String statementGap_statementHigher(Object amount) {
+    return 'الفرق $amount، والكشف أعلى';
+  }
+
+  @override
+  String statementGap_appHigher(Object amount) {
+    return 'الفرق $amount، والتطبيق أعلى';
+  }
+
+  @override
+  String get statementGap_record => 'سجّل الفرق كتصحيح';
+
+  @override
+  String get statementGap_note =>
+      'ضغطة واحدة تحرّك رصيد الكارت بمقدار الفرق. لا يُسجَّل شيء قبل أن تضغط.';
 
   @override
   String get bank_statementEntryClear => 'إزالته واستخدام المبلغ المحسوب';

@@ -8053,6 +8053,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bank_statementEntrySave => 'Save';
 
   @override
+  String get statementGap_title => 'The statement and the app disagree';
+
+  @override
+  String statementGap_stated(Object amount) {
+    return 'The statement says $amount';
+  }
+
+  @override
+  String statementGap_computed(Object amount) {
+    return 'The app counted $amount';
+  }
+
+  @override
+  String statementGap_statementHigher(Object amount) {
+    return 'The difference is $amount, and the statement is higher';
+  }
+
+  @override
+  String statementGap_appHigher(Object amount) {
+    return 'The difference is $amount, and the app is higher';
+  }
+
+  @override
+  String get statementGap_record => 'Record the difference as a correction';
+
+  @override
+  String get statementGap_note =>
+      'One tap moves the card\'s balance by the difference. Nothing is recorded until you tap.';
+
+  @override
   String get bank_statementEntryClear =>
       'Clear it, and use the calculated figure';
 

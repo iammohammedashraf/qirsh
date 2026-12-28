@@ -2355,6 +2355,27 @@ class CreditCardStatement {
   /// a number he did not type and the app did not work out can never look like
   /// one it did.
   final StatementSource statementSource;
+
+  /// What the app's own arithmetic makes the statement, before any figure the
+  /// bank sent or he typed is allowed to stand in for it. Kept beside
+  /// [statementBalance] rather than recomputed by a reader, so the gap a screen
+  /// draws and the gap the correction writes cannot disagree.
+  final double computedStatementBalance;
+
+  /// The figure the statement itself carries from outside - the bank's, or his
+  /// own typing - or null when there is none for this statement.
+  final double? statedStatementBalance;
+
+  /// The distance between the statement's own figure and the app's, or null
+  /// when the statement carries no figure of its own to compare against.
+  ///
+  /// Positive means the statement asks for more than the app counted: the app
+  /// is missing money he owes. It is never acted on by itself; the screen that
+  /// draws it offers the tap that records it.
+  double? get statementGap => statedStatementBalance == null
+      ? null
+      : statedStatementBalance! - computedStatementBalance;
+
   final double unbilledBalance;
   final double totalOutstandingDebt;
   final double creditLimit;
@@ -2373,6 +2394,8 @@ class CreditCardStatement {
     this.dueDate,
     required this.statementBalance,
     this.statementSource = StatementSource.calculated,
+    this.computedStatementBalance = 0,
+    this.statedStatementBalance,
     required this.unbilledBalance,
     required this.totalOutstandingDebt,
     required this.creditLimit,

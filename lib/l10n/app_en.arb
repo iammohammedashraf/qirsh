@@ -4993,6 +4993,13 @@
   "bank_statementEntryAmount": "Statement amount",
   "bank_statementEntryDate": "Statement date",
   "bank_statementEntrySave": "Save",
+  "statementGap_title": "The statement and the app disagree",
+  "statementGap_stated": "The statement says {amount}",
+  "statementGap_computed": "The app counted {amount}",
+  "statementGap_statementHigher": "The difference is {amount}, and the statement is higher",
+  "statementGap_appHigher": "The difference is {amount}, and the app is higher",
+  "statementGap_record": "Record the difference as a correction",
+  "statementGap_note": "One tap moves the card's balance by the difference. Nothing is recorded until you tap.",
   "bank_statementEntryClear": "Clear it, and use the calculated figure",
   "bank_statementEntryCalculated": "The app's own figure right now: {amount}",
   "@bank_statementEntryCalculated": {

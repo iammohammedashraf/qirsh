@@ -83,6 +83,58 @@ void main() {
       await captureFrame(tester, 'bank-11-statement-entry-${entry.key}');
     });
 
+    testWidgets('the gap between the statement and the app (${entry.key})',
+        (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      ServiceLocalizations.setLanguageCode(entry.key);
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
+      final app = await seedPublishLedger();
+      final card = app.accountById('acc_card')!;
+      final statement = app.getCreditCardStatement(card);
+      final computed = statement.computedStatementBalance;
+
+      // The bank's figure, more than the app counted - which is the whole
+      // reason for reading it: the app missed something.
+      await app.setCardStatement(
+        account: card,
+        amount: computed + 250,
+        closedOn: statement.statementDate,
+        source: StatementSource.typed,
+      );
+      final stored = app.accountById('acc_card')!;
+
+      await tester.pumpWidget(
+          _app(app, CardStatementScreen(account: stored), entry.value));
+      await settle(tester);
+      while (tester.takeException() != null) {}
+
+      final l10n = AppLocalizations.of(
+          tester.element(find.byType(CardStatementScreen)))!;
+      // Both figures, the distance named, and the tap that records it.
+      expect(find.byKey(const Key('card_statement_gap')), findsOneWidget);
+      expect(find.text(l10n.statementGap_title), findsOneWidget);
+      expect(find.byKey(const Key('card_statement_gapRecord')), findsOneWidget);
+      await captureFrame(tester, 'bank-13-statement-gap-${entry.key}');
+
+      // One tap records it: the app now counts what the statement says, and
+      // the block is gone because there is nothing left to disagree about.
+      await tester.tap(find.byKey(const Key('card_statement_gapRecord')));
+      await settle(tester);
+      final after = app.getCreditCardStatement(app.accountById('acc_card')!);
+      expect(after.statementGap, 0,
+          reason: 'the correction closed the gap');
+      expect(find.byKey(const Key('card_statement_gap')), findsNothing,
+          reason: 'and the block goes with it');
+    });
+
     testWidgets('the card page reads the typed figure (${entry.key})',
         (tester) async {
       await loadTestFonts();
