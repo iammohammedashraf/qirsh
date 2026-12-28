@@ -19,6 +19,13 @@ class $AccountsTable extends Accounts
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
       'name', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameArMeta = const VerificationMeta('nameAr');
+  @override
+  late final GeneratedColumn<String> nameAr = GeneratedColumn<String>(
+      'name_ar', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
@@ -243,6 +250,7 @@ class $AccountsTable extends Accounts
   List<GeneratedColumn> get $columns => [
         id,
         name,
+        nameAr,
         type,
         balance,
         currency,
@@ -298,6 +306,10 @@ class $AccountsTable extends Accounts
           _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('name_ar')) {
+      context.handle(_nameArMeta,
+          nameAr.isAcceptableOrUnknown(data['name_ar']!, _nameArMeta));
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -510,6 +522,8 @@ class $AccountsTable extends Accounts
           .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      nameAr: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name_ar'])!,
       type: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
       balance: attachedDatabase.typeMapping
@@ -593,6 +607,11 @@ class $AccountsTable extends Accounts
 class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final String id;
   final String name;
+
+  /// The account's name in Arabic, optional and empty by default: the same
+  /// arrangement the categories carry, so the app shows the name for the
+  /// language it is in and falls back to the other one.
+  final String nameAr;
   final String type;
   final double balance;
   final String currency;
@@ -635,6 +654,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   const AccountEntry(
       {required this.id,
       required this.name,
+      required this.nameAr,
       required this.type,
       required this.balance,
       required this.currency,
@@ -674,6 +694,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['name_ar'] = Variable<String>(nameAr);
     map['type'] = Variable<String>(type);
     map['balance'] = Variable<double>(balance);
     map['currency'] = Variable<String>(currency);
@@ -765,6 +786,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     return AccountsCompanion(
       id: Value(id),
       name: Value(name),
+      nameAr: Value(nameAr),
       type: Value(type),
       balance: Value(balance),
       currency: Value(currency),
@@ -856,6 +878,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     return AccountEntry(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      nameAr: serializer.fromJson<String>(json['nameAr']),
       type: serializer.fromJson<String>(json['type']),
       balance: serializer.fromJson<double>(json['balance']),
       currency: serializer.fromJson<String>(json['currency']),
@@ -907,6 +930,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'nameAr': serializer.toJson<String>(nameAr),
       'type': serializer.toJson<String>(type),
       'balance': serializer.toJson<double>(balance),
       'currency': serializer.toJson<String>(currency),
@@ -950,6 +974,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   AccountEntry copyWith(
           {String? id,
           String? name,
+          String? nameAr,
           String? type,
           double? balance,
           String? currency,
@@ -987,6 +1012,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       AccountEntry(
         id: id ?? this.id,
         name: name ?? this.name,
+        nameAr: nameAr ?? this.nameAr,
         type: type ?? this.type,
         balance: balance ?? this.balance,
         currency: currency ?? this.currency,
@@ -1057,6 +1083,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     return AccountEntry(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
       type: data.type.present ? data.type.value : this.type,
       balance: data.balance.present ? data.balance.value : this.balance,
       currency: data.currency.present ? data.currency.value : this.currency,
@@ -1146,6 +1173,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     return (StringBuffer('AccountEntry(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('nameAr: $nameAr, ')
           ..write('type: $type, ')
           ..write('balance: $balance, ')
           ..write('currency: $currency, ')
@@ -1188,6 +1216,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   int get hashCode => Object.hashAll([
         id,
         name,
+        nameAr,
         type,
         balance,
         currency,
@@ -1229,6 +1258,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       (other is AccountEntry &&
           other.id == this.id &&
           other.name == this.name &&
+          other.nameAr == this.nameAr &&
           other.type == this.type &&
           other.balance == this.balance &&
           other.currency == this.currency &&
@@ -1268,6 +1298,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
 class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> nameAr;
   final Value<String> type;
   final Value<double> balance;
   final Value<String> currency;
@@ -1306,6 +1337,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   const AccountsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.nameAr = const Value.absent(),
     this.type = const Value.absent(),
     this.balance = const Value.absent(),
     this.currency = const Value.absent(),
@@ -1345,6 +1377,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   AccountsCompanion.insert({
     required String id,
     required String name,
+    this.nameAr = const Value.absent(),
     required String type,
     required double balance,
     this.currency = const Value.absent(),
@@ -1389,6 +1422,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   static Insertable<AccountEntry> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? nameAr,
     Expression<String>? type,
     Expression<double>? balance,
     Expression<String>? currency,
@@ -1428,6 +1462,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (nameAr != null) 'name_ar': nameAr,
       if (type != null) 'type': type,
       if (balance != null) 'balance': balance,
       if (currency != null) 'currency': currency,
@@ -1477,6 +1512,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   AccountsCompanion copyWith(
       {Value<String>? id,
       Value<String>? name,
+      Value<String>? nameAr,
       Value<String>? type,
       Value<double>? balance,
       Value<String>? currency,
@@ -1515,6 +1551,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     return AccountsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      nameAr: nameAr ?? this.nameAr,
       type: type ?? this.type,
       balance: balance ?? this.balance,
       currency: currency ?? this.currency,
@@ -1565,6 +1602,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (nameAr.present) {
+      map['name_ar'] = Variable<String>(nameAr.value);
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
@@ -1686,6 +1726,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     return (StringBuffer('AccountsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('nameAr: $nameAr, ')
           ..write('type: $type, ')
           ..write('balance: $balance, ')
           ..write('currency: $currency, ')
@@ -16097,6 +16138,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   required String id,
   required String name,
+  Value<String> nameAr,
   required String type,
   required double balance,
   Value<String> currency,
@@ -16136,6 +16178,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<String> id,
   Value<String> name,
+  Value<String> nameAr,
   Value<String> type,
   Value<double> balance,
   Value<String> currency,
@@ -16187,6 +16230,9 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameAr => $composableBuilder(
+      column: $table.nameAr, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnFilters(column));
@@ -16323,6 +16369,9 @@ class $$AccountsTableOrderingComposer
 
   ColumnOrderings<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nameAr => $composableBuilder(
+      column: $table.nameAr, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnOrderings(column));
@@ -16463,6 +16512,9 @@ class $$AccountsTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
+  GeneratedColumn<String> get nameAr =>
+      $composableBuilder(column: $table.nameAr, builder: (column) => column);
+
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
 
@@ -16591,6 +16643,7 @@ class $$AccountsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
+            Value<String> nameAr = const Value.absent(),
             Value<String> type = const Value.absent(),
             Value<double> balance = const Value.absent(),
             Value<String> currency = const Value.absent(),
@@ -16630,6 +16683,7 @@ class $$AccountsTableTableManager extends RootTableManager<
               AccountsCompanion(
             id: id,
             name: name,
+            nameAr: nameAr,
             type: type,
             balance: balance,
             currency: currency,
@@ -16669,6 +16723,7 @@ class $$AccountsTableTableManager extends RootTableManager<
           createCompanionCallback: ({
             required String id,
             required String name,
+            Value<String> nameAr = const Value.absent(),
             required String type,
             required double balance,
             Value<String> currency = const Value.absent(),
@@ -16708,6 +16763,7 @@ class $$AccountsTableTableManager extends RootTableManager<
               AccountsCompanion.insert(
             id: id,
             name: name,
+            nameAr: nameAr,
             type: type,
             balance: balance,
             currency: currency,
