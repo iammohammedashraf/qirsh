@@ -10,6 +10,8 @@
 //
 // A sub-account that is not a card keeps its own label under its parent's
 // name: `<parent> <its own label>`.
+import 'package:flutter/widgets.dart';
+
 import '../models/models.dart';
 
 /// The word for a card's kind, as it reads inside the card's own name.
@@ -62,3 +64,8 @@ String accountDisplayName(Account a, Iterable<Account> all,
   }
   return '$parentName $own';
 }
+
+/// The account's name as a screen should draw it, in the language the widget
+/// tree is in. The one call sites use, so no screen has to remember the rule.
+String accountNameIn(BuildContext context, Account a) =>
+    a.nameIn(Localizations.localeOf(context).languageCode);

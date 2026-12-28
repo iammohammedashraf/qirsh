@@ -99,7 +99,7 @@ TransactionRowData transactionRowData(
       AccountBlendPill(accounts: [
         for (final sp in app.getAccountSplits(t.id))
           if (app.accountById(sp.accountId) != null)
-            BlendedAccount(app.accountById(sp.accountId)!.name,
+            BlendedAccount(app.accountById(sp.accountId)!.nameIn(localeName ?? 'en'),
                 Color(app.accountById(sp.accountId)!.colorValue))
       ])
     else if (t.isTransfer)
@@ -107,10 +107,10 @@ TransactionRowData transactionRowData(
       // blend of their own colours, the same treatment the split uses.
       AccountBlendPill(arrow: true, accounts: [
         for (final a in _transferEnds(app, t))
-          BlendedAccount(a.name, Color(a.colorValue))
+          BlendedAccount(a.nameIn(localeName ?? 'en'), Color(a.colorValue))
       ])
     else if (acc != null)
-      TintedPill(label: acc.name, color: Color(acc.colorValue)),
+      TintedPill(label: acc.nameIn(localeName ?? 'en'), color: Color(acc.colorValue)),
     if (t.recurringId != null) const RecurringTab(),
     // A split of any kind is one tab reading "split", carrying the colours of
     // its parts. The amounts and the names live on the entry's own page: a
