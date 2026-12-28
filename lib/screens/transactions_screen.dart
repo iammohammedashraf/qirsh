@@ -33,6 +33,7 @@ import '../widgets/flash_on_target.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/numerals.dart';
+import '../utils/account_names.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
@@ -1627,7 +1628,7 @@ class _LendedTile extends StatelessWidget {
                           person?.name ?? l10n.transactions_unknown),
                   color: personColor),
             if (acc != null)
-              TintedPill(label: acc.name, color: Color(acc.colorValue)),
+              TintedPill(label: accountNameIn(context, acc), color: Color(acc.colorValue)),
             TintedPill(
                 label: isLent
                     ? l10n.transactions_lent
@@ -1810,7 +1811,7 @@ class _LoanPaymentTile extends StatelessWidget {
           padding: const EdgeInsets.only(top: 3),
           child: Wrap(spacing: 6, runSpacing: 3, children: [
             if (acc != null)
-              TintedPill(label: acc.name, color: Color(acc.colorValue)),
+              TintedPill(label: accountNameIn(context, acc), color: Color(acc.colorValue)),
             TintedPill(label: l10n.transactions_loanPayment, color: loanColor),
           ]),
         ),
@@ -1869,7 +1870,7 @@ class _LoanTakenTile extends StatelessWidget {
         padding: const EdgeInsets.only(top: 3),
         child: Wrap(spacing: 6, runSpacing: 3, children: [
           if (acc != null)
-            TintedPill(label: acc.name, color: Color(acc.colorValue)),
+            TintedPill(label: accountNameIn(context, acc), color: Color(acc.colorValue)),
           const TintedPill(label: 'Loan received', color: loanColor),
         ]),
       ),
@@ -1963,7 +1964,7 @@ class _ContributionTile extends StatelessWidget {
         subtitle: Text(
           [
             if (goal != null) goal.name,
-            if (acc != null) acc.name,
+            if (acc != null) accountNameIn(context, acc),
             if (c.note.isNotEmpty) c.note,
           ].join('  ·  '),
           style: TextStyle(
@@ -2463,7 +2464,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                     children: [
                       for (final a in _filterAccounts)
                         EmberPill(
-                          label: a.name,
+                          label: accountNameIn(context, a),
                           accent: Color(a.colorValue),
                           selected: _accSel.contains(a.id),
                           onTap: () => setState(() {
