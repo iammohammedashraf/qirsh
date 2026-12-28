@@ -117,23 +117,32 @@ class _PositionMonthGridState extends State<PositionMonthGrid> {
                 onTap: () => _shiftMonth(-1),
               ),
               const SizedBox(width: 2),
-              Text(
-                Numerals.digits(AppDate('MMMM',
-                        Localizations.maybeLocaleOf(context)?.toString())
-                    .format(first)),
-                style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: Ember.text),
+              // The month's name takes the slack, not the figure: with a Spacer
+              // between them the total was squeezed against the arrow and, in
+              // Arabic, lost its unit off the end of the row.
+              Expanded(
+                child: Text(
+                  Numerals.digits(AppDate('MMMM',
+                          Localizations.maybeLocaleOf(context)?.toString())
+                      .format(first)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Ember.text),
+                ),
               ),
-              const Spacer(),
               if (monthTotal > 0.004)
                 Text(
                   formatAmount(monthTotal, cur),
                   key: const ValueKey('posMonthSpend'),
+                  maxLines: 1,
                   style: const TextStyle(fontSize: 11.5, color: Ember.muted),
                 ),
-              const SizedBox(width: 2),
+              // A gap, so the arrow reads as the way to the next month rather
+              // than as part of the figure beside it.
+              const SizedBox(width: 6),
               _MonthArrow(
                 key: const ValueKey('posMonthNext'),
                 icon: Icons.chevron_right,
