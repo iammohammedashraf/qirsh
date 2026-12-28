@@ -2792,12 +2792,16 @@ class EmberDayParts {
       arabic ? '$weekday • $day $month' : '$weekday • $month, $day';
 }
 
-EmberDayParts emberDayParts(DateTime when, String localeName) {
+/// [weekday] replaces the weekday's name when the caller has a better word for
+/// that day - Today and Yesterday on the ledger, where the weekday is the one
+/// thing about the day he already knows. The date beside it is untouched.
+EmberDayParts emberDayParts(DateTime when, String localeName,
+    {String? weekday}) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   final twoDigitYear = (when.year % 100).toString().padLeft(2, '0');
   if (!isArabic) {
     return EmberDayParts(
-      weekday: AppDate('EEEE', 'en').format(when),
+      weekday: weekday ?? AppDate('EEEE', 'en').format(when),
       month: AppDate('MMM', 'en').format(when),
       day: '${when.day}',
       year: twoDigitYear,
@@ -2812,7 +2816,7 @@ EmberDayParts emberDayParts(DateTime when, String localeName) {
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
   return EmberDayParts(
-    weekday: weekdays[when.weekday - 1],
+    weekday: weekday ?? weekdays[when.weekday - 1],
     month: months[when.month - 1],
     day: Numerals.digits('${when.day}'),
     year: Numerals.digits(twoDigitYear),
@@ -2828,23 +2832,53 @@ class EmberDayLabel extends StatelessWidget {
     required this.when,
     required this.localeName,
     this.color = Ember.muted,
-    this.yearColor = Ember.accent,
+    // The raised year is the same ink as the words beside it: a year in the
+    // accent read as a second thing to look at on a header that is a date.
+    this.yearColor = Ember.muted,
     this.fontSize = 12.5,
     this.fontWeight = FontWeight.w800,
     this.letterSpacing = 0.2,
+    this.todayWord,
+    this.yesterdayWord,
+    this.now,
   });
 
   final DateTime when;
   final String localeName;
+
+  /// The word for the day it is, and for the day before, when this header is
+  /// on a list where those two days are named instead of the weekday: "Today •
+  /// Dec, 28" rather than "Monday • Dec, 28". Null keeps the weekday for every
+  /// day, which is what every other surface wants.
+  final String? todayWord;
+  final String? yesterdayWord;
+
+  /// The day "today" means, so a test can hold the calendar still.
+  final DateTime? now;
   final Color color;
   final Color yearColor;
   final double fontSize;
   final FontWeight fontWeight;
   final double letterSpacing;
 
+  /// Today's and yesterday's word when this day is one of them, else null.
+  String? _relativeWord() {
+    if (todayWord == null && yesterdayWord == null) return null;
+    final at = now ?? DateTime.now();
+    DateTime dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+    final today = dayOf(at);
+    final day = dayOf(when);
+    if (day == today) return todayWord;
+    if (day == DateTime(today.year, today.month, today.day - 1)) {
+      return yesterdayWord;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final parts = emberDayParts(when, localeName);
+    final parts =
+        emberDayParts(when, localeName, weekday: _relativeWord());
     // Two texts in a row rather than one rich string: the year is smaller and
     // lifted, and a lifted run inside a paragraph is drawn inside the line box,
     // where the paragraph's height can cut the top of it off. A row lets the

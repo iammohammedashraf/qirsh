@@ -124,8 +124,28 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final regularAccounts =
         app.accounts.where((a) => !a.isCard && !a.isPaylater).toList();
 
-    final cardAccounts =
-        app.accounts.where((a) => a.isCard || a.isPaylater).toList();
+    // A debit card is its account's money, not money of its own: it hangs
+    // under that account as a branch and is not a second row carrying the same
+    // balance. A card that stands on its own keeps its own row - a credit
+    // card, because its money is separate from the account, a prepaid one, and
+    // a debit card with no account behind it, which would otherwise vanish.
+    final debitUnderAccount = <String, List<Account>>{};
+    for (final a in app.accounts) {
+      if (!a.isDebit) continue;
+      final parentId = a.linkedAccountId;
+      if (parentId == null || parentId.isEmpty) continue;
+      if (app.accountById(parentId) == null) continue;
+      debitUnderAccount.putIfAbsent(parentId, () => []).add(a);
+    }
+    final foldedCardIds = <String>{
+      for (final cards in debitUnderAccount.values)
+        for (final c in cards) c.id,
+    };
+
+    final cardAccounts = app.accounts
+        .where((a) =>
+            (a.isCard || a.isPaylater) && !foldedCardIds.contains(a.id))
+        .toList();
 
     return Scaffold(
       backgroundColor: Ember.bg,
@@ -379,8 +399,14 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           padding: EdgeInsets.fromLTRB(14, 4, 14,
                               NavMetrics.scrollBottomPadding(context)),
                           itemCount: regularAccounts.length,
-                          itemBuilder: (_, i) =>
-                              FadeSlideIn(index: i, child: _AccountCard(acc: regularAccounts[i])),
+                          itemBuilder: (_, i) => FadeSlideIn(
+                              index: i,
+                              child: _AccountCard(
+                                acc: regularAccounts[i],
+                                debitCards:
+                                    debitUnderAccount[regularAccounts[i].id] ??
+                                        const [],
+                              )),
                         ))
                   : (cardAccounts.isEmpty
                       ? EmptyState(
@@ -570,7 +596,13 @@ class _RatesBanner extends StatelessWidget {
 // ── Account Card ──────────────────────────────────────────────────────────────
 class _AccountCard extends StatelessWidget {
   final Account acc;
-  const _AccountCard({required this.acc});
+
+  /// The debit cards that spend this account's money. They draw as branches of
+  /// this row, never as rows of their own: the card and the account hold one
+  /// balance between them, and a list that prints it twice reads as two pots.
+  final List<Account> debitCards;
+
+  const _AccountCard({required this.acc, this.debitCards = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -730,6 +762,7 @@ class _AccountCard extends StatelessWidget {
                 ? _goldStatsRow(context, app, cs, color, showConverted)
                 : _regularStatsRow(context, app, cs, color, showConverted),
           ),
+          if (debitCards.isNotEmpty) _DebitBranch(cards: debitCards),
         ]),
       ),
     );
@@ -855,6 +888,109 @@ class _AccountCard extends StatelessWidget {
         color: cs.secondary,
       ),
     ]);
+  }
+}
+
+/// A debit card under the account whose money it spends. It draws as a branch
+/// of that row - a rail turning down from the account into the card, the card's
+/// own name and its last four - and it opens the card's page, which is where a
+/// card's own figures live. It prints no balance here on purpose: a debit
+/// card's money is the account's, and the account row directly above already
+/// says it.
+class _DebitBranch extends StatelessWidget {
+  final List<Account> cards;
+  const _DebitBranch({required this.cards});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Ember.line)),
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < cards.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _branchRow(context, app, cards[i]),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// The card's name as this list says it. The app's naming rule - the
+  /// account, the card's kind, the last four - is right in English and leaves
+  /// two Latin words on an Arabic card, so the kind comes from the strings
+  /// there: «بطاقة خصم مباشر CIB ***2812», not "CIB Debit Card".
+  String _branchName(BuildContext context, AppProvider app, Account card) {
+    final l10n = AppLocalizations.of(context)!;
+    final parent = card.linkedAccountId == null
+        ? null
+        : app.accountById(card.linkedAccountId!);
+    final last4 = (card.cardNumberLast4 ?? '').trim();
+    final digits = last4.isEmpty ? '' : ' ***$last4';
+    final parentName = (parent?.name ?? '').trim();
+    if (l10n.localeName == 'ar') {
+      final kind = card.isDebit
+          ? l10n.accounts_debitCard
+          : card.isCredit
+              ? l10n.accounts_creditCard
+              : l10n.card_kindPrepaid;
+      return '$kind $parentName$digits'.trim();
+    }
+    return '$parentName ${cardKindLabel(card.type)} Card$digits'.trim();
+  }
+
+  Widget _branchRow(BuildContext context, AppProvider app, Account card) {
+    final color = Color(card.colorValue);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final name = _branchName(context, app, card);
+    return InkWell(
+      key: ValueKey('debitBranch_${card.id}'),
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => CardDetailScreen(account: card))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          // The rail: a corner that turns down from the account row into the
+          // card, so the nesting reads before the words do. It sits on the
+          // start side, which is the right in Arabic.
+          Container(
+            width: 16,
+            height: 22,
+            decoration: BoxDecoration(
+              border: const BorderDirectional(
+                start: BorderSide(color: Ember.lineStrong, width: 1.6),
+                bottom: BorderSide(color: Ember.lineStrong, width: 1.6),
+              ),
+              borderRadius: const BorderRadiusDirectional.only(
+                  bottomStart: Radius.circular(8)),
+            ),
+          ),
+          const SizedBox(width: 10),
+          AccountTypeIcon(type: card.type, size: 20, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Ember.text),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+              size: 16, color: Ember.muted),
+        ]),
+      ),
+    );
   }
 }
 
