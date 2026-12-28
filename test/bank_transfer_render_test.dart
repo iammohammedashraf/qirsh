@@ -223,6 +223,22 @@ void main() {
       }
       await captureFrame(tester,
           lang == 'en' ? 'bank-6-edited-after' : 'bank-6-edited-after-$lang');
+
+      // The account is chosen on the app's own sheet, not on a dropdown menu:
+      // the menu drew its own list over the page, with its scrollbar lying
+      // across the rows and its last row cut off at the bottom edge. The frame
+      // is the proof that the list ends with room under it.
+      await tester.tap(find.byKey(const Key('bank_edit_account')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(EmberFloatCard), findsOneWidget,
+          reason: 'the account list opens on the app own sheet');
+      expect(find.byType(EmberRow), findsWidgets,
+          reason: 'the account list is on the sheet, one row per account');
+      // One row per account he has, on a list that ends inside the card
+      // instead of running off the bottom edge of a menu.
+      expect(find.byType(EmberRow), findsNWidgets(app.accounts.length));
     });
   }
 }

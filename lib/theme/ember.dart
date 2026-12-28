@@ -2666,6 +2666,61 @@ String emberWeekdayDate(DateTime when, String localeName) {
 /// the month, as an Arabic date reads, and the weekday and month are the app's
 /// own words with the app's numeral set, the same ones the amount beside it is
 /// written in.
+/// A boxed choice: the same box as the fields beside it, opened as a sheet
+/// rather than as a dropdown menu.
+///
+/// A dropdown menu draws its own list over the page, with its own scrollbar
+/// lying across the rows and its last row cut off at the edge of the screen.
+/// The choice belongs on the app's own sheet, like every other choice in the
+/// app, and the box only shows what is chosen.
+class EmberChoiceBox extends StatelessWidget {
+  const EmberChoiceBox({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.placeholder,
+    this.icon = Icons.expand_more_rounded,
+  });
+
+  final String value;
+  final String? placeholder;
+  final VoidCallback onTap;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final empty = value.isEmpty;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                empty ? (placeholder ?? '') : value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: empty ? Ember.faint : Ember.text,
+                ),
+              ),
+            ),
+            Icon(icon, size: 20, color: cs.onSurface.withValues(alpha: 0.6)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A field whose name sits above its box, with a gap.
 ///
 /// An outlined field can carry its name on the outline, but only if the border

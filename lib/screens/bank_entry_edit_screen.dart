@@ -18,6 +18,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../services/bank_message_parser.dart';
 import '../theme/ember.dart';
+import '../widgets/entry_card.dart';
 import '../utils/numerals.dart';
 
 class BankEntryEditScreen extends StatefulWidget {
@@ -137,6 +138,38 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
     Navigator.of(context).pop(outcome);
   }
 
+  /// The account's name, or an empty string while none is chosen.
+  String _accountName(List<Account> accounts, String? id) {
+    if (id == null) return '';
+    for (final a in accounts) {
+      if (a.id == id) return a.name;
+    }
+    return '';
+  }
+
+  /// A category's name as the sheet lists it: a sub-category carries its
+  /// parent's name in front, so two children called the same thing on
+  /// different parents cannot be picked blind.
+  String _categoryLabel(List<AppCategory> categories, String? id) {
+    if (id == null) return '';
+    AppCategory? chosen;
+    for (final c in categories) {
+      if (c.id == id) chosen = c;
+    }
+    if (chosen == null) return '';
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    String nameOf(AppCategory c) =>
+        (arabic && c.nameAr.isNotEmpty) ? c.nameAr : c.name;
+    if (chosen.isSubcategory) {
+      for (final p in categories) {
+        if (p.id == chosen.parentId) {
+          return '${nameOf(p)} › ${nameOf(chosen)}';
+        }
+      }
+    }
+    return nameOf(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
@@ -187,18 +220,22 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             label: parse?.kind == BankMessageKind.payment
                 ? l10n.bank_editPaidFrom
                 : l10n.bank_editAccount,
-            child: DropdownButtonFormField<String>(
+            child: EmberChoiceBox(
               key: const Key('bank_edit_account'),
-              initialValue: _accountId,
-              decoration: InputDecoration(
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              items: [
-                for (final a in accounts)
-                  DropdownMenuItem(value: a.id, child: Text(a.name)),
-              ],
-              onChanged: (v) => setState(() => _accountId = v),
+              value: _accountName(accounts, _accountId),
+              onTap: () async {
+                final picked = await showEmberOptionSheet<String>(
+                  context,
+                  title: parse?.kind == BankMessageKind.payment
+                      ? l10n.bank_editPaidFrom
+                      : l10n.bank_editAccount,
+                  selected: _accountId,
+                  options: [
+                    for (final a in accounts) (a.name, a.id),
+                  ],
+                );
+                if (picked != null) setState(() => _accountId = picked);
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -239,18 +276,20 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             const SizedBox(height: 10),
             EmberLabelledField(
               label: l10n.bank_editToAccount,
-              child: DropdownButtonFormField<String>(
+              child: EmberChoiceBox(
                 key: const Key('bank_edit_to_account'),
-                initialValue: _toAccountId,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                items: [
-                  for (final a in accounts)
-                    DropdownMenuItem(value: a.id, child: Text(a.name)),
-                ],
-                onChanged: (v) => setState(() => _toAccountId = v),
+                value: _accountName(accounts, _toAccountId),
+                onTap: () async {
+                  final picked = await showEmberOptionSheet<String>(
+                    context,
+                    title: l10n.bank_editToAccount,
+                    selected: _toAccountId,
+                    options: [
+                      for (final a in accounts) (a.name, a.id),
+                    ],
+                  );
+                  if (picked != null) setState(() => _toAccountId = picked);
+                },
               ),
             ),
             const SizedBox(height: 12),
@@ -272,25 +311,21 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             const SizedBox(height: 4),
             EmberLabelledField(
               label: l10n.bank_editCategory,
-              child: DropdownButtonFormField<String>(
+              child: EmberChoiceBox(
                 key: const Key('bank_edit_category'),
-                initialValue: _categoryId,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-                items: [
-                  for (final c in categories)
-                    DropdownMenuItem(
-                        value: c.id,
-                        child: Text(
-                            (Localizations.localeOf(context).languageCode ==
-                                        'ar' &&
-                                    c.nameAr.isNotEmpty)
-                                ? c.nameAr
-                                : c.name)),
-                ],
-                onChanged: (v) => setState(() => _categoryId = v),
+                value: _categoryLabel(categories, _categoryId),
+                onTap: () async {
+                  final picked = await showEmberOptionSheet<String>(
+                    context,
+                    title: l10n.bank_editCategory,
+                    selected: _categoryId,
+                    options: [
+                      for (final c in categories)
+                        (_categoryLabel(categories, c.id), c.id),
+                    ],
+                  );
+                  if (picked != null) setState(() => _categoryId = picked);
+                },
               ),
             ),
           ],
