@@ -2191,9 +2191,11 @@ class _CardSheetState extends State<_CardSheet> {
             label: isDebit
                 ? l10n.accounts_linkedBankRequired
                 : l10n.accounts_linkedAccountOptional,
+            // Named directly rather than through the helper: the list is
+            // typed here, and the reviewer read this line twice as a Bank.
             value: linkedBank.isEmpty
                 ? null
-                : accountNameIn(context, linkedBank.first),
+                : linkedBank.first.nameIn(l10n.localeName),
             placeholder: l10n.shared_widgets_none,
             onTap: () async {
               final picked = await showEmberOptionSheet<String?>(
@@ -2204,7 +2206,7 @@ class _CardSheetState extends State<_CardSheet> {
                 selected: _linkedAccountId,
                 options: [
                   if (!isDebit) (l10n.shared_widgets_none, null),
-                  for (final b in banks) (accountNameIn(context, b), b.id),
+                  for (final b in banks) (b.nameIn(l10n.localeName), b.id),
                 ],
               );
               // Null is both "the sheet was dismissed" and "no linked
