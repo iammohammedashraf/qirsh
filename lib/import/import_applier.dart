@@ -80,35 +80,44 @@ class CashewImportApplier {
     // under it: if he has mapped every child onto his own categories, the
     // parent has no lines and no children, and creating it would leave an
     // empty category in his tree that nothing asked for.
-    bool hasKeptChild(DraftCategory parent) => draft.keptCategories.any((c) =>
-        c.foreignSubName.isNotEmpty &&
-        c.type == parent.type &&
-        normalizeForMatch(c.foreignName) == normalizeForMatch(parent.foreignName));
-    final keptOrdered = <DraftCategory>[
-      ...draft.keptCategories.where(
-          (c) => c.foreignSubName.isEmpty && (c.lineCount > 0 || hasKeptChild(c))),
-      ...draft.keptCategories.where((c) => c.foreignSubName.isNotEmpty),
-    ];
+    // What gets created is the draft's own answer, not a second copy of it:
+    // the review reads the same list, so it cannot promise a category this
+    // loop will not write.
+    final keptOrdered = draft.categoriesToCreate;
     for (final kept in keptOrdered) {
       final id = uuid.v4();
       idByPending[kept.pendingId] = id;
+      // The parent this child hangs under, in the three shapes it can take: a
+      // parent this import is creating, a parent he mapped onto one of his own
+      // categories in the review, or a parent the draft already knew the id of.
+      // A kept parent that is mapped still holds its kept children - before
+      // this, mapping a parent left every child of it arriving as a root,
+      // because the search only ever looked among the kept categories.
       DraftCategory? keptParent;
+      String? mappedParentId;
       if (kept.foreignSubName.isNotEmpty) {
-        for (final c in draft.keptCategories) {
+        for (final c in draft.categories) {
           if (c.foreignSubName.isNotEmpty || c.type != kept.type) continue;
-          if (normalizeForMatch(c.foreignName) ==
+          if (normalizeForMatch(c.foreignName) !=
               normalizeForMatch(kept.foreignName)) {
-            keptParent = c;
-            break;
+            continue;
           }
+          if (c.isMapped) {
+            mappedParentId = c.mappedId;
+          } else {
+            keptParent = c;
+          }
+          break;
         }
       }
+      final createdParentId =
+          keptParent == null ? null : idByPending[keptParent.pendingId];
       final parentId = kept.foreignSubName.isEmpty
           ? null
-          : (keptParent != null
-              ? idByPending[keptParent.pendingId]
-              : (kept.parentMappedId ??
-                  categoryByName[normalizeForMatch(kept.foreignName)]));
+          : (createdParentId ??
+              mappedParentId ??
+              kept.parentMappedId ??
+              categoryByName[normalizeForMatch(kept.foreignName)]);
       newCategories.add(AppCategory(
         id: id,
         name: kept.foreignSubName.isEmpty ? kept.foreignName : kept.foreignSubName,
