@@ -1038,7 +1038,6 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             ? l10n.card_instalmentPerMonth(money(_monthly))
             : null,
         accent: cardColor,
-        dotColor: cardColor,
         // Pinned, the hero keeps a line of the form on screen underneath it:
         // on a short phone the full-size figure took the room the first field
         // needed.

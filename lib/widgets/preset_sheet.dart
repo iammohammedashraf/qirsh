@@ -295,7 +295,6 @@ class _PresetSheetState extends State<PresetSheet> {
                   acc?.currency ?? app.settings.currency, localeName),
               eyebrow: l10n.presets_defaultAmount,
               accent: typeColor,
-              dotColor: typeColor,
               onTapAmount: () => setState(() {
                 _showAmountKeypad = true;
                 _showToAmountKeypad = false;

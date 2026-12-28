@@ -1276,7 +1276,6 @@ class _RecurringSheetState extends State<_RecurringSheet> {
             : '${l10n.recurring_payments}: $est   ·   '
                 '${l10n.recurring_totalCost}: ${formatAmount(est * amt, currency)}',
         accent: typeColor,
-        dotColor: typeColor,
         onTapAmount: () => setState(() {
           _keypadTarget = null;
           _keypadVisible = true;

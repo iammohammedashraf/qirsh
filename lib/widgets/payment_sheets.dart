@@ -504,7 +504,6 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
         currencyLabel: emberCurrencyLabel(e.currency, localeName),
         eyebrow: l10n.payConfirm_amount,
         accent: color,
-        dotColor: color,
         onTapAmount: () {},
       ),
       underHero: [

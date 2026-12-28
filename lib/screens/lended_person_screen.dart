@@ -612,7 +612,6 @@ class _EntrySheetState extends State<_EntrySheet> {
         eyebrow: lent ? l10n.lended_person_iLent : l10n.lended_person_iBorrowed,
         meta: widget.person.name,
         accent: lent ? Ember.income : Ember.danger,
-        dotColor: lent ? Ember.income : Ember.danger,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
           setState(() => _showKeypad = true);

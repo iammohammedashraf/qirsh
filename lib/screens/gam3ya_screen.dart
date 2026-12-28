@@ -859,7 +859,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
             ? null
             : '${l10n.gam3ya_totalAmount}  ${formatAmount(total, currency)}',
         accent: Ember.ok,
-        dotColor: Ember.ok,
         onTapAmount: () => setState(() {
           _amountTarget = null;
           _showKeypad = true;

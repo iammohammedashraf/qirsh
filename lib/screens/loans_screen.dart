@@ -528,7 +528,6 @@ class _LoanSheetState extends State<LoanSheet> {
         eyebrow: l10n.loans_amount,
         meta: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
         accent: Ember.transfer,
-        dotColor: Ember.transfer,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
           setState(() => _showKeypad = true);

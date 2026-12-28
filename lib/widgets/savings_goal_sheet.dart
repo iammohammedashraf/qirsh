@@ -175,7 +175,6 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
             widget.existing?.currency ?? app.settings.currency, localeName),
         eyebrow: l10n.savings_targetAmount,
         accent: Ember.income,
-        dotColor: Ember.income,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
           setState(() => _showAmountKeypad = true);

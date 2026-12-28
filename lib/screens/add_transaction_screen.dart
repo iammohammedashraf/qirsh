@@ -1200,7 +1200,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                     : Ember.faint.withValues(alpha: 0.7)),
                             onPressed: _openRepeatSheet,
                           ),
-                          dotColor: catColor,
                           eyebrow: cat != null || _isSplit
                               ? '$typeLabel · $categoryLabel'
                               : typeLabel,

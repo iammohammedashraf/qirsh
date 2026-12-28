@@ -663,10 +663,6 @@ class EmberSegmented extends StatelessWidget {
 /// The amount card: what kind of entry it is, the number at full size, and
 /// when it happened.
 class EmberHero extends StatelessWidget {
-  /// The dot beside the eyebrow, or null for none. It is decoration and
-  /// carries no meaning: on a card where it is the only dot it reads as an
-  /// unexplained status marker, so a form can leave it out.
-  final Color? dotColor;
   final String eyebrow;
   final Widget amount;
   final String meta;
@@ -680,7 +676,6 @@ class EmberHero extends StatelessWidget {
 
   const EmberHero({
     super.key,
-    this.dotColor = Ember.accent,
     required this.eyebrow,
     required this.amount,
     required this.meta,
@@ -717,17 +712,6 @@ class EmberHero extends StatelessWidget {
             onTap: onEyebrowTap,
             child: Row(
               children: [
-                if (dotColor != null) ...[
-                  Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
                 Expanded(
                   child: Text(
                     eyebrow,

@@ -1427,7 +1427,6 @@ class _AccountSheetState extends State<_AccountSheet> {
                   ? null
                   : formatAmount(preview, app.settings.currency),
               accent: const Color(0xFFC9A227),
-              dotColor: const Color(0xFFC9A227),
               onTapAmount: () => setState(() {}),
               onTapCurrency: () async {
                 final picked =
@@ -1445,7 +1444,6 @@ class _AccountSheetState extends State<_AccountSheet> {
               currencyLabel: emberCurrencyLabel(_currency, localeName),
               eyebrow: balanceLabel,
               accent: colour,
-              dotColor: colour,
               onTapAmount: () => setState(() {}),
               onTapCurrency: () async {
                 final picked =
@@ -2021,7 +2019,6 @@ class _CardSheetState extends State<_CardSheet> {
               eyebrow: balanceLabel,
               helperText: isCredit ? l10n.accounts_cardDebtHint : null,
               accent: Color(_color),
-              dotColor: Color(_color),
               onTapAmount: () => setState(() {}),
               onTapCurrency: () async {
                 final picked =

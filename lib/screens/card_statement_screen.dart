@@ -131,7 +131,6 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
             currencyLabel: _currencyLabel(app, account),
             eyebrow: l10n.bank_statementEntryAmount,
             accent: Ember.accent,
-            dotColor: null,
             onTapAmount: () => setState(() => _showKeypad = true),
           ),
           rows: [

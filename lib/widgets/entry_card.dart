@@ -233,7 +233,6 @@ class EntryAmountHero extends StatelessWidget {
   final Color accent;
 
   /// The dot beside the eyebrow, or null for none: see [EmberHero].
-  final Color? dotColor;
   final String? errorText;
   final String? helperText;
   final VoidCallback onTapAmount;
@@ -258,7 +257,6 @@ class EntryAmountHero extends StatelessWidget {
     required this.accent,
     required this.onTapAmount,
     this.meta,
-    this.dotColor = Ember.accent,
     this.errorText,
     this.helperText,
     this.onTapMeta,
@@ -294,7 +292,6 @@ class EntryAmountHero extends StatelessWidget {
       }
     }
     return EmberHero(
-      dotColor: dotColor,
       eyebrow: eyebrow,
       accent: accent,
       corner: corner,

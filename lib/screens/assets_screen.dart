@@ -289,7 +289,6 @@ class _AssetSheetState extends State<_AssetSheet> {
         currencyLabel: emberCurrencyLabel(_currency, localeName),
         eyebrow: l10n.assets_value,
         accent: Ember.transfer,
-        dotColor: Ember.transfer,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
           setState(() => _showKeypad = true);
