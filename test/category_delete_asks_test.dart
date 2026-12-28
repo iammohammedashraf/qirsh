@@ -135,7 +135,8 @@ void main() {
 
     // The row is still there, and it has no category - not deleted with it.
     final row = app.transactions.firstWhere((t) => t.id == 'tx_fun');
-    expect(row.categoryId, '');
+    // The app's own «غير مصنف»: the tile the picker shows, not an empty id.
+    expect(row.categoryId, 'sys_uncategorised');
     expect(app.categories.any((c) => c.id == 'cat_fun'), isFalse);
     await tester.pump(const Duration(seconds: 4));
   });

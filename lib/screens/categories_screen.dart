@@ -79,14 +79,25 @@ class CategoriesScreen extends StatelessWidget {
       return;
     }
     // Rows are filed here: the delete is a move, and the move is the normal
-    // step rather than a refusal.
+    // step rather than a refusal. His own categories only: the app's system
+    // buckets are not a destination, and filing a row into "Transfer fee"
+    // because it happened to be first in the list is a wrong line in every
+    // report.
     final options = app.categories
-        .where((c) => c.id != cat.id && c.type == cat.type && !c.isSubcategory)
+        .where((c) => c.id != cat.id &&
+            c.type == cat.type &&
+            !c.isSubcategory &&
+            !c.isSystem)
         .toList();
-    if (options.isEmpty) return;
-    // Empty is the app's own word for a row with no category: the move can
-    // leave the rows there instead of filing them somewhere else.
-    String chosen = options.first.id;
+    // The app's own word for a row with no category. It is a real category in
+    // this app - «غير مصنف», the same tile the picker shows - so the rows land
+    // where the rest of the app would put them, not on an empty id.
+    final uncategorisedId = app.categories
+        .any((c) => c.id == 'sys_uncategorised')
+        ? 'sys_uncategorised'
+        : '';
+    if (options.isEmpty && uncategorisedId.isEmpty) return;
+    String chosen = options.isEmpty ? uncategorisedId : options.first.id;
     final ok = await showDialog<bool>(
       context: context,
       builder: (dlgCtx) => AlertDialog(
@@ -118,7 +129,7 @@ class CategoriesScreen extends StatelessWidget {
                       RadioListTile<String>(
                         key: const Key('leaveUncategorized'),
                         dense: true,
-                        value: '',
+                        value: uncategorisedId,
                         groupValue: chosen,
                         title: Text(l10n.categories_leaveUncategorized),
                         onChanged: (v) => setSt(() => chosen = v ?? chosen),
@@ -150,8 +161,8 @@ class CategoriesScreen extends StatelessWidget {
     await app.deleteCategoryInto(cat.id, chosen);
     if (context.mounted) {
       final name = AppProvider.localizeCategoryName(cat, l10n);
-      final target = chosen.isEmpty ? null : app.categoryById(chosen);
-      final where = target == null
+      final target = app.categoryById(chosen);
+      final where = target == null || chosen == uncategorisedId
           ? l10n.categories_leaveUncategorized
           : AppProvider.localizeCategoryName(target, l10n);
       showAppSnackbar(
