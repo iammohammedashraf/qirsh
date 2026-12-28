@@ -22,10 +22,36 @@ adb shell input keyevent 82 || true
 adb logcat -c
 
 if [ -n "${OLD:-}" ]; then
+# Starts the app and waits for its process, instead of firing a silent monkey
+# at it and sleeping a fixed twenty seconds.
+#
+# Twice in three releases the walk went red on one runner and green on another
+# on the same commit, both times with "app is not running after upgrade" and a
+# schema version that had never been migrated. The launch was a `monkey` call
+# with its output thrown away and a single `pidof` after a fixed sleep: on a
+# loaded runner the launch can be slow, or do nothing at all, and nothing in the
+# log said which. This starts the activity by name, keeps what it prints, waits
+# for the process with a real timeout, tries the launch once more if it is not
+# up, and leaves the reason in the log when it never comes up.
+launch_and_wait() {
+  local activity="$PKG/com.ma.expensy.MainActivity"
+  local waited=0
+  adb shell am start -W -n "$activity" >> "$RESULT" 2>&1 || true
+  while [ "$waited" -lt 60 ]; do
+    if adb shell pidof "$PKG" >/dev/null 2>&1; then return 0; fi
+    sleep 3; waited=$((waited + 3))
+    # One retry, halfway through: a launch that raced the install can be lost.
+    if [ "$waited" -eq 21 ]; then
+      adb shell am start -W -n "$activity" >> "$RESULT" 2>&1 || true
+    fi
+  done
+  adb shell pidof "$PKG" >/dev/null 2>&1
+}
+
   note "== Upgrade check: install previous build"
   adb install -r "$OLD" >> "$RESULT" 2>&1 && note "previous APK installed" || note "FAIL: previous APK did not install"
-  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 20; shot upgrade_1_old_build
+  launch_and_wait || true
+  sleep 5; shot upgrade_1_old_build
   # The old build has to be the app this one replaces: if it does not start,
   # the device is empty and nothing here is an upgrade.
   if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: old build running after first launch"; else note "FAIL: old build did not start, so there is nothing to upgrade from"; fi
@@ -42,8 +68,8 @@ if [ -n "${OLD:-}" ]; then
   adb shell am force-stop "$PKG"
   note "== Install the new build over the old one"
   if adb install -r "$NEW" >> "$RESULT" 2>&1; then note "PASS: upgrade install succeeded (same signing key)"; else note "FAIL: upgrade install was refused"; fi
-  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-  sleep 20; shot upgrade_2_new_build
+  launch_and_wait || true
+  sleep 5; shot upgrade_2_new_build
   if [ -n "${DB:-}" ]; then
     AFTER=$(adb shell "sqlite3 '$DB' \"SELECT name||':'||balance FROM accounts WHERE id='emu_a1';\"" | tr -d '\r')
     note "seeded row after upgrade: ${AFTER:-none}"
@@ -56,7 +82,16 @@ if [ -n "${OLD:-}" ]; then
     fi
     adb shell "sqlite3 '$DB' 'PRAGMA user_version;'" | tr -d '\r' | sed 's/^/schema version after upgrade: /' | tee -a "$RESULT"
   fi
-  if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: app is running after upgrade"; else note "FAIL: app is not running after upgrade"; fi
+  if adb shell pidof "$PKG" >/dev/null 2>&1; then
+    note "PASS: app is running after upgrade"
+  else
+    # Name the reason instead of only the symptom: the launcher's own output,
+    # the crash lines, and the last of what the system said about the package.
+    adb shell am start -W -n "$PKG/com.ma.expensy.MainActivity" 2>&1 | tail -5 | sed 's/^/launch attempt: /' | tee -a "$RESULT"
+    adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
+    adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
+    note "FAIL: app is not running after upgrade"
+  fi
   adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
   adb logcat -d | grep -E "flutter|Expensy|expensy|DEBUG|Process $PKG|died|ActivityManager.*$PKG" | tail -40 > "$OUT/upgrade_log_tail.txt" || true
   annot upgrade_log_tail "$OUT/upgrade_log_tail.txt"
