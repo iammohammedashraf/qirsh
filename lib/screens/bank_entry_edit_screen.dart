@@ -246,7 +246,6 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             // No dot: it is decoration with no meaning, and on this card it
             // was the only one, so it read as an unread badge beside the
             // figure.
-            dotColor: null,
             onTapAmount: () => setState(() => _showKeypad = true),
           ),
           rows: [

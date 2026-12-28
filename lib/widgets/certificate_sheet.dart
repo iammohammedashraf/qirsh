@@ -212,7 +212,6 @@ class _CertificateSheetState extends State<CertificateSheet> {
         currencyLabel: emberCurrencyLabel(_currency, localeName),
         eyebrow: l10n.certificates_amount,
         accent: Ember.income,
-        dotColor: Ember.income,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
           setState(() => _showKeypad = true);

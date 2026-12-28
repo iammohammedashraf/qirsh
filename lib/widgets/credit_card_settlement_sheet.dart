@@ -256,7 +256,6 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
         meta: '${l10n.creditCard_fullBalance}  '
             '${money(statement.totalOutstandingDebt)}',
         accent: cardColor,
-        dotColor: cardColor,
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
       rows: [

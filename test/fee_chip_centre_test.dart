@@ -59,7 +59,6 @@ void main() {
       (tester) async {
     var taps = 0;
     await tester.pumpWidget(host(EmberHero(
-      dotColor: const Color(0xFF2A9D8F),
       eyebrow: 'Expense',
       amount: const Text('250', style: TextStyle(fontSize: 40)),
       meta: '',
