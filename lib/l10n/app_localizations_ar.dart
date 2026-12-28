@@ -314,14 +314,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsOverview_title => 'الحسابات';
 
   @override
-  String get accountsOverview_subtitle => 'اللي تقدر تصرفه، واللي محتجز';
+  String get accountsOverview_subtitle => 'ما يمكنك إنفاقه، وما هو محتجز';
 
   @override
   String get accountsOverview_owned => 'المملوك';
 
   @override
   String accountsOverview_cardsNotCounted(String amount) {
-    return 'الكروت مش جوّه الرقم ده - عليها $amount';
+    return 'البطاقات ليست ضمن هذا الرقم - عليها $amount';
   }
 
   @override
@@ -764,7 +764,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categories_childrenBecomeOwn =>
-      'التصنيفات الفرعية بتبقى تصنيفات مستقلة، ومعاملاتها تفضل عليها.';
+      'التصنيفات الفرعية تصبح تصنيفات مستقلة، وتبقى معاملاتها عليها.';
 
   @override
   String categories_deleteHasChildren(
@@ -1057,7 +1057,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goals_noPlan =>
-      'مفيش تاريخ ولا مبلغ شهري، فالتوقعات مش حاسبة الهدف دا';
+      'لا يوجد تاريخ ولا مبلغ شهري، لذا لا تحسب التوقعات هذا الهدف';
 
   @override
   String pacing_afterCommitted(Object amount, Object date) {
@@ -1303,7 +1303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categories_nameArabic => 'الاسم بالعربي (اختياري)';
 
   @override
-  String get categories_nameArabicHint => 'بيظهر لما التطبيق بالعربي';
+  String get categories_nameArabicHint => 'يظهر عندما يكون التطبيق بالعربية';
 
   @override
   String get categories_categoryName => 'اسم الفئة';
@@ -3154,7 +3154,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payment_noTransactionBody =>
-      'الدين أو القرض أو الخطة بس هما اللي بيتحدّثوا. مفيش حركة بتتعمل ومفيش رصيد حساب بيتغيّر. استخدمها لما الفلوس تتحرك برّه التطبيق أو تكون محسوبة قبل كده.';
+      'الدين أو القرض أو الخطة وحدها هي ما يتحدث. لا حركة تُنشأ ولا رصيد حساب يتغير. استخدمها عندما تتحرك الأموال خارج التطبيق أو تكون محسوبة سابقًا.';
 
   @override
   String get certificates_title => 'الودائع لأجل والشهادات';
@@ -4768,7 +4768,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_untilPayday(String date, String days) {
-    return 'حتى الراتب في $date، باقي $days يوم';
+    return 'حتى الراتب في $date، المتبقي $days يوم';
   }
 
   @override
@@ -4857,21 +4857,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String outlook_committedBeforePayday(
       Object amount, Object available, Object date) {
-    return '$amount من $available اللي في إيدك محجوزين قبل يوم القبض $date.';
+    return '$amount من $available المتاح لديك محجوز قبل يوم القبض $date.';
   }
 
   @override
   String get outlook_leftOutAll =>
-      'مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.';
+      'لا توجد جمعية محسوبة في التوقعات: لا يوجد شهر دور مسجل لأي منها.';
 
   @override
   String outlook_assumesNoPayout(String names) {
-    return 'الخطة مفترضة إن مفيش مبلغ جاي من $names: فات ميعاد الدور ومفيش مبلغ متسجل.';
+    return 'تفترض الخطة عدم وصول مبلغ من $names: فات موعد الدور ولا يوجد مبلغ مسجل.';
   }
 
   @override
   String outlook_leftOutNoTurn(Object names) {
-    return 'مش داخلين في الخطة: $names. مفيش شهر دور متسجل للجمعية لسه.';
+    return 'غير داخلين في الخطة: $names. لا يوجد شهر دور مسجل للجمعية بعد.';
   }
 
   @override
@@ -4895,7 +4895,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get outlook_whatBreaksIt => 'اللي بيكسر الخطة';
+  String get outlook_whatBreaksIt => 'ما يفسد الخطة';
 
   @override
   String outlook_lowPoint(String amount, String date) {
@@ -5225,7 +5225,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String card_instalmentLeft(String remaining, String total) {
-    return 'باقي $remaining من $total أقساط';
+    return 'المتبقي $remaining من $total أقساط';
   }
 
   @override
@@ -5275,10 +5275,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'خُصم المقدم من البطاقة بالفعل، فلا يمكن حذفه من الخطة.';
 
   @override
-  String get card_instalmentSectionBuying => 'اللي هتشتريه';
+  String get card_instalmentSectionBuying => 'ما ستشتريه';
 
   @override
-  String get card_instalmentSectionCosts => 'اللي هتدفعه';
+  String get card_instalmentSectionCosts => 'ما ستدفعه';
 
   @override
   String get card_instalmentSectionPlan => 'الخطة';
@@ -5557,7 +5557,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_owedToYou => 'ناس عليهم لك';
 
   @override
-  String get home_youOwe => 'إنت عليك لناس';
+  String get home_youOwe => 'أنت مدين لأشخاص';
 
   @override
   String home_activeCount(int count, String countText) {
@@ -5606,7 +5606,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactions_bulkMoveOneKind =>
-      'النقل لنوع واحد: مصروفات أو دخل، مش الاتنين.';
+      'النقل لنوع واحد: مصروفات أو دخل، وليس كليهما.';
 
   @override
   String get bulkEdit_chooseField => 'غيّر شيئًا واحدًا لكل المحددة';
@@ -5703,7 +5703,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bulkEdit_reasonTransferMoney =>
-      'التحويل بينقل مبلغ واحد بين حسابين';
+      'التحويل ينقل مبلغًا واحدًا بين حسابين';
 
   @override
   String get bulkEdit_reasonSplitCategory => 'المعاملة المقسمة بتحتفظ بفئاتها';
@@ -6183,11 +6183,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get update_differentApp =>
-      'التحديث ده لتطبيق تاني. مفيش حاجة اتثبتت: النسخة اللي على الإصدار شايلة معرّف حزمة مختلف، فلو اتثبتت هتحط نسخة تانية من التطبيق جنب دي بدل ما تحدّثها. ثبّتها بإيدك من صفحة الإصدار لو ده اللي انت عايزه.';
+      'هذا التحديث لتطبيق آخر. لم يُثبَّت شيء: النسخة على هذا الإصدار تحمل معرّف حزمة مختلفًا، فتثبيتها يضيف نسخة أخرى من التطبيق بجانب هذه بدل تحديثها. ثبّتها بنفسك من صفحة الإصدار إن كان هذا ما تريده.';
 
   @override
   String get update_refused =>
-      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
+      'رفض أندرويد الحزمة. يحدث ذلك عندما تكون النسخة الجديدة موقعة بمفتاح مختلف عن المثبتة، ولا يستطيع التطبيق تجاوزها: ثبّتها بنفسك مرة واحدة من الملف الذي نزّله التطبيق.';
 
   @override
   String get version_stateUnknown => 'لم يُفحَص بعد';
@@ -6502,7 +6502,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String activity_empty(String hours) {
-    return 'مفيش حاجة اتغيرت في آخر $hours ساعة.';
+    return 'لم يتغير شيء خلال آخر $hours ساعة.';
   }
 
   @override
@@ -6530,7 +6530,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activity_openTrash => 'في السلة';
 
   @override
-  String get activity_gone => 'الحاجة دي مش موجودة خلاص';
+  String get activity_gone => 'هذا العنصر لم يعد موجودًا';
 
   @override
   String recurring_restOfMonth(Object month) {
@@ -6639,7 +6639,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get balanceChanges_handEditsTitle => 'تعديلات يدوية';
 
   @override
-  String get balanceChanges_notSpending => 'مش مصروف';
+  String get balanceChanges_notSpending => 'ليس مصروفًا';
 
   @override
   String get balanceChanges_sourceEdit => 'تعديل يدوي';
@@ -6708,7 +6708,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_anyCategory => 'أي تصنيف';
 
   @override
-  String get transactions_where => 'جاية من فين';
+  String get transactions_where => 'من أين جاءت';
 
   @override
   String get transactions_anyDebt => 'الكل';
@@ -6813,7 +6813,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bill_loan => 'عليك له';
 
   @override
-  String get bill_paidInto => 'اتدفعت في';
+  String get bill_paidInto => 'دُفعت في';
 
   @override
   String get bill_chooseAccount => 'اختار حساب';
@@ -6874,7 +6874,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get picker_voidWarning =>
-      'لو اخترت واحدة بس، التقسيم اللي عملته هيتلغي';
+      'إذا اخترت واحدة فقط، فسيُلغى التقسيم الذي أجريته';
 
   @override
   String get picker_amount => 'المبلغ';
@@ -6976,7 +6976,7 @@ class AppLocalizationsAr extends AppLocalizations {
       two: 'خطتين',
       one: 'خطة واحدة',
     );
-    return 'فاضل $amount على $_temp0';
+    return 'المتبقي $amount على $_temp0';
   }
 
   @override
@@ -7005,7 +7005,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String card_instalmentsRemainingLine(
       String remaining, String total, String month) {
-    return 'فاضل $remaining من $total · آخر قسط $month';
+    return 'المتبقي $remaining من $total · آخر قسط $month';
   }
 
   @override
@@ -7277,7 +7277,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتأكد أن الإشعارات تعمل على الهاتف';
 
   @override
-  String get settings_testNotificationSent => 'اتبعت إشعار دلوقتي';
+  String get settings_testNotificationSent => 'أُرسل إشعار الآن';
 
   @override
   String get settings_testNotificationBlocked =>
@@ -7356,7 +7356,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_ratesRefresh => 'تحديث الأسعار';
 
   @override
-  String get settings_ratesNever => 'لسه ما اتحدّثتش';
+  String get settings_ratesNever => 'لم تُحدَّث بعد';
 
   @override
   String get settings_backupState => 'النسخ التلقائي';
@@ -7373,7 +7373,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_ageToday => 'اليوم';
 
   @override
-  String get settings_ageYesterday => 'امبارح';
+  String get settings_ageYesterday => 'أمس';
 
   @override
   String settings_ageDays(int count, String countText) {
@@ -7604,7 +7604,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lock_subtitle => 'اكتب الأربع أرقام';
 
   @override
-  String get lock_wrong => 'الرقم مش صح';
+  String get lock_wrong => 'الرقم غير صحيح';
 
   @override
   String get lock_setTitle => 'اختار رقم سري';
@@ -7619,7 +7619,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lock_confirmSubtitle => 'اكتب نفس الأربع أرقام تاني';
 
   @override
-  String get lock_mismatch => 'الرقمين مش زي بعض';
+  String get lock_mismatch => 'الرقمان غير متطابقين';
 
   @override
   String get settings_appLockChange => 'تغيير الرقم السري';
@@ -7675,10 +7675,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get presets_emptyWhat =>
-      'النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.';
+      'النموذج الجاهز يحفظ معاملة تتكرر كثيرًا، فتصبح ضغطة واحدة بدل نموذج كامل.';
 
   @override
-  String get presets_seeAll => 'شوف الكل';
+  String get presets_seeAll => 'عرض الكل';
 
   @override
   String get common_delete => 'حذف';
