@@ -128,13 +128,17 @@ class CategoriesScreen extends StatelessWidget {
                 onPressed: () => Navigator.pop(dlgCtx, true),
                 child: Text(l10n.categories_moveToCategory)),
             const SizedBox(height: 6),
-            TextButton(
-                key: const Key('leaveUncategorized'),
-                style: TextButton.styleFrom(
-                    foregroundColor: Ember.text,
-                    minimumSize: const Size.fromHeight(44)),
-                onPressed: () => Navigator.pop(dlgCtx, false),
-                child: Text(l10n.categories_leaveUncategorized)),
+            // Only offered when there is somewhere to leave them. An answer
+            // that would file the rows on an id this app does not have is not
+            // an answer, so it is not shown rather than half-working.
+            if (uncategorisedId.isNotEmpty)
+              TextButton(
+                  key: const Key('leaveUncategorized'),
+                  style: TextButton.styleFrom(
+                      foregroundColor: Ember.text,
+                      minimumSize: const Size.fromHeight(44)),
+                  onPressed: () => Navigator.pop(dlgCtx, false),
+                  child: Text(l10n.categories_leaveUncategorized)),
           ],
         ),
         actions: [
@@ -146,6 +150,10 @@ class CategoriesScreen extends StatelessWidget {
       ),
     );
     if (choice == null) return;
+    // A "leave them uncategorized" answer can only have come from a dialog
+    // that offered it, which it does only when the category exists; the guard
+    // keeps the empty id out of the delete whatever the path.
+    if (!choice && uncategorisedId.isEmpty) return;
     String chosen = uncategorisedId;
     if (choice) {
       final pick = await showCategoryGridSheet(
