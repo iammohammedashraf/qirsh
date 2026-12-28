@@ -342,7 +342,7 @@ clerk: 1.22.8.0.150
 
 ### Changed
 - **An account is one row, and its debit card hangs under it.** A debit card spends its account's money, so the account page drew the same balance twice: once as the account, once as its card. The account row now carries the card as a branch - a rail turning down into it, the card's own name and last four, and the card's page behind the tap - and the card is no longer a card of its own in the deck. A card that stands on its own keeps its row: a credit card, because its money is separate, a prepaid one, and a debit card with no account behind it.
-- **The ledger names today and yesterday.** Those two days read "Today • Dec, 28" and "Yesterday • Dec, 27" instead of their weekday, in Arabic «اليوم» and «أمس», with the date beside the word exactly as it was and the year still raised in its own colour. Every other day keeps its weekday.
+- **The ledger names today and yesterday.** Those two days read "Today • Dec, 28" and "Yesterday • Dec, 27" instead of their weekday, in Arabic «اليوم» and «أمس», with the date beside the word exactly as it was, and the year raised and smaller in the same ink as the words. Every other day keeps its weekday.
 
 ### Fixed
 - **Deleting a category asks where its rows go, and can leave them uncategorized.** The question offered only other categories, so a delete whose rows he did not want to re-file had no answer: it now carries "leave them uncategorized", which files them on the app's own «غير مصنف» - the same tile the picker shows - and never takes them with the category. The options are his own categories, not the app's system buckets. A category with sub-categories says what happens to them before it goes: they become categories of their own and keep their own rows.
@@ -1713,7 +1713,7 @@ alloy: 1.22.6.0.146
 
 ### متغير
 - **الحساب صف واحد، وكارت الخصم بيتلم تحته.** كارت الخصم بيصرف من فلوس حسابه، فشاشة الحسابات كانت بتعرض نفس الرصيد مرتين: مرة كحساب ومرة ككارت. دلوقتي صف الحساب شايل الكارت كفرع - خط بينزل منه للكارت، واسم الكارت وآخر أربع أرقام، وصفحة الكارت ورا الضغطة - والكارت مبقاش كارت لوحده في الرزمة. والكارت اللي واقف لوحده بيفضل له صفه: الكارت الائتماني لأن فلوسه منفصلة، والمسبق الدفع، وكارت الخصم اللي مفيش وراه حساب.
-- **الكشف بيسمّي النهاردة وأمس.** اليومين دول بقوا يقرأوا «اليوم • ٢٨ ديسمبر» و«أمس • ٢٧ ديسمبر» بدل اسم اليوم، والتاريخ جنب الكلمة زي ما هو بالظبط والسنة لسه مرفوعة بلونها. وأي يوم تاني بيفضل باسم يومه.
+- **الكشف بيسمّي النهاردة وأمس.** اليومين دول بقوا يقرأوا «اليوم • ٢٨ ديسمبر» و«أمس • ٢٧ ديسمبر» بدل اسم اليوم، والتاريخ جنب الكلمة زي ما هو بالظبط، والسنة مرفوعة وأصغر بنفس لون الكلمات. وأي يوم تاني بيفضل باسم يومه.
 
 ### مصلح
 - **حذف التصنيف بيسأل معاملاته تروح فين، وممكن تسيبها «غير مصنف».** السؤال كان بيعرض تصنيفات تانية بس، فالحذف اللي مش عايز ينقل معاملاته مكانش له إجابة: دلوقتي فيه «سيبهم غير مصنف»، وبيتحطوا على «غير مصنف» بتاع التطبيق نفسه - نفس المربع اللي الشيت بيعرضه - وعمرهم ما بيتحذفوا مع التصنيف. والاختيارات بقت تصنيفاته هو، مش تصنيفات التطبيق الجاهزة. والتصنيف اللي تحته تصنيفات فرعية بيقول هيحصلهم إيه قبل ما يتمسح: بيبقوا تصنيفات مستقلة ومعاملاتهم بتفضل عليهم.
