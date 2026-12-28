@@ -1409,6 +1409,12 @@ abstract class AppLocalizations {
   /// **'Leave them uncategorized'**
   String get categories_leaveUncategorized;
 
+  /// No description provided for @categories_moveToCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move them to a category'**
+  String get categories_moveToCategory;
+
   /// No description provided for @categories_childrenBecomeOwn.
   ///
   /// In en, this message translates to:

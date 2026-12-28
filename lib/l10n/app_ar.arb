@@ -214,6 +214,7 @@
   "onboarding_startingBalance": "الرصيد الافتتاحي",
   "categories_moveRowsTo": "{count, plural, one{فيه معاملة واحدة هنا. تروح فين؟} few{فيه {count} معاملات هنا. يروحوا فين؟} many{فيه {count} معاملة هنا. تروح فين؟} other{فيه {count} معاملة هنا. تروح فين؟}}",
   "categories_leaveUncategorized": "سيبهم «غير مصنف»",
+  "categories_moveToCategory": "انقلهم لتصنيف",
   "categories_childrenBecomeOwn": "التصنيفات الفرعية بتبقى تصنيفات مستقلة، ومعاملاتها تفضل عليها.",
   "categories_deleteHasChildren": "{count, plural, =1{«{name}» فيه تصنيف فرعي واحد. {childrenNote}} other{«{name}» فيه {countText} تصنيفات فرعية. {childrenNote}}}",
   "common_cancel": "إلغاء",

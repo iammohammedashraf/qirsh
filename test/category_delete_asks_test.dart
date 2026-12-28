@@ -127,10 +127,10 @@ void main() {
 
     await tapAndSettle(tester, find.byKey(const Key('deleteCategory_cat_fun')));
 
-    // The question, with both answers.
+    // The question, with both answers: leave them uncategorized, or choose a
+    // destination in the app's own category sheet.
     expect(find.byKey(const Key('leaveUncategorized')), findsOneWidget);
     await tapAndSettle(tester, find.byKey(const Key('leaveUncategorized')));
-    await tapAndSettle(tester, find.text('Move and delete').last);
 
     // The row is still there, and it has no category - not deleted with it.
     final row = app.transactions.firstWhere((t) => t.id == 'tx_fun');
@@ -161,34 +161,28 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
-  test('every child sits directly after its parent, and the parents hold order',
-      () {
-    AppCategory c(String id, String name, {String? parent, int order = 0}) =>
-        AppCategory(
-            id: id,
-            name: name,
-            type: 'expense',
-            colorValue: 0xFFEF6C00,
-            parentId: parent,
-            orderIndex: order);
-    final options = [
-      c('a', 'A', order: 0),
-      c('b', 'B', order: 1),
-      c('b1', 'B one', parent: 'b', order: 0),
-      c('b2', 'B two', parent: 'b', order: 1),
-      c('a1', 'A one', parent: 'a', order: 0),
-      c('c', 'C', order: 2),
-      c('x1', 'Orphan', parent: 'gone', order: 0),
-    ];
-    final ordered = categoryDestinationsInOrder(options);
+  testWidgets('choosing move opens the app\'s own category sheet',
+      (tester) async {
+    final app = await _seed();
+    await pump(tester, app);
 
-    // Parents in one consistent order.
-    final parents = ordered.where((o) => !o.isSubcategory).map((o) => o.id);
-    expect(parents.toList(), ['a', 'b', 'c']);
-    // Every child directly after its own parent, in the parent's own order.
-    expect(ordered.map((o) => o.id).toList(),
-        ['a', 'a1', 'b', 'b1', 'b2', 'c', 'x1']);
-    // Nothing is lost on the way: a child whose parent is gone is still there.
-    expect(ordered.length, options.length);
+    await tapAndSettle(tester, find.byKey(const Key('deleteCategory_cat_fun')));
+    await tapAndSettle(tester, find.text('Move them to a category').last);
+
+    // The same sheet the transactions screen opens: its grid, its search.
+    expect(find.byKey(const Key('categoryGrid')), findsOneWidget,
+        reason: 'the delete did not open the app\'s category sheet');
+    final leaf = app.categories.firstWhere((c) =>
+        c.type == 'expense' &&
+        !c.isSystem &&
+        !c.isSubcategory &&
+        !app.categories.any((k) => k.parentId == c.id) &&
+        c.id != 'cat_fun');
+    await tapAndSettle(tester, find.byKey(Key('categoryTile_${leaf.id}')));
+
+    expect(app.transactions.firstWhere((t) => t.id == 'tx_fun').categoryId,
+        leaf.id);
+    expect(app.categories.any((c) => c.id == 'cat_fun'), isFalse);
+    await tester.pump(const Duration(seconds: 4));
   });
 }

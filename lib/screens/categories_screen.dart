@@ -6,6 +6,7 @@ import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../widgets/category_picker_sheets.dart';
 import '../utils/numerals.dart';
 import '../theme/glass.dart';
 import '../utils/snackbar.dart';
@@ -18,34 +19,6 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../utils/haptics.dart';
 import '../widgets/motion.dart';
-
-/// The delete question's destinations, in the order it lists them: each
-/// category followed directly by its own sub-categories, parents in the order
-/// the category list itself uses.
-///
-/// A flat sort on the parents' order does not do this: a child and its parent
-/// sort to the same key, so a child can land after an unrelated parent and the
-/// grouping reads broken at the top while it holds further down. A child whose
-/// parent is not among the destinations still has to be reachable, so it is
-/// appended rather than dropped.
-List<AppCategory> categoryDestinationsInOrder(List<AppCategory> options) {
-  int byOrder(AppCategory a, AppCategory b) =>
-      a.orderIndex.compareTo(b.orderIndex);
-  final roots = options.where((c) => !c.isSubcategory).toList()..sort(byOrder);
-  final out = <AppCategory>[];
-  for (final r in roots) {
-    out.add(r);
-    final kids = options
-        .where((c) => c.isSubcategory && c.parentId == r.id)
-        .toList()
-      ..sort(byOrder);
-    out.addAll(kids);
-  }
-  for (final c in options) {
-    if (!out.contains(c)) out.add(c);
-  }
-  return out;
-}
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -113,100 +86,78 @@ class CategoriesScreen extends StatelessWidget {
       return;
     }
     // Rows are filed here: the delete is a move, and the move is the normal
-    // step rather than a refusal. His own categories only: the app's system
-    // buckets are not a destination, and filing a row into "Transfer fee"
-    // because it happened to be first in the list is a wrong line in every
-    // report.
-    // Every category of the kind, sub-categories included and named with their
-    // parent in front: a row can be filed on a sub-category, so a delete that
-    // could only offer parents sent him to the wrong level.
-    final options = app.categories
-        .where((c) =>
-            c.id != cat.id &&
-            c.type == cat.type &&
-            !c.isSystem &&
-            c.id != 'sys_uncategorised' &&
-            c.id != cat.parentId)
-        .toList();
-    final destinations = categoryDestinationsInOrder(options);
-    // The app's own word for a row with no category. It is a real category in
-    // this app - «غير مصنف», the same tile the picker shows - so the rows land
-    // where the rest of the app would put them, not on an empty id.
-    final uncategorisedId = app.categories
-        .any((c) => c.id == 'sys_uncategorised')
+    // step rather than a refusal. The question is his - move the rows, or
+    // leave them uncategorized - and the destination is chosen in the app's
+    // own category sheet, the one the transactions screen opens when a row
+    // picks its category: the same tiles, the same search, the same drill into
+    // a parent's children. A lookalike list here meant two ways to choose a
+    // category, and only one of them knew about sub-categories.
+    //
+    // The app's own word for a row with no category is a real category in this
+    // app - «غير مصنف», the same tile the picker shows - so the rows land where
+    // the rest of the app would put them, not on an empty id.
+    final uncategorisedId = app.categories.any((c) => c.id == 'sys_uncategorised')
         ? 'sys_uncategorised'
         : '';
-    if (options.isEmpty && uncategorisedId.isEmpty) return;
-    String chosen =
-        destinations.isEmpty ? uncategorisedId : destinations.first.id;
-    final ok = await showDialog<bool>(
+    final choice = await showDialog<bool>(
       context: context,
       builder: (dlgCtx) => AlertDialog(
         title: Text(l10n.common_itemDeleted(
             AppProvider.localizeCategoryName(cat, l10n))),
-        content: StatefulBuilder(
-          builder: (ctx2, setSt) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.categories_moveRowsTo(usage)),
-              const SizedBox(height: 8),
-              // The answers scroll: a list of every category of the kind is
-              // longer than the dialog, and a dialog that overflows hides the
-              // last answers behind its own edge.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final o in destinations)
-                        RadioListTile<String>(
-                          dense: true,
-                          activeColor: Ember.accent,
-                          value: o.id,
-                          groupValue: chosen,
-                          title: Text(app.categoryDisplayName(o.id,
-                              fallback:
-                                  AppProvider.localizeCategoryName(o, l10n),
-                              l10n: l10n)),
-                          onChanged: (v) => setSt(() => chosen = v ?? chosen),
-                        ),
-                      RadioListTile<String>(
-                        key: const Key('leaveUncategorized'),
-                        dense: true,
-                        activeColor: Ember.accent,
-                        value: uncategorisedId,
-                        groupValue: chosen,
-                        title: Text(l10n.categories_leaveUncategorized),
-                        onChanged: (v) => setSt(() => chosen = v ?? chosen),
-                      ),
-                    ],
-                  ),
-                ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.categories_moveRowsTo(usage)),
+            if (children.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 10),
+                child: Text(l10n.categories_childrenBecomeOwn,
+                    style: TextStyle(fontSize: 12, color: Ember.muted)),
               ),
-              if (children.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 8),
-                  child: Text(l10n.categories_childrenBecomeOwn,
-                      style: TextStyle(fontSize: 12, color: Ember.muted)),
-                ),
-            ],
-          ),
+            // The two answers, one under the other: the move is the action, so
+            // it carries the accent, and leaving the rows where they are is
+            // words on the same ground rather than a second pill beside it.
+            const SizedBox(height: 18),
+            FilledButton(
+                key: const Key('moveToCategory'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: Ember.accent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(44)),
+                onPressed: () => Navigator.pop(dlgCtx, true),
+                child: Text(l10n.categories_moveToCategory)),
+            const SizedBox(height: 6),
+            TextButton(
+                key: const Key('leaveUncategorized'),
+                style: TextButton.styleFrom(
+                    foregroundColor: Ember.text,
+                    minimumSize: const Size.fromHeight(44)),
+                onPressed: () => Navigator.pop(dlgCtx, false),
+                child: Text(l10n.categories_leaveUncategorized)),
+          ],
         ),
         actions: [
           TextButton(
               style: TextButton.styleFrom(foregroundColor: Ember.muted),
-              onPressed: () => Navigator.pop(dlgCtx, false),
+              onPressed: () => Navigator.pop(dlgCtx, null),
               child: Text(l10n.common_cancel)),
-          FilledButton(
-              style: FilledButton.styleFrom(
-                  backgroundColor: Ember.accent,
-                  foregroundColor: Colors.white),
-              onPressed: () => Navigator.pop(dlgCtx, true),
-              child: Text(l10n.common_move)),
         ],
       ),
     );
-    if (ok != true) return;
+    if (choice == null) return;
+    String chosen = uncategorisedId;
+    if (choice) {
+      final pick = await showCategoryGridSheet(
+        context,
+        type: cat.type,
+        splitFormat: (v) => formatAmount(v, app.settings.currency),
+        splitCurrency: app.settings.currency,
+      );
+      final pickedId = pick?.id;
+      if (pickedId == null || pickedId.isEmpty) return;
+      chosen = pickedId;
+    }
     await app.deleteCategoryInto(cat.id, chosen);
     if (context.mounted) {
       final name = AppProvider.localizeCategoryName(cat, l10n);

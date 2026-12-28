@@ -138,6 +138,15 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'round8-category-delete-$lang',
           find.byKey(const Key('leaveUncategorized')));
+
+      // The destination is chosen in the app's own category sheet, the same
+      // one the move opens.
+      await tester.tap(find.textContaining(lang == 'ar'
+          ? 'انقلهم لتصنيف'
+          : 'Move them to a category'));
+      await _settle(tester);
+      await _capture(tester, 'round8-category-delete-picker-$lang',
+          find.byKey(const Key('categoryGrid')));
     });
   }
 }

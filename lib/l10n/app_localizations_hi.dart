@@ -762,6 +762,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get categories_leaveUncategorized => 'Leave them uncategorized';
 
   @override
+  String get categories_moveToCategory => 'Move them to a category';
+
+  @override
   String get categories_childrenBecomeOwn =>
       'Its sub-categories become categories of their own, and their rows stay on them.';
 

@@ -760,6 +760,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categories_leaveUncategorized => 'سيبهم «غير مصنف»';
 
   @override
+  String get categories_moveToCategory => 'انقلهم لتصنيف';
+
+  @override
   String get categories_childrenBecomeOwn =>
       'التصنيفات الفرعية بتبقى تصنيفات مستقلة، ومعاملاتها تفضل عليها.';
 
