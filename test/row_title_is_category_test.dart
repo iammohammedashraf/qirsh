@@ -136,6 +136,45 @@ void main() {
         reason: 'and the chip stays: he said it has nothing to do with this');
   });
 
+  // He corrected this on Dec 28: the description line printed the parent
+  // category, so every child of "Food" was called "Food" and the row never
+  // said which child it was. The chip keeps the parent; the title names the
+  // sub-category the entry was filed under.
+  test('a sub-category is the title, and the chip keeps its parent', () async {
+    final app = await seed();
+    final food = _catNamed(app, 'food');
+    await app.addCategory(AppCategory(
+      id: 'cat_food_coffee',
+      name: 'Coffee',
+      nameAr: 'قهوة',
+      type: 'expense',
+      colorValue: 0xFFB07CFF,
+      orderIndex: 99,
+      parentId: food,
+    ));
+    await app.addTransaction(AppTransaction(
+      id: 'tx_sub',
+      type: 'expense',
+      amount: 45,
+      description: '',
+      accountId: 'acc_cib',
+      categoryId: 'cat_food_coffee',
+      date: DateTime(2026, 12, 25, 8, 0),
+    ));
+
+    final t = app.transactions.firstWhere((x) => x.id == 'tx_sub');
+    final data = transactionRowData(app, t);
+
+    expect(data.title, 'Coffee',
+        reason: 'the row names the sub-category it was filed under');
+    expect(data.title, isNot(app.categoryDisplayName(food)),
+        reason: 'and not the parent the chip already carries');
+    final labels =
+        data.chips.whereType<TintedPill>().map((c) => c.label).toList();
+    expect(labels, contains(app.categoryDisplayName(food)),
+        reason: 'the chip keeps the parent');
+  });
+
   test('a note is never a title', () async {
     final app = await seedPair();
     final t = app.transactions.firstWhere((x) => x.id == 'tx_titled');

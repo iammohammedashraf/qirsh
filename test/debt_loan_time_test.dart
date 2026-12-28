@@ -9,6 +9,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/record_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,8 +143,14 @@ void main() {
       await tester.pump();
       // The date is the day card's, the time is the row's.
       expect(find.textContaining('6:20 PM'), findsOneWidget);
-      expect(find.text('2 November 2026'), findsOneWidget);
-      expect(find.text('3 November 2026'), findsOneWidget);
+      // The day header names the day itself now: the weekday, the month, the
+      // day, then the year raised beside it in its own run.
+      expect(
+          find.text(emberDayParts(DateTime(2026, 11, 2), 'en').dateLine),
+          findsOneWidget);
+      expect(
+          find.text(emberDayParts(DateTime(2026, 11, 3), 'en').dateLine),
+          findsOneWidget);
       expect(find.textContaining('12:00 AM'), findsNothing);
     });
 
@@ -160,7 +167,9 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.textContaining('2:30 PM'), findsOneWidget);
-      expect(find.text('1 December 2026'), findsOneWidget);
+      expect(
+          find.text(emberDayParts(DateTime(2026, 12, 1), 'en').dateLine),
+          findsOneWidget);
     });
   });
 }

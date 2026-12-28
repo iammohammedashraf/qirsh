@@ -663,7 +663,10 @@ class EmberSegmented extends StatelessWidget {
 /// The amount card: what kind of entry it is, the number at full size, and
 /// when it happened.
 class EmberHero extends StatelessWidget {
-  final Color dotColor;
+  /// The dot beside the eyebrow, or null for none. It is decoration and
+  /// carries no meaning: on a card where it is the only dot it reads as an
+  /// unexplained status marker, so a form can leave it out.
+  final Color? dotColor;
   final String eyebrow;
   final Widget amount;
   final String meta;
@@ -677,7 +680,7 @@ class EmberHero extends StatelessWidget {
 
   const EmberHero({
     super.key,
-    required this.dotColor,
+    this.dotColor = Ember.accent,
     required this.eyebrow,
     required this.amount,
     required this.meta,
@@ -714,15 +717,17 @@ class EmberHero extends StatelessWidget {
             onTap: onEyebrowTap,
             child: Row(
               children: [
-                Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: dotColor,
-                    shape: BoxShape.circle,
+                if (dotColor != null) ...[
+                  Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: dotColor,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(
                   child: Text(
                     eyebrow,
@@ -2652,6 +2657,232 @@ String emberWeekdayDate(DateTime when, String localeName) {
   ];
   return Numerals.digits(
       '${weekdays[when.weekday - 1]}، ${when.day} ${months[when.month - 1]}');
+}
+
+/// The four parts of a day header, kept apart so the year can be drawn on its
+/// own: "Monday • Dec, 28 2^6".
+///
+/// He set the shape on Dec 28: the weekday, a bullet, the month, the day, then
+/// the year raised to two digits and in a colour of its own. The year is a part
+/// and not a suffix because it is drawn smaller, lifted and in its own colour,
+/// and a single string cannot carry that.
+///
+/// Arabic is not the English line with Arabic words in it: the day comes before
+/// the month, as an Arabic date reads, and the weekday and month are the app's
+/// own words with the app's numeral set, the same ones the amount beside it is
+/// written in.
+/// A boxed choice: the same box as the fields beside it, opened as a sheet
+/// rather than as a dropdown menu.
+///
+/// A dropdown menu draws its own list over the page, with its own scrollbar
+/// lying across the rows and its last row cut off at the edge of the screen.
+/// The choice belongs on the app's own sheet, like every other choice in the
+/// app, and the box only shows what is chosen.
+class EmberChoiceBox extends StatelessWidget {
+  const EmberChoiceBox({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.placeholder,
+    this.icon = Icons.expand_more_rounded,
+  });
+
+  final String value;
+  final String? placeholder;
+  final VoidCallback onTap;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final empty = value.isEmpty;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                empty ? (placeholder ?? '') : value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: empty ? Ember.faint : Ember.text,
+                ),
+              ),
+            ),
+            Icon(icon, size: 20, color: cs.onSurface.withValues(alpha: 0.6)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A field whose name sits above its box, with a gap.
+///
+/// An outlined field can carry its name on the outline, but only if the border
+/// is cut for it: a floating label with no notch has the box's own line drawn
+/// straight through the bottom of the words. Down a screen of them - the bank
+/// entry form had six - it reads as a drawing mistake rather than as a style.
+/// The name goes above the box instead, where nothing crosses it, and every
+/// field that uses this widget reads the same way.
+class EmberLabelledField extends StatelessWidget {
+  const EmberLabelledField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.labelColor = Ember.muted,
+    this.bottomGap = 7,
+  });
+
+  final String label;
+  final Widget child;
+  final Color labelColor;
+  final double bottomGap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: 4, bottom: bottomGap),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              color: labelColor,
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class EmberDayParts {
+  const EmberDayParts({
+    required this.weekday,
+    required this.month,
+    required this.day,
+    required this.year,
+    required this.arabic,
+  });
+
+  final String weekday;
+  final String month;
+  final String day;
+  final String year;
+  final bool arabic;
+
+  /// Everything before the year: "Monday • Dec, 28" or "الاثنين • ٢٨ ديسمبر".
+  String get dateLine =>
+      arabic ? '$weekday • $day $month' : '$weekday • $month, $day';
+}
+
+EmberDayParts emberDayParts(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  final twoDigitYear = (when.year % 100).toString().padLeft(2, '0');
+  if (!isArabic) {
+    return EmberDayParts(
+      weekday: AppDate('EEEE', 'en').format(when),
+      month: AppDate('MMM', 'en').format(when),
+      day: '${when.day}',
+      year: twoDigitYear,
+      arabic: false,
+    );
+  }
+  const weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return EmberDayParts(
+    weekday: weekdays[when.weekday - 1],
+    month: months[when.month - 1],
+    day: Numerals.digits('${when.day}'),
+    year: Numerals.digits(twoDigitYear),
+    arabic: true,
+  );
+}
+
+/// A day header drawn as he set it: the words, then the year raised, smaller,
+/// in a colour of its own.
+class EmberDayLabel extends StatelessWidget {
+  const EmberDayLabel({
+    super.key,
+    required this.when,
+    required this.localeName,
+    this.color = Ember.muted,
+    this.yearColor = Ember.accent,
+    this.fontSize = 12.5,
+    this.fontWeight = FontWeight.w800,
+    this.letterSpacing = 0.2,
+  });
+
+  final DateTime when;
+  final String localeName;
+  final Color color;
+  final Color yearColor;
+  final double fontSize;
+  final FontWeight fontWeight;
+  final double letterSpacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = emberDayParts(when, localeName);
+    // Two texts in a row rather than one rich string: the year is smaller and
+    // lifted, and a lifted run inside a paragraph is drawn inside the line box,
+    // where the paragraph's height can cut the top of it off. A row lets the
+    // year sit above the words without the words deciding its room. The row
+    // follows the reading direction, so the year falls at the end of the line
+    // in both languages - left of the words in Arabic, right of them in
+    // English - and the figures inside it keep their own order.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          parts.dateLine,
+          style: TextStyle(
+            color: color,
+            fontSize: fontSize,
+            fontWeight: fontWeight,
+            letterSpacing: letterSpacing,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Transform.translate(
+          offset: Offset(0, -fontSize * 0.34),
+          child: Text(
+            parts.year,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontSize: fontSize * 0.78,
+              fontWeight: fontWeight,
+              letterSpacing: 1.0,
+              height: 1,
+              color: yearColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 String emberDateOnlyShort(DateTime when, String localeName) {

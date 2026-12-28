@@ -1892,6 +1892,19 @@ class AppProvider extends ChangeNotifier {
     return catLabel;
   }
 
+  /// The category's own name, without its parent in front of it.
+  ///
+  /// A row's title names the sub-category the entry was filed under, and the
+  /// chip under that title already carries the parent: printing "Food › Coffee"
+  /// over a "Food" chip says the same word twice and never says which of the
+  /// children it was. [categoryDisplayName] keeps the path for the places that
+  /// have no chip beside them.
+  String categoryOwnName(String categoryId, {String fallback = ''}) {
+    final cat = categoryById(categoryId);
+    if (cat == null) return fallback;
+    return localizeCategoryName(cat, ServiceLocalizations.current);
+  }
+
   /// Seeds curated default subcategories under matching default parent categories.
   /// Returns the number of newly created subcategories.
   Future<int> seedDefaultSubcategories() async {

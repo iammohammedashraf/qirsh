@@ -122,9 +122,11 @@ void main() {
     // The row the fixture puts two days back, named from the fixture's own
     // anchor rather than a literal date that is true only on the day it was
     // written.
-    final header = emberDateLong(
-        publishLedgerAnchor.subtract(const Duration(days: 2)), 'ar',
-        pattern: 'd MMMM yyyy');
+    // The day header as he set it, in the app's own words and numerals: the
+    // weekday, a bullet, the day before the month in Arabic, then the year.
+    final header = emberDayParts(
+            publishLedgerAnchor.subtract(const Duration(days: 2)), 'ar')
+        .dateLine;
     expect(find.text(header), findsOneWidget);
     expect(_arabicIndic.hasMatch(header), isTrue,
         reason: 'the harness has to be comparing against the Arabic set, or '

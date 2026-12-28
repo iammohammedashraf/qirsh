@@ -9,6 +9,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -82,7 +83,9 @@ void main() {
     // The figure comes from the builder: U+2212 for the minus, wrapped in its
     // own isolate. Asking for the builder's own run is the specification.
     expect(find.textContaining(moneyFigure(-3000)), findsWidgets);
-    expect(find.text('1 December 2026'), findsOneWidget);
+    // The day header names the day: weekday, month, day, then the raised year.
+    expect(find.text(emberDayParts(DateTime(2026, 12, 1), 'en').dateLine),
+        findsOneWidget);
   });
 
   testWidgets('a borrowed, settled row says both', (tester) async {

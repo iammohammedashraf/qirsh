@@ -760,23 +760,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         final key = keys[i];
                         final items = groups[key]!;
                         final date = DateFormat('yyyy-MM-dd', 'en_US').parse(key);
-                        final now = DateTime.now();
-                        String label;
-                        if (DateFormat('yyyy-MM-dd', 'en_US').format(now) == key) {
-                          label = l10n.transactions_today;
-                        } else if (DateFormat('yyyy-MM-dd', 'en_US').format(
-                                now.subtract(const Duration(days: 1))) ==
-                            key) {
-                          label = l10n.transactions_yesterday;
-                        } else {
-                          // The same helper the row's own date uses, told the
-                          // language this screen is drawing in: the header and
-                          // the row under it cannot disagree about the month
-                          // or the day's position.
-                          label = emberDateLong(date,
-                              Localizations.localeOf(context).languageCode,
-                              pattern: 'd MMMM yyyy');
-                        }
+                        // The header names the day itself rather than
+                        // calling it "Today": the shape he set is the weekday,
+                        // the month, the day and the year raised to two
+                        // digits, and "Today" is a word where a date belongs.
 
                         double dayTotal = 0.0;
                         for (final item in items) {
@@ -859,14 +846,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
-                                      label,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.2,
-                                        color: Ember.muted,
-                                      ),
+                                    EmberDayLabel(
+                                      when: date,
+                                      localeName: Localizations.localeOf(
+                                              context)
+                                          .languageCode,
                                     ),
                                     // The header carries a figure whenever
                                     // the rows are hidden, and whenever there
