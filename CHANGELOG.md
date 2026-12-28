@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+the-queue:
+  en: The Queue
+  ar: الدور
+  opened: 1.22.19.0.181
 the-gap:
   en: The Gap
   ar: الفرق
@@ -330,6 +334,21 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.19.0.181] - 2026-12-28 · the-queue
+
+### Added
+- **The selection moves its rows to a category, in one tap.** The multiselect could change a category through the bulk-edit sheet, a form of six fields where a move is one: the selection now carries its own move, which opens the app's category sheet and files every picked row under the choice at once. A selection that spans expenses and incomes is refused with the reason rather than half-applied, and the count that comes back is the number of rows the move actually reached.
+
+### Changed
+- **An account is one row, and its debit card hangs under it.** A debit card spends its account's money, so the account page drew the same balance twice: once as the account, once as its card. The account row now carries the card as a branch - a rail turning down into it, the card's own name and last four, and the card's page behind the tap - and the card is no longer a card of its own in the deck. A card that stands on its own keeps its row: a credit card, because its money is separate, a prepaid one, and a debit card with no account behind it.
+- **The ledger names today and yesterday.** Those two days read "Today • Dec, 28" and "Yesterday • Dec, 27" instead of their weekday, in Arabic «اليوم» and «أمس», with the date beside the word exactly as it was and the year still raised in its own colour. Every other day keeps its weekday.
+
+### Fixed
+- **Deleting a category asks where its rows go, and can leave them uncategorized.** The question offered only other categories, so a delete whose rows he did not want to re-file had no answer: it now carries "leave them uncategorized", which files them on the app's own «غير مصنف» - the same tile the picker shows - and never takes them with the category. The options are his own categories, not the app's system buckets. A category with sub-categories says what happens to them before it goes: they become categories of their own and keep their own rows.
+
+### Changed
+- **A round whose diff does not fit the reviewer's read budget is split before it opens, not after the gate goes red.** The reviewer reads a head whole only under its own token budget; past it the diff is pruned and a file's patch clipped, and a clipped review is a partial read that cannot pass. This round was one pull request first, came back red on exactly that, and went in as two - the accounts branch and the day header in one, the move and the delete question in the other - each read whole.
 
 ## [1.22.18.0.180] - 2026-12-28 · the-gap
 
@@ -1686,6 +1705,21 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.19.0.181] - 2026-12-28 · the-queue
+
+### مضاف
+- **اللي مختاره بيتنقل لتصنيف بضغطة واحدة.** الـmultiselect كان بيغيّر التصنيف من شيت التعديل الجماعي، وهو نموذج فيه ست خانات والنقل خانة واحدة منها: دلوقتي الاختيار معاه نقله بنفسه، بيفتح شيت التصنيفات بتاع التطبيق ويحط كل صف مختار تحت الاختيار مرة واحدة. واختيار فيه مصروفات ودخل مع بعض بيترفض مع السبب بدل ما يتنفذ على نصه، والعدد اللي بيرجع هو عدد الصفوف اللي النقل وصلها فعلًا.
+
+### متغير
+- **الحساب صف واحد، وكارت الخصم بيتلم تحته.** كارت الخصم بيصرف من فلوس حسابه، فشاشة الحسابات كانت بتعرض نفس الرصيد مرتين: مرة كحساب ومرة ككارت. دلوقتي صف الحساب شايل الكارت كفرع - خط بينزل منه للكارت، واسم الكارت وآخر أربع أرقام، وصفحة الكارت ورا الضغطة - والكارت مبقاش كارت لوحده في الرزمة. والكارت اللي واقف لوحده بيفضل له صفه: الكارت الائتماني لأن فلوسه منفصلة، والمسبق الدفع، وكارت الخصم اللي مفيش وراه حساب.
+- **الكشف بيسمّي النهاردة وأمس.** اليومين دول بقوا يقرأوا «اليوم • ٢٨ ديسمبر» و«أمس • ٢٧ ديسمبر» بدل اسم اليوم، والتاريخ جنب الكلمة زي ما هو بالظبط والسنة لسه مرفوعة بلونها. وأي يوم تاني بيفضل باسم يومه.
+
+### مصلح
+- **حذف التصنيف بيسأل معاملاته تروح فين، وممكن تسيبها «غير مصنف».** السؤال كان بيعرض تصنيفات تانية بس، فالحذف اللي مش عايز ينقل معاملاته مكانش له إجابة: دلوقتي فيه «سيبهم غير مصنف»، وبيتحطوا على «غير مصنف» بتاع التطبيق نفسه - نفس المربع اللي الشيت بيعرضه - وعمرهم ما بيتحذفوا مع التصنيف. والاختيارات بقت تصنيفاته هو، مش تصنيفات التطبيق الجاهزة. والتصنيف اللي تحته تصنيفات فرعية بيقول هيحصلهم إيه قبل ما يتمسح: بيبقوا تصنيفات مستقلة ومعاملاتهم بتفضل عليهم.
+
+### متغير
+- **الدور اللي الـdiff بتاعه أكبر من ميزانية قراءة المراجع بيتقسم قبل ما يفتح، مش بعد ما البوابة تحمر.** المراجع بيقرأ الـhead كامل بس تحت ميزانيته، وفوقها بيتقص الـdiff وبيتقطع patch ملف، والمراجعة المقطوعة قراءة جزئية مش بتعدي. الدور ده كان PR واحد في الأول، رجع أحمر على كده بالظبط، وطلع PRين - فرع الحسابات وهيدر اليوم في واحد، والنقل وسؤال الحذف في التاني - كل واحد مقروء كامل.
 
 ## [1.22.18.0.180] - 2026-12-28 · the-gap
 
