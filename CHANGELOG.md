@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-card-every-form:
+  en: One Card, Every Form
+  ar: بطاقة واحدة، كل نموذج
+  opened: 1.22.17.0.179
 calendar:
   en: Calendar
   ar: التقويم
@@ -322,6 +326,16 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.17.0.179] - 2026-12-28 · one-card-every-form
+
+### Changed
+- **The entry form is one card.** The bank reader's edit screen was a list of boxes under an app bar - an amount, a description, an account, a transfer switch, a category and a date - and it is the same entry card every other form in the app uses now: the figure as the hero, each field a row that opens its own editor, the switch and its line under the rows, and one action pinned beneath so it cannot fall behind the keypad. The account, the to-account and the category are chosen on the app's own sheet instead of a dropdown menu, which is what put a scrollbar across the rows and cut the last row off at the edge of the screen. No field draws its name on an outline any more: an outlined field can carry its label on the line only where the line is cut for it, and it was not, so the border ran through the bottom of the words.
+
+### Fixed
+- **The ledger's day header names the day.** It said "Today" or "Yesterday", and an older day printed its full year in the same run and the same colour as the words. Every day now reads "Monday • Dec, 28" with the year raised to two digits in a colour of its own, and in Arabic as Arabic reads - the day before the month, the app's own weekday and month words, the app's numeral set.
+- **A row's title names the sub-category, and the chip keeps the parent.** The description line printed the parent category, so every child of one parent was called by the same word and the row never said which child it was.
+- **The transfer line reads in full, and the category list is his own.** The helper under "This is a transfer" was cut mid-sentence at "not", and the category list offered the app's own buckets among his, with "Uncategorised" at the top.
 
 ## [1.22.16.0.178] - 2026-12-28 · calendar
 
@@ -1660,6 +1674,16 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.17.0.179] - 2026-12-28 · one-card-every-form
+
+### متغير
+- **نموذج الإدخال صار البطاقة الواحدة.** شاشة تعديل قارئ البنك كانت قائمة صناديق تحت شريط: مبلغ، ووصف، وحساب، ومفتاح تحويل، وصنف، وتاريخ - وهي الآن بطاقة الإدخال نفسها التي يستعملها كل نموذج في التطبيق: الرقم بطلًا في الأعلى، وكل حقل سطرًا يفتح محرّره، والمفتاح وسطره تحت السطور، وفعل واحد مثبّت تحتها فلا يغيب خلف لوحة الأرقام. والحساب والحساب المستقبِل والصنف يُختارون على شيت التطبيق نفسه بدل قائمة منسدلة، وهي التي كانت تضع شريط تمرير فوق السطور وتقطع آخر سطر عند حافة الشاشة. ولم يبقَ حقل يكتب اسمه على إطاره: الحقل المحدَّد لا يحمل اسمه على الخط إلا إذا كان الخط مقطوعًا له، ولم يكن، فكان الإطار يمرّ في أسفل الكلمات.
+
+### مصلح
+- **عنوان اليوم في السجل يسمّي اليوم.** كان يقول «اليوم» أو «أمس»، واليوم الأقدم يطبع سنته كاملة في نفس السطر ونفس اللون. صار كل يوم يُقرأ «الاثنين • ٢٨ ديسمبر» مع السنة مرفوعة بخانتين ولونها الخاص، وبالعربية كما تقرأ العربية - اليوم قبل الشهر، وبكلمات التطبيق وأرقامه.
+- **عنوان السطر يسمّي الصنف الفرعي، والشريحة تحتفظ بالأب.** سطر الوصف كان يطبع الصنف الأب، فكل أبناء أب واحد يُسمّون بالكلمة نفسها ولا يقول السطر أي ابن هو.
+- **سطر التحويل يُقرأ كاملًا، وقائمة الأصناف أصنافه.** السطر المساعد تحت «هذا تحويل» كان مقطوعًا عند «وليس»، وقائمة الأصناف كانت تعرض أصناف التطبيق بين أصنافه، و«غير مصنف» في أولها.
 
 ## [1.22.16.0.178] - 2026-12-28 · calendar
 
