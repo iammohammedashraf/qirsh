@@ -124,8 +124,7 @@ void main() {
       // The header as the app's own helper spells it in this language: a
       // string built from the locale, not from whatever the global happened
       // to be when the screen was first drawn.
-      final header = emberDateLong(transferDay(), tag,
-          pattern: 'd MMMM yyyy');
+      final header = emberDayParts(transferDay(), tag).dateLine;
       expect(find.text(header), findsOneWidget,
           reason: 'the day header reads the screen\'s language on the first '
               'draw');
