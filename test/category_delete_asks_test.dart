@@ -160,4 +160,35 @@ void main() {
         'cat_grocery');
     await tester.pump(const Duration(seconds: 4));
   });
+
+  test('every child sits directly after its parent, and the parents hold order',
+      () {
+    AppCategory c(String id, String name, {String? parent, int order = 0}) =>
+        AppCategory(
+            id: id,
+            name: name,
+            type: 'expense',
+            colorValue: 0xFFEF6C00,
+            parentId: parent,
+            orderIndex: order);
+    final options = [
+      c('a', 'A', order: 0),
+      c('b', 'B', order: 1),
+      c('b1', 'B one', parent: 'b', order: 0),
+      c('b2', 'B two', parent: 'b', order: 1),
+      c('a1', 'A one', parent: 'a', order: 0),
+      c('c', 'C', order: 2),
+      c('x1', 'Orphan', parent: 'gone', order: 0),
+    ];
+    final ordered = categoryDestinationsInOrder(options);
+
+    // Parents in one consistent order.
+    final parents = ordered.where((o) => !o.isSubcategory).map((o) => o.id);
+    expect(parents.toList(), ['a', 'b', 'c']);
+    // Every child directly after its own parent, in the parent's own order.
+    expect(ordered.map((o) => o.id).toList(),
+        ['a', 'a1', 'b', 'b1', 'b2', 'c', 'x1']);
+    // Nothing is lost on the way: a child whose parent is gone is still there.
+    expect(ordered.length, options.length);
+  });
 }

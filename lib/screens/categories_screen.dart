@@ -19,6 +19,34 @@ import '../widgets/fintech_components.dart';
 import '../utils/haptics.dart';
 import '../widgets/motion.dart';
 
+/// The delete question's destinations, in the order it lists them: each
+/// category followed directly by its own sub-categories, parents in the order
+/// the category list itself uses.
+///
+/// A flat sort on the parents' order does not do this: a child and its parent
+/// sort to the same key, so a child can land after an unrelated parent and the
+/// grouping reads broken at the top while it holds further down. A child whose
+/// parent is not among the destinations still has to be reachable, so it is
+/// appended rather than dropped.
+List<AppCategory> categoryDestinationsInOrder(List<AppCategory> options) {
+  int byOrder(AppCategory a, AppCategory b) =>
+      a.orderIndex.compareTo(b.orderIndex);
+  final roots = options.where((c) => !c.isSubcategory).toList()..sort(byOrder);
+  final out = <AppCategory>[];
+  for (final r in roots) {
+    out.add(r);
+    final kids = options
+        .where((c) => c.isSubcategory && c.parentId == r.id)
+        .toList()
+      ..sort(byOrder);
+    out.addAll(kids);
+  }
+  for (final c in options) {
+    if (!out.contains(c)) out.add(c);
+  }
+  return out;
+}
+
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
@@ -100,19 +128,7 @@ class CategoriesScreen extends StatelessWidget {
             c.id != 'sys_uncategorised' &&
             c.id != cat.parentId)
         .toList();
-    // A sub-category sits under its own parent in the list, not at the end of
-    // it: a destination that is not next to the category it belongs to is a
-    // destination he has to hunt for.
-    String rootOf(AppCategory c) =>
-        c.isSubcategory ? (c.parentId ?? c.id) : c.id;
-    int rootOrder(String id) =>
-        app.categoryById(id)?.orderIndex ?? 1 << 20;
-    options.sort((a, b) {
-      final ra = rootOrder(rootOf(a)), rb = rootOrder(rootOf(b));
-      if (ra != rb) return ra.compareTo(rb);
-      if (a.isSubcategory != b.isSubcategory) return a.isSubcategory ? 1 : -1;
-      return a.orderIndex.compareTo(b.orderIndex);
-    });
+    final destinations = categoryDestinationsInOrder(options);
     // The app's own word for a row with no category. It is a real category in
     // this app - «غير مصنف», the same tile the picker shows - so the rows land
     // where the rest of the app would put them, not on an empty id.
@@ -121,7 +137,8 @@ class CategoriesScreen extends StatelessWidget {
         ? 'sys_uncategorised'
         : '';
     if (options.isEmpty && uncategorisedId.isEmpty) return;
-    String chosen = options.isEmpty ? uncategorisedId : options.first.id;
+    String chosen =
+        destinations.isEmpty ? uncategorisedId : destinations.first.id;
     final ok = await showDialog<bool>(
       context: context,
       builder: (dlgCtx) => AlertDialog(
@@ -141,7 +158,7 @@ class CategoriesScreen extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (final o in options)
+                      for (final o in destinations)
                         RadioListTile<String>(
                           dense: true,
                           activeColor: Ember.accent,
