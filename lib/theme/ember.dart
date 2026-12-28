@@ -1859,10 +1859,19 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
         ],
       ),
       body: (context, query) {
+        // The name for the language on screen: an account may carry an
+        // Arabic name beside its English one, and the picker draws whichever
+        // belongs to the language the app is in, falling back to the other.
+        String nameInPicker(dynamic a) {
+          final ar = Localizations.localeOf(context).languageCode == 'ar';
+          final arName = ((a.nameAr as String?) ?? '').trim();
+          return ar && arName.isNotEmpty ? arName : a.name as String;
+        }
+
         final shown = query.isEmpty
             ? widget.accounts
             : widget.accounts
-                .where((a) => q(a.name as String).contains(q(query)))
+                .where((a) => q(nameInPicker(a)).contains(q(query)))
                 .toList();
         // Grouped by what the account is, and ordered by name inside a group,
         // so a card can never sit above the wallet it belongs to and the list
@@ -1974,11 +1983,11 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
         // word on it. Any other child keeps its own label after the parent's.
         String drawnName(dynamic a) {
           final parent = a.linkedAccountId as String?;
-          if (parent == null || parent.isEmpty) return a.name as String;
+          if (parent == null || parent.isEmpty) return nameInPicker(a);
           final p = allIds[parent];
-          if (p == null) return a.name as String;
-          final pn = ((p.name as String?) ?? '').trim();
-          if (pn.isEmpty) return a.name as String;
+          if (p == null) return nameInPicker(a);
+          final pn = nameInPicker(p).trim();
+          if (pn.isEmpty) return nameInPicker(a);
           final t = a.type as String?;
           if (cardTypes.contains(t)) {
             final kind = cardKindLabel(t ?? '');
@@ -1987,7 +1996,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                 ? '$pn $kind Card'
                 : '$pn $kind Card ***$last4';
           }
-          return '$pn ${a.name}';
+          return '$pn ${nameInPicker(a)}';
         }
 
         Widget accountRow(dynamic a, {bool nested = false}) {

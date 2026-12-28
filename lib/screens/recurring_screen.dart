@@ -23,6 +23,7 @@ import 'recurring_detail_screen.dart';
 import '../widgets/payment_sheets.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
+import '../utils/account_names.dart';
 
 // ── class RecurringScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for RecurringScreen.
@@ -668,7 +669,8 @@ class _RecurringCardState extends State<_RecurringCard> {
                               color: cs.onSurface.withValues(alpha: 0.6))),
                       if (r.isTransfer)
                         Text(
-                          '${acc?.name ?? l10n.recurring_deletedAccount} → ${toAcc?.name ?? l10n.recurring_deletedAccount}',
+                          '${acc == null ? l10n.recurring_deletedAccount : accountNameIn(context, acc)} → '
+                          '${toAcc == null ? l10n.recurring_deletedAccount : accountNameIn(context, toAcc)}',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
@@ -1442,7 +1444,9 @@ class _RecurringSheetState extends State<_RecurringSheet> {
             label: _payType == 'transfer'
                 ? l10n.recurring_fromAccount
                 : l10n.recurring_account,
-            value: selectedAcc?.name,
+            value: selectedAcc == null
+                ? null
+                : accountNameIn(context, selectedAcc),
             placeholder: _payType == 'transfer'
                 ? l10n.recurring_fromAccount
                 : l10n.recurring_account,
@@ -1457,7 +1461,9 @@ class _RecurringSheetState extends State<_RecurringSheet> {
                     ? l10n.recurring_fromAccount
                     : l10n.recurring_account,
                 selected: _accountId,
-                options: [for (final a in accounts) (a.name, a.id)],
+                options: [
+                  for (final a in accounts) (accountNameIn(context, a), a.id)
+                ],
               );
               if (picked != null) {
                 setState(() {
@@ -1471,7 +1477,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
           EntryChoiceRow(
             icon: Icons.swap_horiz_rounded,
             label: l10n.recurring_toAccount,
-            value: toAcc?.name,
+            value: toAcc == null ? null : accountNameIn(context, toAcc),
             placeholder: l10n.recurring_toAccount,
             accent: typeColor,
             onTap: () async {
@@ -1481,7 +1487,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
                 selected: _toAccountId,
                 options: [
                   for (final a in app.transferableAccounts)
-                    if (a.id != _accountId) (a.name, a.id),
+                    if (a.id != _accountId) (accountNameIn(context, a), a.id),
                 ],
               );
               if (picked != null) setState(() => _toAccountId = picked);
