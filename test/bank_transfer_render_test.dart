@@ -15,6 +15,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/bank_entry_edit_screen.dart';
 import 'package:expensy/theme/ember.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/screens/bank_review_screen.dart';
 import 'package:expensy/services/bank_message_parser.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -198,29 +199,28 @@ void main() {
       // thing on it. EmberSaveButton is solid dark on every sheet.
       expect(find.byType(EmberSaveButton), findsOneWidget);
       expect(find.widgetWithText(FilledButton, l10n.bank_editSave), findsNothing);
-      // And every field's name sits above its box rather than floating on the
-      // outline. A floating label with no notch has the border drawn straight
-      // through the bottom of the words - the frame he sent showed it on
-      // "Account" and on "Fee" - so the name is drawn by the widget above the
-      // field and the field carries none of its own.
+      // The form is one entry card: the figure is the hero, and every other
+      // field is a row whose name is the row's own - no field draws a label on
+      // an outline, which is what the frame he sent showed cutting through the
+      // words.
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the form is the one entry card');
+      expect(
+          tester.widget(find.byKey(const Key('bank_edit_amount'))),
+          isA<EntryAmountHero>(),
+          reason: 'the amount is the card hero');
       for (final entry in {
-        'bank_edit_amount': l10n.bank_editAmount,
         'bank_edit_description': l10n.bank_editDescription,
         'bank_edit_account': l10n.bank_editAccount,
         'bank_edit_fee': l10n.bank_editFee,
       }.entries) {
-        final key = Key(entry.key);
-        final field = tester.widget(find.byKey(key));
-        if (field is TextField) {
-          expect(field.decoration?.labelText, isNull,
-              reason: '${entry.key} still draws its name on the outline');
-        }
-        final holder = tester.widget<EmberLabelledField>(find
-            .ancestor(of: find.byKey(key), matching: find.byType(EmberLabelledField))
-            .first);
-        expect(holder.label, entry.value,
-            reason: '${entry.key} lost the name above its box');
+        expect(find.byKey(Key(entry.key)), findsOneWidget,
+            reason: '${entry.key} is missing from the card');
+        expect(find.text(entry.value), findsWidgets,
+            reason: '${entry.key} lost its name');
       }
+      expect(find.text(l10n.bank_editTransferSub), findsOneWidget,
+          reason: 'the transfer line is on the card, in full');
       await captureFrame(tester,
           lang == 'en' ? 'bank-6-edited-after' : 'bank-6-edited-after-$lang');
 
@@ -238,7 +238,11 @@ void main() {
           reason: 'the account list is on the sheet, one row per account');
       // One row per account he has, on a list that ends inside the card
       // instead of running off the bottom edge of a menu.
-      expect(find.byType(EmberRow), findsNWidgets(app.accounts.length));
+      expect(
+          find.descendant(
+              of: find.byType(EmberFloatCard),
+              matching: find.byType(EmberRow)),
+          findsNWidgets(app.accounts.length));
     });
   }
 }

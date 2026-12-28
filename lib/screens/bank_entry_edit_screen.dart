@@ -18,6 +18,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../services/bank_message_parser.dart';
 import '../theme/ember.dart';
+import '../widgets/app_numeric_keypad.dart';
 import '../widgets/entry_card.dart';
 import '../utils/numerals.dart';
 
@@ -40,6 +41,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
   String? _categoryId;
   bool _isTransfer = false;
   bool _saving = false;
+  bool _showKeypad = false;
 
   @override
   void initState() {
@@ -169,6 +171,16 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
     }
     return nameOf(chosen);
   }
+  /// The amount's unit, as the card writes it.
+  String get _currencyLabel {
+    final app = context.read<AppProvider>();
+    String code = app.settings.currency;
+    for (final a in app.accounts) {
+      if (a.id == _accountId) code = a.currency;
+    }
+    return emberCurrencyLabel(
+        code, Localizations.localeOf(context).languageCode);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,187 +197,170 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
         .where((c) => c.type != 'transfer' && c.type != 'investment')
         .toList();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.bank_editTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        children: [
-          EmberLabelledField(
-            label: l10n.bank_editAmount,
-            child: TextField(
-              key: const Key('bank_edit_amount'),
-              controller: _amount,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          EmberLabelledField(
-            label: l10n.bank_editDescription,
-            child: TextField(
-              key: const Key('bank_edit_description'),
-              controller: _description,
-              decoration: InputDecoration(
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          EmberLabelledField(
-            label: parse?.kind == BankMessageKind.payment
+    Future<void> pickAccount({required bool to}) async {
+      final picked = await showEmberOptionSheet<String>(
+        context,
+        title: to
+            ? l10n.bank_editToAccount
+            : (parse?.kind == BankMessageKind.payment
                 ? l10n.bank_editPaidFrom
-                : l10n.bank_editAccount,
-            child: EmberChoiceBox(
-              key: const Key('bank_edit_account'),
+                : l10n.bank_editAccount),
+        selected: to ? _toAccountId : _accountId,
+        options: [
+          for (final a in accounts) (a.name, a.id),
+        ],
+      );
+      if (picked == null) return;
+      setState(() {
+        if (to) {
+          _toAccountId = picked;
+        } else {
+          _accountId = picked;
+        }
+      });
+    }
+
+    Future<void> pickCategory() async {
+      final picked = await showEmberOptionSheet<String>(
+        context,
+        title: l10n.bank_editCategory,
+        selected: _categoryId,
+        options: [
+          for (final c in categories) (_categoryLabel(categories, c.id), c.id),
+        ],
+      );
+      if (picked == null) return;
+      setState(() => _categoryId = picked);
+    }
+
+    return Scaffold(
+      body: SafeArea(
+        child: EntryCard(
+          title: l10n.bank_editTitle,
+          hero: EntryAmountHero(
+            key: const Key('bank_edit_amount'),
+            controller: _amount,
+            currencyLabel: _currencyLabel,
+            eyebrow: l10n.bank_editAmount,
+            accent: Ember.accent,
+            dotColor: Ember.accent,
+            onTapAmount: () => setState(() => _showKeypad = true),
+          ),
+          rows: [
+            EntryTextRow(
+              rowKey: const Key('bank_edit_description'),
+              icon: Icons.notes_rounded,
+              label: l10n.bank_editDescription,
+              controller: _description,
+              hint: l10n.bank_editDescription,
+            ),
+            EntryChoiceRow(
+              rowKey: const Key('bank_edit_account'),
+              icon: Icons.account_balance_wallet_outlined,
+              label: parse?.kind == BankMessageKind.payment
+                  ? l10n.bank_editPaidFrom
+                  : l10n.bank_editAccount,
               value: _accountName(accounts, _accountId),
-              onTap: () async {
-                final picked = await showEmberOptionSheet<String>(
-                  context,
-                  title: parse?.kind == BankMessageKind.payment
-                      ? l10n.bank_editPaidFrom
-                      : l10n.bank_editAccount,
-                  selected: _accountId,
-                  options: [
-                    for (final a in accounts) (a.name, a.id),
-                  ],
-                );
-                if (picked != null) setState(() => _accountId = picked);
-              },
+              placeholder: l10n.bank_editAccount,
+              onTap: () => pickAccount(to: false),
             ),
-          ),
-          const SizedBox(height: 12),
-          // A row of its own rather than a SwitchListTile: that one measures
-          // the helper line against the switch and the line came out cut
-          // mid-sentence ("Money moving between two of your accounts, not"),
-          // which reads as a broken sentence rather than as a rule.
-          Row(
-            key: const Key('bank_edit_transfer'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.bank_editTransfer,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 3),
-                    Text(
-                      l10n.bank_editTransferSub,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.35,
-                        color: cs.onSurface.withValues(alpha: 0.62),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Switch.adaptive(
-                value: _isTransfer,
-                onChanged: (v) => setState(() => _isTransfer = v),
-              ),
-            ],
-          ),
-          if (_isTransfer) ...[
-            const SizedBox(height: 10),
-            EmberLabelledField(
-              label: l10n.bank_editToAccount,
-              child: EmberChoiceBox(
-                key: const Key('bank_edit_to_account'),
+            if (_isTransfer)
+              EntryChoiceRow(
+                rowKey: const Key('bank_edit_to_account'),
+                icon: Icons.south_east_rounded,
+                label: l10n.bank_editToAccount,
                 value: _accountName(accounts, _toAccountId),
-                onTap: () async {
-                  final picked = await showEmberOptionSheet<String>(
-                    context,
-                    title: l10n.bank_editToAccount,
-                    selected: _toAccountId,
-                    options: [
-                      for (final a in accounts) (a.name, a.id),
-                    ],
-                  );
-                  if (picked != null) setState(() => _toAccountId = picked);
-                },
+                placeholder: l10n.bank_editToAccount,
+                onTap: () => pickAccount(to: true),
               ),
-            ),
-            const SizedBox(height: 12),
-            EmberLabelledField(
-              label: l10n.bank_editFee,
-              child: TextField(
-                key: const Key('bank_edit_fee'),
+            if (_isTransfer)
+              EntryTextRow(
+                rowKey: const Key('bank_edit_fee'),
+                icon: Icons.percent_rounded,
+                label: l10n.bank_editFee,
                 controller: _fee,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  helperText: l10n.bank_editFeeSub,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ),
-              ),
-            ),
-          ] else ...[
-            const SizedBox(height: 4),
-            EmberLabelledField(
-              label: l10n.bank_editCategory,
-              child: EmberChoiceBox(
-                key: const Key('bank_edit_category'),
+                hint: l10n.bank_editFeeSub,
+              )
+            else
+              EntryChoiceRow(
+                rowKey: const Key('bank_edit_category'),
+                icon: Icons.label_outline_rounded,
+                label: l10n.bank_editCategory,
                 value: _categoryLabel(categories, _categoryId),
-                onTap: () async {
-                  final picked = await showEmberOptionSheet<String>(
-                    context,
-                    title: l10n.bank_editCategory,
-                    selected: _categoryId,
-                    options: [
-                      for (final c in categories)
-                        (_categoryLabel(categories, c.id), c.id),
-                    ],
-                  );
-                  if (picked != null) setState(() => _categoryId = picked);
-                },
+                placeholder: l10n.bank_editCategory,
+                onTap: pickCategory,
               ),
+            EntryChoiceRow(
+              rowKey: const Key('bank_edit_date'),
+              icon: Icons.event_outlined,
+              label: l10n.bank_editDate,
+              value: fmt.format(_date),
+              placeholder: l10n.bank_editDate,
+              onTap: _pickDate,
             ),
           ],
-          const SizedBox(height: 12),
-          ListTile(
-            key: const Key('bank_edit_date'),
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.event_outlined, color: cs.primary),
-            title: Text(l10n.bank_editDate,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(fmt.format(_date)),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _pickDate,
-          ),
-          const SizedBox(height: 16),
-          // The app's own save: solid dark with the record's hue along the
-          // edge, never a filled pill. His rule, and the reason is visible in
-          // the frame that had this one cyan: it was the lightest thing on the
-          // screen while every other form's save is the quietest.
-          EmberSaveButton(
-            key: const Key('bank_edit_save'),
-            label: l10n.bank_editSave,
-            color: _isTransfer
-                ? Ember.saveTransfer
-                : (widget.message.parse?.kind == BankMessageKind.payment
-                    ? Ember.saveIncome
-                    : Ember.saveExpense),
-            onPressed: _saving ? null : _save,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            widget.message.isAccepted
-                ? l10n.bank_editNoteAccepted
-                : l10n.bank_editNotePending,
-            style: TextStyle(
-                fontSize: 12,
-                height: 1.45,
-                color: cs.onSurface.withValues(alpha: 0.55)),
-          ),
-        ],
+          extras: [
+            // A row of its own rather than a SwitchListTile: that one measures
+            // the helper line against the switch and the line came out cut
+            // mid-sentence ("Money moving between two of your accounts, not"),
+            // which reads as a broken sentence rather than as a rule.
+            Row(
+              key: const Key('bank_edit_transfer'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.bank_editTransfer,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 3),
+                      Text(
+                        l10n.bank_editTransferSub,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: cs.onSurface.withValues(alpha: 0.62),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Switch.adaptive(
+                  value: _isTransfer,
+                  onChanged: (v) => setState(() => _isTransfer = v),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              widget.message.isAccepted
+                  ? l10n.bank_editNoteAccepted
+                  : l10n.bank_editNotePending,
+              style: TextStyle(
+                  fontSize: 12,
+                  height: 1.45,
+                  color: cs.onSurface.withValues(alpha: 0.55)),
+            ),
+          ],
+          keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
+              ? AppNumericKeypad(
+                  key: const Key('bank_edit_keypad'),
+                  compact: true,
+                  controller: _amount,
+                  onChanged: (_) => setState(() {}),
+                )
+              : null,
+          saveLabel: l10n.bank_editSave,
+          saveKey: const Key('bank_edit_save'),
+          saveColor: _isTransfer
+              ? Ember.saveTransfer
+              : (parse?.kind == BankMessageKind.payment
+                  ? Ember.saveIncome
+                  : Ember.saveExpense),
+          onSave: _saving ? null : _save,
+        ),
       ),
     );
   }
