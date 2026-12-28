@@ -907,7 +907,7 @@
   "accounts_cannotDeleteAccount": "لا يمكن حذف الحساب",
   "common_ok": "موافق",
   "payment_noTransactionTitle": "من غير حركة",
-  "payment_noTransactionBody": "الدين أو القرض أو الخطة بس هما اللي بيتحدّثوا. مفيش حركة بتتعمل ومفيش رصيد حساب بيتغيّر. استخدمها لما الفلوس تتحرك برّه التطبيق أو تكون محسوبة قبل كده.",
+  "payment_noTransactionBody": "الدين أو القرض أو الخطة وحدها هي ما يتحدث. لا حركة تُنشأ ولا رصيد حساب يتغير. استخدمها عندما تتحرك الأموال خارج التطبيق أو تكون محسوبة سابقًا.",
   "certificates_title": "الودائع لأجل والشهادات",
   "certificates_addCertificate": "إضافة شهادة",
   "certificates_editCertificate": "تعديل الشهادة",
@@ -1395,7 +1395,7 @@
       }
     }
   },
-  "outlook_untilPayday": "حتى الراتب في {date}، باقي {days} يوم",
+  "outlook_untilPayday": "حتى الراتب في {date}، المتبقي {days} يوم",
   "@outlook_untilPayday": {
     "placeholders": {
       "date": {
@@ -1458,7 +1458,7 @@
   "outlook_kindCard": "بطاقة",
   "outlook_kindSavings": "توفير",
   "outlook_committedBeforePayday": "{amount} من {available} المتاح لديك محجوز قبل يوم القبض {date}.",
-  "outlook_leftOutAll": "مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.",
+  "outlook_leftOutAll": "لا توجد جمعية محسوبة في التوقعات: لا يوجد شهر دور مسجل لأي منها.",
   "outlook_assumesNoPayout": "تفترض الخطة عدم وصول مبلغ من {names}: فات موعد الدور ولا يوجد مبلغ مسجل.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
@@ -1467,7 +1467,7 @@
       }
     }
   },
-  "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
+  "outlook_leftOutNoTurn": "غير داخلين في الخطة: {names}. لا يوجد شهر دور مسجل للجمعية بعد.",
   "outlook_dueInHorizon": "{amount} مستحق على الـ {months} شهر الجايين",
   "@outlook_dueInHorizon": {
     "placeholders": {
@@ -1509,7 +1509,7 @@
       }
     }
   },
-  "outlook_whatBreaksIt": "اللي بيكسر الخطة",
+  "outlook_whatBreaksIt": "ما يفسد الخطة",
   "outlook_lowPoint": "أقل نقطة: {amount} يوم {date}",
   "@outlook_lowPoint": {
     "placeholders": {
@@ -1926,7 +1926,7 @@
   "insights_byAccount": "حسب الحساب",
   "transactions_bulkEdit": "تعديل",
   "transactions_bulkMove": "نقل إلى تصنيف",
-  "transactions_bulkMoveOneKind": "النقل لنوع واحد: مصروفات أو دخل، مش الاتنين.",
+  "transactions_bulkMoveOneKind": "النقل لنوع واحد: مصروفات أو دخل، وليس كليهما.",
   "bulkEdit_chooseField": "غيّر شيئًا واحدًا لكل المحددة",
   "bulkEdit_date": "التاريخ",
   "bulkEdit_category": "الفئة",
@@ -2101,8 +2101,8 @@
   "update_openSettings": "افتح الإعدادات",
   "update_failed": "لم يكتمل التنزيل: {reason}. ولم يُثبَّت أي شيء.",
   "update_retry": "أعد المحاولة",
-  "update_differentApp": "التحديث ده لتطبيق تاني. مفيش حاجة اتثبتت: النسخة اللي على الإصدار شايلة معرّف حزمة مختلف، فلو اتثبتت هتحط نسخة تانية من التطبيق جنب دي بدل ما تحدّثها. ثبّتها بإيدك من صفحة الإصدار لو ده اللي انت عايزه.",
-  "update_refused": "أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.",
+  "update_differentApp": "هذا التحديث لتطبيق آخر. لم يُثبَّت شيء: النسخة على هذا الإصدار تحمل معرّف حزمة مختلفًا، فتثبيتها يضيف نسخة أخرى من التطبيق بجانب هذه بدل تحديثها. ثبّتها بنفسك من صفحة الإصدار إن كان هذا ما تريده.",
+  "update_refused": "رفض أندرويد الحزمة. يحدث ذلك عندما تكون النسخة الجديدة موقعة بمفتاح مختلف عن المثبتة، ولا يستطيع التطبيق تجاوزها: ثبّتها بنفسك مرة واحدة من الملف الذي نزّله التطبيق.",
   "update_checking": "جارٍ البحث عن نسخة أحدث",
   "correction_title": "تصحيح رصيد",
   "correction_deposit": "إيداع",
@@ -2252,7 +2252,7 @@
   "entry_row_note": "ملاحظة",
   "transactions_whatKind": "نوع الحركة",
   "transactions_anyCategory": "أي تصنيف",
-  "transactions_where": "جاية من فين",
+  "transactions_where": "من أين جاءت",
   "transactions_anyDebt": "الكل",
   "transactions_reset": "إعادة ضبط",
   "transactions_filtersOn": "{count} شغال",
@@ -2306,7 +2306,7 @@
   "picker_modeMultiple": "متعدد",
   "picker_modeSingle": "واحد",
   "picker_leftShort": "الباقي للتقسيم",
-  "picker_voidWarning": "لو اخترت واحدة بس، التقسيم اللي عملته هيتلغي",
+  "picker_voidWarning": "إذا اخترت واحدة فقط، فسيُلغى التقسيم الذي أجريته",
   "picker_amount": "المبلغ",
   "picker_subcategories": "الفئات الفرعية",
   "picker_dateTimeTitle": "التاريخ والوقت",
@@ -2411,7 +2411,7 @@
   "settings_reminderLeadDays": "{count, plural, =1{قبلها بيوم} other{قبلها بـ {countText} أيام}}",
   "settings_testNotification": "إشعار تجريبي",
   "settings_testNotificationSub": "يتأكد أن الإشعارات تعمل على الهاتف",
-  "settings_testNotificationSent": "اتبعت إشعار دلوقتي",
+  "settings_testNotificationSent": "أُرسل إشعار الآن",
   "settings_testNotificationBlocked": "الإشعارات مقفولة من إعدادات الموبايل",
   "settings_dataCounts": "بياناتك",
   "settings_dataCountsLine": "{tx} معاملة · {accounts} حساب · {cats} فئة",
@@ -2433,12 +2433,12 @@
   "settings_defaultPeriodSub": "الفترة التي يفتح عليها التطبيق",
   "settings_ratesUpdated": "الأسعار محدّثة {when}",
   "settings_ratesRefresh": "تحديث الأسعار",
-  "settings_ratesNever": "لسه ما اتحدّثتش",
+  "settings_ratesNever": "لم تُحدَّث بعد",
   "settings_backupState": "النسخ التلقائي",
   "settings_backupStateOff": "مقفول",
   "settings_backupStateOn": "يعمل · آخر نسخة {when}",
   "settings_ageToday": "اليوم",
-  "settings_ageYesterday": "امبارح",
+  "settings_ageYesterday": "أمس",
   "settings_ageDays": "{count, plural, =1{يوم} other{{countText} أيام}}",
   "settings_backupStaleNudge": "نبّهني لو النسخة بقالها",
   "settings_trashRetention": "مدة الاحتفاظ في السلة",
@@ -2568,8 +2568,8 @@
       }
     }
   },
-  "presets_emptyWhat": "النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.",
-  "presets_seeAll": "شوف الكل",
+  "presets_emptyWhat": "النموذج الجاهز يحفظ معاملة تتكرر كثيرًا، فتصبح ضغطة واحدة بدل نموذج كامل.",
+  "presets_seeAll": "عرض الكل",
   "common_delete": "حذف",
   "presets_starterCoffee": "قهوة",
   "presets_starterTransport": "مواصلات",
