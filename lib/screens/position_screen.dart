@@ -15,6 +15,7 @@ import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
+import '../widgets/position/month_grid.dart';
 import '../widgets/section_header_inset.dart';
 import '../widgets/motion.dart';
 import 'analysis_screen.dart';
@@ -343,7 +344,7 @@ class _NextBand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        _MonthGrid(due: due, day: day),
+        PositionMonthGrid(due: plan.upcoming, currency: currency),
         const SizedBox(height: 10),
         if (firstFive.isNotEmpty)
           _Card(
@@ -391,173 +392,6 @@ class _NextBand extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-// ── The month grid ─────────────────────────────────────────────────────────
-/// The current month, one cell per day. A day carries a dot for each kind of
-/// commitment that falls on it, in the colour the rest of the app uses for
-/// that kind; today keeps its own ring, and the day whose sheet was last
-/// opened stays filled, so the grid answers "what is coming" without a tap
-/// and "where am I" without a guess.
-class _MonthGrid extends StatefulWidget {
-  const _MonthGrid({required this.due, required this.day});
-
-  final List<ForecastItem> due;
-  final String Function(DateTime) day;
-
-  @override
-  State<_MonthGrid> createState() => _MonthGridState();
-}
-
-class _MonthGridState extends State<_MonthGrid> {
-  late DateTime _selected;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = DateTime.now();
-    _selected = DateTime(now.year, now.month, now.day);
-  }
-
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  /// One colour per part of what is due, in the same order as the rows in the
-  /// card above the grid: bills, instalments, loans, then money owed to
-  /// people. Two lines of the same kind on one day draw one dot, not two.
-  static Color _colorFor(ForecastSource source) {
-    switch (source) {
-      case ForecastSource.recurring:
-      case ForecastSource.card:
-        return Ember.warn;
-      case ForecastSource.installment:
-        return Ember.transferSoft;
-      case ForecastSource.loan:
-        return Ember.accent;
-      case ForecastSource.person:
-        return Ember.income;
-      case ForecastSource.savings:
-      case ForecastSource.gam3ya:
-        return Ember.ok;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final first = DateTime(now.year, now.month, 1);
-    final days = DateTime(now.year, now.month + 1, 0).day;
-    // The week starts on Saturday here; DateTime.weekday is Mon=1..Sun=7.
-    final lead = (first.weekday - 6 + 7) % 7;
-
-    return _Card(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Text(
-                Numerals.digits(AppDate(
-                        'MMMM', Localizations.maybeLocaleOf(context)?.toString())
-                    .format(first)),
-                style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: Ember.text),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 2,
-            crossAxisSpacing: 2,
-            children: [
-              for (var i = 0; i < lead; i++) const SizedBox.shrink(),
-              for (var d = 1; d <= days; d++)
-                _cell(context, DateTime(now.year, now.month, d)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _cell(BuildContext context, DateTime date) {
-    final colors = <Color>[];
-    for (final i in widget.due) {
-      // Money coming in is not a commitment: the dots answer what is due.
-      if (i.isIncome || !_sameDay(i.date, date)) continue;
-      final c = _colorFor(i.source);
-      if (!colors.contains(c)) colors.add(c);
-    }
-
-    final now = DateTime.now();
-    final isToday = _sameDay(date, now);
-    final isSelected = _sameDay(date, _selected);
-
-    return PressLift(
-      key: ValueKey('posDay-${date.day}'),
-      borderRadius: BorderRadius.circular(10),
-      shadowBlur: 8,
-      onTap: () {
-        setState(() => _selected = date);
-        showDaySheet(
-            context,
-            day: date,
-            items: widget.due.where((i) => _sameDay(i.date, date)).toList());
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Ember.accent.withValues(alpha: 0.16)
-              : (isToday ? Ember.surfaceAlt : Colors.transparent),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isSelected
-                ? Ember.accent.withValues(alpha: 0.65)
-                : (isToday
-                    ? Ember.accent.withValues(alpha: 0.38)
-                    : Colors.transparent),
-            width: isSelected ? 1.4 : 1,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              Numerals.count(date.day),
-              style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight:
-                      isToday || isSelected ? FontWeight.w800 : FontWeight.w500,
-                  color: isSelected
-                      ? Ember.text
-                      : (isToday ? Ember.accentSoft : Ember.muted)),
-            ),
-            if (colors.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (final c in colors.take(4))
-                      Container(
-                        width: 4,
-                        height: 4,
-                        margin: const EdgeInsets.symmetric(horizontal: 1),
-                        decoration:
-                            BoxDecoration(color: c, shape: BoxShape.circle),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }
