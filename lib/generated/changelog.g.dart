@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.19.1.182';
-const String kChangelogBuild = '182';
-const String kChangelogWork = 'the-queue';
-const String kChangelogVersionName = 'The Queue';
+const String kChangelogVersion = '1.22.20.0.183';
+const String kChangelogBuild = '183';
+const String kChangelogWork = 'one-mark';
+const String kChangelogVersionName = 'One Mark';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-mark': ChangelogWork('one-mark', 'One Mark', 'علامة واحدة', '1.22.20.0.183'),
   'the-queue': ChangelogWork('the-queue', 'The Queue', 'الدور', '1.22.19.0.181'),
   'the-gap': ChangelogWork('the-gap', 'The Gap', 'الفرق', '1.22.18.0.180'),
   'one-card-every-form': ChangelogWork('one-card-every-form', 'One Card, Every Form', 'بطاقة واحدة، كل نموذج', '1.22.17.0.179'),
@@ -121,6 +122,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.20.0.183', '2026-12-28', 'one-mark', 'one-mark', <ChangelogLine>[
+    ChangelogLine('Changed', 'The launch screen draws the app\'s own mark', 'The first thing the app showed on Android 11 and below was the blue-and-green wallet from before the rename, and then the app opened with the qaf he picked: two marks for one app, the wrong one first. The splash is that same qaf now, in the app\'s coral on the app\'s own ground, taken from the launcher\'s own artwork rather than redrawn, so the launch and the icon are one mark', 'شاشة البداية بقت بتحمل علامة التطبيق', 'أول حاجة التطبيق كان بيعرضها على أندرويد ١١ وتحت كانت المحفظة الزرقاء والخضراء اللي قبل تغيير الاسم، وبعدها التطبيق بيفتح بالقاف اللي اختارها: علامتين لتطبيق واحد، والغلط هي الأولى. دلوقتي شاشة البداية هي نفس القاف، بلون التطبيق الكورالي وعلى أرضية التطبيق، ومأخوذة من رسم الأيقونة نفسه مش مرسومة من جديد، فالإطلاق والأيقونة بقوا علامة واحدة', null),
+    ChangelogLine('Changed', 'The ledger\'s day header names the day and keeps the weekday', 'Today reads "Today · Monday, 28 Dec" and yesterday "Yesterday · Sunday, 27 Dec", in Arabic «اليوم · الاثنين، ٢٨ ديسمبر» and «أمس · الأحد، ٢٧ ديسمبر», and any other day keeps its weekday alone. The word used to replace the weekday, which left the header saying "Today" and dropping the one thing the row beside it cannot tell him. The raised year keeps its place at the end of the line in the same ink as the words, and sits closer and tighter than it did so the longest day still fits the narrowest phone beside the day\'s net', 'هيدر اليوم في الكشف بيسمّي اليوم ويسيب اسم اليوم', 'النهاردة بقى يقرأ «اليوم · الاثنين، ٢٨ ديسمبر» وأمس «أمس · الأحد، ٢٧ ديسمبر»، وأي يوم تاني بيفضل باسم يومه لوحده. الكلمة كانت بتستبدل اسم اليوم، فالهيدر كان بيقول «اليوم» وبيسيب الحاجة الوحيدة اللي الصف جنبه مش هيقولها. والسنة المرفوعة فضلت في آخر السطر بنفس لون الكلمات، وبقت أقرب وأضيق من الأول عشان أطول يوم لسه يدخل في أضيق موبايل جنب صافي اليوم', null),
+    ChangelogLine('Changed', 'No hero draws a dot', 'The hero on the entry card carried a small dot beside its eyebrow that stood for nothing, and on a card where it was the only one it read as an unexplained status marker. The hero has no dot to give and no form passes one', 'مفيش hero بيرسم نقطة', 'الـhero في كارت الإدخال كان شايل نقطة صغيرة جنب كلمته فوق ومش معناها حاجة، وعلى كارت هي النقطة الوحيدة فيه كانت بتتقري كعلامة حالة مش مفسرة. دلوقتي الـhero مبقاش عنده نقطة يدّيها ومفيش نموذج بيبعتله واحدة', null),
+  ]),
   ChangelogEntry('1.22.19.1.182', '2026-12-28', 'the-queue', 'the-queue', <ChangelogLine>[
     ChangelogLine('Fixed', 'A transfer\'s amount is one figure, and both legs move with it', 'A transfer is one movement stored as two rows, and editing its amount wrote only the leg he opened: the row then read 100.00 with "-> 700.00" under it, and the destination account kept the 700 it was credited, so a 700 transfer edited to 100 left Cash 600 too high. An edit now writes the same amount on the partner leg in the same pass and moves that account\'s balance by the difference, and a pair in two currencies is left alone, because there the second figure is a converted amount and not this one. Pairs already split this way are put back in step once, when the app opens, so a row edited before today corrects itself instead of waiting to be touched again', 'مبلغ التحويل رقم واحد، والرجلين بيتحركوا مع بعض', 'التحويل حركة واحدة متخزنة صفين، وتعديل مبلغه كان بيكتب الرجل اللي فتحها بس: الصف بقى يقرأ ١٠٠٫٠٠ وتحته «← ٧٠٠٫٠٠»، والحساب اللي استلم فضل معاه الـ٧٠٠ اللي اتقيدت له، فتحويل ٧٠٠ اتعدّل لـ١٠٠ ساب الكاش أعلى بـ٦٠٠. دلوقتي التعديل بيكتب نفس المبلغ على الرجل التانية في نفس الخطوة وبيحرّك رصيد الحساب ده بالفرق، والزوج اللي بعملتين بيتساب لوحده لأن الرقم التاني هناك مبلغ محوّل مش الرقم ده. والأزواج اللي اتقسمت كده قبل كده بتترجع تتظبط مرة واحدة أول ما التطبيق يفتح، فالصف اللي اتعدّل قبل النهاردة بيصحّح نفسه بدل ما يستنى يلمسه تاني', null),
   ]),
