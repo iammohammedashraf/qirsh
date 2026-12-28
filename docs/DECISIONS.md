@@ -870,3 +870,30 @@ daily token limit - 198,045 of 200,000 used - and fell back to `gpt-oss-20b` mid
 why the same false finding returns worded differently on each run. From now on a verdict's
 notes carry the model that produced it and the remaining daily budget, so its weight is
 visible without opening the log.
+
+## The generated database is build output, like the localisations
+
+**Ruling**, 29 December 2026, from the repo's own authority for Qirsh: `lib/database/app_database.g.dart`
+leaves the tree the way `lib/l10n/app_localizations*.dart` did in #212. It is machine output of
+`lib/database/tables.dart` and the database class, and in a schema round its 298 changed lines were
+most of an 8,530-token diff against a 5,500-token budget - the reviewer read the generator's output
+and never reached the migration, which is the part a person wrote and the part that can be wrong.
+
+**What replaces the stored copy.** With no committed file there is nothing to drift from, so the
+guard changes shape rather than strength: the gate runs `dart run build_runner build` and then
+fails when `lib/database/app_database.g.dart` was not written, or was written without the accounts
+table in it. That is the same arrangement the localisations already use, and the same reason: the
+source is the file a person wrote.
+
+**Every path that compiles regenerates first.** Preview, the release build and the emulator run
+each run the generator before they compile - the emulator's older side included, because that side
+is built from a commit that predates this change and still needs its own output. A build that
+skipped the generator would not fall back to a stale schema; it would fail to compile, which is the
+failure this rule prefers to a silent one.
+
+**The record's five files are untouched.** D-007's list is the version and changelog record, not
+generated output, and `lib/generated/changelog.g.dart` stays committed because it is part of what
+the record says.
+
+**If this ever weakens review, it comes back.** The test of that is simple: a schema round whose
+migration goes unread by the reviewer while the gate stays green.

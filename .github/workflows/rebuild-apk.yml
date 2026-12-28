@@ -96,6 +96,13 @@ jobs:
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=expensy\nstoreFile=%s\n' \
             "$STORE_PASSWORD" "$STORE_PASSWORD" "$RUNNER_TEMP/personal.jks" > android/key.properties
 
+      - name: Generate the database and the localisations
+        run: |
+          # Both are build output and not committed: the database from
+          # tables.dart, the localisations from the ARB files.
+          dart run build_runner build
+          flutter gen-l10n
+
       - name: Build release APK (arm64)
         run: flutter build apk --release --target-platform android-arm64
 
