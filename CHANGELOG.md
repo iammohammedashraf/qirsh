@@ -339,6 +339,11 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.20.1.184] - 2026-12-29 · one-mark
+
+### Fixed
+- **A monthly plan keeps its day after a short month.** A plan dated the 29th, 30th or 31st was pulled back to the 28th when it passed February and stayed a day earlier for the rest of its life, so its thirteenth monthly payment fell a day inside a twelve-month window and the Recurring screen's yearly figure over-stated the commitment by one payment. On the screen's own fixture that read 15,600.98 where the arithmetic says 15,100.98 - 500.00, exactly one payment, on a figure he reads. Each payment is counted from the plan's own first date now, and the pull-back applies only to the month that cannot hold the day: the 31st in February is the 28th, and March is the 31st again.
+
 ## [1.22.20.0.183] - 2026-12-28 · one-mark
 
 ### Changed
@@ -1723,6 +1728,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.20.1.184] - 2026-12-29 · one-mark
+
+### مصلح
+- **الخطة الشهرية تحتفظ بيومها بعد الشهر القصير.** الخطة المؤرخة في ٢٩ أو ٣٠ أو ٣١ كانت تُسحب إلى ٢٨ عند تجاوز فبراير وتبقى متقدمة يومًا واحدًا لبقية عمرها، فوقع قسطها الشهري الثالث عشر داخل نافذة الاثني عشر شهرًا، وقرأ الرقم السنوي في شاشة المدفوعات المتكررة التزامًا أكبر بدفعة واحدة. على أرقام الشاشة نفسها كان يُقرأ ١٥٬٦٠٠٫٩٨ بينما الحساب يقول ١٥٬١٠٠٫٩٨ - أي ٥٠٠٫٠٠، دفعة واحدة بالضبط، على رقم يقرؤه هو. الآن تُحسب كل دفعة من تاريخ الخطة الأول، والسحب يقع على الشهر الذي لا يتسع لليوم فقط: الحادي والثلاثون في فبراير هو الثامن والعشرون، ومارس يعود الحادي والثلاثين.
 
 ## [1.22.20.0.183] - 2026-12-28 · one-mark
 
