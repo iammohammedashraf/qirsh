@@ -2907,6 +2907,8 @@ class EmberDayLabel extends StatelessWidget {
       children: [
         Text(
           parts.dateLine,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
             fontSize: fontSize,
@@ -2914,7 +2916,10 @@ class EmberDayLabel extends StatelessWidget {
             letterSpacing: letterSpacing,
           ),
         ),
-        const SizedBox(width: 4),
+        // The day's word, its weekday and the date make a longer line than the
+        // weekday alone did: the year sits closer and tighter so the header
+        // still fits the narrowest phone with the day's net beside it.
+        const SizedBox(width: 3),
         Transform.translate(
           offset: Offset(0, -fontSize * 0.34),
           child: Text(
@@ -2923,7 +2928,7 @@ class EmberDayLabel extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize * 0.78,
               fontWeight: fontWeight,
-              letterSpacing: 1.0,
+              letterSpacing: 0.5,
               height: 1,
               color: yearColor,
             ),

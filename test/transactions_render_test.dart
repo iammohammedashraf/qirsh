@@ -294,13 +294,13 @@ void main() {
         // and the date beside the word is the one this header always drew.
         expect(
             find.textContaining(emberDayParts(now, lang,
-                    weekday: l10n.transactions_today)
+                    leadWord: l10n.transactions_today)
                 .dateLine),
             findsOneWidget);
         expect(
             find.textContaining(emberDayParts(
                     now.subtract(const Duration(days: 1)), lang,
-                    weekday: l10n.transactions_yesterday)
+                    leadWord: l10n.transactions_yesterday)
                 .dateLine),
             findsOneWidget);
 
@@ -339,13 +339,13 @@ void main() {
           AppLocalizations.of(tester.element(find.byType(TransactionsScreen)))!;
       expect(
           find.textContaining(emberDayParts(today, lang,
-                  weekday: l10nTall.transactions_today)
+                  leadWord: l10nTall.transactions_today)
               .dateLine),
           findsOneWidget);
       expect(
           find.textContaining(emberDayParts(
                   today.subtract(const Duration(days: 1)), lang,
-                  weekday: l10nTall.transactions_yesterday)
+                  leadWord: l10nTall.transactions_yesterday)
               .dateLine),
           findsOneWidget);
       // The certificate's principal is a row of its own, tagged, and it does
