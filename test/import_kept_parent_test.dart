@@ -23,7 +23,6 @@ import 'package:expensy/import/cashew_csv.dart';
 import 'package:expensy/import/import_draft.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/import_review_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
