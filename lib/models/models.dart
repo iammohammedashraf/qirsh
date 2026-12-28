@@ -7,6 +7,12 @@ import '../services/bank_message_parser.dart';
 class Account {
   final String id;
   String name;
+
+  /// The account's name in Arabic. Optional and may be empty: English is the
+  /// primary name, and whichever language the app is in shows its own field,
+  /// falling back to the other one when that field is empty. The same rule the
+  /// categories already carry, so an account and a category are named alike.
+  String nameAr;
   String type; // bank|cash|savings|credit|wallet|gold|paylater
   double balance;
   String currency;
@@ -73,6 +79,7 @@ class Account {
   Account({
     required this.id,
     required this.name,
+    this.nameAr = '',
     required this.type,
     required this.balance,
     this.currency = 'EGP',
@@ -144,9 +151,16 @@ class Account {
     return (limit - debt).clamp(0.0, double.infinity);
   }
 
+  /// What this account is called in [languageCode]: its own name in that
+  /// language, or the other one when that field is empty. English is the
+  /// primary name, so it is the one that is never empty.
+  String nameIn(String languageCode) =>
+      languageCode == 'ar' && nameAr.trim().isNotEmpty ? nameAr : name;
+
   Map<String, dynamic> toMap() => {
         'id': id,
         'name': name,
+        'name_ar': nameAr,
         'type': type,
         'balance': balance,
         'currency': currency,
@@ -186,6 +200,7 @@ class Account {
   static Account fromMap(Map<String, dynamic> m) => Account(
         id: (m['id'] as String?) ?? '',
         name: (m['name'] as String?) ?? 'Unknown',
+        nameAr: (m['name_ar'] as String?) ?? '',
         type: (m['type'] as String?) ?? 'cash',
         balance: (m['balance'] as num?)?.toDouble() ?? 0.0,
         currency: (m['currency'] as String?) ?? 'EGP',
@@ -229,6 +244,7 @@ class Account {
 
   Account copyWith({
     String? name,
+    String? nameAr,
     String? type,
     double? balance,
     String? currency,
@@ -272,6 +288,7 @@ class Account {
       Account(
         id: id,
         name: name ?? this.name,
+        nameAr: nameAr ?? this.nameAr,
         type: type ?? this.type,
         balance: balance ?? this.balance,
         currency: currency ?? this.currency,
