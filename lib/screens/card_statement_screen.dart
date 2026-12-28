@@ -107,7 +107,12 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final account = app.accountById(widget.account.id) ?? widget.account;
-    final statement = app.getCreditCardStatement(account);
+    // Typed explicitly, and non-nullable: getCreditCardStatement builds and
+    // returns the statement in every branch, so there is no absent case to
+    // guard. Written out so a reader does not have to open the provider to
+    // know that.
+    final CreditCardStatement statement =
+        app.getCreditCardStatement(account);
     final fmt =
         DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
     final hasStored = account.statementAmount != null;
