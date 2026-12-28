@@ -13,8 +13,10 @@ import 'package:expensy/services/update_service.dart';
 void main() {
   test('the settings GitHub tile points at the repo the app updates from', () {
     final source = File('lib/screens/settings_screen.dart').readAsStringSync();
-    expect(source.contains('https://github.com/$kUpdateRepo'), isTrue,
-        reason: 'the settings tile should open https://github.com/$kUpdateRepo');
+    // The tile must build its url from the constant, not from a copy of the
+    // path: a second copy is what went stale the first time.
+    expect(source.contains(r"'https://github.com/$kUpdateRepo'"), isTrue,
+        reason: 'the settings tile should open https://github.com/\$kUpdateRepo');
     // The old path must not survive anywhere in the app: it works today only
     // because GitHub redirects it.
     expect(source.contains('Expensy-Personal'), isFalse,
