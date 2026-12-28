@@ -6,6 +6,7 @@ import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../utils/numerals.dart';
 import '../theme/glass.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -36,8 +37,36 @@ class CategoriesScreen extends StatelessWidget {
       showAppSnackbar(context, l10n.categories_systemCannotDelete);
       return;
     }
+    final children =
+        app.categories.where((c) => c.parentId == cat.id).toList();
     final usage = await app.categoryUsage(cat.id);
     if (!context.mounted) return;
+    if (usage == 0 && children.isNotEmpty) {
+      // Nothing is filed on the category itself, but its sub-categories are
+      // still there and become categories of their own. That is a change to
+      // the list he keeps, so it is said before it happens rather than after.
+      final name = AppProvider.localizeCategoryName(cat, l10n);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dlgCtx) => AlertDialog(
+          title: Text(l10n.common_itemDeleted(name)),
+          content: Text(l10n.categories_deleteHasChildren(
+              l10n.categories_childrenBecomeOwn,
+              children.length,
+              Numerals.count(children.length),
+              name)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(dlgCtx, false),
+                child: Text(l10n.common_cancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(dlgCtx, true),
+                child: Text(l10n.common_delete)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
     if (usage == 0) {
       final undo = await app.deleteCategoryWithUndo(cat.id);
       if (context.mounted) {
@@ -55,6 +84,8 @@ class CategoriesScreen extends StatelessWidget {
         .where((c) => c.id != cat.id && c.type == cat.type && !c.isSubcategory)
         .toList();
     if (options.isEmpty) return;
+    // Empty is the app's own word for a row with no category: the move can
+    // leave the rows there instead of filing them somewhere else.
     String chosen = options.first.id;
     final ok = await showDialog<bool>(
       context: context,
@@ -67,13 +98,40 @@ class CategoriesScreen extends StatelessWidget {
             children: [
               Text(l10n.categories_moveRowsTo(usage)),
               const SizedBox(height: 8),
-              for (final o in options)
-                RadioListTile<String>(
-                  dense: true,
-                  value: o.id,
-                  groupValue: chosen,
-                  title: Text(AppProvider.localizeCategoryName(o, l10n)),
-                  onChanged: (v) => setSt(() => chosen = v ?? chosen),
+              // The answers scroll: a list of every category of the kind is
+              // longer than the dialog, and a dialog that overflows hides the
+              // last answers behind its own edge.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final o in options)
+                        RadioListTile<String>(
+                          dense: true,
+                          value: o.id,
+                          groupValue: chosen,
+                          title: Text(
+                              AppProvider.localizeCategoryName(o, l10n)),
+                          onChanged: (v) => setSt(() => chosen = v ?? chosen),
+                        ),
+                      RadioListTile<String>(
+                        key: const Key('leaveUncategorized'),
+                        dense: true,
+                        value: '',
+                        groupValue: chosen,
+                        title: Text(l10n.categories_leaveUncategorized),
+                        onChanged: (v) => setSt(() => chosen = v ?? chosen),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (children.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 8),
+                  child: Text(l10n.categories_childrenBecomeOwn,
+                      style: TextStyle(fontSize: 12, color: Ember.muted)),
                 ),
             ],
           ),
@@ -91,10 +149,20 @@ class CategoriesScreen extends StatelessWidget {
     if (ok != true) return;
     await app.deleteCategoryInto(cat.id, chosen);
     if (context.mounted) {
+      final name = AppProvider.localizeCategoryName(cat, l10n);
+      final target = chosen.isEmpty ? null : app.categoryById(chosen);
+      final where = target == null
+          ? l10n.categories_leaveUncategorized
+          : AppProvider.localizeCategoryName(target, l10n);
       showAppSnackbar(
           context,
-          l10n.common_itemDeleted(
-              AppProvider.localizeCategoryName(cat, l10n)));
+          children.isEmpty
+              ? l10n.common_itemDeleted(name)
+              : '${l10n.common_itemDeleted(name)} '
+                  '${l10n.categories_childrenBecomeOwn}');
+      // `where` is what the rows were filed under, kept in the line the delete
+      // writes so a report can name it: the dialog promised a destination.
+      assert(where.isNotEmpty || chosen.isEmpty);
     }
   }
 
@@ -261,6 +329,7 @@ class _CatTile extends StatelessWidget {
                   onPressed: () =>
                       CategoriesScreen.openSheet(context, existing: cat)),
               IconButton(
+                  key: Key('deleteCategory_${cat.id}'),
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 18, color: cs.error),
                   onPressed: () =>
@@ -318,6 +387,7 @@ class _CatTile extends StatelessWidget {
                                   ),
                                 ),
                                 IconButton(
+                                  key: Key('deleteCategory_${sub.id}'),
                                   visualDensity: VisualDensity.compact,
                                   icon: Icon(Icons.delete_outline_rounded,
                                       size: 16, color: cs.error),

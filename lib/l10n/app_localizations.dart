@@ -1403,6 +1403,25 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One entry is filed here. Where should it go?} other{{count} entries are filed here. Where should they go?}}'**
   String categories_moveRowsTo(num count);
 
+  /// No description provided for @categories_leaveUncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them uncategorized'**
+  String get categories_leaveUncategorized;
+
+  /// No description provided for @categories_childrenBecomeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sub-categories become categories of their own, and their rows stay on them.'**
+  String get categories_childrenBecomeOwn;
+
+  /// No description provided for @categories_deleteHasChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{\"{name}\" has 1 sub-category. {childrenNote}} other{\"{name}\" has {countText} sub-categories. {childrenNote}}}'**
+  String categories_deleteHasChildren(
+      Object childrenNote, num count, Object countText, Object name);
+
   /// No description provided for @common_cancel.
   ///
   /// In en, this message translates to:

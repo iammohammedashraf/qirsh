@@ -757,6 +757,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get categories_leaveUncategorized => 'Leave them uncategorized';
+
+  @override
+  String get categories_childrenBecomeOwn =>
+      'Its sub-categories become categories of their own, and their rows stay on them.';
+
+  @override
+  String categories_deleteHasChildren(
+      Object childrenNote, num count, Object countText, Object name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '\"$name\" has $countText sub-categories. $childrenNote',
+      one: '\"$name\" has 1 sub-category. $childrenNote',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get common_cancel => 'Cancel';
 
   @override
