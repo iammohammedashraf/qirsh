@@ -20,6 +20,7 @@ import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -286,9 +287,17 @@ void main() {
         expect(
             find.text(l10n.transactions_entriesCount(9, Numerals.count(9))),
             findsOneWidget);
-        // The two days a phone shows at rest.
-        expect(find.text(l10n.transactions_today), findsOneWidget);
-        expect(find.text(l10n.transactions_yesterday), findsOneWidget);
+        // The two days a phone shows at rest, each named as the day he set:
+        // the weekday, the month, the day, then the year raised.
+        final now = DateTime.now();
+        expect(
+            find.textContaining(emberDayParts(now, lang).dateLine),
+            findsOneWidget);
+        expect(
+            find.textContaining(emberDayParts(
+                    now.subtract(const Duration(days: 1)), lang)
+                .dateLine),
+            findsOneWidget);
 
         // Today: 21,000.00 in, 65.00 and 1,840.00 out.
         expect(find.text(signedAmount(19095, 'EGP', '+')), findsOneWidget);
@@ -322,8 +331,14 @@ void main() {
       // The restored day header names the day and its net; it does not count
       // the rows the way the rejected card did, so the count is not asserted
       // here. Every day's own net is checked below and in the frames above.
-      expect(find.text(l10n.transactions_today), findsOneWidget);
-      expect(find.text(l10n.transactions_yesterday), findsOneWidget);
+      final today = DateTime.now();
+      expect(find.textContaining(emberDayParts(today, lang).dateLine),
+          findsOneWidget);
+      expect(
+          find.textContaining(emberDayParts(
+                  today.subtract(const Duration(days: 1)), lang)
+              .dateLine),
+          findsOneWidget);
       // The certificate's principal is a row of its own, tagged, and it does
       // not move the day's net because a deposit into a certificate is not
       // spending.

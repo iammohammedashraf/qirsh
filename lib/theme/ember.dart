@@ -2654,6 +2654,131 @@ String emberWeekdayDate(DateTime when, String localeName) {
       '${weekdays[when.weekday - 1]}، ${when.day} ${months[when.month - 1]}');
 }
 
+/// The four parts of a day header, kept apart so the year can be drawn on its
+/// own: "Monday • Dec, 28 2^6".
+///
+/// He set the shape on Dec 28: the weekday, a bullet, the month, the day, then
+/// the year raised to two digits and in a colour of its own. The year is a part
+/// and not a suffix because it is drawn smaller, lifted and in its own colour,
+/// and a single string cannot carry that.
+///
+/// Arabic is not the English line with Arabic words in it: the day comes before
+/// the month, as an Arabic date reads, and the weekday and month are the app's
+/// own words with the app's numeral set, the same ones the amount beside it is
+/// written in.
+class EmberDayParts {
+  const EmberDayParts({
+    required this.weekday,
+    required this.month,
+    required this.day,
+    required this.year,
+    required this.arabic,
+  });
+
+  final String weekday;
+  final String month;
+  final String day;
+  final String year;
+  final bool arabic;
+
+  /// Everything before the year: "Monday • Dec, 28" or "الاثنين • ٢٨ ديسمبر".
+  String get dateLine =>
+      arabic ? '$weekday • $day $month' : '$weekday • $month, $day';
+}
+
+EmberDayParts emberDayParts(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  final twoDigitYear = (when.year % 100).toString().padLeft(2, '0');
+  if (!isArabic) {
+    return EmberDayParts(
+      weekday: AppDate('EEEE', 'en').format(when),
+      month: AppDate('MMM', 'en').format(when),
+      day: '${when.day}',
+      year: twoDigitYear,
+      arabic: false,
+    );
+  }
+  const weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return EmberDayParts(
+    weekday: weekdays[when.weekday - 1],
+    month: months[when.month - 1],
+    day: Numerals.digits('${when.day}'),
+    year: Numerals.digits(twoDigitYear),
+    arabic: true,
+  );
+}
+
+/// A day header drawn as he set it: the words, then the year raised, smaller,
+/// in a colour of its own.
+class EmberDayLabel extends StatelessWidget {
+  const EmberDayLabel({
+    super.key,
+    required this.when,
+    required this.localeName,
+    this.color = Ember.muted,
+    this.yearColor = Ember.accent,
+    this.fontSize = 12.5,
+    this.fontWeight = FontWeight.w800,
+    this.letterSpacing = 0.2,
+  });
+
+  final DateTime when;
+  final String localeName;
+  final Color color;
+  final Color yearColor;
+  final double fontSize;
+  final FontWeight fontWeight;
+  final double letterSpacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = emberDayParts(when, localeName);
+    // Two texts in a row rather than one rich string: the year is smaller and
+    // lifted, and a lifted run inside a paragraph is drawn inside the line box,
+    // where the paragraph's height can cut the top of it off. A row lets the
+    // year sit above the words without the words deciding its room. The row
+    // follows the reading direction, so the year falls at the end of the line
+    // in both languages - left of the words in Arabic, right of them in
+    // English - and the figures inside it keep their own order.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          parts.dateLine,
+          style: TextStyle(
+            color: color,
+            fontSize: fontSize,
+            fontWeight: fontWeight,
+            letterSpacing: letterSpacing,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Transform.translate(
+          offset: Offset(0, -fontSize * 0.34),
+          child: Text(
+            parts.year,
+            textDirection: TextDirection.ltr,
+            style: TextStyle(
+              fontSize: fontSize * 0.78,
+              fontWeight: fontWeight,
+              letterSpacing: 1.0,
+              height: 1,
+              color: yearColor,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 String emberDateOnlyShort(DateTime when, String localeName) {
   // One shape in both languages: the day and the short month, "22 Dec" and
   // "٢٢ ديسمبر". The Arabic side used to print "٢٢/١٢" and the same field read
