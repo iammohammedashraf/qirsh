@@ -52,7 +52,7 @@ jobs:
           # them, which is what makes the ARB the only source of the strings.
           L10N=""
           for f in lib/l10n/app_localizations*.dart; do
-            [ -f "$f" ] || L10N="$L10N$f\n"
+            [ -f "$f" ] || L10N="$L10N$f"$'\n'
           done
           if [ -n "$CODE" ]; then
             echo "ERROR: these generated files do not match their source:"
