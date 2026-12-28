@@ -1,67 +1,59 @@
 <div align="center">
 
-<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Qirsh" width="112" height="112" />
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Qirsh" width="96" height="96" />
 
 # Qirsh
 
-<p align="center">
-  <b>A personal finance app for Egypt, built for one person and one phone.</b><br/>
-  Every account, transaction and balance stays on the device. Arabic and English.
-</p>
+<b>A personal finance app for Egypt, built for one person and one phone.</b><br/>
+Accounts, instalments, gam3ya circles and debts, with every figure kept on the device.
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE) [![Builds](https://img.shields.io/badge/Builds-releases-blue?style=flat)](https://github.com/iammohammedashraf/qirsh/releases)
 
 </div>
 
----
+<p align="center">
+  <img src="docs/screens/home.png" height="480" alt="Home: net worth, the daily budget, the accounts">
+  <img src="docs/screens/transactions.png" height="480" alt="Transactions: the ledger by day">
+  <img src="docs/screens/entry-card.png" height="480" alt="Recording an expense on the entry card">
+</p>
 
-## What it is
+<p align="center">
+  <img src="docs/screens/accounts.png" height="480" alt="Accounts and cards">
+  <img src="docs/screens/analysis.png" height="480" alt="Analysis: the month, by category">
+  <img src="docs/screens/debts.png" height="480" alt="Debts and loans">
+</p>
 
-Qirsh is a local-first money app for Android. It is not a product and not a service: it is the app one person uses every day, shaped by how money actually works in Egypt - accounts in pounds, instalments, gam3ya circles, paylater cards, and money lent to and borrowed from people.
+## What it does
 
-Nothing is uploaded. There is no account, no server and no sync. The database is a file on the phone, and a backup is a file you keep. The app opens and works with the radio off. The only things it ever asks the network for are the day's exchange rates, and a newer build when you ask it to look for one.
+**The whole position on one screen.** Net worth with the figures that make it up, what is left to spend today once the bills due this month are set aside, and the accounts behind both.
 
-## What it does today
+**A ledger that reads by day.** Today, yesterday and every day before it, each with its own net, and every entry carrying the account it came from and the category it belongs to.
 
-**Accounts and balances.** Cash, bank accounts, savings, credit cards, wallets, gold (by karat and grams), and paylater cards. Every account has a balance derived from its transactions, not typed over them, and an account can be left out of the totals without being hidden.
+**One entry card, every time.** Expense or income, the amount, the account, the category, a fee if there was one, a note, a split with other people. The same card whether you are adding something or going back to change it.
 
-**Currencies.** The pound is the home currency and every total is drawn in it. An account can be in another currency, including the Syrian pound, and the app converts with the day's rates from a free public feed, plus the day's gold price for gold. The rates are kept on the phone, so an app with no connection goes on using the last set it had.
+**Accounts and cards in one list.** A balance that is cash and bank minus what the cards owe, what each account moved this month, and a card folded under the account it draws on.
 
-**Recording money.** Expenses, income and transfers, with splits across categories, a fee carried inside the same transaction, an expression field that adds and subtracts as you type, and a keypad that takes Arabic-Indic digits as easily as Latin ones. A template logs a frequent expense in one tap, at a fixed amount or asking each time.
+**Analysis that ends in a number you can open.** The month with its income, expenses, savings rate and net; the year; and a wrapped view. Expenses break down by category and by subcategory.
 
-**Debts and people.** A debt is entered as lent or borrowed, and each person has one page: their notes, every payment, and what is still open. A payment says where the money went - a tracked account, cash, or a third party. A loan carries its schedule and its interest, and it closes at zero on its own once what was paid covers what was owed.
+**Debts per person.** What they owe you, what you owe them, and the net of the two, with a row for each person and their open records behind it.
 
-**Gam3ya circles.** A circle has its members, its monthly due, its turn order and a payout, and the app keeps the money that came in and the debt against each person in the same row as the bill.
+Also in it: instalment plans and paylater cards, gam3ya circles with their turns and payouts, budgets with rollover, savings goals, a calendar of what is due, and templates that log a usual expense in one tap. In more than one currency: the pound is home, an account can be in another, and the day's rates come from a free public feed.
 
-**Instalments and paylater.** A plan carries its schedule, its fee and its paid amounts; a card carries its statements, its closing day and its minimum payment; a purchase becomes a plan without retyping it.
+## Get it
 
-**Budgets and goals.** Spending limits with rollover and a notification before you pass them, and savings goals with progress and a target date.
+Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each carries its own APK named `Qirsh-v<version>.apk`, where the version ends with the build number, and the newest one also carries `app-release.apk` as a stable name. The app updates itself from those releases.
 
-**Calendar and recurring.** A calendar day opens the bill, the instalment or the person behind it; a recurring series can be paused, resumed, moved, paid or skipped, and several can be handled at once.
+A build whose package id differs from the one installed arrives as a separate app rather than an update of it: export a file from the old one, import it into the new one, then uninstall the old one.
 
-**Position.** One screen for where the money stands: net worth, what is safe to spend this month, the three months ahead, the month's calendar, and the trends behind the figures. Every figure opens the transactions it was made of.
+## What leaves the phone
 
-**Analysis.** Three tabs - this month, year by year, and a wrapped view - and every number on them opens the rows behind it.
+There is no account, no server, no sync and no analytics, and the database is a file on the phone. Three things reach the network, and nothing else does: the day's exchange rates, asked of a free public currency feed; the gold price, asked of a second free feed; and, on launch, one request to GitHub to see whether a newer build exists, which is downloaded only when you tap it. The rates are kept on the phone, so the app works with no connection and simply uses the last ones it had.
 
-**Backup, restore and import.** A local, encrypted backup file, a selective export that refuses a file that would not restore cleanly, a scheduled backup to a folder you pick, and an import that checks a file before it touches the database. A ledger can also come in from Cashew, reviewed line by line before anything is written.
-
-**The record.** A four-digit app lock, an activity log of the last 24 hours with the undo beside each entry, and a trash that holds a deleted row until you empty it.
-
-**The small things.** Home-screen widgets for accounts, the budget and quick add, a shortcut that opens a new expense, notifications for bills and reminders, a "What's new" card built from the changelog, and an in-app update check that downloads the build and hands it to Android's installer.
-
-**The Lab.** Experimental work sits in Settings, off until it is switched on. The bank reader lives there: it reads the messages the bank sends about your card, proposes what it understood, and writes nothing to your accounts until you accept it on a review screen.
+A backup is a file you keep. Give it a password and it is encrypted with it; leave the password blank and it is plain JSON.
 
 ## How it is built
 
-Flutter and Dart, with the database on the phone (sqflite and drift), no backend and no account. The UI is Material 3 with a design system of its own; the money rules live in plain Dart with tests around them, and every screen is drawn and checked at two widths.
-
-Android only. The app is published from this repository, not from a store.
-
-## Where builds come from
-
-Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh-v<version>.apk`, where the version ends with the build number, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
-
-A build whose package id differs from the one installed arrives as a separate app rather than as an update of it: export a file from the old one, import it into the new one, then uninstall the old one.
+Flutter and Dart, with the database on the phone (sqflite and drift) and no backend. Material 3 with a design system of its own; the money rules are plain Dart with tests around them, and every screen is drawn and checked at two widths.
 
 ## The name
 
