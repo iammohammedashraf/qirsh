@@ -24,3 +24,9 @@ android/key.properties
 
 # Emulator test output (never commit)
 screenshots_out/
+
+# Generated localisations (never commit): `flutter gen-l10n` writes them from
+# the ARB files on every build. They are build output, not source, and keeping
+# them in the tree spent the reviewer's read budget re-reading machine text
+# while the ARB - the file a person wrote - went unread.
+lib/l10n/app_localizations*.dart
