@@ -161,6 +161,9 @@ class CategoriesScreen extends StatelessWidget {
         type: cat.type,
         splitFormat: (v) => formatAmount(v, app.settings.currency),
         splitCurrency: app.settings.currency,
+        // One destination for a set of rows: the multiple side of the sheet
+        // has no meaning here, so it is not offered.
+        showModeToggle: false,
       );
       final pickedId = pick?.id;
       if (pickedId == null || pickedId.isEmpty) return;

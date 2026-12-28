@@ -1331,6 +1331,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       type: kinds.first,
       splitFormat: (v) => formatAmount(v, app.settings.currency),
       splitCurrency: app.settings.currency,
+      // One category for every picked row: no multiple side to offer.
+      showModeToggle: false,
     );
     final categoryId = pick?.id;
     if (categoryId == null) return;

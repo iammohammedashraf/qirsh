@@ -119,6 +119,10 @@ void main() {
       await _settle(tester);
       await tester.tap(find.byKey(const ValueKey('bulkMoveButton')));
       await _settle(tester);
+      // One destination for a set of rows: the sheet opens without its
+      // Multiple / Pick 1 switch.
+      expect(find.text('Multiple'), findsNothing);
+      expect(find.text('Pick 1'), findsNothing);
       await _capture(tester, 'round8-bulk-move-$lang',
           find.byKey(const Key('categoryGrid')));
     });
@@ -145,6 +149,8 @@ void main() {
           ? 'انقلهم لتصنيف'
           : 'Move them to a category'));
       await _settle(tester);
+      expect(find.text('Multiple'), findsNothing);
+      expect(find.text('Pick 1'), findsNothing);
       await _capture(tester, 'round8-category-delete-picker-$lang',
           find.byKey(const Key('categoryGrid')));
     });
