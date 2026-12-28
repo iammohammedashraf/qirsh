@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-mark:
+  en: One Mark
+  ar: علامة واحدة
+  opened: 1.22.20.0.183
 the-queue:
   en: The Queue
   ar: الدور
@@ -335,6 +339,12 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.20.0.183] - 2026-12-28 · one-mark
+
+### Changed
+- **The launch screen draws the app's own mark.** The first thing the app showed on Android 11 and below was the blue-and-green wallet from before the rename, and then the app opened with the qaf he picked: two marks for one app, the wrong one first. The splash is that same qaf now, in the app's coral on the app's own ground, taken from the launcher's own artwork rather than redrawn, so the launch and the icon are one mark.
+- **The ledger's day header names the day and keeps the weekday.** Today reads "Today · Monday, 28 Dec" and yesterday "Yesterday · Sunday, 27 Dec", in Arabic «اليوم · الاثنين، ٢٨ ديسمبر» and «أمس · الأحد، ٢٧ ديسمبر», and any other day keeps its weekday alone. The word used to replace the weekday, which left the header saying "Today" and dropping the one thing the row beside it cannot tell him. The raised year keeps its place at the end of the line in the same ink as the words, and sits closer and tighter than it did so the longest day still fits the narrowest phone beside the day's net.
+- **No hero draws a dot.** The hero on the entry card carried a small dot beside its eyebrow that stood for nothing, and on a card where it was the only one it read as an unexplained status marker. The hero has no dot to give and no form passes one.
 ## [1.22.19.1.182] - 2026-12-28 · the-queue
 
 ### Fixed
@@ -1462,6 +1472,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-mark:
+  en: One Mark
+  ar: علامة واحدة
+  opened: 1.22.20.0.183
 own-number:
   en: One Number
   ar: رقم واحد
@@ -1710,6 +1724,12 @@ alloy: 1.22.6.0.146
 -->
 
 
+## [1.22.20.0.183] - 2026-12-28 · one-mark
+
+### متغير
+- **شاشة البداية بقت بتحمل علامة التطبيق.** أول حاجة التطبيق كان بيعرضها على أندرويد ١١ وتحت كانت المحفظة الزرقاء والخضراء اللي قبل تغيير الاسم، وبعدها التطبيق بيفتح بالقاف اللي اختارها: علامتين لتطبيق واحد، والغلط هي الأولى. دلوقتي شاشة البداية هي نفس القاف، بلون التطبيق الكورالي وعلى أرضية التطبيق، ومأخوذة من رسم الأيقونة نفسه مش مرسومة من جديد، فالإطلاق والأيقونة بقوا علامة واحدة.
+- **هيدر اليوم في الكشف بيسمّي اليوم ويسيب اسم اليوم.** النهاردة بقى يقرأ «اليوم · الاثنين، ٢٨ ديسمبر» وأمس «أمس · الأحد، ٢٧ ديسمبر»، وأي يوم تاني بيفضل باسم يومه لوحده. الكلمة كانت بتستبدل اسم اليوم، فالهيدر كان بيقول «اليوم» وبيسيب الحاجة الوحيدة اللي الصف جنبه مش هيقولها. والسنة المرفوعة فضلت في آخر السطر بنفس لون الكلمات، وبقت أقرب وأضيق من الأول عشان أطول يوم لسه يدخل في أضيق موبايل جنب صافي اليوم.
+- **مفيش hero بيرسم نقطة.** الـhero في كارت الإدخال كان شايل نقطة صغيرة جنب كلمته فوق ومش معناها حاجة، وعلى كارت هي النقطة الوحيدة فيه كانت بتتقري كعلامة حالة مش مفسرة. دلوقتي الـhero مبقاش عنده نقطة يدّيها ومفيش نموذج بيبعتله واحدة.
 ## [1.22.19.1.182] - 2026-12-28 · the-queue
 
 ### مصلح
