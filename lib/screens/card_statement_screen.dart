@@ -184,6 +184,20 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
                           height: 1.4,
                           color: cs.onSurface.withValues(alpha: 0.7)),
                     ),
+                    const SizedBox(height: 2),
+                    // The figure the whole block exists for. Both figures are
+                    // above it, so the gap is printed as a number of its own
+                    // and says which side is higher: the amount the tap is
+                    // about to record, before he taps.
+                    Text(
+                      gap > 0
+                          ? l10n.statementGap_statementHigher(money(gap))
+                          : l10n.statementGap_appHigher(money(gap)),
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          fontWeight: FontWeight.w700),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       l10n.statementGap_note,

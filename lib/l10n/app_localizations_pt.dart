@@ -8066,6 +8066,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String statementGap_statementHigher(Object amount) {
+    return 'The difference is $amount, and the statement is higher';
+  }
+
+  @override
+  String statementGap_appHigher(Object amount) {
+    return 'The difference is $amount, and the app is higher';
+  }
+
+  @override
   String get statementGap_record => 'Record the difference as a correction';
 
   @override

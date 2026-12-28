@@ -13533,6 +13533,18 @@ abstract class AppLocalizations {
   /// **'The app counted {amount}'**
   String statementGap_computed(Object amount);
 
+  /// No description provided for @statementGap_statementHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The difference is {amount}, and the statement is higher'**
+  String statementGap_statementHigher(Object amount);
+
+  /// No description provided for @statementGap_appHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The difference is {amount}, and the app is higher'**
+  String statementGap_appHigher(Object amount);
+
   /// No description provided for @statementGap_record.
   ///
   /// In en, this message translates to:

@@ -357,11 +357,10 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
               : null,
           saveLabel: l10n.bank_editSave,
           saveKey: const Key('bank_edit_save'),
-          saveColor: _isTransfer
-              ? Ember.saveTransfer
-              : (parse?.kind == BankMessageKind.payment
-                  ? Ember.saveIncome
-                  : Ember.saveExpense),
+          // One accent for the action, not one per record: the same Save on
+          // two entry cards was coral on one and blue-violet on the other, and
+          // the colour said nothing a word on the card did not.
+          saveColor: Ember.saveExpense,
           onSave: _saving ? null : _save,
         ),
       ),
