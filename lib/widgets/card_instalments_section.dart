@@ -1137,8 +1137,6 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           ? l10n.card_instalmentSave
           : l10n.card_instalmentSaveEdit,
       saveKey: const Key('instalmentSave'),
-      saveColor: cardColor,
-      saveLabelColor: Colors.white,
       onSave: _save,
     );
   }

@@ -328,7 +328,6 @@ class _AssetSheetState extends State<_AssetSheet> {
           : null,
       saveLabel: isEdit ? l10n.assets_saveChanges : l10n.assets_addAsset,
       saveKey: const Key('assetSave'),
-      saveColor: Ember.saveTransfer,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();

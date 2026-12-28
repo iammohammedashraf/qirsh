@@ -1762,8 +1762,6 @@ class _AccountSheetState extends State<_AccountSheet> {
       ],
       saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
       saveKey: const Key('accountSave'),
-      saveColor: colour,
-      saveLabelColor: Colors.white,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();
@@ -2265,8 +2263,6 @@ class _CardSheetState extends State<_CardSheet> {
       ],
       saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
       saveKey: const Key('cardSave'),
-      saveColor: Color(_color),
-      saveLabelColor: Colors.white,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();

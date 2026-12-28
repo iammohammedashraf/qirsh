@@ -904,7 +904,6 @@ class _LoanSheetState extends State<LoanSheet> {
           : null,
       saveLabel: l10n.loans_saveLoan,
       saveKey: const Key('loanSave'),
-      saveColor: Ember.saveTransfer,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _save();

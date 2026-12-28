@@ -309,7 +309,6 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
           : null,
       saveLabel: l10n.savings_saveGoal,
       saveKey: const Key('goalSave'),
-      saveColor: Ember.saveIncome,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _save();

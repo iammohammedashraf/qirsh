@@ -503,8 +503,6 @@ class _PresetSheetState extends State<PresetSheet> {
       saveLabel:
           isEdit ? l10n.accounts_saveChanges : l10n.presets_createPreset,
       saveKey: const Key('presetSubmit'),
-      saveColor: typeColor,
-      saveLabelColor: Colors.white,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();

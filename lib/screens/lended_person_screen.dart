@@ -791,7 +791,6 @@ class _EntrySheetState extends State<_EntrySheet> {
           ? l10n.lended_person_saveChangesBtn
           : l10n.lended_person_addRecordBtn,
       saveKey: const Key('lendedEntrySave'),
-      saveColor: lent ? Ember.saveIncome : Ember.saveExpense,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();
