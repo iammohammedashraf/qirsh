@@ -129,4 +129,37 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('the move can file a row on a sub-category', (tester) async {
+    await loadTestFonts();
+    final app = await seedPublishLedger();
+    await tester.pumpWidget(host(app));
+    await settle(tester);
+
+    // A parent that has children, and one of its children.
+    final parent = app.categories.firstWhere((c) =>
+        c.type == 'expense' &&
+        !c.isSystem &&
+        !c.isSubcategory &&
+        app.categories.any((k) => k.parentId == c.id));
+    final child =
+        app.categories.firstWhere((c) => c.parentId == parent.id);
+
+    await tester.longPress(find.text('Groceries'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('bulkMoveButton')));
+    await settle(tester);
+
+    // Into the parent, then onto the child: the sheet drills down.
+    await tester.tap(find.byKey(Key('categoryTile_${parent.id}')));
+    await settle(tester);
+    expect(find.byKey(const Key('subcategoryList')), findsOneWidget,
+        reason: 'the sheet does not open a parent that has sub-categories');
+    await tester.tap(find.byKey(Key('subcategoryRow_${child.id}')));
+    await settle(tester);
+
+    expect(app.transactions.firstWhere((t) => t.id == 'tx_1').categoryId,
+        child.id);
+    await tester.pump(const Duration(seconds: 5));
+  });
 }

@@ -89,12 +89,30 @@ class CategoriesScreen extends StatelessWidget {
     // buckets are not a destination, and filing a row into "Transfer fee"
     // because it happened to be first in the list is a wrong line in every
     // report.
+    // Every category of the kind, sub-categories included and named with their
+    // parent in front: a row can be filed on a sub-category, so a delete that
+    // could only offer parents sent him to the wrong level.
     final options = app.categories
-        .where((c) => c.id != cat.id &&
+        .where((c) =>
+            c.id != cat.id &&
             c.type == cat.type &&
-            !c.isSubcategory &&
-            !c.isSystem)
+            !c.isSystem &&
+            c.id != 'sys_uncategorised' &&
+            c.id != cat.parentId)
         .toList();
+    // A sub-category sits under its own parent in the list, not at the end of
+    // it: a destination that is not next to the category it belongs to is a
+    // destination he has to hunt for.
+    String rootOf(AppCategory c) =>
+        c.isSubcategory ? (c.parentId ?? c.id) : c.id;
+    int rootOrder(String id) =>
+        app.categoryById(id)?.orderIndex ?? 1 << 20;
+    options.sort((a, b) {
+      final ra = rootOrder(rootOf(a)), rb = rootOrder(rootOf(b));
+      if (ra != rb) return ra.compareTo(rb);
+      if (a.isSubcategory != b.isSubcategory) return a.isSubcategory ? 1 : -1;
+      return a.orderIndex.compareTo(b.orderIndex);
+    });
     // The app's own word for a row with no category. It is a real category in
     // this app - «غير مصنف», the same tile the picker shows - so the rows land
     // where the rest of the app would put them, not on an empty id.
@@ -129,8 +147,10 @@ class CategoriesScreen extends StatelessWidget {
                           activeColor: Ember.accent,
                           value: o.id,
                           groupValue: chosen,
-                          title: Text(
-                              AppProvider.localizeCategoryName(o, l10n)),
+                          title: Text(app.categoryDisplayName(o.id,
+                              fallback:
+                                  AppProvider.localizeCategoryName(o, l10n),
+                              l10n: l10n)),
                           onChanged: (v) => setSt(() => chosen = v ?? chosen),
                         ),
                       RadioListTile<String>(

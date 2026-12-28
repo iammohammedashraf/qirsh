@@ -2832,7 +2832,9 @@ class EmberDayLabel extends StatelessWidget {
     required this.when,
     required this.localeName,
     this.color = Ember.muted,
-    this.yearColor = Ember.accent,
+    // The raised year is the same ink as the words beside it: a year in the
+    // accent read as a second thing to look at on a header that is a date.
+    this.yearColor = Ember.muted,
     this.fontSize = 12.5,
     this.fontWeight = FontWeight.w800,
     this.letterSpacing = 0.2,
