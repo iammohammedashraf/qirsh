@@ -58,22 +58,18 @@ class _PositionMonthGridState extends State<PositionMonthGrid> {
   /// One colour per part of what is due, in the same order as the rows in the
   /// card above the grid: bills, instalments, loans, then money owed to
   /// people. Two lines of the same kind on one day draw one dot, not two.
-  static Color _colorFor(ForecastSource source) {
-    switch (source) {
-      case ForecastSource.recurring:
-      case ForecastSource.card:
-        return Ember.warn;
-      case ForecastSource.installment:
-        return Ember.transferSoft;
-      case ForecastSource.loan:
-        return Ember.accent;
-      case ForecastSource.person:
-        return Ember.income;
-      case ForecastSource.savings:
-      case ForecastSource.gam3ya:
-        return Ember.ok;
-    }
-  }
+  ///
+  /// A switch expression, not a statement switch with a trailing return: it is
+  /// still checked for exhaustiveness at compile time - a seventh source is a
+  /// compile error here - and it has no fallback to fall into, so nothing can
+  /// draw a colour nobody chose.
+  static Color _colorFor(ForecastSource source) => switch (source) {
+        ForecastSource.recurring || ForecastSource.card => Ember.warn,
+        ForecastSource.installment => Ember.transferSoft,
+        ForecastSource.loan => Ember.accent,
+        ForecastSource.person => Ember.income,
+        ForecastSource.savings || ForecastSource.gam3ya => Ember.ok,
+      };
 
   void _shiftMonth(int months) {
     setState(() {
