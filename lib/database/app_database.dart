@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 49 is the bank reader's schema, already on main; this branch is 50's
   // successor, so it takes 51.
-  static const int currentSchemaVersion = 53;
+  static const int currentSchemaVersion = 54;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -231,6 +231,20 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 54) {
+            // The accounts table's Arabic name: one column, empty by default,
+            // so an existing account reads as its English name until he fills
+            // the other one in. Checked rather than assumed, for the same two
+            // reasons the columns above are: an upgrade test can already carry
+            // it, and a partial schema may have no accounts table at all.
+            final present = (await customSelect("PRAGMA table_info('accounts')")
+                    .get())
+                .map((r) => r.read<String>('name'))
+                .toSet();
+            if (present.isNotEmpty && !present.contains('name_ar')) {
+              await m.addColumn(accounts, accounts.nameAr);
+            }
           }
           if (from < 53) {
             // Three nullable columns on the accounts table: the minimum the

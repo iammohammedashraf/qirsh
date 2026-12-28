@@ -5,6 +5,12 @@ import 'package:drift/drift.dart';
 class Accounts extends Table {
   TextColumn get id => text().named('id')();
   TextColumn get name => text().named('name')();
+
+  /// The account's name in Arabic, optional and empty by default: the same
+  /// arrangement the categories carry, so the app shows the name for the
+  /// language it is in and falls back to the other one.
+  TextColumn get nameAr =>
+      text().named('name_ar').withDefault(const Constant(''))();
   TextColumn get type => text().named('type')();
   RealColumn get balance => real().named('balance')();
   TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();

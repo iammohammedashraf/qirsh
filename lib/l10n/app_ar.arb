@@ -136,7 +136,8 @@
   "accounts_editAccount": "تعديل الحساب",
   "accounts_addAccount": "إضافة حساب جديد",
   "accounts_accountName": "اسم الحساب",
-  "accounts_weightInGrams": "الوزن بالجرام",
+
+  "accounts_accountNameArabicOptional": "الاسم بالعربية (اختياري)",  "accounts_weightInGrams": "الوزن بالجرام",
   "accounts_initialBalance": "الرصيد الافتتاحي",
   "accounts_wontCountTowardYourHome": "لن يُحسب ضمن إجمالي الشاشة الرئيسية",
   "accounts_saveChanges": "حفظ التغييرات",
