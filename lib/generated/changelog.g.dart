@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.19.0.181';
-const String kChangelogBuild = '181';
+const String kChangelogVersion = '1.22.19.1.182';
+const String kChangelogBuild = '182';
 const String kChangelogWork = 'the-queue';
 const String kChangelogVersionName = 'The Queue';
 
@@ -121,6 +121,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.19.1.182', '2026-12-28', 'the-queue', 'the-queue', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A transfer\'s amount is one figure, and both legs move with it', 'A transfer is one movement stored as two rows, and editing its amount wrote only the leg he opened: the row then read 100.00 with "-> 700.00" under it, and the destination account kept the 700 it was credited, so a 700 transfer edited to 100 left Cash 600 too high. An edit now writes the same amount on the partner leg in the same pass and moves that account\'s balance by the difference, and a pair in two currencies is left alone, because there the second figure is a converted amount and not this one. Pairs already split this way are put back in step once, when the app opens, so a row edited before today corrects itself instead of waiting to be touched again', 'مبلغ التحويل رقم واحد، والرجلين بيتحركوا مع بعض', 'التحويل حركة واحدة متخزنة صفين، وتعديل مبلغه كان بيكتب الرجل اللي فتحها بس: الصف بقى يقرأ ١٠٠٫٠٠ وتحته «← ٧٠٠٫٠٠»، والحساب اللي استلم فضل معاه الـ٧٠٠ اللي اتقيدت له، فتحويل ٧٠٠ اتعدّل لـ١٠٠ ساب الكاش أعلى بـ٦٠٠. دلوقتي التعديل بيكتب نفس المبلغ على الرجل التانية في نفس الخطوة وبيحرّك رصيد الحساب ده بالفرق، والزوج اللي بعملتين بيتساب لوحده لأن الرقم التاني هناك مبلغ محوّل مش الرقم ده. والأزواج اللي اتقسمت كده قبل كده بتترجع تتظبط مرة واحدة أول ما التطبيق يفتح، فالصف اللي اتعدّل قبل النهاردة بيصحّح نفسه بدل ما يستنى يلمسه تاني', null),
+  ]),
   ChangelogEntry('1.22.19.0.181', '2026-12-28', 'the-queue', 'the-queue', <ChangelogLine>[
     ChangelogLine('Added', 'The selection moves its rows to a category, in one tap', 'The multiselect could change a category through the bulk-edit sheet, a form of six fields where a move is one: the selection now carries its own move, which opens the app\'s category sheet and files every picked row under the choice at once. A selection that spans expenses and incomes is refused with the reason rather than half-applied, and the count that comes back is the number of rows the move actually reached', 'اللي مختاره بيتنقل لتصنيف بضغطة واحدة', 'الـmultiselect كان بيغيّر التصنيف من شيت التعديل الجماعي، وهو نموذج فيه ست خانات والنقل خانة واحدة منها: دلوقتي الاختيار معاه نقله بنفسه، بيفتح شيت التصنيفات بتاع التطبيق ويحط كل صف مختار تحت الاختيار مرة واحدة. واختيار فيه مصروفات ودخل مع بعض بيترفض مع السبب بدل ما يتنفذ على نصه، والعدد اللي بيرجع هو عدد الصفوف اللي النقل وصلها فعلًا', null),
     ChangelogLine('Changed', 'An account is one row, and its debit card hangs under it', 'A debit card spends its account\'s money, so the account page drew the same balance twice: once as the account, once as its card. The account row now carries the card as a branch - a rail turning down into it, the card\'s own name and last four, and the card\'s page behind the tap - and the card is no longer a card of its own in the deck. A card that stands on its own keeps its row: a credit card, because its money is separate, a prepaid one, and a debit card with no account behind it', 'الحساب صف واحد، وكارت الخصم بيتلم تحته', 'كارت الخصم بيصرف من فلوس حسابه، فشاشة الحسابات كانت بتعرض نفس الرصيد مرتين: مرة كحساب ومرة ككارت. دلوقتي صف الحساب شايل الكارت كفرع - خط بينزل منه للكارت، واسم الكارت وآخر أربع أرقام، وصفحة الكارت ورا الضغطة - والكارت مبقاش كارت لوحده في الرزمة. والكارت اللي واقف لوحده بيفضل له صفه: الكارت الائتماني لأن فلوسه منفصلة، والمسبق الدفع، وكارت الخصم اللي مفيش وراه حساب', null),

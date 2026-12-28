@@ -335,6 +335,10 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.19.1.182] - 2026-12-28 · the-queue
+
+### Fixed
+- **A transfer's amount is one figure, and both legs move with it.** A transfer is one movement stored as two rows, and editing its amount wrote only the leg he opened: the row then read 100.00 with "-> 700.00" under it, and the destination account kept the 700 it was credited, so a 700 transfer edited to 100 left Cash 600 too high. An edit now writes the same amount on the partner leg in the same pass and moves that account's balance by the difference, and a pair in two currencies is left alone, because there the second figure is a converted amount and not this one. Pairs already split this way are put back in step once, when the app opens, so a row edited before today corrects itself instead of waiting to be touched again.
 ## [1.22.19.0.181] - 2026-12-28 · the-queue
 
 ### Added
@@ -1706,6 +1710,10 @@ alloy: 1.22.6.0.146
 -->
 
 
+## [1.22.19.1.182] - 2026-12-28 · the-queue
+
+### مصلح
+- **مبلغ التحويل رقم واحد، والرجلين بيتحركوا مع بعض.** التحويل حركة واحدة متخزنة صفين، وتعديل مبلغه كان بيكتب الرجل اللي فتحها بس: الصف بقى يقرأ ١٠٠٫٠٠ وتحته «← ٧٠٠٫٠٠»، والحساب اللي استلم فضل معاه الـ٧٠٠ اللي اتقيدت له، فتحويل ٧٠٠ اتعدّل لـ١٠٠ ساب الكاش أعلى بـ٦٠٠. دلوقتي التعديل بيكتب نفس المبلغ على الرجل التانية في نفس الخطوة وبيحرّك رصيد الحساب ده بالفرق، والزوج اللي بعملتين بيتساب لوحده لأن الرقم التاني هناك مبلغ محوّل مش الرقم ده. والأزواج اللي اتقسمت كده قبل كده بتترجع تتظبط مرة واحدة أول ما التطبيق يفتح، فالصف اللي اتعدّل قبل النهاردة بيصحّح نفسه بدل ما يستنى يلمسه تاني.
 ## [1.22.19.0.181] - 2026-12-28 · the-queue
 
 ### مضاف
