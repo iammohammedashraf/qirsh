@@ -19,7 +19,6 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
 
-import 'support/capture.dart';
 import 'support/test_theme.dart';
 
 Future<AppProvider> _seed({bool withLooseDebit = true}) async {

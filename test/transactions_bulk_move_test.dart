@@ -18,7 +18,6 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 
-import 'support/capture.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 

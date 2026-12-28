@@ -20,7 +20,6 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/categories_screen.dart';
 
-import 'support/capture.dart';
 import 'support/test_theme.dart';
 
 Future<AppProvider> _seed() async {
