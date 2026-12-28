@@ -932,7 +932,7 @@ class _DebitBranch extends StatelessWidget {
         : app.accountById(card.linkedAccountId!);
     final last4 = (card.cardNumberLast4 ?? '').trim();
     final digits = last4.isEmpty ? '' : ' ***$last4';
-    final parentName = (parent?.name ?? '').trim();
+    final parentName = (parent?.nameIn(l10n.localeName) ?? '').trim();
     if (l10n.localeName == 'ar') {
       final kind = card.isDebit
           ? l10n.accounts_debitCard
@@ -1106,6 +1106,9 @@ class _AccountSheet extends StatefulWidget {
 
 class _AccountSheetState extends State<_AccountSheet> {
   final _nameCtrl = TextEditingController();
+  // The account's name in Arabic: optional, and shown instead of the English
+  // one when the app is in Arabic and this is filled.
+  final _nameArCtrl = TextEditingController();
   final _balCtrl = TextEditingController();
   final _gramsCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -1145,6 +1148,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     final e = widget.existing;
     if (e != null) {
       _nameCtrl.text = e.name;
+      _nameArCtrl.text = e.nameAr;
       _type = e.type;
       _currency = e.currency;
       _color = e.colorValue;
@@ -1175,6 +1179,7 @@ class _AccountSheetState extends State<_AccountSheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameArCtrl.dispose();
     _balCtrl.dispose();
     _gramsCtrl.dispose();
     _phoneCtrl.dispose();
@@ -1204,6 +1209,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
     final name = _nameCtrl.text.trim();
+    final nameAr = _nameArCtrl.text.trim();
     if (name.isEmpty) return;
     final app = context.read<AppProvider>();
 
@@ -1227,6 +1233,7 @@ class _AccountSheetState extends State<_AccountSheet> {
       if (isEdit) {
         await app.updateAccount(widget.existing!.copyWith(
           name: name,
+          nameAr: nameAr,
           type: _type,
           currency: _currency,
           balance: computedBalance,
@@ -1240,6 +1247,7 @@ class _AccountSheetState extends State<_AccountSheet> {
         await app.addAccount(Account(
           id: app.newId(),
           name: name,
+          nameAr: nameAr,
           type: _type,
           currency: _currency,
           balance: computedBalance,
@@ -1483,6 +1491,15 @@ class _AccountSheetState extends State<_AccountSheet> {
           hint: l10n.accounts_accountName,
           accent: colour,
           showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('accountNameAr'),
+          icon: Icons.translate_rounded,
+          label: l10n.accounts_accountNameArabicOptional,
+          controller: _nameArCtrl,
+          hint: l10n.accounts_accountNameArabicOptional,
+          accent: colour,
           onChanged: (_) => setState(() {}),
         ),
         if (isGold)
@@ -1778,6 +1795,8 @@ class _CardSheet extends StatefulWidget {
 
 class _CardSheetState extends State<_CardSheet> {
   final _nameCtrl = TextEditingController();
+  // The card's name in Arabic, the same optional field an account carries.
+  final _nameArCtrl = TextEditingController();
   final _balCtrl = TextEditingController();
 
   // Card specific
@@ -1827,6 +1846,7 @@ class _CardSheetState extends State<_CardSheet> {
       _balCtrl.text = (e.isCreditLike && e.balance < 0)
           ? (-e.balance).toStringAsFixed(2)
           : e.balance.toStringAsFixed(2);
+      _nameArCtrl.text = e.nameAr;
       _cardHolderNameCtrl.text = e.cardHolderName ?? '';
       _cardNumberLast4Ctrl.text = e.cardNumberLast4 ?? '';
       _cardExpiryCtrl.text = e.cardExpiry ?? '';
@@ -1856,6 +1876,7 @@ class _CardSheetState extends State<_CardSheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameArCtrl.dispose();
     _balCtrl.dispose();
     _creditLimitCtrl.dispose();
     _statementDayCtrl.dispose();
@@ -1879,6 +1900,7 @@ class _CardSheetState extends State<_CardSheet> {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
     final name = _nameCtrl.text.trim();
+    final nameAr = _nameArCtrl.text.trim();
     if (name.isEmpty) return;
     final app = context.read<AppProvider>();
 
@@ -1937,6 +1959,7 @@ class _CardSheetState extends State<_CardSheet> {
     if (isEdit) {
       await app.updateAccount(widget.existing!.copyWith(
         name: name,
+        nameAr: nameAr,
         type: _type,
         currency: _currency,
         balance: balance,
@@ -1963,6 +1986,7 @@ class _CardSheetState extends State<_CardSheet> {
       await app.addAccount(Account(
         id: app.newId(),
         name: name,
+        nameAr: nameAr,
         type: _type,
         currency: _currency,
         balance: balance,
@@ -2085,6 +2109,14 @@ class _CardSheetState extends State<_CardSheet> {
           showRequiredError: _submitted,
           onChanged: (_) => setState(() {}),
         ),
+        EntryTextRow(
+          rowKey: const Key('cardNameAr'),
+          icon: Icons.translate_rounded,
+          label: l10n.accounts_accountNameArabicOptional,
+          controller: _nameArCtrl,
+          hint: l10n.accounts_accountNameArabicOptional,
+          onChanged: (_) => setState(() {}),
+        ),
         // Only a debit card needs this row: it has no amount of its own, so
         // there is no hero label to tap. Every other card picks the currency
         // on the figure, the way the rest of the entry forms do.
@@ -2159,7 +2191,9 @@ class _CardSheetState extends State<_CardSheet> {
             label: isDebit
                 ? l10n.accounts_linkedBankRequired
                 : l10n.accounts_linkedAccountOptional,
-            value: linkedBank.isEmpty ? null : linkedBank.first.name,
+            value: linkedBank.isEmpty
+                ? null
+                : accountNameIn(context, linkedBank.first),
             placeholder: l10n.shared_widgets_none,
             onTap: () async {
               final picked = await showEmberOptionSheet<String?>(
@@ -2170,7 +2204,7 @@ class _CardSheetState extends State<_CardSheet> {
                 selected: _linkedAccountId,
                 options: [
                   if (!isDebit) (l10n.shared_widgets_none, null),
-                  for (final b in banks) (b.name, b.id),
+                  for (final b in banks) (accountNameIn(context, b), b.id),
                 ],
               );
               // Null is both "the sheet was dismissed" and "no linked
@@ -2579,7 +2613,7 @@ class _RealWorldCard extends StatelessWidget {
                     );
                     return;
                   }
-                  if (await showDeleteConfirm(context, acc.name) &&
+                  if (await showDeleteConfirm(context, accountNameIn(context, acc)) &&
                       context.mounted) {
                     final undo = await context
                         .read<AppProvider>()
@@ -2604,13 +2638,13 @@ class _RealWorldCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            acc.name,
+                            accountNameIn(context, acc),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             // A Latin name keeps its own order inside an Arabic
                             // frame: without this "Fawry+" prints as "+Fawry".
-                            textDirection:
-                                RegExp(r'[A-Za-z]').hasMatch(acc.name)
+                            textDirection: RegExp(r'[A-Za-z]')
+                                    .hasMatch(accountNameIn(context, acc))
                                     ? TextDirection.ltr
                                     : null,
                             style: const TextStyle(
@@ -3319,7 +3353,7 @@ Future<void> confirmDeleteAccount(
                           return;
                         }
                         if (!context.mounted) return;
-                        if (!await showDeleteConfirm(context, acc.name)) return;
+                        if (!await showDeleteConfirm(context, accountNameIn(context, acc))) return;
                         if (!context.mounted) return;
                         final undo = await context
                             .read<AppProvider>()
