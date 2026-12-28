@@ -1260,8 +1260,13 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: Icon(Icons.open_in_new_rounded,
                           size: 18, color: cs.onSurface.withValues(alpha: 0.4)),
                       onTap: () async {
+                        // The repo the app is built from, named as it is
+                        // today. It used to be written under the project's old
+                        // path, which still resolved only because GitHub
+                        // redirects a renamed repo - a redirect is not a
+                        // promise, and the link is the app's own front door.
                         final uri = Uri.parse(
-                            'https://github.com/iammohammedashraf/Expensy-Personal');
+                            'https://github.com/iammohammedashraf/qirsh');
                         if (await canLaunchUrl(uri)) {
                           await launchUrl(uri,
                               mode: LaunchMode.externalApplication);
