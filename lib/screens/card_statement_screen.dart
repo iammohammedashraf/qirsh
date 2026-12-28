@@ -107,16 +107,13 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final account = app.accountById(widget.account.id) ?? widget.account;
-    // Typed explicitly, and non-nullable: getCreditCardStatement builds and
-    // returns the statement in every branch, so there is no absent case to
-    // guard. Written out so a reader does not have to open the provider to
-    // know that.
-    final CreditCardStatement statement =
-        app.getCreditCardStatement(account);
+    // The three figures the card draws, as plain numbers from the provider:
+    // the statement's own, the app's own count, and the distance between them.
+    final figures = app.statementFiguresFor(account.id);
     final fmt =
         DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
     final hasStored = account.statementAmount != null;
-    final gap = statement.statementGap;
+    final gap = figures.gap;
     final hasGap = gap != null && gap.abs() >= 0.005;
     // One unit for the whole card: the hero writes it through the same helper,
     // so the block below cannot say "ج.م" under a figure that says
@@ -177,13 +174,11 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      l10n.statementGap_stated(money(
-                          statement.statedStatementBalance ?? 0)),
+                      l10n.statementGap_stated(money(figures.stated ?? 0)),
                       style: const TextStyle(fontSize: 12.5, height: 1.4),
                     ),
                     Text(
-                      l10n.statementGap_computed(
-                          money(statement.computedStatementBalance)),
+                      l10n.statementGap_computed(money(figures.computed)),
                       style: TextStyle(
                           fontSize: 12.5,
                           height: 1.4,
@@ -256,7 +251,7 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
               const SizedBox(height: 10),
               Text(
                 l10n.bank_statementEntryCalculated(
-                    '${Numerals.amount(statement.computedStatementBalance)} '
+                    '${Numerals.amount(figures.computed)} '
                     '${Numerals.currency(account.currency)}'),
                 style: TextStyle(
                     fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.5)),

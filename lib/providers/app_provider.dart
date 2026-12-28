@@ -2350,6 +2350,24 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// The statement's own figure, the app's own count, and the distance between
+  /// them, as plain numbers.
+  ///
+  /// The screen that draws the gap reads these rather than a statement object,
+  /// so it cannot hold one past the moment it was built and cannot disagree
+  /// with the tap that records the gap - both ask this.
+  ({double computed, double? stated, double? gap}) statementFiguresFor(
+      String accountId) {
+    final acc = accountById(accountId);
+    if (acc == null) return (computed: 0, stated: null, gap: null);
+    final statement = getCreditCardStatement(acc);
+    return (
+      computed: statement.computedStatementBalance,
+      stated: statement.statedStatementBalance,
+      gap: statement.statementGap,
+    );
+  }
+
   /// Records the distance between the statement's own figure and the app's as
   /// a balance correction, once, on his tap.
   ///
