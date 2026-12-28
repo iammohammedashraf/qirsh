@@ -11,40 +11,51 @@ import '../models/models.dart';
 /// ended falls due on nothing.
 List<DateTime> dueDatesIn(RecurringPayment r, DateTime from, DateTime to) {
   if (r.isInstallmentEnded) return const [];
-  var date = r.nextDate;
   final step = r.freqVal < 1 ? 1 : r.freqVal;
   final out = <DateTime>[];
-  // A guard, so a bad frequency cannot spin: twelve years of a weekly plan.
+  // Each occurrence is counted from the plan's own first date, not from the
+  // one before it. Stepping off the previous date carried the day-of-month
+  // clamp forward: a plan on the 29th was clamped to the 28th in February and
+  // then stayed on the 28th for the rest of its life, which put its thirteenth
+  // monthly payment a day inside a twelve-month window and made the yearly
+  // figure over-state the commitment by one payment. The clamp belongs to the
+  // payment the month cannot hold, not to the series.
   for (var i = 0; i < 700; i++) {
+    final date = _occurrence(r.nextDate, r.freqUnit, step, i);
     if (r.endDate != null && date.isAfter(r.endDate!)) break;
     if (date.isAfter(to)) break;
     if (!date.isBefore(from)) out.add(date);
-    switch (r.freqUnit) {
-      case 'days':
-        date = date.add(Duration(days: step));
-        break;
-      case 'weeks':
-        date = date.add(Duration(days: 7 * step));
-        break;
-      case 'years':
-        date = DateTime(date.year + step, date.month, date.day);
-        break;
-      case 'months':
-      default:
-        final total = date.month - 1 + step;
-        final y = date.year + total ~/ 12;
-        final m = total % 12 + 1;
-        var d = date.day;
-        while (d > 28) {
-          final probe = DateTime(y, m, d);
-          if (probe.month == m) break;
-          d--;
-        }
-        date = DateTime(y, m, d);
-        break;
-    }
   }
   return out;
+}
+
+/// The [i]th occurrence of a plan whose first date is [first], counting from
+/// zero, with the day of month clamped only where the month is too short.
+DateTime _occurrence(DateTime first, String unit, int step, int i) {
+  switch (unit) {
+    case 'days':
+      return first.add(Duration(days: step * i));
+    case 'weeks':
+      return first.add(Duration(days: 7 * step * i));
+    case 'years':
+      return _onDay(first.year + step * i, first.month, first.day, first);
+    case 'months':
+    default:
+      final total = first.month - 1 + step * i;
+      return _onDay(first.year + total ~/ 12, total % 12 + 1, first.day, first);
+  }
+}
+
+/// [y]-[m]-[day], with the day pulled back to the last one the month holds -
+/// the 31st in February is the 28th - keeping the time of day the plan carries.
+DateTime _onDay(int y, int m, int day, DateTime like) {
+  var d = day;
+  while (d > 28) {
+    final probe = DateTime(y, m, d);
+    if (probe.month == m) break;
+    d--;
+  }
+  return DateTime(y, m, d, like.hour, like.minute, like.second);
 }
 
 /// What [plans] fall due for between [from] and [to], at the amount each
