@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+calendar:
+  en: Calendar
+  ar: التقويم
+  opened: 1.22.16.0.178
 lab:
   en: The Lab
   ar: المختبر
@@ -318,6 +322,14 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.16.0.178] - 2026-12-28 · calendar
+
+### Added
+- **The calendar says what a day cost, and it moves.** A day only carried dots for what was due on it, so a day he spent money on and owed nothing for was blank - and the grid could not leave the month it opened on. Every day now carries its own colour, deeper the more it cost, from the same figure the day sheet prints when he taps it; the arrows move the grid a month at a time, with that month's dots and that month's total beside its name; and a day in any month opens its sheet.
+
+### Fixed
+- **The Home budgets tile says what is left, not a percentage of what was.** The tile printed a percentage of the budget while the Budgets card printed the money left after the spending and the bills still to come, so one budget answered the same question two ways. The tile prints the card's figure now, with the percentage small beside it and the budget it belongs to named.
 
 ## [1.22.15.0.177] - 2026-12-28 · bank-reader
 
@@ -1648,6 +1660,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.16.0.178] - 2026-12-28 · calendar
+
+### مضاف
+- **التقويم يقول كم كلّف اليوم، ويتحرّك.** كان اليوم يحمل نقاطًا لما يستحقّ فيه فقط، فاليوم الذي أنفق فيه ولم يكن عليه شيء يبقى فارغًا - والشبكة لا تخرج من الشهر الذي فُتحت عليه. صار كل يوم يحمل لونه، أغمق كلما كلّف أكثر، من الرقم نفسه الذي يعرضه كشف اليوم عند الضغط عليه؛ والسهمان ينقلان الشبكة شهرًا بشهر، مع نقاط ذلك الشهر وإجماليه بجانب اسمه؛ وأي يوم في أي شهر يفتح كشفه.
+
+### مصلح
+- **بطاقة الميزانيات في الرئيسية تقول ما بقي، لا نسبةً مما كان.** كانت البطاقة تعرض نسبة من الميزانية، وبطاقة الميزانيات تعرض المال الباقي بعد الإنفاق والفواتير القادمة، فكانت الميزانية الواحدة تجيب السؤال نفسه بطريقتين. صارت البطاقة تعرض رقم البطاقة، والنسبة صغيرة بجانبه، والميزانية التي يخصّها مسمّاة.
 
 ## [1.22.15.0.177] - 2026-12-28 · bank-reader
 
