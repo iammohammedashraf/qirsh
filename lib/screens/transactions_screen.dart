@@ -851,6 +851,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       localeName: Localizations.localeOf(
                                               context)
                                           .languageCode,
+                                      // The two days he reads without a
+                                      // weekday: the words say more than the
+                                      // weekday does, and the date beside
+                                      // them is unchanged.
+                                      todayWord: l10n.transactions_today,
+                                      yesterdayWord: l10n.transactions_yesterday,
                                     ),
                                     // The header carries a figure whenever
                                     // the rows are hidden, and whenever there
