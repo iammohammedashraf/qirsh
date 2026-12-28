@@ -56,10 +56,16 @@ class CategoriesScreen extends StatelessWidget {
               Numerals.count(children.length),
               name)),
           actions: [
+            // Cancel is words, not a second pill: one action per popup, on the
+            // app's own accent, the way every pinned action in the app looks.
             TextButton(
+                style: TextButton.styleFrom(foregroundColor: Ember.muted),
                 onPressed: () => Navigator.pop(dlgCtx, false),
                 child: Text(l10n.common_cancel)),
             FilledButton(
+                style: FilledButton.styleFrom(
+                    backgroundColor: Ember.accent,
+                    foregroundColor: Colors.white),
                 onPressed: () => Navigator.pop(dlgCtx, true),
                 child: Text(l10n.common_delete)),
           ],
@@ -120,6 +126,7 @@ class CategoriesScreen extends StatelessWidget {
                       for (final o in options)
                         RadioListTile<String>(
                           dense: true,
+                          activeColor: Ember.accent,
                           value: o.id,
                           groupValue: chosen,
                           title: Text(
@@ -129,6 +136,7 @@ class CategoriesScreen extends StatelessWidget {
                       RadioListTile<String>(
                         key: const Key('leaveUncategorized'),
                         dense: true,
+                        activeColor: Ember.accent,
                         value: uncategorisedId,
                         groupValue: chosen,
                         title: Text(l10n.categories_leaveUncategorized),
@@ -149,9 +157,13 @@ class CategoriesScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(
+              style: TextButton.styleFrom(foregroundColor: Ember.muted),
               onPressed: () => Navigator.pop(dlgCtx, false),
               child: Text(l10n.common_cancel)),
           FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: Ember.accent,
+                  foregroundColor: Colors.white),
               onPressed: () => Navigator.pop(dlgCtx, true),
               child: Text(l10n.common_move)),
         ],
