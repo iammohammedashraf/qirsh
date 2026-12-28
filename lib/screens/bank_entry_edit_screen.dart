@@ -145,8 +145,12 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
     final cs = Theme.of(context).colorScheme;
     final fmt = DateFormat('d MMM yyyy', Localizations.localeOf(context).toString());
     final accounts = app.accounts;
-    final categories =
-        app.categories.where((c) => c.type != 'transfer').toList();
+    // His categories, not the app's own: the system buckets (uncategorised,
+    // transfer, investment) are not choices a bank message is filed under, and
+    // listing them here put "Uncategorised" at the top of the list among his.
+    final categories = app.userCategories
+        .where((c) => c.type != 'transfer' && c.type != 'investment')
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.bank_editTitle)),
@@ -191,14 +195,38 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
             onChanged: (v) => setState(() => _accountId = v),
           ),
           const SizedBox(height: 12),
-          SwitchListTile.adaptive(
+          // A row of its own rather than a SwitchListTile: that one measures
+          // the helper line against the switch and the line came out cut
+          // mid-sentence ("Money moving between two of your accounts, not"),
+          // which reads as a broken sentence rather than as a rule.
+          Row(
             key: const Key('bank_edit_transfer'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.bank_editTransfer,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(l10n.bank_editTransferSub),
-            value: _isTransfer,
-            onChanged: (v) => setState(() => _isTransfer = v),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.bank_editTransfer,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.bank_editTransferSub,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.35,
+                        color: cs.onSurface.withValues(alpha: 0.62),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Switch.adaptive(
+                value: _isTransfer,
+                onChanged: (v) => setState(() => _isTransfer = v),
+              ),
+            ],
           ),
           if (_isTransfer) ...[
             const SizedBox(height: 10),

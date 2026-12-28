@@ -326,8 +326,6 @@ void main() {
       tester.view.physicalSize = const Size(1170, 3350);
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      final l10n = AppLocalizations.of(
-          tester.element(find.byType(TransactionsScreen)))!;
       // The restored day header names the day and its net; it does not count
       // the rows the way the rejected card did, so the count is not asserted
       // here. Every day's own net is checked below and in the frames above.
