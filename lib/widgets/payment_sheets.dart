@@ -583,8 +583,6 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       ],
       saveLabel: l10n.payEdit_save,
       saveKey: const Key('historySave'),
-      saveColor: color,
-      saveLabelColor: Colors.white,
       onSave: () async {
         final nav = Navigator.of(context);
         try {

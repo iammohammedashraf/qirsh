@@ -472,7 +472,6 @@ class _CertificateSheetState extends State<CertificateSheet> {
           ? l10n.settings_save
           : l10n.accounts_saveChanges,
       saveKey: const Key('certificateSave'),
-      saveColor: Ember.saveIncome,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _save();

@@ -360,7 +360,6 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
           // One accent for the action, not one per record: the same Save on
           // two entry cards was coral on one and blue-violet on the other, and
           // the colour said nothing a word on the card did not.
-          saveColor: Ember.saveExpense,
           onSave: _saving ? null : _save,
         ),
       ),

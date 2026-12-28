@@ -1066,8 +1066,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
             )
           : null,
       saveKey: const Key('gam3yaSave'),
-      saveColor: Ember.saveIncome,
-      saveLabelColor: Ember.text,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _save();

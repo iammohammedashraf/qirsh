@@ -254,8 +254,6 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
           : null,
       saveLabel: l10n.picker_done,
       saveKey: const Key('feeSheetDone'),
-      saveColor: Ember.accent,
-      saveLabelColor: Colors.white,
       onSave: () {
         final text = _ctrl.text.trim();
         // A pick the narrowed list no longer holds answers as the entry's own

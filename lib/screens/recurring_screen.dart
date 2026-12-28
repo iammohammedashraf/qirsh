@@ -1643,8 +1643,6 @@ class _RecurringSheetState extends State<_RecurringSheet> {
           ? l10n.accounts_saveChanges
           : l10n.recurring_addRecurringBtn,
       saveKey: const Key('recurringSubmit'),
-      saveColor: typeColor,
-      saveLabelColor: Colors.white,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _submit();

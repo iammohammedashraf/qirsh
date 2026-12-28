@@ -65,8 +65,6 @@ class EntryCard extends StatefulWidget {
   /// The key a test (or the harness) finds the action by.
   final Key? saveKey;
 
-  final Color saveColor;
-  final Color saveLabelColor;
 
   /// Whether the action stays pinned under the scroll. True everywhere the
   /// form can grow past a phone: the budget form already had to pin it.
@@ -85,8 +83,6 @@ class EntryCard extends StatefulWidget {
     required this.saveLabel,
     this.onSave,
     this.saveKey,
-    this.saveColor = Ember.saveExpense,
-    this.saveLabelColor = Ember.text,
     this.pinnedSave = true,
   });
 
@@ -118,8 +114,6 @@ class _EntryCardState extends State<EntryCard> {
       key: widget.saveKey,
       label: widget.saveLabel,
       onPressed: widget.onSave,
-      color: widget.saveColor,
-      labelColor: widget.saveLabelColor,
       radius: 22,
     );
     // The keypad and the action live under the scroll, not inside it: a keypad

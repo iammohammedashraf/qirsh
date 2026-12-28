@@ -377,8 +377,6 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
               ? l10n.creditCard_payAmountBtn(money(payAmount))
               : l10n.creditCard_payBill,
       saveKey: const Key('creditSettlementPay'),
-      saveColor: cardColor,
-      saveLabelColor: Colors.white,
       onSave: _isProcessing || eligibleSources.isEmpty
           ? null
           : () => _submitPayment(app, statement),
