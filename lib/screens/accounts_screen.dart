@@ -932,7 +932,7 @@ class _DebitBranch extends StatelessWidget {
         : app.accountById(card.linkedAccountId!);
     final last4 = (card.cardNumberLast4 ?? '').trim();
     final digits = last4.isEmpty ? '' : ' ***$last4';
-    final parentName = (parent?.name ?? '').trim();
+    final parentName = (parent?.nameIn(l10n.localeName) ?? '').trim();
     if (l10n.localeName == 'ar') {
       final kind = card.isDebit
           ? l10n.accounts_debitCard
@@ -2191,7 +2191,9 @@ class _CardSheetState extends State<_CardSheet> {
             label: isDebit
                 ? l10n.accounts_linkedBankRequired
                 : l10n.accounts_linkedAccountOptional,
-            value: linkedBank.isEmpty ? null : linkedBank.first.name,
+            value: linkedBank.isEmpty
+                ? null
+                : accountNameIn(context, linkedBank.first),
             placeholder: l10n.shared_widgets_none,
             onTap: () async {
               final picked = await showEmberOptionSheet<String?>(
@@ -2202,7 +2204,7 @@ class _CardSheetState extends State<_CardSheet> {
                 selected: _linkedAccountId,
                 options: [
                   if (!isDebit) (l10n.shared_widgets_none, null),
-                  for (final b in banks) (b.name, b.id),
+                  for (final b in banks) (accountNameIn(context, b), b.id),
                 ],
               );
               // Null is both "the sheet was dismissed" and "no linked
@@ -2611,7 +2613,7 @@ class _RealWorldCard extends StatelessWidget {
                     );
                     return;
                   }
-                  if (await showDeleteConfirm(context, acc.name) &&
+                  if (await showDeleteConfirm(context, accountNameIn(context, acc)) &&
                       context.mounted) {
                     final undo = await context
                         .read<AppProvider>()
@@ -2636,13 +2638,13 @@ class _RealWorldCard extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            acc.name,
+                            accountNameIn(context, acc),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             // A Latin name keeps its own order inside an Arabic
                             // frame: without this "Fawry+" prints as "+Fawry".
-                            textDirection:
-                                RegExp(r'[A-Za-z]').hasMatch(acc.name)
+                            textDirection: RegExp(r'[A-Za-z]')
+                                    .hasMatch(accountNameIn(context, acc))
                                     ? TextDirection.ltr
                                     : null,
                             style: const TextStyle(
@@ -3351,7 +3353,7 @@ Future<void> confirmDeleteAccount(
                           return;
                         }
                         if (!context.mounted) return;
-                        if (!await showDeleteConfirm(context, acc.name)) return;
+                        if (!await showDeleteConfirm(context, accountNameIn(context, acc))) return;
                         if (!context.mounted) return;
                         final undo = await context
                             .read<AppProvider>()

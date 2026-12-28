@@ -14,6 +14,7 @@ import '../screens/certificates_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import 'motion.dart';
+import '../utils/account_names.dart';
 
 // ── Empty state ───────────────────────────────────────────────────────────────
 class EmptyState extends StatelessWidget {
@@ -496,7 +497,7 @@ class AccountCardPicker extends StatelessWidget {
           : Color(a.colorValue);
       final label = a == null
           ? (AppLocalizations.of(context)?.shared_widgets_none ?? 'None')
-          : a.name;
+          : accountNameIn(context, a);
       return Opacity(
         opacity: disabled ? 0.35 : 1,
         child: Material(
