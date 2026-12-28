@@ -98,15 +98,22 @@ jobs:
           flutter gen-l10n
           FAILED=0
           CODE=$(git status --porcelain -- '*.g.dart' '*.drift.dart' | awk '{print $2}')
-          L10N=$(git status --porcelain -- 'lib/l10n/app_localizations*.dart' | awk '{print $2}')
+          # The localisations are not committed any more: gen-l10n writes them
+          # here and the build uses that output, so there is no stored copy to
+          # drift from. What is checked is that the generator ran and wrote
+          # them, which is what makes the ARB the only source of the strings.
+          L10N=""
+          for f in lib/l10n/app_localizations*.dart; do
+            [ -f "$f" ] || L10N="$L10N$f\n"
+          done
           if [ -n "$CODE" ]; then
             echo "ERROR: these generated files do not match their source:"
             printf '%s\n' "$CODE" | sed 's/^/  - /'
             FAILED=1
           fi
           if [ -n "$L10N" ]; then
-            echo "ERROR: the generated localizations do not match the ARB files:"
-            printf '%s\n' "$L10N" | sed 's/^/  - /'
+            echo "ERROR: flutter gen-l10n did not write these localisations:"
+            printf '%s' "$L10N" | sed 's/^/  - /'
             FAILED=1
           fi
           if [ "$FAILED" = "1" ]; then
