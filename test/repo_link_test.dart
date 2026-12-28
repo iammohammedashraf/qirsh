@@ -8,8 +8,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:expensy/services/update_service.dart';
-
 void main() {
   test('the settings GitHub tile points at the repo the app updates from', () {
     final source = File('lib/screens/settings_screen.dart').readAsStringSync();
