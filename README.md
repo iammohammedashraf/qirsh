@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A personal finance app for Egypt, built for one person and one phone.</b><br/>
-  Every account, transaction and balance stays on the device. EGP only. Arabic and English.
+  Every account, transaction and balance stays on the device. Arabic and English.
 </p>
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE) [![Builds](https://img.shields.io/badge/Builds-releases-blue?style=flat)](https://github.com/iammohammedashraf/qirsh/releases)
@@ -17,35 +17,43 @@
 
 ## What it is
 
-Qirsh (قِرش) is a local-first money app for Android. It is not a product and not a service: it is the app one person uses every day, shaped by how money actually works in Egypt - EGP accounts, instalments, gam3ya circles, paylater cards, and money lent to and borrowed from people.
+Qirsh (قِرش) is a local-first money app for Android. It is not a product and not a service: it is the app one person uses every day, shaped by how money actually works in Egypt - accounts in pounds, instalments, gam3ya circles, paylater cards, and money lent to and borrowed from people.
 
-Nothing is uploaded. There is no account, no server and no sync. The database is a file on the phone, and a backup is a file you keep.
+Nothing is uploaded. There is no account, no server and no sync. The database is a file on the phone, and a backup is a file you keep. The app opens and works with the radio off. The only things it ever asks the network for are the day's exchange rates, and a newer build when you ask it to look for one.
 
 ## What it does today
 
-**Accounts and balances.** Cash, bank accounts, savings, credit cards, wallets, gold (by karat and grams), and paylater cards. Every account has a balance that is derived from its transactions, not typed over them, and an account can be excluded from totals without being hidden.
+**Accounts and balances.** Cash, bank accounts, savings, credit cards, wallets, gold (by karat and grams), and paylater cards. Every account has a balance derived from its transactions, not typed over them, and an account can be left out of the totals without being hidden.
 
-**Recording money.** Expenses, income and transfers, with splits across categories, a fee carried inside the same transaction, an expression field that adds and subtracts as you type, and a keypad that takes Arabic-Indic digits as easily as Latin ones.
+**Currencies.** The pound is the home currency and every total is drawn in it. An account can be in another currency, including the Syrian pound, and the app converts with the day's rates from a free public feed, plus the day's gold price for gold. The rates are kept on the phone, so an app with no connection goes on using the last set it had.
 
-**Instalments and paylater.** A plan carries its schedule, its fee and its paid amounts; a card carries its statements, its closing day and its minimum payment; a purchase can become a plan without retyping it.
+**Recording money.** Expenses, income and transfers, with splits across categories, a fee carried inside the same transaction, an expression field that adds and subtracts as you type, and a keypad that takes Arabic-Indic digits as easily as Latin ones. A template logs a frequent expense in one tap, at a fixed amount or asking each time.
 
-**Loans and people.** A loan carries its schedule and its interest, and a payment records the loan it was paid against. Money lent to a person and money borrowed from one are tracked per person, with reminders and a history of what moved.
+**Debts and people.** A debt is entered as lent or borrowed, and each person has one page: their notes, every payment, and what is still open. A payment says where the money went - a tracked account, cash, or a third party. A loan carries its schedule and its interest, and it closes at zero on its own once what was paid covers what was owed.
 
 **Gam3ya circles.** A circle has its members, its monthly due, its turn order and a payout, and the app keeps the money that came in and the debt against each person in the same row as the bill.
+
+**Instalments and paylater.** A plan carries its schedule, its fee and its paid amounts; a card carries its statements, its closing day and its minimum payment; a purchase becomes a plan without retyping it.
 
 **Budgets and goals.** Spending limits with rollover and a notification before you pass them, and savings goals with progress and a target date.
 
 **Calendar and recurring.** A calendar day opens the bill, the instalment or the person behind it; a recurring series can be paused, resumed, moved, paid or skipped, and several can be handled at once.
 
-**Analysis.** One Analysis screen with four tabs - this month, trends, year by year, and a wrapped view - and every figure opens the transactions behind it.
+**Position.** One screen for where the money stands: net worth, what is safe to spend this month, the three months ahead, the month's calendar, and the trends behind the figures. Every figure opens the transactions it was made of.
 
-**Backup and restore.** A local, encrypted backup file, a selective export that refuses a file that would not restore cleanly, and an import that checks the file before it touches the database.
+**Analysis.** Three tabs - this month, year by year, and a wrapped view - and every number on them opens the rows behind it.
 
-**The small things.** Home-screen widgets, a quick-add tile and shortcut, notifications for bills and reminders, and an in-app update check that downloads the build and hands it to Android's installer.
+**Backup, restore and import.** A local, encrypted backup file, a selective export that refuses a file that would not restore cleanly, a scheduled backup to a folder you pick, and an import that checks a file before it touches the database. A ledger can also come in from Cashew, reviewed line by line before anything is written.
+
+**The record.** A four-digit app lock, an activity log of the last 24 hours with the undo beside each entry, and a trash that holds a deleted row until you empty it.
+
+**The small things.** Home-screen widgets for accounts, the budget and quick add, a shortcut that opens a new expense, notifications for bills and reminders, a "What's new" card built from the changelog, and an in-app update check that downloads the build and hands it to Android's installer.
+
+**The Lab.** Experimental work sits in Settings, off until it is switched on. The bank reader lives there: it reads the messages the bank sends about your card, proposes what it understood, and writes nothing to your accounts until you accept it on a review screen.
 
 ## How it is built
 
-Flutter and Dart, with the database on the phone (sqflite and drift), no backend and no network dependency for anything the app does. The UI is Jetpack-Compose-style Material 3 written in Dart, with a design system of its own; the money rules live in plain Dart with tests around them, and every screen is drawn and checked at two widths.
+Flutter and Dart, with the database on the phone (sqflite and drift), no backend and no account. The UI is Material 3 with a design system of its own; the money rules live in plain Dart with tests around them, and every screen is drawn and checked at two widths.
 
 Android only. The app is published from this repository, not from a store.
 
