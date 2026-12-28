@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.15.0.177';
-const String kChangelogBuild = '177';
-const String kChangelogWork = 'bank-reader';
-const String kChangelogVersionName = 'Bank Reader';
+const String kChangelogVersion = '1.22.16.0.178';
+const String kChangelogBuild = '178';
+const String kChangelogWork = 'calendar';
+const String kChangelogVersionName = 'Calendar';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'calendar': ChangelogWork('calendar', 'Calendar', 'التقويم', '1.22.16.0.178'),
   'lab': ChangelogWork('lab', 'The Lab', 'المختبر', '1.22.13.0.174'),
   'bank-reader': ChangelogWork('bank-reader', 'Bank Reader', 'قارئ البنك', '1.22.12.0.173'),
   'own-number': ChangelogWork('own-number', 'One Number', 'رقم واحد', '1.22.11.17.172'),
@@ -117,6 +118,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.16.0.178', '2026-12-28', 'calendar', 'calendar', <ChangelogLine>[
+    ChangelogLine('Added', 'The calendar says what a day cost, and it moves', 'A day only carried dots for what was due on it, so a day he spent money on and owed nothing for was blank - and the grid could not leave the month it opened on. Every day now carries its own colour, deeper the more it cost, from the same figure the day sheet prints when he taps it; the arrows move the grid a month at a time, with that month\'s dots and that month\'s total beside its name; and a day in any month opens its sheet', 'التقويم يقول كم كلّف اليوم، ويتحرّك', 'كان اليوم يحمل نقاطًا لما يستحقّ فيه فقط، فاليوم الذي أنفق فيه ولم يكن عليه شيء يبقى فارغًا - والشبكة لا تخرج من الشهر الذي فُتحت عليه. صار كل يوم يحمل لونه، أغمق كلما كلّف أكثر، من الرقم نفسه الذي يعرضه كشف اليوم عند الضغط عليه؛ والسهمان ينقلان الشبكة شهرًا بشهر، مع نقاط ذلك الشهر وإجماليه بجانب اسمه؛ وأي يوم في أي شهر يفتح كشفه', null),
+    ChangelogLine('Fixed', 'The Home budgets tile says what is left, not a percentage of what was', 'The tile printed a percentage of the budget while the Budgets card printed the money left after the spending and the bills still to come, so one budget answered the same question two ways. The tile prints the card\'s figure now, with the percentage small beside it and the budget it belongs to named', 'بطاقة الميزانيات في الرئيسية تقول ما بقي، لا نسبةً مما كان', 'كانت البطاقة تعرض نسبة من الميزانية، وبطاقة الميزانيات تعرض المال الباقي بعد الإنفاق والفواتير القادمة، فكانت الميزانية الواحدة تجيب السؤال نفسه بطريقتين. صارت البطاقة تعرض رقم البطاقة، والنسبة صغيرة بجانبه، والميزانية التي يخصّها مسمّاة', null),
+  ]),
   ChangelogEntry('1.22.15.0.177', '2026-12-28', 'bank-reader', 'bank-reader', <ChangelogLine>[
     ChangelogLine('Added', 'The minimum the bank asks for, and the day it asks by', 'A statement message carried the minimum it wanted and the date it wanted it by, and both were thrown away: the card kept offering its own rule and its own day of the month. Accepting a statement now stores both against the statement the message describes, and the card reads them while that statement is the current one. The due pill shows the date the bank wrote, as a date - a bank that moved it past a weekend means the day it moved to, and the card\'s own due day would put it back where the bank did not mean - and paying offers the minimum the bank stated instead of 5% of the balance. When the statement closes, both go back to the card\'s own rule', 'الحد الأدنى الذي يطلبه البنك، واليوم الذي يطلبه فيه', 'رسالة الكشف كانت تحمل الحد الأدنى الذي يريده والتاريخ الذي يريده فيه، وكان الاثنان يُرميان: تبقى البطاقة تعرض قاعدتها ويومها من الشهر. وقبول الكشف الآن يخزّن الاثنين على الكشف الذي تصفه الرسالة، ويقرأهما الكرت ما دام ذلك الكشف هو الحالي. شريحة الاستحقاق تعرض التاريخ الذي كتبه البنك، تاريخًا لا يومًا في الشهر - فبنك نقل الاستحقاق بعد عطلة يعني اليوم الذي نقله إليه، ويوم البطاقة نفسه كان سيعيده إلى يوم لم يقصده - والسداد يعرض الحد الأدنى الذي قاله البنك بدل ٥٪ من الرصيد. ولما يُغلق الكشف يعود الاثنان إلى قاعدة البطاقة', null),
   ]),
