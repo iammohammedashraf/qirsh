@@ -290,12 +290,17 @@ void main() {
         // The two days a phone shows at rest, each named as the day he set:
         // the weekday, the month, the day, then the year raised.
         final now = DateTime.now();
+        // Today and yesterday name themselves in words, not by their weekday,
+        // and the date beside the word is the one this header always drew.
         expect(
-            find.textContaining(emberDayParts(now, lang).dateLine),
+            find.textContaining(emberDayParts(now, lang,
+                    weekday: l10n.transactions_today)
+                .dateLine),
             findsOneWidget);
         expect(
             find.textContaining(emberDayParts(
-                    now.subtract(const Duration(days: 1)), lang)
+                    now.subtract(const Duration(days: 1)), lang,
+                    weekday: l10n.transactions_yesterday)
                 .dateLine),
             findsOneWidget);
 
@@ -330,11 +335,17 @@ void main() {
       // the rows the way the rejected card did, so the count is not asserted
       // here. Every day's own net is checked below and in the frames above.
       final today = DateTime.now();
-      expect(find.textContaining(emberDayParts(today, lang).dateLine),
+      final l10nTall =
+          AppLocalizations.of(tester.element(find.byType(TransactionsScreen)))!;
+      expect(
+          find.textContaining(emberDayParts(today, lang,
+                  weekday: l10nTall.transactions_today)
+              .dateLine),
           findsOneWidget);
       expect(
           find.textContaining(emberDayParts(
-                  today.subtract(const Duration(days: 1)), lang)
+                  today.subtract(const Duration(days: 1)), lang,
+                  weekday: l10nTall.transactions_yesterday)
               .dateLine),
           findsOneWidget);
       // The certificate's principal is a row of its own, tagged, and it does
