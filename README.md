@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/splash_icon.png" alt="Qirsh" width="112" height="112" />
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Qirsh" width="112" height="112" />
 
 # Qirsh
 
