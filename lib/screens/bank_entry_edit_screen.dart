@@ -157,42 +157,49 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
-          TextField(
-            key: const Key('bank_edit_amount'),
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editAmount,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          EmberLabelledField(
+            label: l10n.bank_editAmount,
+            child: TextField(
+              key: const Key('bank_edit_amount'),
+              controller: _amount,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('bank_edit_description'),
-            controller: _description,
-            decoration: InputDecoration(
-              floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editDescription,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          EmberLabelledField(
+            label: l10n.bank_editDescription,
+            child: TextField(
+              key: const Key('bank_edit_description'),
+              controller: _description,
+              decoration: InputDecoration(
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
             ),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            key: const Key('bank_edit_account'),
-            initialValue: _accountId,
-            decoration: InputDecoration(
-              floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: parse?.kind == BankMessageKind.payment
-                  ? l10n.bank_editPaidFrom
-                  : l10n.bank_editAccount,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          EmberLabelledField(
+            label: parse?.kind == BankMessageKind.payment
+                ? l10n.bank_editPaidFrom
+                : l10n.bank_editAccount,
+            child: DropdownButtonFormField<String>(
+              key: const Key('bank_edit_account'),
+              initialValue: _accountId,
+              decoration: InputDecoration(
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              items: [
+                for (final a in accounts)
+                  DropdownMenuItem(value: a.id, child: Text(a.name)),
+              ],
+              onChanged: (v) => setState(() => _accountId = v),
             ),
-            items: [
-              for (final a in accounts)
-                DropdownMenuItem(value: a.id, child: Text(a.name)),
-            ],
-            onChanged: (v) => setState(() => _accountId = v),
           ),
           const SizedBox(height: 12),
           // A row of its own rather than a SwitchListTile: that one measures
@@ -230,57 +237,61 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
           ),
           if (_isTransfer) ...[
             const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              key: const Key('bank_edit_to_account'),
-              initialValue: _toAccountId,
-              decoration: InputDecoration(
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editToAccount,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            EmberLabelledField(
+              label: l10n.bank_editToAccount,
+              child: DropdownButtonFormField<String>(
+                key: const Key('bank_edit_to_account'),
+                initialValue: _toAccountId,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  for (final a in accounts)
+                    DropdownMenuItem(value: a.id, child: Text(a.name)),
+                ],
+                onChanged: (v) => setState(() => _toAccountId = v),
               ),
-              items: [
-                for (final a in accounts)
-                  DropdownMenuItem(value: a.id, child: Text(a.name)),
-              ],
-              onChanged: (v) => setState(() => _toAccountId = v),
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('bank_edit_fee'),
-              controller: _fee,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editFee,
-                helperText: l10n.bank_editFeeSub,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            EmberLabelledField(
+              label: l10n.bank_editFee,
+              child: TextField(
+                key: const Key('bank_edit_fee'),
+                controller: _fee,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  helperText: l10n.bank_editFeeSub,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
           ] else ...[
             const SizedBox(height: 4),
-            DropdownButtonFormField<String>(
-              key: const Key('bank_edit_category'),
-              initialValue: _categoryId,
-              decoration: InputDecoration(
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              labelText: l10n.bank_editCategory,
-                border:
-                    OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            EmberLabelledField(
+              label: l10n.bank_editCategory,
+              child: DropdownButtonFormField<String>(
+                key: const Key('bank_edit_category'),
+                initialValue: _categoryId,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
+                items: [
+                  for (final c in categories)
+                    DropdownMenuItem(
+                        value: c.id,
+                        child: Text(
+                            (Localizations.localeOf(context).languageCode ==
+                                        'ar' &&
+                                    c.nameAr.isNotEmpty)
+                                ? c.nameAr
+                                : c.name)),
+                ],
+                onChanged: (v) => setState(() => _categoryId = v),
               ),
-              items: [
-                for (final c in categories)
-                  DropdownMenuItem(
-                      value: c.id,
-                      child: Text(
-                          (Localizations.localeOf(context).languageCode == 'ar' &&
-                                  c.nameAr.isNotEmpty)
-                              ? c.nameAr
-                              : c.name)),
-              ],
-              onChanged: (v) => setState(() => _categoryId = v),
             ),
           ],
           const SizedBox(height: 12),

@@ -198,23 +198,28 @@ void main() {
       // thing on it. EmberSaveButton is solid dark on every sheet.
       expect(find.byType(EmberSaveButton), findsOneWidget);
       expect(find.widgetWithText(FilledButton, l10n.bank_editSave), findsNothing);
-      // And every field's label floats, so an empty field reads like a filled
-      // one instead of turning its label into a placeholder.
-      for (final key in [
-        'bank_edit_amount',
-        'bank_edit_description',
-        'bank_edit_account',
-        'bank_edit_fee',
-      ]) {
-        final field = tester.widget(find.byKey(Key(key)));
-        final decoration = field is TextField
-            ? field.decoration
-            : field is DropdownButtonFormField
-                ? field.decoration
-                : null;
-        if (decoration == null) continue;
-        expect(decoration.floatingLabelBehavior, FloatingLabelBehavior.always,
-            reason: '$key does not float its label');
+      // And every field's name sits above its box rather than floating on the
+      // outline. A floating label with no notch has the border drawn straight
+      // through the bottom of the words - the frame he sent showed it on
+      // "Account" and on "Fee" - so the name is drawn by the widget above the
+      // field and the field carries none of its own.
+      for (final entry in {
+        'bank_edit_amount': l10n.bank_editAmount,
+        'bank_edit_description': l10n.bank_editDescription,
+        'bank_edit_account': l10n.bank_editAccount,
+        'bank_edit_fee': l10n.bank_editFee,
+      }.entries) {
+        final key = Key(entry.key);
+        final field = tester.widget(find.byKey(key));
+        if (field is TextField) {
+          expect(field.decoration?.labelText, isNull,
+              reason: '${entry.key} still draws its name on the outline');
+        }
+        final holder = tester.widget<EmberLabelledField>(find
+            .ancestor(of: find.byKey(key), matching: find.byType(EmberLabelledField))
+            .first);
+        expect(holder.label, entry.value,
+            reason: '${entry.key} lost the name above its box');
       }
       await captureFrame(tester,
           lang == 'en' ? 'bank-6-edited-after' : 'bank-6-edited-after-$lang');

@@ -2666,6 +2666,52 @@ String emberWeekdayDate(DateTime when, String localeName) {
 /// the month, as an Arabic date reads, and the weekday and month are the app's
 /// own words with the app's numeral set, the same ones the amount beside it is
 /// written in.
+/// A field whose name sits above its box, with a gap.
+///
+/// An outlined field can carry its name on the outline, but only if the border
+/// is cut for it: a floating label with no notch has the box's own line drawn
+/// straight through the bottom of the words. Down a screen of them - the bank
+/// entry form had six - it reads as a drawing mistake rather than as a style.
+/// The name goes above the box instead, where nothing crosses it, and every
+/// field that uses this widget reads the same way.
+class EmberLabelledField extends StatelessWidget {
+  const EmberLabelledField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.labelColor = Ember.muted,
+    this.bottomGap = 7,
+  });
+
+  final String label;
+  final Widget child;
+  final Color labelColor;
+  final double bottomGap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: 4, bottom: bottomGap),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              color: labelColor,
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
 class EmberDayParts {
   const EmberDayParts({
     required this.weekday,
