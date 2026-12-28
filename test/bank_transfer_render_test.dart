@@ -164,6 +164,46 @@ void main() {
           lang == 'en' ? 'bank-5-transfer-unclear' : 'bank-5-transfer-unclear-$lang');
     });
 
+    testWidgets('the account picker sheet ($lang)', (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(lang);
+      _phone(tester);
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      final app = await _seed(bodies: const [
+        'CIB: Transfer of EGP 5,000.00 from account ending 1234 to account ending 4821 on 23/12. Fees EGP 25.00',
+      ]);
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      final m = app.bankMessages.first;
+
+      // The boundary goes around the whole app here, not around the screen:
+      // the sheet is a route on the navigator's overlay, and a boundary inside
+      // the app cannot see it. That is why the frame taken from the screen
+      // above came back identical to the screen itself.
+      await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: RepaintBoundary(
+          key: shotKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale(lang),
+            theme: testTheme(),
+            home: BankEntryEditScreen(message: m),
+          ),
+        ),
+      ));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('bank_edit_account')));
+      await settle(tester, steps: 12);
+      await captureFrame(tester,
+          lang == 'en' ? 'bank-8-account-picker' : 'bank-8-account-picker-$lang',
+          onStage: find.byType(EmberFloatCard));
+    });
+
     testWidgets('an entry edited after it was written ($lang)', (tester) async {
       await loadTestFonts();
       await initializeDateFormatting(lang);
