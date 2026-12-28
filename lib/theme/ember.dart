@@ -2778,12 +2778,14 @@ class EmberDayParts {
   /// cannot tell him.
   final String? leadWord;
 
-  /// Everything before the year: "Today · Monday, 28 Dec" or
-  /// "اليوم · الاثنين، ٢٨ ديسمبر", and "Monday, 28 Dec" on any other day.
+  /// Everything before the year: "Monday, 28 Dec" and "الاثنين، ٢٨ ديسمبر" on
+  /// an ordinary day, and the word alone on the two days that name themselves.
+  /// "Today" says more than "Monday, 28 Dec" does, and a date beside it is a
+  /// date he already knows.
   String get dateLine {
-    final core = arabic ? '$weekday، $day $month' : '$weekday, $day $month';
     final lead = leadWord;
-    return lead == null ? core : '$lead · $core';
+    if (lead != null) return lead;
+    return arabic ? '$weekday، $day $month' : '$weekday, $day $month';
   }
 }
 
@@ -2900,9 +2902,9 @@ class EmberDayLabel extends StatelessWidget {
             letterSpacing: letterSpacing,
           ),
         ),
-        // The day's word, its weekday and the date make a longer line than the
-        // weekday alone did: the year sits closer and tighter so the header
-        // still fits the narrowest phone with the day's net beside it.
+        // The year is part of a date, and the two days that name themselves
+        // carry no date at all: "Today" is the whole header.
+        if (parts.leadWord == null) ...[
         const SizedBox(width: 3),
         Transform.translate(
           offset: Offset(0, -fontSize * 0.34),
@@ -2918,6 +2920,7 @@ class EmberDayLabel extends StatelessWidget {
             ),
           ),
         ),
+        ],
       ],
     );
   }

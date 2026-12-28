@@ -47,7 +47,7 @@ void main() {
   test('the day header says the word it is given, and keeps the date', () {
     final when = DateTime(2026, 12, 28);
     final english = emberDayParts(when, 'en', leadWord: 'Today');
-    expect(english.dateLine, 'Today · Monday, 28 Dec');
+    expect(english.dateLine, 'Today');
     expect(english.year, '26');
     // Without the word it is the weekday and the date, exactly as before.
     expect(emberDayParts(when, 'en').dateLine, 'Monday, 28 Dec');
@@ -56,7 +56,7 @@ void main() {
     // Arabic-Indic while the app is in Arabic.
     ServiceLocalizations.setLanguageCode('ar');
     final arabic = emberDayParts(when, 'ar', leadWord: 'اليوم');
-    expect(arabic.dateLine, 'اليوم · الاثنين، ٢٨ ديسمبر');
+    expect(arabic.dateLine, 'اليوم');
     expect(emberDayParts(when, 'ar').dateLine, 'الاثنين، ٢٨ ديسمبر');
     ServiceLocalizations.setLanguageCode('en');
   });
@@ -78,10 +78,10 @@ void main() {
         );
 
     await tester.pumpWidget(host(DateTime(2026, 12, 28, 1, 0)));
-    expect(find.text('Today · Monday, 28 Dec'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
 
     await tester.pumpWidget(host(DateTime(2026, 12, 27, 23, 0)));
-    expect(find.text('Yesterday · Sunday, 27 Dec'), findsOneWidget);
+    expect(find.text('Yesterday'), findsOneWidget);
 
     await tester.pumpWidget(host(DateTime(2026, 12, 26)));
     expect(find.text('Saturday, 26 Dec'), findsOneWidget);
