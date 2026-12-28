@@ -69,8 +69,13 @@ jobs:
           OLD_SHA=ccf3bdf
           git fetch --no-tags --depth=200 origin main || true
           git worktree add ../old_src "$OLD_SHA" 2>/dev/null || { git fetch --unshallow || true; git worktree add ../old_src "$OLD_SHA"; }
-          (cd ../old_src && flutter pub get && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
+          # The generated database is build output now, like the localisations:
+          # both sides run the generator before they compile, or the build has
+          # no schema to compile against.
+          (cd ../old_src && flutter pub get && dart run build_runner build && flutter gen-l10n && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
           flutter pub get
+          dart run build_runner build
+          flutter gen-l10n
           flutter build apk --debug --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-debug.apk apks/new/new.apk
           echo "old=$OLD_SHA new=$(git rev-parse --short HEAD)" | tee out/builds.txt

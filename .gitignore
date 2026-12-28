@@ -30,3 +30,12 @@ screenshots_out/
 # them in the tree spent the reviewer's read budget re-reading machine text
 # while the ARB - the file a person wrote - went unread.
 lib/l10n/app_localizations*.dart
+
+# The generated database (never commit): `dart run build_runner build` writes
+# lib/database/app_database.g.dart from tables.dart and the database class on
+# every build. It is build output, not source - the same ruling as the
+# localisations above - and 298 lines of machine text in a schema round spent
+# the reviewer's whole read budget on generated Dart while the migration itself
+# went unread. The gate regenerates it and fails when the generator does not
+# write it, so nothing is lost by not storing the output.
+lib/database/app_database.g.dart

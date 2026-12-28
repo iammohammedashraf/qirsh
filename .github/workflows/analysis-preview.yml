@@ -64,6 +64,20 @@ jobs:
             printf '%s' "$L10N" | sed 's/^/  - /'
             FAILED=1
           fi
+          # The generated database is not committed either, for the same
+          # reason: it is machine output of tables.dart and the database class.
+          # What is checked is that the generator ran and wrote it, because
+          # with no stored copy there is nothing else to drift from - and a
+          # build that silently skipped the generator would compile against a
+          # schema that does not exist.
+          DB=lib/database/app_database.g.dart
+          if [ ! -s "$DB" ]; then
+            echo "ERROR: $DB was not written by build_runner"
+            FAILED=1
+          elif ! grep -q 'class \$AccountsTable' "$DB"; then
+            echo "ERROR: $DB does not carry the accounts table"
+            FAILED=1
+          fi
           if [ "$FAILED" = "1" ]; then
             echo ""
             echo "Run 'dart run build_runner build' and 'flutter gen-l10n', then commit the output."
