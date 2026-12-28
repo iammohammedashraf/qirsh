@@ -35,6 +35,7 @@ import 'lock_screen.dart';
 import '../widgets/version_sheet.dart';
 import 'activity_log_screen.dart';
 import 'bank_reader_screen.dart';
+import '../services/update_service.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -1260,8 +1261,13 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: Icon(Icons.open_in_new_rounded,
                           size: 18, color: cs.onSurface.withValues(alpha: 0.4)),
                       onTap: () async {
-                        final uri = Uri.parse(
-                            'https://github.com/iammohammedashraf/Expensy-Personal');
+                        // The repo the app is built from, named as it is
+                        // today. It used to be written under the project's old
+                        // path, which still resolved only because GitHub
+                        // redirects a renamed repo - a redirect is not a
+                        // promise, and the link is the app's own front door.
+                        final uri =
+                            Uri.parse('https://github.com/$kUpdateRepo');
                         if (await canLaunchUrl(uri)) {
                           await launchUrl(uri,
                               mode: LaunchMode.externalApplication);
