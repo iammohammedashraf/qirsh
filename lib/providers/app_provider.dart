@@ -757,6 +757,11 @@ class AppProvider extends ChangeNotifier {
     try {
       await repairStrandedFees();
     } catch (_) {}
+    // A transfer's two legs are one amount, including the ones an older build
+    // left disagreeing.
+    try {
+      await repairSplitTransferLegs();
+    } catch (_) {}
     _loaded = true;
     notifyListeners();
 
@@ -3220,6 +3225,43 @@ class AppProvider extends ChangeNotifier {
       }
       this.accountSplits = await DBHelper.getAllAccountSplits();
       _rebuildAccountSplitsCache();
+
+      // A transfer is one movement stored as two rows, so an amount written on
+      // one leg is written on the other in the same pass, and the second
+      // account's balance moves with it. Before this, editing a transfer's
+      // amount moved only the leg he opened: the row then showed 100.00 with
+      // "-> 700.00" under it, and the destination account kept money the
+      // transfer no longer moved.
+      if (isTransferTx && txToSave.amount != original.amount) {
+        final group = txToSave.transferGroupId;
+        if (group != null && group.isNotEmpty) {
+          final partner = transactions
+              .where((x) =>
+                  x.transferGroupId == group &&
+                  x.id != txToSave.id &&
+                  !isFeeRow(x))
+              .firstOrNull;
+          // Only a pair in one currency is the same figure twice. Across
+          // currencies the second leg is the converted amount, and what it
+          // carries is a rate, not this number.
+          if (partner != null && txCurrency(partner) == txCurrency(txToSave)) {
+            final movedPartner = partner.copyWith(amount: txToSave.amount);
+            final partnerBalId = balanceAccountIdFor(partner.accountId);
+            final partnerOldDelta = _txDelta(partner, reverse: true);
+            final partnerNewDelta = _txDelta(movedPartner, requireRates: true);
+            await DBHelper.applyTransactionEdit(
+              updated: movedPartner,
+              oldAccountId: partnerBalId,
+              oldDelta: partnerOldDelta,
+              newAccountId: partnerBalId,
+              newDelta: partnerNewDelta,
+            );
+            _patchAccountBalance(
+                partnerBalId, partnerOldDelta + partnerNewDelta);
+            _updateTransactionInMemory(movedPartner);
+          }
+        }
+      }
 
       // A fee belongs to the payment that carried it, so it moves with it.
       // For a transfer that is the row whose feeGroupId is the transfer's
@@ -5711,6 +5753,49 @@ class AppProvider extends ChangeNotifier {
   /// guessing a day for them.
   int strandedFeesRepaired = 0;
   int strandedFeesUnmatched = 0;
+
+  /// How many transfer legs the last repair put back in step with their pair.
+  int splitTransferLegsRepaired = 0;
+
+  /// Transfer legs left behind by an amount edit made before the two legs were
+  /// written together. A transfer is one movement stored as two rows in one
+  /// currency, so the two figures must be the same figure: when they are not,
+  /// the second leg is set to the first and the account holding it is moved by
+  /// the difference, which is exactly the money it kept by mistake.
+  ///
+  /// A cross-currency pair is left alone. There the second leg is the converted
+  /// amount, the two figures differ by design, and the rate that produced it is
+  /// not recoverable from the pair - guessing it would rewrite a correct row.
+  Future<void> repairSplitTransferLegs() async {
+    if (transactions.isEmpty) return;
+    var repaired = 0;
+    for (final pair in pairTransfers(transactions).values) {
+      final out = pair.out;
+      final inn = pair.inn;
+      if (txCurrency(out) != txCurrency(inn)) continue;
+      if (out.amount == inn.amount) continue;
+      final moved = inn.copyWith(amount: out.amount);
+      final balId = balanceAccountIdFor(inn.accountId);
+      try {
+        final oldDelta = _txDelta(inn, reverse: true);
+        final newDelta = _txDelta(moved, requireRates: true);
+        await DBHelper.applyTransactionEdit(
+          updated: moved,
+          oldAccountId: balId,
+          oldDelta: oldDelta,
+          newAccountId: balId,
+          newDelta: newDelta,
+        );
+        _patchAccountBalance(balId, oldDelta + newDelta);
+        _updateTransactionInMemory(moved);
+        repaired++;
+      } catch (_) {
+        continue;
+      }
+    }
+    splitTransferLegsRepaired = repaired;
+    if (repaired > 0) notifyListeners();
+  }
 
   Future<void> repairStrandedFees() async {
     if (transactions.isEmpty) return;
