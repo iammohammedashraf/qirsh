@@ -2763,6 +2763,7 @@ class EmberDayParts {
     required this.day,
     required this.year,
     required this.arabic,
+    this.leadWord,
   });
 
   final String weekday;
@@ -2771,21 +2772,33 @@ class EmberDayParts {
   final String year;
   final bool arabic;
 
-  /// Everything before the year: "Monday • Dec, 28" or "الاثنين • ٢٨ ديسمبر".
-  String get dateLine =>
-      arabic ? '$weekday • $day $month' : '$weekday • $month, $day';
+  /// "Today" or "Yesterday" when this header is on a list where those two days
+  /// are named. It leads the line; it does not replace the weekday, because a
+  /// header that says "Today" alone leaves out the one thing the row beside it
+  /// cannot tell him.
+  final String? leadWord;
+
+  /// Everything before the year: "Today · Monday, 28 Dec" or
+  /// "اليوم · الاثنين، ٢٨ ديسمبر", and "Monday, 28 Dec" on any other day.
+  String get dateLine {
+    final core = arabic ? '$weekday، $day $month' : '$weekday, $day $month';
+    final lead = leadWord;
+    return lead == null ? core : '$lead · $core';
+  }
 }
 
-/// [weekday] replaces the weekday's name when the caller has a better word for
-/// that day - Today and Yesterday on the ledger, where the weekday is the one
-/// thing about the day he already knows. The date beside it is untouched.
+/// [leadWord] is the word for today or yesterday on the ledger, where those
+/// two days are named in front of the date: the weekday stays beside the day
+/// and the month, so the line reads "Today · Monday, 28 Dec" rather than
+/// dropping the weekday. [weekday] overrides the weekday's name itself.
 EmberDayParts emberDayParts(DateTime when, String localeName,
-    {String? weekday}) {
+    {String? weekday, String? leadWord}) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   final twoDigitYear = (when.year % 100).toString().padLeft(2, '0');
   if (!isArabic) {
     return EmberDayParts(
       weekday: weekday ?? AppDate('EEEE', 'en').format(when),
+      leadWord: leadWord,
       month: AppDate('MMM', 'en').format(when),
       day: '${when.day}',
       year: twoDigitYear,
@@ -2801,6 +2814,7 @@ EmberDayParts emberDayParts(DateTime when, String localeName,
   ];
   return EmberDayParts(
     weekday: weekday ?? weekdays[when.weekday - 1],
+    leadWord: leadWord,
     month: months[when.month - 1],
     day: Numerals.digits('${when.day}'),
     year: Numerals.digits(twoDigitYear),
@@ -2831,9 +2845,10 @@ class EmberDayLabel extends StatelessWidget {
   final String localeName;
 
   /// The word for the day it is, and for the day before, when this header is
-  /// on a list where those two days are named instead of the weekday: "Today •
-  /// Dec, 28" rather than "Monday • Dec, 28". Null keeps the weekday for every
-  /// day, which is what every other surface wants.
+  /// on a list where those two days are named: "Today · Monday, 28 Dec". The
+  /// weekday keeps its place after the word, so the line still says which day
+  /// of the week it was. Null drops the word and leaves the date alone, which
+  /// is what every other surface wants.
   final String? todayWord;
   final String? yesterdayWord;
 
@@ -2862,7 +2877,7 @@ class EmberDayLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts =
-        emberDayParts(when, localeName, weekday: _relativeWord());
+        emberDayParts(when, localeName, leadWord: _relativeWord());
     // Two texts in a row rather than one rich string: the year is smaller and
     // lifted, and a lifted run inside a paragraph is drawn inside the line box,
     // where the paragraph's height can cut the top of it off. A row lets the
@@ -2876,6 +2891,8 @@ class EmberDayLabel extends StatelessWidget {
       children: [
         Text(
           parts.dateLine,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
             fontSize: fontSize,
@@ -2883,7 +2900,10 @@ class EmberDayLabel extends StatelessWidget {
             letterSpacing: letterSpacing,
           ),
         ),
-        const SizedBox(width: 4),
+        // The day's word, its weekday and the date make a longer line than the
+        // weekday alone did: the year sits closer and tighter so the header
+        // still fits the narrowest phone with the day's net beside it.
+        const SizedBox(width: 3),
         Transform.translate(
           offset: Offset(0, -fontSize * 0.34),
           child: Text(
@@ -2892,7 +2912,7 @@ class EmberDayLabel extends StatelessWidget {
             style: TextStyle(
               fontSize: fontSize * 0.78,
               fontWeight: fontWeight,
-              letterSpacing: 1.0,
+              letterSpacing: 0.5,
               height: 1,
               color: yearColor,
             ),

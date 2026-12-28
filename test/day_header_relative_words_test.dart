@@ -46,18 +46,18 @@ void main() {
 
   test('the day header says the word it is given, and keeps the date', () {
     final when = DateTime(2026, 12, 28);
-    final english = emberDayParts(when, 'en', weekday: 'Today');
-    expect(english.dateLine, 'Today • Dec, 28');
+    final english = emberDayParts(when, 'en', leadWord: 'Today');
+    expect(english.dateLine, 'Today · Monday, 28 Dec');
     expect(english.year, '26');
-    // Without the word it is the weekday, exactly as before.
-    expect(emberDayParts(when, 'en').dateLine, 'Monday • Dec, 28');
+    // Without the word it is the weekday and the date, exactly as before.
+    expect(emberDayParts(when, 'en').dateLine, 'Monday, 28 Dec');
 
     // The Arabic header writes the app's own digits, which are the language's:
     // Arabic-Indic while the app is in Arabic.
     ServiceLocalizations.setLanguageCode('ar');
-    final arabic = emberDayParts(when, 'ar', weekday: 'اليوم');
-    expect(arabic.dateLine, 'اليوم • ٢٨ ديسمبر');
-    expect(emberDayParts(when, 'ar').dateLine, 'الاثنين • ٢٨ ديسمبر');
+    final arabic = emberDayParts(when, 'ar', leadWord: 'اليوم');
+    expect(arabic.dateLine, 'اليوم · الاثنين، ٢٨ ديسمبر');
+    expect(emberDayParts(when, 'ar').dateLine, 'الاثنين، ٢٨ ديسمبر');
     ServiceLocalizations.setLanguageCode('en');
   });
 
@@ -78,13 +78,13 @@ void main() {
         );
 
     await tester.pumpWidget(host(DateTime(2026, 12, 28, 1, 0)));
-    expect(find.text('Today • Dec, 28'), findsOneWidget);
+    expect(find.text('Today · Monday, 28 Dec'), findsOneWidget);
 
     await tester.pumpWidget(host(DateTime(2026, 12, 27, 23, 0)));
-    expect(find.text('Yesterday • Dec, 27'), findsOneWidget);
+    expect(find.text('Yesterday · Sunday, 27 Dec'), findsOneWidget);
 
     await tester.pumpWidget(host(DateTime(2026, 12, 26)));
-    expect(find.text('Saturday • Dec, 26'), findsOneWidget);
+    expect(find.text('Saturday, 26 Dec'), findsOneWidget);
     expect(find.textContaining('Today'), findsNothing);
   });
 
@@ -124,10 +124,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    final today = emberDayParts(anchor, 'en', weekday: 'Today').dateLine;
+    final today = emberDayParts(anchor, 'en', leadWord: 'Today').dateLine;
     final yesterday =
         emberDayParts(anchor.subtract(const Duration(days: 1)), 'en',
-                weekday: 'Yesterday')
+                leadWord: 'Yesterday')
             .dateLine;
     expect(find.text(today), findsOneWidget);
     expect(find.text(yesterday), findsOneWidget);
@@ -184,12 +184,12 @@ void main() {
       final word = lang == 'ar' ? 'اليوم' : 'Today';
       final yesterdayWord = lang == 'ar' ? 'أمس' : 'Yesterday';
       final today =
-          emberDayParts(anchor, lang, weekday: word).dateLine;
+          emberDayParts(anchor, lang, leadWord: word).dateLine;
       expect(find.text(today), findsOneWidget,
           reason: 'the ledger does not name today in $lang');
       final yesterday = emberDayParts(
               anchor.subtract(const Duration(days: 1)), lang,
-              weekday: yesterdayWord)
+              leadWord: yesterdayWord)
           .dateLine;
       expect(find.text(yesterday), findsOneWidget,
           reason: 'the ledger does not name yesterday in $lang');
