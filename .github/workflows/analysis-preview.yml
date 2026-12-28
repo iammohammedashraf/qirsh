@@ -74,7 +74,7 @@ jobs:
           if [ ! -s "$DB" ]; then
             echo "ERROR: $DB was not written by build_runner"
             FAILED=1
-          elif ! grep -q 'class \$AccountsTable' "$DB"; then
+          elif ! grep -Fq 'class $AccountsTable' "$DB"; then
             echo "ERROR: $DB does not carry the accounts table"
             FAILED=1
           fi
