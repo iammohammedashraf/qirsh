@@ -11,6 +11,7 @@ import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../utils/calendar_heat.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
 import '../utils/transfer_pairs.dart';
@@ -362,9 +363,10 @@ Future<void> showDaySheet(
     return pair?.feeAmount ?? 0;
   }
 
-  final spent =
-      expenses.fold<double>(0, (s, t) => s + toMain(t) + feesOn(t)) +
-          transfers.fold<double>(0, (s, t) => s + feesOn(t));
+  // One definition, two readers: the sheet's headline and the calendar's
+  // colour are the same figure, so a day cannot be tinted by one rule and
+  // totalled by another.
+  final spent = daySpend(all, day, toMain: toMain);
 
   String titleOf(AppTransaction t) {
     final d = transferUserTitle(t);

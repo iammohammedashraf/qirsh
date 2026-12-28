@@ -238,8 +238,16 @@ void main() {
       final app = AppProvider();
       app.settings = AppSettings(currency: 'EGP');
       final now = DateTime.now();
-      // A statement that closes today and falls due five days out.
-      final dueDay = (now.day + 5) > 28 ? 28 : now.day + 5;
+      // A statement whose due date is inside the thirty-day window on every day
+      // of the month. The first version assumed "five days out" and clamped the
+      // due day to the 28th, so on the 28th itself the statement closed that day
+      // and fell due a month later - thirty-one days out, outside the window -
+      // and the test read 0 for a card that was right. Late in the month the
+      // statement closes today and falls due on the first; earlier it closes on
+      // the first and falls due a couple of days out.
+      final lateInMonth = now.day >= 27;
+      final statementDay = lateInMonth ? now.day.clamp(1, 28) : 1;
+      final dueDay = lateInMonth ? 1 : now.day + 2;
       app.accounts = [
         bank(),
         Account(
@@ -250,7 +258,7 @@ void main() {
           currency: 'EGP',
           colorValue: 0xFF6A1B9A,
           creditLimit: 5000,
-          statementDay: now.day,
+          statementDay: statementDay,
           dueDay: dueDay,
         ),
       ];

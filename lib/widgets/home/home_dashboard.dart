@@ -131,6 +131,23 @@ class _TileData {
       this.when});
 }
 
+/// One budget as the Home tile reads it: the same pacing the Budgets card
+/// reads, kept together so the tile's figure and its percentage come from one
+/// pass over one budget.
+class _BudgetTileRow {
+  const _BudgetTileRow({
+    required this.name,
+    required this.used,
+    required this.spendable,
+    required this.committed,
+  });
+
+  final String name;
+  final double used;
+  final double spendable;
+  final double committed;
+}
+
 class _DataTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -541,36 +558,51 @@ List<_Spec> _buildSpecs() {
         HomeSize.m, (c, size) {
       return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
           (app, fmt) {
-        final rows = <MapEntry<String, double>>[];
+        final rows = <_BudgetTileRow>[];
         for (final b in app.nonOverlappingBudgets) {
           if (b.amount <= 0) continue;
           final name = app.categoryById(b.categoryId)?.name ?? 'Budget';
-          // The same allowance the Budgets screen divides by, rollover
-          // included, so one budget cannot read two percentages.
-          final allowance = app.budgetEffectiveAllowance(b);
-          final spent = app.budgetSpent(b);
-          rows.add(MapEntry(
-              name,
-              allowance <= 0
-                  ? (spent > 0 ? 1.0 : 0.0)
-                  : spent / allowance));
+          // The same pacing the Budgets card reads, from the same function, so
+          // the tile cannot print a different figure for the same budget. The
+          // allowance is rollover-aware and the figure takes the bills still
+          // to come out of it, which is what the card's "left" already does.
+          final pace = app.budgetPacing(b);
+          final allowance = pace.allowance;
+          rows.add(_BudgetTileRow(
+            name: name,
+            used: allowance <= 0
+                ? (pace.spent > 0 ? 1.0 : 0.0)
+                : pace.spent / allowance,
+            spendable: pace.spendable,
+            committed: pace.committed,
+          ));
         }
-        rows.sort((a, b) => b.value.compareTo(a.value));
+        rows.sort((a, b) => b.used.compareTo(a.used));
         if (rows.isEmpty) {
           return _TileData(budgetsEmptyValue(c), 'Tap to set a budget');
         }
-        final over = rows.where((r) => r.value >= 1).length;
+        final top = rows.first;
+        final over = rows.where((r) => r.used >= 1).length;
+        final percent = Numerals.percent(top.used * 100);
+        // The bills the figure already set aside get their own line rather
+        // than a third clause on this one: on a phone the line is cut after
+        // about thirty characters, and a cut figure reads as a wrong one
+        // ("450....").
+        final named = '$percent · ${top.name}';
         return _TileData(
-          '${Numerals.percent(rows.first.value * 100)}',
-          over > 0
-              ? '$over over budget · highest ${rows.first.key}'
-              : 'Highest: ${rows.first.key}',
-          valueColor: rows.first.value >= 1
+          // The figure is what is his to spend in the budget closest to its
+          // limit, not a percentage: the card prints that same amount, and one
+          // budget cannot read two different answers on two screens. The
+          // percentage stays, small, beside it.
+          fmt(top.spendable),
+          over > 0 ? '$over over budget · $named' : named,
+          valueColor: top.used >= 1
               ? kDangerColor
-              : (rows.first.value >= 0.8 ? Colors.orange : kSuccessColor),
+              : (top.used >= 0.8 ? Colors.orange : kSuccessColor),
           lines: [
+            if (top.committed > 0.005) '${fmt(top.committed)} due',
             for (final r in rows.take(4))
-              '${r.key} · ${Numerals.percent(r.value * 100)}'
+              '${r.name} · ${Numerals.percent(r.used * 100)}'
           ],
         );
       }, const BudgetScreen());

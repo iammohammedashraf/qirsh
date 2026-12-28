@@ -258,7 +258,8 @@ void main() {
       // run - one pump only starts it. The gesture is cancelled rather than
       // lifted, because lifting would tap the day and open its sheet.
       final hold = await tester.startGesture(
-          tester.getCenter(find.byKey(ValueKey('posDay-${_today.day}'))));
+          tester.getCenter(find.byKey(ValueKey(
+              'posDay-${_today.year}-${_today.month}-${_today.day}'))));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 220));
       await _capture(tester, 'position-press-$lang');
@@ -268,7 +269,8 @@ void main() {
       // Tap the day the seeded transactions sit on, so the frame is the sheet
       // he gets from the grid.
       final sheetDay = _today.day - 1;
-      await tester.tap(find.byKey(ValueKey('posDay-$sheetDay')));
+      await tester.tap(find.byKey(
+          ValueKey('posDay-${_today.year}-${_today.month}-$sheetDay')));
       await _settle(tester);
       await _capture(tester, 'position-day-$lang');
     });
