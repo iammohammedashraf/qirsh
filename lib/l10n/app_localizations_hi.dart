@@ -5543,6 +5543,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get transactions_bulkEdit => 'Edit';
 
   @override
+  String get transactions_bulkMove => 'Move to a category';
+
+  @override
+  String get transactions_bulkMoveOneKind =>
+      'A move takes rows of one kind: expenses or incomes, not both.';
+
+  @override
   String get bulkEdit_chooseField => 'Change one thing for all selected';
 
   @override

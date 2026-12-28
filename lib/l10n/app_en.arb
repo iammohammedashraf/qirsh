@@ -3306,6 +3306,8 @@
   "home_perMonth": "per month",
   "insights_byAccount": "By Account",
   "transactions_bulkEdit": "Edit",
+  "transactions_bulkMove": "Move to a category",
+  "transactions_bulkMoveOneKind": "A move takes rows of one kind: expenses or incomes, not both.",
   "bulkEdit_chooseField": "Change one thing for all selected",
   "bulkEdit_date": "Date",
   "bulkEdit_category": "Category",

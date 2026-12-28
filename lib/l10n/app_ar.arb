@@ -1921,6 +1921,8 @@
   "home_perMonth": "شهرياً",
   "insights_byAccount": "حسب الحساب",
   "transactions_bulkEdit": "تعديل",
+  "transactions_bulkMove": "نقل إلى تصنيف",
+  "transactions_bulkMoveOneKind": "النقل لنوع واحد: مصروفات أو دخل، مش الاتنين.",
   "bulkEdit_chooseField": "غيّر شيئًا واحدًا لكل المحددة",
   "bulkEdit_date": "التاريخ",
   "bulkEdit_category": "الفئة",

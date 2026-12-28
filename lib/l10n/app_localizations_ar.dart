@@ -5580,6 +5580,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_bulkEdit => 'تعديل';
 
   @override
+  String get transactions_bulkMove => 'نقل إلى تصنيف';
+
+  @override
+  String get transactions_bulkMoveOneKind =>
+      'النقل لنوع واحد: مصروفات أو دخل، مش الاتنين.';
+
+  @override
   String get bulkEdit_chooseField => 'غيّر شيئًا واحدًا لكل المحددة';
 
   @override

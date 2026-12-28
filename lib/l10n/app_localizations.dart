@@ -9421,6 +9421,18 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get transactions_bulkEdit;
 
+  /// No description provided for @transactions_bulkMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a category'**
+  String get transactions_bulkMove;
+
+  /// No description provided for @transactions_bulkMoveOneKind.
+  ///
+  /// In en, this message translates to:
+  /// **'A move takes rows of one kind: expenses or incomes, not both.'**
+  String get transactions_bulkMoveOneKind;
+
   /// No description provided for @bulkEdit_chooseField.
   ///
   /// In en, this message translates to:
