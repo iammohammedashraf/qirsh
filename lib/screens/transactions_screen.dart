@@ -24,6 +24,7 @@ import '../widgets/split_transaction_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
+import '../widgets/category_picker_sheets.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
@@ -565,6 +566,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 actions: [
                   if (_selectedIds.every(
                       (id) => app.transactions.any((t) => t.id == id))) ...[
+                    // The selection's own move: one tap to a category, for
+                    // every row picked. The edit sheet can change six things
+                    // at once; a move changes one, and this is that one.
+                    FintechCircleButton(
+                      key: const ValueKey('bulkMoveButton'),
+                      icon: Icons.drive_file_move_outline,
+                      tooltip: l10n.transactions_bulkMove,
+                      color: Ember.tint(_filterAccent, 0.18),
+                      iconColor: _filterAccent,
+                      onTap: () => _bulkMove(context, app),
+                    ),
+                    const SizedBox(width: 8),
                     FintechCircleButton(
                       icon: Icons.edit_outlined,
                       tooltip: l10n.transactions_bulkEdit,
@@ -1297,6 +1310,41 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   // Bulk Edit: change any ONE of Date/Category/Amount/Account/Title/Note
   // for every selected transaction via the shared sheet.
+  /// Moves every selected row to one category, in one step.
+  ///
+  /// A category belongs to one kind of row - expense or income - so a move
+  /// that spans both kinds is refused with the reason rather than applied to
+  /// half the selection in silence. A transfer or a split row has no single
+  /// category to take, and the count that comes back says how many rows the
+  /// move actually reached.
+  Future<void> _bulkMove(BuildContext context, AppProvider app) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ids = _selectedIds.toList();
+    final rows = app.transactions.where((t) => ids.contains(t.id)).toList();
+    final kinds = rows.map((t) => t.type).toSet();
+    if (kinds.length != 1) {
+      showAppSnackbar(context, l10n.transactions_bulkMoveOneKind);
+      return;
+    }
+    final pick = await showCategoryGridSheet(
+      context,
+      type: kinds.first,
+      splitFormat: (v) => formatAmount(v, app.settings.currency),
+      splitCurrency: app.settings.currency,
+      // One category for every picked row: no multiple side to offer.
+      showModeToggle: false,
+    );
+    final categoryId = pick?.id;
+    if (categoryId == null) return;
+    final changed = await app.bulkEditTransactions(ids, categoryId: categoryId);
+    _clearSelection();
+    if (context.mounted) {
+      showAppSnackbar(
+          context,
+          l10n.bulkEdit_updatedCount(changed, Numerals.count(changed)));
+    }
+  }
+
   Future<void> _bulkEdit(BuildContext context, AppProvider app) async {
     final l10n = AppLocalizations.of(context)!;
     final ids = _selectedIds.toList();

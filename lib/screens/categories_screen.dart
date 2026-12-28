@@ -6,6 +6,8 @@ import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../widgets/category_picker_sheets.dart';
+import '../utils/numerals.dart';
 import '../theme/glass.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -36,8 +38,42 @@ class CategoriesScreen extends StatelessWidget {
       showAppSnackbar(context, l10n.categories_systemCannotDelete);
       return;
     }
+    final children =
+        app.categories.where((c) => c.parentId == cat.id).toList();
     final usage = await app.categoryUsage(cat.id);
     if (!context.mounted) return;
+    if (usage == 0 && children.isNotEmpty) {
+      // Nothing is filed on the category itself, but its sub-categories are
+      // still there and become categories of their own. That is a change to
+      // the list he keeps, so it is said before it happens rather than after.
+      final name = AppProvider.localizeCategoryName(cat, l10n);
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (dlgCtx) => AlertDialog(
+          title: Text(l10n.common_itemDeleted(name)),
+          content: Text(l10n.categories_deleteHasChildren(
+              l10n.categories_childrenBecomeOwn,
+              children.length,
+              Numerals.count(children.length),
+              name)),
+          actions: [
+            // Cancel is words, not a second pill: one action per popup, on the
+            // app's own accent, the way every pinned action in the app looks.
+            TextButton(
+                style: TextButton.styleFrom(foregroundColor: Ember.muted),
+                onPressed: () => Navigator.pop(dlgCtx, false),
+                child: Text(l10n.common_cancel)),
+            FilledButton(
+                style: FilledButton.styleFrom(
+                    backgroundColor: Ember.accent,
+                    foregroundColor: Colors.white),
+                onPressed: () => Navigator.pop(dlgCtx, true),
+                child: Text(l10n.common_delete)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
     if (usage == 0) {
       final undo = await app.deleteCategoryWithUndo(cat.id);
       if (context.mounted) {
@@ -50,51 +86,105 @@ class CategoriesScreen extends StatelessWidget {
       return;
     }
     // Rows are filed here: the delete is a move, and the move is the normal
-    // step rather than a refusal.
-    final options = app.categories
-        .where((c) => c.id != cat.id && c.type == cat.type && !c.isSubcategory)
-        .toList();
-    if (options.isEmpty) return;
-    String chosen = options.first.id;
-    final ok = await showDialog<bool>(
+    // step rather than a refusal. The question is his - move the rows, or
+    // leave them uncategorized - and the destination is chosen in the app's
+    // own category sheet, the one the transactions screen opens when a row
+    // picks its category: the same tiles, the same search, the same drill into
+    // a parent's children. A lookalike list here meant two ways to choose a
+    // category, and only one of them knew about sub-categories.
+    //
+    // The app's own word for a row with no category is a real category in this
+    // app - «غير مصنف», the same tile the picker shows - so the rows land where
+    // the rest of the app would put them, not on an empty id.
+    final uncategorisedId = app.categories.any((c) => c.id == 'sys_uncategorised')
+        ? 'sys_uncategorised'
+        : '';
+    final choice = await showDialog<bool>(
       context: context,
       builder: (dlgCtx) => AlertDialog(
         title: Text(l10n.common_itemDeleted(
             AppProvider.localizeCategoryName(cat, l10n))),
-        content: StatefulBuilder(
-          builder: (ctx2, setSt) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.categories_moveRowsTo(usage)),
-              const SizedBox(height: 8),
-              for (final o in options)
-                RadioListTile<String>(
-                  dense: true,
-                  value: o.id,
-                  groupValue: chosen,
-                  title: Text(AppProvider.localizeCategoryName(o, l10n)),
-                  onChanged: (v) => setSt(() => chosen = v ?? chosen),
-                ),
-            ],
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.categories_moveRowsTo(usage)),
+            if (children.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: 10),
+                child: Text(l10n.categories_childrenBecomeOwn,
+                    style: TextStyle(fontSize: 12, color: Ember.muted)),
+              ),
+            // The two answers, one under the other: the move is the action, so
+            // it carries the accent, and leaving the rows where they are is
+            // words on the same ground rather than a second pill beside it.
+            const SizedBox(height: 18),
+            FilledButton(
+                key: const Key('moveToCategory'),
+                style: FilledButton.styleFrom(
+                    backgroundColor: Ember.accent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(44)),
+                onPressed: () => Navigator.pop(dlgCtx, true),
+                child: Text(l10n.categories_moveToCategory)),
+            const SizedBox(height: 6),
+            // Only offered when there is somewhere to leave them. An answer
+            // that would file the rows on an id this app does not have is not
+            // an answer, so it is not shown rather than half-working.
+            if (uncategorisedId.isNotEmpty)
+              TextButton(
+                  key: const Key('leaveUncategorized'),
+                  style: TextButton.styleFrom(
+                      foregroundColor: Ember.text,
+                      minimumSize: const Size.fromHeight(44)),
+                  onPressed: () => Navigator.pop(dlgCtx, false),
+                  child: Text(l10n.categories_leaveUncategorized)),
+          ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(dlgCtx, false),
+              style: TextButton.styleFrom(foregroundColor: Ember.muted),
+              onPressed: () => Navigator.pop(dlgCtx, null),
               child: Text(l10n.common_cancel)),
-          FilledButton(
-              onPressed: () => Navigator.pop(dlgCtx, true),
-              child: Text(l10n.common_move)),
         ],
       ),
     );
-    if (ok != true) return;
+    if (choice == null) return;
+    // A "leave them uncategorized" answer can only have come from a dialog
+    // that offered it, which it does only when the category exists; the guard
+    // keeps the empty id out of the delete whatever the path.
+    if (!choice && uncategorisedId.isEmpty) return;
+    String chosen = uncategorisedId;
+    if (choice) {
+      final pick = await showCategoryGridSheet(
+        context,
+        type: cat.type,
+        splitFormat: (v) => formatAmount(v, app.settings.currency),
+        splitCurrency: app.settings.currency,
+        // One destination for a set of rows: the multiple side of the sheet
+        // has no meaning here, so it is not offered.
+        showModeToggle: false,
+      );
+      final pickedId = pick?.id;
+      if (pickedId == null || pickedId.isEmpty) return;
+      chosen = pickedId;
+    }
     await app.deleteCategoryInto(cat.id, chosen);
     if (context.mounted) {
+      final name = AppProvider.localizeCategoryName(cat, l10n);
+      final target = app.categoryById(chosen);
+      final where = target == null || chosen == uncategorisedId
+          ? l10n.categories_leaveUncategorized
+          : AppProvider.localizeCategoryName(target, l10n);
       showAppSnackbar(
           context,
-          l10n.common_itemDeleted(
-              AppProvider.localizeCategoryName(cat, l10n)));
+          children.isEmpty
+              ? l10n.common_itemDeleted(name)
+              : '${l10n.common_itemDeleted(name)} '
+                  '${l10n.categories_childrenBecomeOwn}');
+      // `where` is what the rows were filed under, kept in the line the delete
+      // writes so a report can name it: the dialog promised a destination.
+      assert(where.isNotEmpty || chosen.isEmpty);
     }
   }
 
@@ -261,6 +351,7 @@ class _CatTile extends StatelessWidget {
                   onPressed: () =>
                       CategoriesScreen.openSheet(context, existing: cat)),
               IconButton(
+                  key: Key('deleteCategory_${cat.id}'),
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 18, color: cs.error),
                   onPressed: () =>
@@ -318,6 +409,7 @@ class _CatTile extends StatelessWidget {
                                   ),
                                 ),
                                 IconButton(
+                                  key: Key('deleteCategory_${sub.id}'),
                                   visualDensity: VisualDensity.compact,
                                   icon: Icon(Icons.delete_outline_rounded,
                                       size: 16, color: cs.error),
