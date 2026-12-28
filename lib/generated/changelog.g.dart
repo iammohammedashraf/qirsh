@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.16.0.178';
-const String kChangelogBuild = '178';
-const String kChangelogWork = 'calendar';
-const String kChangelogVersionName = 'Calendar';
+const String kChangelogVersion = '1.22.17.0.179';
+const String kChangelogBuild = '179';
+const String kChangelogWork = 'one-card-every-form';
+const String kChangelogVersionName = 'One Card, Every Form';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-card-every-form': ChangelogWork('one-card-every-form', 'One Card, Every Form', 'بطاقة واحدة، كل نموذج', '1.22.17.0.179'),
   'calendar': ChangelogWork('calendar', 'Calendar', 'التقويم', '1.22.16.0.178'),
   'lab': ChangelogWork('lab', 'The Lab', 'المختبر', '1.22.13.0.174'),
   'bank-reader': ChangelogWork('bank-reader', 'Bank Reader', 'قارئ البنك', '1.22.12.0.173'),
@@ -118,6 +119,12 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.17.0.179', '2026-12-28', 'one-card-every-form', 'one-card-every-form', <ChangelogLine>[
+    ChangelogLine('Changed', 'The entry form is one card', 'The bank reader\'s edit screen was a list of boxes under an app bar - an amount, a description, an account, a transfer switch, a category and a date - and it is the same entry card every other form in the app uses now: the figure as the hero, each field a row that opens its own editor, the switch and its line under the rows, and one action pinned beneath so it cannot fall behind the keypad. The account, the to-account and the category are chosen on the app\'s own sheet instead of a dropdown menu, which is what put a scrollbar across the rows and cut the last row off at the edge of the screen. No field draws its name on an outline any more: an outlined field can carry its label on the line only where the line is cut for it, and it was not, so the border ran through the bottom of the words', 'نموذج الإدخال صار البطاقة الواحدة', 'شاشة تعديل قارئ البنك كانت قائمة صناديق تحت شريط: مبلغ، ووصف، وحساب، ومفتاح تحويل، وصنف، وتاريخ - وهي الآن بطاقة الإدخال نفسها التي يستعملها كل نموذج في التطبيق: الرقم بطلًا في الأعلى، وكل حقل سطرًا يفتح محرّره، والمفتاح وسطره تحت السطور، وفعل واحد مثبّت تحتها فلا يغيب خلف لوحة الأرقام. والحساب والحساب المستقبِل والصنف يُختارون على شيت التطبيق نفسه بدل قائمة منسدلة، وهي التي كانت تضع شريط تمرير فوق السطور وتقطع آخر سطر عند حافة الشاشة. ولم يبقَ حقل يكتب اسمه على إطاره: الحقل المحدَّد لا يحمل اسمه على الخط إلا إذا كان الخط مقطوعًا له، ولم يكن، فكان الإطار يمرّ في أسفل الكلمات', null),
+    ChangelogLine('Fixed', 'The ledger\'s day header names the day', 'It said "Today" or "Yesterday", and an older day printed its full year in the same run and the same colour as the words. Every day now reads "Monday • Dec, 28" with the year raised to two digits in a colour of its own, and in Arabic as Arabic reads - the day before the month, the app\'s own weekday and month words, the app\'s numeral set', 'عنوان اليوم في السجل يسمّي اليوم', 'كان يقول «اليوم» أو «أمس»، واليوم الأقدم يطبع سنته كاملة في نفس السطر ونفس اللون. صار كل يوم يُقرأ «الاثنين • ٢٨ ديسمبر» مع السنة مرفوعة بخانتين ولونها الخاص، وبالعربية كما تقرأ العربية - اليوم قبل الشهر، وبكلمات التطبيق وأرقامه', null),
+    ChangelogLine('Fixed', 'A row\'s title names the sub-category, and the chip keeps the parent', 'The description line printed the parent category, so every child of one parent was called by the same word and the row never said which child it was', 'عنوان السطر يسمّي الصنف الفرعي، والشريحة تحتفظ بالأب', 'سطر الوصف كان يطبع الصنف الأب، فكل أبناء أب واحد يُسمّون بالكلمة نفسها ولا يقول السطر أي ابن هو', null),
+    ChangelogLine('Fixed', 'The transfer line reads in full, and the category list is his own', 'The helper under "This is a transfer" was cut mid-sentence at "not", and the category list offered the app\'s own buckets among his, with "Uncategorised" at the top', 'سطر التحويل يُقرأ كاملًا، وقائمة الأصناف أصنافه', 'السطر المساعد تحت «هذا تحويل» كان مقطوعًا عند «وليس»، وقائمة الأصناف كانت تعرض أصناف التطبيق بين أصنافه، و«غير مصنف» في أولها', null),
+  ]),
   ChangelogEntry('1.22.16.0.178', '2026-12-28', 'calendar', 'calendar', <ChangelogLine>[
     ChangelogLine('Added', 'The calendar says what a day cost, and it moves', 'A day only carried dots for what was due on it, so a day he spent money on and owed nothing for was blank - and the grid could not leave the month it opened on. Every day now carries its own colour, deeper the more it cost, from the same figure the day sheet prints when he taps it; the arrows move the grid a month at a time, with that month\'s dots and that month\'s total beside its name; and a day in any month opens its sheet', 'التقويم يقول كم كلّف اليوم، ويتحرّك', 'كان اليوم يحمل نقاطًا لما يستحقّ فيه فقط، فاليوم الذي أنفق فيه ولم يكن عليه شيء يبقى فارغًا - والشبكة لا تخرج من الشهر الذي فُتحت عليه. صار كل يوم يحمل لونه، أغمق كلما كلّف أكثر، من الرقم نفسه الذي يعرضه كشف اليوم عند الضغط عليه؛ والسهمان ينقلان الشبكة شهرًا بشهر، مع نقاط ذلك الشهر وإجماليه بجانب اسمه؛ وأي يوم في أي شهر يفتح كشفه', null),
     ChangelogLine('Fixed', 'The Home budgets tile says what is left, not a percentage of what was', 'The tile printed a percentage of the budget while the Budgets card printed the money left after the spending and the bills still to come, so one budget answered the same question two ways. The tile prints the card\'s figure now, with the percentage small beside it and the budget it belongs to named', 'بطاقة الميزانيات في الرئيسية تقول ما بقي، لا نسبةً مما كان', 'كانت البطاقة تعرض نسبة من الميزانية، وبطاقة الميزانيات تعرض المال الباقي بعد الإنفاق والفواتير القادمة، فكانت الميزانية الواحدة تجيب السؤال نفسه بطريقتين. صارت البطاقة تعرض رقم البطاقة، والنسبة صغيرة بجانبه، والميزانية التي يخصّها مسمّاة', null),
