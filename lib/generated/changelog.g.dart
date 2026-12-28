@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.17.0.179';
-const String kChangelogBuild = '179';
-const String kChangelogWork = 'one-card-every-form';
-const String kChangelogVersionName = 'One Card, Every Form';
+const String kChangelogVersion = '1.22.18.0.180';
+const String kChangelogBuild = '180';
+const String kChangelogWork = 'the-gap';
+const String kChangelogVersionName = 'The Gap';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'the-gap': ChangelogWork('the-gap', 'The Gap', 'الفرق', '1.22.18.0.180'),
   'one-card-every-form': ChangelogWork('one-card-every-form', 'One Card, Every Form', 'بطاقة واحدة، كل نموذج', '1.22.17.0.179'),
   'calendar': ChangelogWork('calendar', 'Calendar', 'التقويم', '1.22.16.0.178'),
   'lab': ChangelogWork('lab', 'The Lab', 'المختبر', '1.22.13.0.174'),
@@ -119,6 +120,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.18.0.180', '2026-12-28', 'the-gap', 'the-gap', <ChangelogLine>[
+    ChangelogLine('Added', 'The statement and the app disagree, and the app says so', 'When the statement carries a figure of its own - the bank\'s, or the one he typed - and the app\'s own count comes out different, the card shows both, prints the distance between them with the side that is higher, and offers one tap that records it as a balance correction. Nothing moves until he taps. The correction is dated on the statement it was found on, not today: dated today it would land after the statement had closed, count as an unbilled charge, and leave the app\'s own count exactly as far from the bank\'s as it was before the tap', 'الكشف والتطبيق لا يتفقان، والتطبيق يقولها', 'لما الكشف يحمل رقمه الخاص - رقم البنك، أو اللي هو كتبه - وحساب التطبيق يطلع مختلف، البطاقة تعرض الرقمين، وتطبع الفرق بينهم مع الجهة الأعلى، وتقدّم ضغطة واحدة تسجّله تصحيح رصيد. لا يتحرك شيء قبل ما يضغط. والتصحيح تاريخه على الكشف اللي اتلقى عليه، مش النهاردة: لو اتسجّل النهاردة كان هيقع بعد ما الكشف يقفل، ويتحسب مصروف غير مفوتر، ويسيب حساب التطبيق بعيد عن رقم البنك زي ما كان قبل الضغط', null),
+    ChangelogLine('Changed', 'The statement screen is the entry card', 'like every other entry form: the figure as the hero, the date as a row, the gap under them, one action pinned beneath. Its Save carries the same accent as the bank entry card\'s, rather than a colour of its own', 'شاشة الكشف بقت كارت الدخول', 'زي باقي نماذج الإدخال: الرقم بطل، والتاريخ سطر، والفرق تحتهم، وفعل واحد مثبّت تحت. وزرار الحفظ بقى بنفس لون كارت إدخال البنك بدل لون خاص بيه', null),
+  ]),
   ChangelogEntry('1.22.17.0.179', '2026-12-28', 'one-card-every-form', 'one-card-every-form', <ChangelogLine>[
     ChangelogLine('Changed', 'The entry form is one card', 'The bank reader\'s edit screen was a list of boxes under an app bar - an amount, a description, an account, a transfer switch, a category and a date - and it is the same entry card every other form in the app uses now: the figure as the hero, each field a row that opens its own editor, the switch and its line under the rows, and one action pinned beneath so it cannot fall behind the keypad. The account, the to-account and the category are chosen on the app\'s own sheet instead of a dropdown menu, which is what put a scrollbar across the rows and cut the last row off at the edge of the screen. No field draws its name on an outline any more: an outlined field can carry its label on the line only where the line is cut for it, and it was not, so the border ran through the bottom of the words', 'نموذج الإدخال صار البطاقة الواحدة', 'شاشة تعديل قارئ البنك كانت قائمة صناديق تحت شريط: مبلغ، ووصف، وحساب، ومفتاح تحويل، وصنف، وتاريخ - وهي الآن بطاقة الإدخال نفسها التي يستعملها كل نموذج في التطبيق: الرقم بطلًا في الأعلى، وكل حقل سطرًا يفتح محرّره، والمفتاح وسطره تحت السطور، وفعل واحد مثبّت تحتها فلا يغيب خلف لوحة الأرقام. والحساب والحساب المستقبِل والصنف يُختارون على شيت التطبيق نفسه بدل قائمة منسدلة، وهي التي كانت تضع شريط تمرير فوق السطور وتقطع آخر سطر عند حافة الشاشة. ولم يبقَ حقل يكتب اسمه على إطاره: الحقل المحدَّد لا يحمل اسمه على الخط إلا إذا كان الخط مقطوعًا له، ولم يكن، فكان الإطار يمرّ في أسفل الكلمات', null),
     ChangelogLine('Fixed', 'The ledger\'s day header names the day', 'It said "Today" or "Yesterday", and an older day printed its full year in the same run and the same colour as the words. Every day now reads "Monday • Dec, 28" with the year raised to two digits in a colour of its own, and in Arabic as Arabic reads - the day before the month, the app\'s own weekday and month words, the app\'s numeral set', 'عنوان اليوم في السجل يسمّي اليوم', 'كان يقول «اليوم» أو «أمس»، واليوم الأقدم يطبع سنته كاملة في نفس السطر ونفس اللون. صار كل يوم يُقرأ «الاثنين • ٢٨ ديسمبر» مع السنة مرفوعة بخانتين ولونها الخاص، وبالعربية كما تقرأ العربية - اليوم قبل الشهر، وبكلمات التطبيق وأرقامه', null),

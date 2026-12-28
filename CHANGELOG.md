@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+the-gap:
+  en: The Gap
+  ar: الفرق
+  opened: 1.22.18.0.180
 one-card-every-form:
   en: One Card, Every Form
   ar: بطاقة واحدة، كل نموذج
@@ -326,6 +330,14 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.18.0.180] - 2026-12-28 · the-gap
+
+### Added
+- **The statement and the app disagree, and the app says so.** When the statement carries a figure of its own - the bank's, or the one he typed - and the app's own count comes out different, the card shows both, prints the distance between them with the side that is higher, and offers one tap that records it as a balance correction. Nothing moves until he taps. The correction is dated on the statement it was found on, not today: dated today it would land after the statement had closed, count as an unbilled charge, and leave the app's own count exactly as far from the bank's as it was before the tap.
+
+### Changed
+- **The statement screen is the entry card**, like every other entry form: the figure as the hero, the date as a row, the gap under them, one action pinned beneath. Its Save carries the same accent as the bank entry card's, rather than a colour of its own.
 
 ## [1.22.17.0.179] - 2026-12-28 · one-card-every-form
 
@@ -1674,6 +1686,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.18.0.180] - 2026-12-28 · the-gap
+
+### مضاف
+- **الكشف والتطبيق لا يتفقان، والتطبيق يقولها.** لما الكشف يحمل رقمه الخاص - رقم البنك، أو اللي هو كتبه - وحساب التطبيق يطلع مختلف، البطاقة تعرض الرقمين، وتطبع الفرق بينهم مع الجهة الأعلى، وتقدّم ضغطة واحدة تسجّله تصحيح رصيد. لا يتحرك شيء قبل ما يضغط. والتصحيح تاريخه على الكشف اللي اتلقى عليه، مش النهاردة: لو اتسجّل النهاردة كان هيقع بعد ما الكشف يقفل، ويتحسب مصروف غير مفوتر، ويسيب حساب التطبيق بعيد عن رقم البنك زي ما كان قبل الضغط.
+
+### متغير
+- **شاشة الكشف بقت كارت الدخول** زي باقي نماذج الإدخال: الرقم بطل، والتاريخ سطر، والفرق تحتهم، وفعل واحد مثبّت تحت. وزرار الحفظ بقى بنفس لون كارت إدخال البنك بدل لون خاص بيه.
 
 ## [1.22.17.0.179] - 2026-12-28 · one-card-every-form
 
