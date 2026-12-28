@@ -244,7 +244,7 @@ void main() {
     expect(find.textContaining(weekday), findsOneWidget);
     expect(find.textContaining(payday.label), findsOneWidget);
     expect(
-        find.textContaining('مفيش جمعية محسوبة في التوقعات'), findsOneWidget);
+        find.textContaining('لا توجد جمعية محسوبة في التوقعات'), findsOneWidget);
     expect(find.textContaining('شهر الجايين'), findsOneWidget);
     await captureFrame(tester, 'outlook-3-leftout-ar');
   });
