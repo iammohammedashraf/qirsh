@@ -496,6 +496,30 @@ class ImportDraft {
   List<DraftCategory> get mappedCategories =>
       categories.where((c) => c.isMapped).toList();
 
+  /// The kept categories this import will actually create, parents before
+  /// children: one with lines of its own, or one that still has a kept child to
+  /// hang under it.
+  ///
+  /// The one rule, read by the applier and by the review screen. It was written
+  /// twice before - once in the applier as a private filter, and not at all in
+  /// the review, which listed every kept category it had. So a parent whose
+  /// only child he then mapped stayed on the review as a category coming in,
+  /// and never arrived: nothing hung under it and it had no lines of its own,
+  /// so the applier left it out.
+  List<DraftCategory> get categoriesToCreate {
+    final kept = keptCategories;
+    bool hasKeptChild(DraftCategory parent) => kept.any((c) =>
+        c.foreignSubName.isNotEmpty &&
+        c.type == parent.type &&
+        normalizeForMatch(c.foreignName) ==
+            normalizeForMatch(parent.foreignName));
+    return <DraftCategory>[
+      ...kept.where((c) =>
+          c.foreignSubName.isEmpty && (c.lineCount > 0 || hasKeptChild(c))),
+      ...kept.where((c) => c.foreignSubName.isNotEmpty),
+    ];
+  }
+
   /// The name to show for a line's category id, when the id belongs to a
   /// category this import is about to create.
   String? importedCategoryName(String? id) {

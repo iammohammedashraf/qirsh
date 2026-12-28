@@ -296,7 +296,10 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     if (_draft.categories.isEmpty) return const SizedBox.shrink();
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final mapped = _draft.mappedCategories;
-    final kept = _draft.keptCategories;
+    // What will actually be created, not every name the file carried: a
+    // parent whose only child he maps has nothing to hang under it and is
+    // left out by the applier, so it is left out here too.
+    final kept = _draft.categoriesToCreate;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(l10n.cashew_categoriesTitle,
           style: const TextStyle(
