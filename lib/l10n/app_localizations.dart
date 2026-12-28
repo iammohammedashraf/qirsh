@@ -13515,6 +13515,36 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get bank_statementEntrySave;
 
+  /// No description provided for @statementGap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement and the app disagree'**
+  String get statementGap_title;
+
+  /// No description provided for @statementGap_stated.
+  ///
+  /// In en, this message translates to:
+  /// **'The statement says {amount}'**
+  String statementGap_stated(Object amount);
+
+  /// No description provided for @statementGap_computed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app counted {amount}'**
+  String statementGap_computed(Object amount);
+
+  /// No description provided for @statementGap_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Record the difference as a correction'**
+  String get statementGap_record;
+
+  /// No description provided for @statementGap_note.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap moves the card\'s balance by the difference. Nothing is recorded until you tap.'**
+  String get statementGap_note;
+
   /// No description provided for @bank_statementEntryClear.
   ///
   /// In en, this message translates to:

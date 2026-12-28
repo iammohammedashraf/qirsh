@@ -8143,6 +8143,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bank_statementEntrySave => 'حفظ';
 
   @override
+  String get statementGap_title => 'الكشف والتطبيق لا يتفقان';
+
+  @override
+  String statementGap_stated(Object amount) {
+    return 'الكشف يقول $amount';
+  }
+
+  @override
+  String statementGap_computed(Object amount) {
+    return 'التطبيق حسب $amount';
+  }
+
+  @override
+  String get statementGap_record => 'سجّل الفرق كتصحيح';
+
+  @override
+  String get statementGap_note =>
+      'ضغطة واحدة تحرّك رصيد الكارت بمقدار الفرق. لا يُسجَّل شيء قبل أن تضغط.';
+
+  @override
   String get bank_statementEntryClear => 'إزالته واستخدام المبلغ المحسوب';
 
   @override

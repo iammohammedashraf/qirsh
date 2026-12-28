@@ -2153,7 +2153,7 @@ class AppProvider extends ChangeNotifier {
   /// The row a manual balance edit leaves behind. It names itself from its
   /// kind and its direction, so it reads the same in either language.
   Future<void> _postBalanceCorrection(String accountId, double delta,
-      {String? id}) async {
+      {String? id, DateTime? date}) async {
     final t = AppTransaction(
       id: id ?? const Uuid().v4(),
       type: 'correction',
@@ -2161,7 +2161,11 @@ class AppProvider extends ChangeNotifier {
       description: '',
       accountId: accountId,
       categoryId: delta < 0 ? 'sys_withdraw' : 'sys_deposit',
-      date: DateTime.now(),
+      // A hand-made edit belongs to today. A statement's gap belongs to the
+      // statement it was found on: dated today it would land after the
+      // statement closed, count as an unbilled charge, and leave the app's own
+      // count exactly as far from the bank's as it was before the correction.
+      date: date ?? DateTime.now(),
     );
     await DBHelper.insertTransaction(t);
     _insertTransactionInMemory(t);
@@ -2346,6 +2350,42 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Records the distance between the statement's own figure and the app's as
+  /// a balance correction, once, on his tap.
+  ///
+  /// Never automatic. A correction nobody asked for is money moving with
+  /// nothing to explain it, and the statement's figure is the bank's word
+  /// against the app's arithmetic - a disagreement to show him, not to settle
+  /// for him. The correction moves the card's debt by the gap, so after it the
+  /// app's own answer is the statement's figure, and it leaves the same row a
+  /// hand-made edit leaves: openable, and deletable if he disagrees with it.
+  Future<void> recordStatementGap(String accountId) async {
+    final acc = accountById(accountId);
+    if (acc == null) return;
+    final statement = getCreditCardStatement(acc);
+    final gap = statement.statementGap;
+    if (gap == null || gap.abs() < 0.005) return;
+    final on = statement.statementDate ?? DateTime.now();
+    // The gap is stated minus computed, and a card's balance is the negative
+    // of what it owes: a statement asking for more than the app counted means
+    // the debt is larger, so the balance moves down by the gap.
+    final delta = -gap;
+    await _serializeMutation(() async {
+      final correctionId = const Uuid().v4();
+      await DBHelper.applyManualBalanceDelta(accountId, delta,
+          source: 'reconcile',
+          note: 'statement gap',
+          transactionId: correctionId);
+      await _postBalanceCorrection(accountId, delta,
+          id: correctionId, date: on);
+      _patchAccountBalance(accountId, delta);
+      balanceEdits = await DBHelper.getBalanceEdits();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
   /// The recorded hand-made changes for one account, newest first.
   List<BalanceEdit> balanceEditsFor(String accountId) => balanceEdits
       .where((e) => e.accountId == accountId)
@@ -2490,6 +2530,12 @@ class AppProvider extends ChangeNotifier {
             acc.statementAmountDate!.isEmpty)
         ? null
         : DateTime.tryParse(acc.statementAmountDate!);
+    // The app's own answer, kept before the stated figure stands in for it:
+    // the distance between the two is the statement gap, and both readers of
+    // it - the screen that draws it and the tap that records it - read these
+    // two fields rather than each doing the arithmetic again.
+    final computedStatement = statementBalance;
+    double? statedStatement;
     if (!isFullyPaid &&
         stated != null &&
         stated >= 0 &&
@@ -2497,6 +2543,7 @@ class AppProvider extends ChangeNotifier {
         statedOn.year == statementDate.year &&
         statedOn.month == statementDate.month &&
         statedOn.day == statementDate.day) {
+      statedStatement = stated;
       statementBalance = stated;
       statementSource = StatementSource.parse(acc.statementAmountSource);
       // The stated figure owns the cycle. What is unbilled is what the
@@ -2540,6 +2587,8 @@ class AppProvider extends ChangeNotifier {
       dueDate: dueDate,
       statementBalance: statementBalance,
       statementSource: statementSource,
+      computedStatementBalance: computedStatement,
+      statedStatementBalance: statedStatement,
       unbilledBalance: unbilledBalance,
       totalOutstandingDebt: debt,
       creditLimit: limit,

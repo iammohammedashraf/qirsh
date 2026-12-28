@@ -2807,6 +2807,11 @@
   "bank_statementEntryAmount": "مبلغ الكشف",
   "bank_statementEntryDate": "تاريخ الكشف",
   "bank_statementEntrySave": "حفظ",
+  "statementGap_title": "الكشف والتطبيق لا يتفقان",
+  "statementGap_stated": "الكشف يقول {amount}",
+  "statementGap_computed": "التطبيق حسب {amount}",
+  "statementGap_record": "سجّل الفرق كتصحيح",
+  "statementGap_note": "ضغطة واحدة تحرّك رصيد الكارت بمقدار الفرق. لا يُسجَّل شيء قبل أن تضغط.",
   "bank_statementEntryClear": "إزالته واستخدام المبلغ المحسوب",
   "bank_statementEntryCalculated": "مبلغ التطبيق المحسوب الآن: {amount}",
   "@bank_statementEntryCalculated": {
