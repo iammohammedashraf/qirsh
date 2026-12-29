@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plain-date:
+  en: Plain Date
+  ar: تاريخ صريح
+  opened: 1.22.21.2.188
 the-second-name:
   en: The Second Name
   ar: الاسم الثاني
@@ -342,6 +346,16 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.21.2.188] - 2026-12-29 · plain-date
+
+### Changed
+- **The transactions day header carries a year only when the day is outside this year.** "Friday, 25 Dec" and «الجمعة، ٢٥ ديسمبر» for a day in this year, and the year appears only for a day that falls outside it - «الأحد، ٢٨ ديسمبر ٢٠٢٥» - where two Decembers would otherwise read identically. He never wanted the year there and said so; where it still appears it is ordinary text on the date's own line, in the same ink and size, not the raised mark it used to be.
+- **A month with nothing recorded says so instead of drawing four figures at 0.00.** On the Analysis month tab, Income 0.00, Expenses 0.00, a savings rate and a Net 0.00 read as the app having lost the month. The tab states the absence in the app's own empty-state block, in the same words and the same ink the other tabs use, and the year tab's empty months and Wrapped say it the same way.
+- **The remaining figure reads «المتبقي» everywhere.** Three Arabic keys said «الباقي» where fourteen others said «المتبقي» about the same idea, so one row worded a thing differently from the row above it.
+
+### Fixed
+- **The year tab's month cards are gone.** Each of the twelve months was its own card with its own header, icon, colours and expander, drawing a forecast nobody could open, on top of the month tab's figures. A month there is now the month's name and the same three figures the month tab draws, each opening that month's ledger, and the twelve cards and their forecast machinery went with them.
 
 ## [1.22.21.1.187] - 2026-12-29 · the-second-name
 
@@ -1499,6 +1513,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plain-date:
+  en: Plain Date
+  ar: تاريخ صريح
+  opened: 1.22.21.2.188
 one-mark:
   en: One Mark
   ar: علامة واحدة
@@ -1750,6 +1768,16 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.2.188] - 2026-12-29 · plain-date
+
+### Changed
+- **رأس يوم المعاملات لا يحمل السنة إلا ليوم خارج هذه السنة.** «الجمعة، ٢٥ ديسمبر» ليوم في هذه السنة، ولا تظهر السنة إلا ليوم يقع خارجها - «الأحد، ٢٨ ديسمبر ٢٠٢٥» - حيث يتطابق يومان من ديسمبر لولاها. لم يكن يريد السنة هناك وقال ذلك، وحيث تظهر الآن فهي نص عادي على سطر التاريخ نفسه، بالحبر والحجم نفسيهما، لا العلامة المرفوعة التي كانت.
+- **الشهر الذي لم يُسجَّل فيه شيء يقول ذلك بدل أن يرسم أربعة أرقام عند ٠٫٠٠.** في تبويب الشهر داخل التحليل، كان الدخل ٠٫٠٠ والمصروفات ٠٫٠٠ ومعدل الادخار والصافي ٠٫٠٠ تُقرأ كأن التطبيق فقد الشهر. يعرض التبويب غياب البيانات في كتلة الحالة الفارغة نفسها، بالكلمات والحبر اللذين تستعملهما بقية التبويبات، وكذلك تفعل أشهر السنة الفارغة و«ملخص».
+- **الرقم المتبقي يُقرأ «المتبقي» في كل موضع.** ثلاثة مفاتيح عربية كانت تقول «الباقي» بينما تقول أربعة عشر مفتاحًا «المتبقي» عن المعنى نفسه، فيصوغ صف واحد الأمر بصياغة تخالف الصف الذي فوقه.
+
+### Fixed
+- **بطاقات الأشهر في تبويب السنة ذهبت.** كان كل شهر من الاثني عشر بطاقةً برأسها وأيقونتها وألوانها وموسّعها، ترسم توقعًا لا يمكن فتحه فوق أرقام تبويب الشهر. صار الشهر هناك اسمه والأرقام الثلاثة نفسها التي يرسمها تبويب الشهر، وكل رقم يفتح معاملات شهره، وذهبت البطاقات الاثنتا عشرة وآلة التوقعات معها.
 
 ## [1.22.21.1.187] - 2026-12-29 · the-second-name
 
