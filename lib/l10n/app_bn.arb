@@ -1,5 +1,4 @@
 {
-  "@@locale": "bn",
   "appTitle": "Expensy",
   "settings_title": "সেটিংস",
   "settings_appearance": "চেহারা ও থিম",
@@ -829,7 +828,7 @@
   "statistics_byCategory": "বিভাগ অনুযায়ী",
   "statistics_bySubcategory": "উপ-বিভাগ অনুযায়ী",
   "backup_importFromTrackWallet": "TrackWallet (.csv) থেকে আমদানি করুন",
-  "backup_importedTransactions": "{count}টি লেনদেন সফলভাবে আমদানি হয়েছে!",
+  "backup_importedTransactions": "{count}টি লেনদেন সফলভাবে আমদানি হয়েছে।",
   "onboarding_restoreTrackWallet": "TrackWallet (.csv) থেকে আমদানি করুন",
   "transfer_categoryLocked": "স্থানান্তর (ডিফল্ট ও একমাত্র বিভাগ)",
   "loans_noLoans": "এখনো কোনো ঋণ যোগ করা হয়নি",
@@ -848,7 +847,7 @@
   "recurring_transfer": "স্থানান্তর",
   "recurring_transferCaps": "স্থানান্তর",
   "recurring_noRecurringTransfers": "কোনো নিয়মিত স্থানান্তর নেই",
-  "recurring_subtitleCount": "{count}টি সাবস্ক্রিপশন ও নিয়মিত",
+  "recurring_subtitleCount": "{count}টি সাবস্ক্রিপশন ও পুনরাবৃত্তি",
   "recurring_perWeek": "{amount} / সপ্তাহ",
   "recurring_perMonth": "/ মাস",
   "recurring_fromAccount": "প্রেরক অ্যাকাউন্ট",
@@ -1177,5 +1176,6 @@
   "debt_allWith": "All debts with {name}",
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
-  "calendar_forwardDue": "Due in the next 30 days"
+  "calendar_forwardDue": "Due in the next 30 days",
+  "@@locale": "bn"
 }

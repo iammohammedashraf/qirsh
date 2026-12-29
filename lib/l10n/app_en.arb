@@ -1691,10 +1691,13 @@
   "statistics_byCategory": "By Category",
   "statistics_bySubcategory": "By Subcategory",
   "backup_importFromTrackWallet": "Import from TrackWallet (.csv)",
-  "backup_importedTransactions": "Imported {count} transactions successfully!",
+  "backup_importedTransactions": "Imported {count, plural, =1{1 transaction} other{{countText} transactions}} successfully!",
   "@backup_importedTransactions": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -1779,10 +1782,13 @@
   "recurring_transfer": "Transfer",
   "recurring_transferCaps": "TRANSFER",
   "recurring_noRecurringTransfers": "No recurring transfers",
-  "recurring_subtitleCount": "{count} subscriptions & recurring",
+  "recurring_subtitleCount": "{count, plural, =1{1 subscription & recurring} other{{countText} subscriptions & recurring}}",
   "@recurring_subtitleCount": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }

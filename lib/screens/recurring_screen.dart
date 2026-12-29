@@ -172,6 +172,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
           FintechHeader(
             title: l10n.recurring_recurring,
             subtitle: l10n.recurring_subtitleCount(
+              _expenseCount + _incomes.length + _transfers.length,
               Numerals.count(
                   _expenseCount + _incomes.length + _transfers.length),
             ),
