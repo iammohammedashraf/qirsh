@@ -777,11 +777,23 @@ class _MonthRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(monthName,
-              style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 15,
-                  color: empty ? cs.onSurface.withValues(alpha: 0.45) : null)),
+          Row(children: [
+            Expanded(
+              child: Text(monthName,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: empty ? cs.onSurface.withValues(alpha: 0.45) : null)),
+            ),
+            // A month with nothing in it still answers "what happened in May".
+            // A bare bar that says only its name is worse than the card it
+            // replaced, which said "No Data" in the app's own absence ink.
+            if (empty)
+              Text(l10n.yearly_noDataBadge,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+          ]),
           if (!empty) ...[
             const SizedBox(height: 8),
             Row(children: [
