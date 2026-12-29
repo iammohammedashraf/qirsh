@@ -5,73 +5,33 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
-import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../widgets/analysis_figure.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 
-class YearlyLineItem {
-  final String name;
-  final double amount;
-  const YearlyLineItem(this.name, this.amount);
-}
-
 const _kGreenAccent = kSuccessColor;
-const _kTealAccent  = kCertificateColor;
-const _kOrangeAccent = kWarningColor;
-const _kPurpleAccent = Color(0xFF7B1FA2);
 
 class YearlyMonthData {
-  /// What was actually recorded in this month, in the main currency. The
-  /// projections below are kept apart from it: a forecast and a fact are not
-  /// added into one number.
+  /// What was actually recorded in this month, in the main currency.
+  ///
+  /// The projections that used to sit beside it - recurring payments, loans,
+  /// lent and borrowed money, each with its own list and its own total - are
+  /// gone with the month card that expanded them. The year tab draws the
+  /// recorded figures and the month tab's shape, and a forecast nobody could
+  /// open was dead weight on every rebuild of this map.
   double actualInflow = 0;
   double actualOutflow = 0;
-
-  final List<YearlyLineItem> recurringIncome = [];
-  final List<YearlyLineItem> recurringExpense = [];
-  final List<YearlyLineItem> loanItems = [];
-  final List<YearlyLineItem> borrowedItems = [];
-  final List<YearlyLineItem> lentDueItems = [];
-
-  double get recurringIncomeTotal => _sum(recurringIncome);
-  double get recurringExpenseTotal => _sum(recurringExpense);
-  double get loansTotal => _sum(loanItems);
-  double get borrowedTotal => _sum(borrowedItems);
-  double get lentDueTotal => _sum(lentDueItems);
 
   /// The recorded figures the month actually produced.
   double get totalInflow => actualInflow;
   double get totalOutflow => actualOutflow;
   double get netFlow => actualInflow - actualOutflow;
 
-  /// Everything the month is expected to bring on top of what was recorded.
-  double get projectedInflow => recurringIncomeTotal + lentDueTotal;
-  double get projectedOutflow =>
-      recurringExpenseTotal + loansTotal + borrowedTotal;
-
   bool get hasActual => actualInflow != 0 || actualOutflow != 0;
 
-  /// Whether there is a forecast to expand under the recorded figures.
-  bool get hasProjection =>
-      recurringIncome.isNotEmpty ||
-      recurringExpense.isNotEmpty ||
-      loanItems.isNotEmpty ||
-      borrowedItems.isNotEmpty ||
-      lentDueItems.isNotEmpty;
-
-  bool get isEmpty =>
-      !hasActual &&
-      recurringIncome.isEmpty &&
-      recurringExpense.isEmpty &&
-      loanItems.isEmpty &&
-      borrowedItems.isEmpty &&
-      lentDueItems.isEmpty;
-
-  static double _sum(List<YearlyLineItem> items) =>
-      items.fold(0.0, (s, i) => s + i.amount);
+  bool get isEmpty => !hasActual;
 }
 
 Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
@@ -79,9 +39,6 @@ Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
   YearlyMonthData bucket(DateTime d) => buckets
       .putIfAbsent(d.year, () => {})
       .putIfAbsent(d.month, () => YearlyMonthData());
-
-  final now = DateTime.now();
-  final openEndedHorizon = DateTime(now.year + 2, now.month, now.day);
 
   // 0. What was actually recorded, month by month. This is the cash flow the
   // tab reports; everything below it is a projection and is labelled as one.
@@ -93,81 +50,6 @@ Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
       b.actualInflow += amount;
     } else if (t.type == 'expense') {
       b.actualOutflow += amount;
-    }
-  }
-
-  // 1. Recurring payments — project every future occurrence (excluding transfers).
-  for (final r in app.recurring) {
-    if (r.isTransfer) continue;
-    final currency =
-        app.accountById(r.accountId)?.currency ?? app.settings.currency;
-    final convertedAmount = app.convertToMain(r.amount, currency);
-    final cap = r.endDate ?? openEndedHorizon;
-    var cursor = r.nextDate;
-    var guard = 0;
-    while (!cursor.isAfter(cap) && guard < 2000) {
-      final item = YearlyLineItem(r.name, convertedAmount);
-      final b = bucket(cursor);
-      if (r.paymentType == 'income') {
-        b.recurringIncome.add(item);
-      } else {
-        b.recurringExpense.add(item);
-      }
-
-      final probe = RecurringPayment(
-        id: r.id,
-        name: r.name,
-        accountId: r.accountId,
-        categoryId: r.categoryId,
-        amount: r.amount,
-        paymentType: r.paymentType,
-        freqVal: r.freqVal,
-        freqUnit: r.freqUnit,
-        startDate: r.startDate,
-        nextDate: cursor,
-        endDate: r.endDate,
-        paidPayments: r.paidPayments,
-        reminderEnabled: r.reminderEnabled,
-        reminderTime: r.reminderTime,
-        earlyReminderEnabled: r.earlyReminderEnabled,
-        notes: r.notes,
-        recurringType: r.recurringType,
-      );
-      final stepped = probe.calcNextDate();
-      if (!stepped.isAfter(cursor)) break;
-      cursor = stepped;
-      guard++;
-    }
-  }
-
-  // 2. Lent money due back (informational inflow) — converted to main currency (C3)
-  for (final l in app.lended
-      .where((x) => x.type == 'lent' && !x.isSettled && x.dueDate != null)) {
-    final person = app.personById(l.personId)?.name ?? '';
-    final convertedAmt = app.convertToMain(l.amount, l.currency);
-    bucket(l.dueDate!).lentDueItems.add(YearlyLineItem(person, convertedAmt));
-  }
-
-  // 3. Borrowed money due (outflow) — converted to main currency (C3)
-  for (final l in app.lended
-      .where((x) => x.type == 'borrowed' && !x.isSettled && x.dueDate != null)) {
-    final person = app.personById(l.personId)?.name ?? '';
-    final convertedAmt = app.convertToMain(l.amount, l.currency);
-    bucket(l.dueDate!).borrowedItems.add(YearlyLineItem(person, convertedAmt));
-  }
-
-  // 4. Loans
-  for (final loan in app.loans.where((x) => !x.isSettled)) {
-    final convertedMonthly =
-        app.convertToMain(loan.monthlyPayment, loan.currency);
-    var cursor = DateTime(
-      loan.startDate.isAfter(now) ? loan.startDate.year : now.year,
-      loan.startDate.isAfter(now) ? loan.startDate.month : now.month,
-    );
-    final end = DateTime(loan.endDate.year, loan.endDate.month);
-    while (!cursor.isAfter(end)) {
-      bucket(cursor).loanItems.add(YearlyLineItem(loan.name, convertedMonthly));
-      cursor = DateTime(cursor.year, cursor.month + 1);
     }
   }
 
@@ -391,341 +273,6 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
           initialFrom: DateTime(_selectedYear, 1, 1),
           initialTo: DateTime(_selectedYear, 12, 31, 23, 59, 59),
         ),
-      ),
-    );
-  }
-}
-
-class _MonthCard extends StatefulWidget {
-  final DateTime month;
-  final YearlyMonthData data;
-  final String currency;
-
-  const _MonthCard({
-    required this.month,
-    required this.data,
-    required this.currency,
-  });
-
-  @override
-  State<_MonthCard> createState() => _MonthCardState();
-}
-
-class _MonthCardState extends State<_MonthCard> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isEmpty = widget.data.isEmpty;
-    final monthName = AppDate('MMMM').format(widget.month);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final netColor = widget.data.netFlow >= 0
-        ? kSuccessColor
-        : kDangerColor;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: hairlineBorderColor(cs),
-        ),
-      ),
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: isEmpty ? 0.5 : 1.0,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: isEmpty || !widget.data.hasProjection
-                ? null
-                : () {
-                    AppHaptics.tap(context, HapticStrength.selection);
-                    setState(() => _expanded = !_expanded);
-                  },
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header Row
-                Row(
-                  children: [
-                    // Icon Container
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: isEmpty
-                            ? cs.onSurface.withValues(alpha: 0.1)
-                            : netColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.calendar_today_rounded,
-                        color: isEmpty
-                            ? cs.onSurface.withValues(alpha: 0.4)
-                            : netColor,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    // Month Name & Subtitle
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            monthName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                          if (!isEmpty && widget.data.hasProjection)
-                            Text(
-                              _expanded ? l10n.yearly_netFlow : l10n.yearly_tapToExpand,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: cs.onSurface.withValues(alpha: 0.5),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    // Net Flow
-                    if (!isEmpty)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          EmberMoney(
-                            formatAmount(widget.data.netFlow, widget.currency),
-                            size: 16,
-                            weight: FontWeight.w900,
-                            color: netColor,
-                          ),
-                          Text(
-                            l10n.yearly_netFlow,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: netColor.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    if (isEmpty)
-                      Text(
-                        l10n.yearly_noDataBadge,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: cs.onSurface.withValues(alpha: 0.5),
-                        ),
-                      ),
-                  ],
-                ),
-
-                // Inflow / Outflow Grid
-                if (!isEmpty) ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: _kGreenAccent.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  const Icon(Icons.arrow_downward_rounded,
-                                      size: 16, color: _kGreenAccent),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    l10n.yearly_inflow,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _kGreenAccent,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: EmberMoney(
-                                  formatAmount(widget.data.totalInflow,
-                                      widget.currency),
-                                  size: 15,
-                                  weight: FontWeight.w800,
-                                  color: _kGreenAccent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: cs.error.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.arrow_upward_rounded,
-                                      size: 16, color: cs.error),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    l10n.yearly_outflow,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: cs.error,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: EmberMoney(
-                                  formatAmount(widget.data.totalOutflow,
-                                      widget.currency),
-                                  size: 15,
-                                  weight: FontWeight.w800,
-                                  color: cs.error,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-
-                // Expanded Breakdown List
-                if (!isEmpty)
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCirc,
-                    child: _expanded
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Divider(height: 1),
-                                const SizedBox(height: 16),
-                                if (widget.data.recurringIncome.isNotEmpty) ...[
-                                  _buildSectionTitle(l10n.yearly_recurringInc,
-                                      _kGreenAccent, Icons.autorenew_rounded),
-                                  ...widget.data.recurringIncome
-                                      .map((i) => _buildLineRow(i.name, i.amount)),
-                                  const SizedBox(height: 14),
-                                ],
-                                if (widget.data.lentDueItems.isNotEmpty) ...[
-                                  _buildSectionTitle(l10n.yearly_lentDue,
-                                      _kTealAccent, Icons.handshake_rounded),
-                                  ...widget.data.lentDueItems
-                                      .map((i) => _buildLineRow(i.name, i.amount)),
-                                  const SizedBox(height: 14),
-                                ],
-                                if (widget.data.recurringExpense.isNotEmpty) ...[
-                                  _buildSectionTitle(l10n.yearly_recurringExp,
-                                      _kOrangeAccent, Icons.autorenew_rounded),
-                                  ...widget.data.recurringExpense
-                                      .map((i) => _buildLineRow(i.name, i.amount)),
-                                  const SizedBox(height: 14),
-                                ],
-                                if (widget.data.loanItems.isNotEmpty) ...[
-                                  _buildSectionTitle(l10n.yearly_loans, cs.error,
-                                      Icons.account_balance_rounded),
-                                  ...widget.data.loanItems
-                                      .map((i) => _buildLineRow(i.name, i.amount)),
-                                  const SizedBox(height: 14),
-                                ],
-                                if (widget.data.borrowedItems.isNotEmpty) ...[
-                                  _buildSectionTitle(l10n.yearly_borrowed,
-                                      _kPurpleAccent, Icons.handshake_rounded),
-                                  ...widget.data.borrowedItems
-                                      .map((i) => _buildLineRow(i.name, i.amount)),
-                                ],
-                              ],
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String title, Color color, IconData icon) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: color,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLineRow(String name, double amount) {
-    final cs = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              name,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: cs.onSurface.withValues(alpha: 0.85),
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          EmberMoney(
-            formatAmount(amount, widget.currency),
-            size: 14,
-            weight: FontWeight.w700,
-          ),
-        ],
       ),
     );
   }
