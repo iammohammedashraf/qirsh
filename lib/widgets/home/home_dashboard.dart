@@ -28,19 +28,20 @@ import 'accounts_overview.dart';
 import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
-import 'home_dashboard_text.dart';
 import '../../utils/numerals.dart';
 
 enum HomeSize { s, m, l }
 
 extension on HomeSize {
   String get token => name;
-  String get label => this == HomeSize.s
-      ? 'Small'
-      : this == HomeSize.m
-          ? 'Medium'
-          : 'Large';
 }
+
+/// The size's word, from the record: the edit sheet draws it under a chip.
+String _sizeLabel(AppLocalizations l10n, HomeSize s) => switch (s) {
+      HomeSize.s => l10n.home_sizeSmall,
+      HomeSize.m => l10n.home_sizeMedium,
+      HomeSize.l => l10n.home_sizeLarge,
+    };
 
 class HomeLayoutEntry {
   final String id;
@@ -166,9 +167,9 @@ class _DataTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Ember.muted;
-    final title = dash(context, this.title);
-    final data = _TileData(data0.value, dash(context, data0.subtitle),
-        lines: [for (final l in data0.lines) dash(context, l)],
+    final title = this.title;
+    final data = _TileData(data0.value, data0.subtitle,
+        lines: data0.lines,
         valueColor: data0.valueColor,
         number: data0.number,
         formatter: data0.formatter,
@@ -594,7 +595,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('budgets', 'budget_budgets', Icons.pie_chart_outline_rounded, _allSizes,
         HomeSize.m, (c, size) {
-      return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
+      return tile(c, size, Icons.pie_chart_outline_rounded,
+          AppLocalizations.of(c)!.budget_budgets,
           (app, fmt) {
         final rows = <_BudgetTileRow>[];
         for (final b in app.nonOverlappingBudgets) {
@@ -661,7 +663,10 @@ List<_Spec> _buildSpecs() {
         // instalment plans will still bill. 1.22.11.6.160.
         final avail = cards.fold<double>(
             0, (s, a) => s + (app.cardAvailable(a) ?? 0));
-        return _TileData(fmt(avail), 'Available · ${cards.length} cards',
+        return _TileData(
+            fmt(avail),
+            AppLocalizations.of(c)!
+                .home_availableCards(Numerals.count(cards.length)),
             lines: [
               for (final a in cards.take(4))
                 '${a.name} · ${fmt(app.getCreditCardStatement(a).availableCredit)}'
@@ -692,7 +697,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('insights', 'insights_insights', Icons.insights_rounded, _allSizes,
         HomeSize.s, (c, size) {
-      return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
+      return tile(c, size, Icons.insights_rounded,
+          AppLocalizations.of(c)!.insights_insights, (app, fmt) {
         return _TileData(AppLocalizations.of(c)!.home_open,
             AppLocalizations.of(c)!.home_chartsAndTrends);
       }, const PositionScreen(open: PositionOpen.past));
@@ -958,7 +964,8 @@ class _EditRow extends StatelessWidget {
                 Wrap(spacing: 6, children: [
                   for (final s in spec.sizes)
                     ChoiceChip(
-                      label: Text(dash(context, s.label), style: const TextStyle(fontSize: 11)),
+                      label: Text(_sizeLabel(AppLocalizations.of(context)!, s),
+                          style: const TextStyle(fontSize: 11)),
                       selected: entry.size == s,
                       visualDensity: VisualDensity.compact,
                       onSelected: (_) => onSize(s),

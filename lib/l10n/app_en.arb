@@ -805,6 +805,17 @@
   "home_addWidgetTitle": "Add a widget",
   "home_resetLayout": "Reset to default layout",
   "home_remove": "Remove",
+  "home_sizeSmall": "Small",
+  "home_sizeMedium": "Medium",
+  "home_sizeLarge": "Large",
+  "home_availableCards": "Available · {count} cards",
+  "@home_availableCards": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "home_lastMonthSoFar": "Last month so far: {amount}",
   "@home_lastMonthSoFar": {
     "placeholders": {
