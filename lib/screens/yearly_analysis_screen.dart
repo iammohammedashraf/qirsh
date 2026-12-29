@@ -7,6 +7,8 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/haptics.dart';
+import 'transactions_screen.dart';
+import '../widgets/analysis_figure.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 
@@ -297,29 +299,29 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: _SummaryCard(
+                        child: AnalysisFigure(
                           label: l10n.yearly_totalInflow,
-                          amount: totalInflow,
-                          currency: app.settings.currency,
+                          value: formatAmount(totalInflow, app.settings.currency),
                           color: _kGreenAccent,
+                          onTap: () => _openYearLedger(type: 'income'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _SummaryCard(
+                        child: AnalysisFigure(
                           label: l10n.yearly_totalOutflow,
-                          amount: totalOutflow,
-                          currency: app.settings.currency,
+                          value: formatAmount(totalOutflow, app.settings.currency),
                           color: cs.error,
+                          onTap: () => _openYearLedger(type: 'expense'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _SummaryCard(
+                        child: AnalysisFigure(
                           label: l10n.yearly_netCashFlow,
-                          amount: netCashFlow,
-                          currency: app.settings.currency,
+                          value: formatAmount(netCashFlow, app.settings.currency),
                           color: netCashFlow >= 0 ? cs.primary : cs.error,
+                          onTap: () => _openYearLedger(type: 'all'),
                         ),
                       ),
                     ],
@@ -356,58 +358,19 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
       body: content,
     );
   }
-}
 
-class _SummaryCard extends StatelessWidget {
-  final String label;
-  final double amount;
-  final String currency;
-  final Color color;
-
-  const _SummaryCard({
-    required this.label,
-    required this.amount,
-    required this.currency,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: hairlineBorderColor(cs),
+  /// Opens the ledger on the year's transactions behind a figure, the way the
+  /// month tab opens its own. A figure with nothing behind it is not drawn.
+  void _openYearLedger({required String type}) {
+    AppHaptics.tap(context, HapticStrength.selection);
+    Navigator.push(
+      context,
+      ExpensyRoute(
+        builder: (_) => TransactionsScreen(
+          initialType: type,
+          initialFrom: DateTime(_selectedYear, 1, 1),
+          initialTo: DateTime(_selectedYear, 12, 31, 23, 59, 59),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.6),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: EmberMoney(
-              formatAmount(amount, currency),
-              size: 13,
-              weight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-        ],
       ),
     );
   }
