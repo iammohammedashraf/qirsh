@@ -361,6 +361,9 @@ clerk: 1.22.8.0.150
 ### Fixed
 - **What this build carries that the two before it said it did not.** 188's note said the month tab's absence state was not in that build and 189's said the year tab's totals were still wrong after a transaction. Both are in this one: the month tab is #259 and the year tab is #281. The two corrections stay where they were written, on the entries they correct.
 
+### Fixed
+- **Correction to this entry: the build also carries two changes the note does not name.** The Home dashboard reads every word it draws from the language files, and the substitution table that rewrote them afterwards is gone (#277). The Wrapped habit slide's two counts say the Arabic noun the number asks for (#284). Neither was in 189, which was tagged before both merged, so this is the first build carrying them and the entry above is silent on them. Both are in it.
+
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
 ### Fixed
@@ -1809,6 +1812,9 @@ alloy: 1.22.6.0.146
 
 ### مصلح
 - **ما يحمله هذا الإصدار ومِمّا قال الإصداران قبله إنهما لا يحملانه.** إدخال ١٨٨ قال إن حالة غياب تبويب الشهر ليست في ذلك الإصدار، وإدخال ١٨٩ قال إن أرقام تبويب السنة ما زالت خاطئة بعد معاملة. الاثنان في هذا الإصدار: تبويب الشهر هو #259 وتبويب السنة هو #281. والتصحيحان يبقيان حيث كُتبا، على الإدخالين اللذين يصححانهما.
+
+### مصلح
+- **تصحيح لهذا الإدخال: يحمل الإصدار تغييرين لا يذكرهما الإدخال.** الشاشة الرئيسية تقرأ كل كلمة ترسمها من ملفات اللغة، وجدول الاستبدال الذي كان يعيد كتابتها بعدها ذهب (#277). وعدّادا شريحة «عادتك البطولية» في «ملخص» يقولان الاسم العربي الذي يطلبه العدد (#284). لم يكن أي منهما في ١٨٩، الذي وُسم قبل دمجهما، فهذا أول إصدار يحملهما والإدخال أعلاه صامت عنهما. كلاهما فيه.
 
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
