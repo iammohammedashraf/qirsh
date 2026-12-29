@@ -108,7 +108,11 @@ jobs:
           fi
           echo "The generated database, the localizations and the generated record match their sources."
 
-      - name: Analyze
+      # Named for what it checks, not for the tool: --no-fatal-infos still fails on
+      # warnings, so this step is red for an unused import. "0 errors" is not the
+      # same claim as "analyze clean", and a report that says the first as if it
+      # were the second is how an unused import reached a preview on 29 December.
+      - name: Analyze (errors and warnings; infos are not fatal)
         run: flutter analyze --no-pub --no-fatal-infos lib test
 
       # Dart analysis cannot see the Kotlin the app ships, and the release build
