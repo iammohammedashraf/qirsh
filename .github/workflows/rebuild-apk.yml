@@ -102,6 +102,7 @@ jobs:
           # tables.dart, the localisations from the ARB files.
           dart run build_runner build
           flutter gen-l10n
+          dart run tool/changelog.dart
 
       - name: Build release APK (arm64)
         run: flutter build apk --release --target-platform android-arm64
