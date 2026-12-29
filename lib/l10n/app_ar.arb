@@ -1030,7 +1030,17 @@
   "statistics_byCategory": "حسب الفئة",
   "statistics_bySubcategory": "حسب الفئة الفرعية",
   "backup_importFromTrackWallet": "الاستيراد من TrackWallet (.csv)",
-  "backup_importedTransactions": "تم استيراد {count} معاملة بنجاح!",
+  "backup_importedTransactions": "تم استيراد {count, plural, one{معاملة واحدة} two{معاملتين} few{{countText} معاملات} many{{countText} معاملة} other{{countText} معاملة}} بنجاح!",
+  "@backup_importedTransactions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "onboarding_restoreTrackWallet": "الاستيراد من TrackWallet (.csv)",
   "transfer_categoryLocked": "تحويل بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل",
   "loans_noLoans": "لا توجد قروض مسجلة بعد",
@@ -1099,7 +1109,17 @@
   "recurring_transfer": "تحويل",
   "recurring_transferCaps": "تحويل",
   "recurring_noRecurringTransfers": "لا توجد تحويلات متكررة",
-  "recurring_subtitleCount": "{count} اشتراكات ودفعات متكررة",
+  "recurring_subtitleCount": "{count, plural, one{اشتراك ودفعة متكررة واحدة} two{اشتراكان ودفعتان متكررتان} few{{countText} اشتراكات ودفعات متكررة} many{{countText} اشتراكًا ودفعة متكررة} other{{countText} اشتراك ودفعة متكررة}}",
+  "@recurring_subtitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "recurring_perWeek": "{amount} / أسبوع",
   "recurring_perMonth": "/ شهر",
   "recurring_fromAccount": "من حساب",

@@ -393,7 +393,8 @@ class _BackupScreenState extends State<BackupScreen> {
 
   String l10nCountMessage(AppProvider app) {
     final l10n = AppLocalizations.of(context)!;
-    return l10n.backup_importedTransactions(Numerals.count(app.lastExternalImportCount));
+    return l10n.backup_importedTransactions(app.lastExternalImportCount,
+        Numerals.count(app.lastExternalImportCount));
   }
 
   // Helper method `_restoreExternal`: handles user action or computes derived UI state.
@@ -408,7 +409,8 @@ class _BackupScreenState extends State<BackupScreen> {
       final success = await app.restoreExternalBackup(source);
       if (mounted && success) {
         if (source == 'trackwallet') {
-          _setMsg(l10n.backup_importedTransactions(Numerals.count(app.lastExternalImportCount)));
+          _setMsg(l10n.backup_importedTransactions(app.lastExternalImportCount,
+        Numerals.count(app.lastExternalImportCount)));
         } else {
           _setMsg(l10n.backup_dataRestoredSuccessfully(''));
         }
