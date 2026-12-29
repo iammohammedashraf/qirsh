@@ -343,6 +343,11 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.21.1.186] - 2026-12-29 · the-second-name
+
+### Fixed
+- **Three screens name the account in the language on screen.** The card in the deck, and the card page's title and name row, asked for the account's name without saying which language to draw it in, and the helper answered in English: on an Arabic app an account that carried both names read its English one in those three places while every other screen read the Arabic one. They ask for the language now, and the helper has no English default left to fall back to - a screen that forgets the language does not compile, and a test walks every call in the app and names any that omits it.
+
 ## [1.22.21.0.185] - 2026-12-29 · the-second-name
 
 ### Added
@@ -1740,6 +1745,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.1.186] - 2026-12-29 · the-second-name
+
+### مصلح
+- **ثلاث شاشات تسمّي الحساب بلغة الشاشة.** كانت البطاقة في المجموعة، وعنوان صفحة البطاقة وصف اسمها، تطلب اسم الحساب دون أن تقول بأي لغة ترسمه، فيجيب المساعد بالإنجليزية: على تطبيق عربي كان الحساب الذي يحمل الاسمين يُقرأ باسمه الإنجليزي في هذه المواضع الثلاثة بينما تقرؤه بقية الشاشات بالعربية. صارت تطلب اللغة الآن، ولم يبقَ للمساعد افتراضي إنجليزي يرجع إليه، فالشاشة التي تنسى اللغة لا تُترجم، واختبار يمشي على كل نداء في التطبيق ويسمّي كل نداء يغفلها.
 
 ## [1.22.21.0.185] - 2026-12-29 · the-second-name
 
