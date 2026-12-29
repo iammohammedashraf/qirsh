@@ -1256,7 +1256,7 @@
   "onboarding_cardholderName": "اسم حامل البطاقة",
   "onboarding_last4Digits": "آخر {digits} أرقام",
   "onboarding_cardColor": "لون البطاقة",
-  "wrapped_zeroSpendOfDays": "{total, plural, zero{من أصل ٠ يوم بدون إنفاق} one{من أصل يوم واحد بدون إنفاق} two{من أصل يومين بدون إنفاق} few{من أصل {totalText} أيام بدون إنفاق} many{من أصل {totalText} يوماً بدون إنفاق} other{من أصل {totalText} يوم بدون إنفاق}}",
+  "wrapped_zeroSpendOfDays": "{total, plural, zero{من أصل صفر يوم بدون إنفاق} one{من أصل يوم واحد بدون إنفاق} two{من أصل يومين بدون إنفاق} few{من أصل {totalText} أيام بدون إنفاق} many{من أصل {totalText} يوماً بدون إنفاق} other{من أصل {totalText} يوم بدون إنفاق}}",
   "wrapped_savingsRateLabel": "معدل الادخار",
   "wrapped_topCategoryLabel": "أعلى فئة",
   "wrapped_zeroSpendDaysLabel": "أيام بلا إنفاق",

@@ -20,7 +20,7 @@ void main() {
 
   test('the "of N days" line says the Arabic noun the count asks for', () {
     String text(int n) => ar.wrapped_zeroSpendOfDays(n, _figures(n));
-    expect(text(0), contains('٠ يوم'));
+    expect(text(0), contains('صفر يوم'));
     expect(text(1), contains('يوم واحد'));
     expect(text(2), contains('يومين'));
     expect(text(3), contains('٣ أيام'));
