@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/shared_widgets.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
@@ -149,6 +150,31 @@ class _WrappedScreenState extends State<WrappedScreen>
     final cs = Theme.of(context).colorScheme;
     final wrappedData = app.getWrappedData(_selectedMonth);
     final monthName = AppDate('MMMM yyyy').format(_selectedMonth);
+
+    // A month with nothing recorded is not a story of zeros. Five slides that
+    // say 0, 0% and "no top category" read as a broken screen rather than a
+    // quiet month, so the tab states the absence once, in the app's own
+    // empty-state block, and the same words the other two Analysis tabs use
+    // (D-028). The test is the month's own transactions, not the totals: a
+    // month whose income and spending cancel out still has a story.
+    final monthStart = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
+    final monthEnd = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 1);
+    final nothingRecorded = !app.transactions.any((t) =>
+        !t.date.isBefore(monthStart) && t.date.isBefore(monthEnd));
+    if (nothingRecorded) {
+      final empty = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: EmptyState(
+            icon: Icons.receipt_long_outlined,
+            message: l10n.analysis_noData,
+            subMessage: l10n.analysis_noDataSub,
+          ),
+        ),
+      );
+      if (widget.embedded) return empty;
+      return Scaffold(backgroundColor: cs.surface, body: SafeArea(child: empty));
+    }
 
     // Render the story. Inside AnalysisScreen the tab supplies the surface and
     // the way out, so only the story itself is returned.
