@@ -338,10 +338,12 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
                       final monthNum = index + 1;
                       final monthDate = DateTime(_selectedYear, monthNum);
                       final monthData = yearData[monthNum] ?? YearlyMonthData();
-                      return _MonthCard(
+                      return _MonthRow(
                         month: monthDate,
                         data: monthData,
                         currency: app.settings.currency,
+                        onOpen: (type) =>
+                            _openMonthLedger(monthDate, type: type),
                       );
                     },
                   ),
@@ -356,6 +358,24 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
             style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: content,
+    );
+  }
+
+  /// Opens the ledger on one month's transactions. The year tab's month rows
+  /// draw the month tab's figures, so each one leads where the month tab's
+  /// same figure leads, narrowed to that month.
+  void _openMonthLedger(DateTime month, {required String type}) {
+    AppHaptics.tap(context, HapticStrength.selection);
+    Navigator.push(
+      context,
+      ExpensyRoute(
+        builder: (_) => TransactionsScreen(
+          initialType: type,
+          initialFrom: DateTime(month.year, month.month, 1),
+          initialTo: DateTime(month.year, month.month + 1, 1)
+              .subtract(const Duration(seconds: 1)),
+        ),
+      ),
     );
   }
 
@@ -705,6 +725,106 @@ class _MonthCardState extends State<_MonthCard> {
             size: 14,
             weight: FontWeight.w700,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One month on the year tab.
+///
+/// This replaces the twelve `_MonthCard`s the tab used to draw. Those were a
+/// second way of showing a month - a card with its own header, its own icon,
+/// its own colours and an expander - while the month tab showed the same facts
+/// as figures that open the ledger behind them. The ruling is that the year tab
+/// reuses the month tab's shape rather than sitting on top of it, so a month
+/// here is the month's name and the same three figures, each one opening that
+/// month's transactions.
+class _MonthRow extends StatelessWidget {
+  final DateTime month;
+  final YearlyMonthData data;
+  final String currency;
+  final void Function(String type) onOpen;
+
+  const _MonthRow({
+    required this.month,
+    required this.data,
+    required this.currency,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    // The screen's language, not the global one: a frame harness and a test
+    // both draw Arabic without setting `Numerals.languageCode`, and a month
+    // name spelled in English is the same defect there as on a phone.
+    final monthName =
+        AppDate('MMMM', Localizations.localeOf(context).toString())
+            .format(month);
+    final empty = data.actualInflow == 0 && data.actualOutflow == 0;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer.withValues(
+            alpha: Theme.of(context).brightness == Brightness.dark ? 0.45 : 0.65),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: hairlineBorderColor(cs)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(
+              child: Text(monthName,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: empty ? cs.onSurface.withValues(alpha: 0.45) : null)),
+            ),
+            // A month with nothing in it still answers "what happened in May".
+            // A bare bar that says only its name is worse than the card it
+            // replaced, which said "No Data" in the app's own absence ink.
+            if (empty)
+              Text(l10n.yearly_noDataBadge,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+          ]),
+          if (!empty) ...[
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.statistics_income,
+                  value: formatAmount(data.actualInflow, currency),
+                  color: kSuccessColor,
+                  onTap: () => onOpen('income'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.statistics_expenses,
+                  value: formatAmount(data.actualOutflow, currency),
+                  color: kDangerColor,
+                  onTap: () => onOpen('expense'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.statistics_net,
+                  value: formatAmount(data.netFlow, currency),
+                  color: data.netFlow >= 0 ? kAssetsColor : kWarningColor,
+                  onTap: () => onOpen('all'),
+                ),
+              ),
+            ]),
+          ],
         ],
       ),
     );
