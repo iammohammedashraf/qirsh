@@ -731,10 +731,15 @@
       }
     }
   },
-  "wrapped_heroHabitDesc": "You achieved {count} days with zero expenses. Outstanding financial discipline!",
+  "wrapped_heroHabitDesc": "{count, plural, =1{You achieved 1 day with zero expenses. Outstanding financial discipline!} other{You achieved {countText} days with zero expenses. Outstanding financial discipline!}}",
   "@wrapped_heroHabitDesc": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
     }
   },
   "wrapped_receiptTitle": "Monthly Statement",
@@ -2312,10 +2317,13 @@
     }
   },
   "onboarding_cardColor": "Card Color",
-  "wrapped_zeroSpendOfDays": "of {total} days with zero spend",
+  "wrapped_zeroSpendOfDays": "{total, plural, =1{of 1 day with zero spend} other{of {totalText} days with zero spend}}",
   "@wrapped_zeroSpendOfDays": {
     "placeholders": {
       "total": {
+        "type": "int"
+      },
+      "totalText": {
         "type": "String"
       }
     }

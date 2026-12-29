@@ -360,7 +360,7 @@
       }
     }
   },
-  "wrapped_heroHabitDesc": "حققت {count} يوماً بدون أي مصروفات. انضباط مالي استثنائي!",
+  "wrapped_heroHabitDesc": "{count, plural, zero{لم تُسجّل أي يوم بدون إنفاق.} one{حققت يوماً واحداً بدون أي مصروفات. انضباط مالي استثنائي!} two{حققت يومين بدون أي مصروفات. انضباط مالي استثنائي!} few{حققت {countText} أيام بدون أي مصروفات. انضباط مالي استثنائي!} many{حققت {countText} يوماً بدون أي مصروفات. انضباط مالي استثنائي!} other{حققت {countText} يوم بدون أي مصروفات. انضباط مالي استثنائي!}}",
   "wrapped_receiptTitle": "البيان الشهري",
   "wrapped_obscureToggle": "إخفاء المبالغ للمشاركة",
   "wrapped_showToggle": "إظهار المبالغ",
@@ -1256,7 +1256,7 @@
   "onboarding_cardholderName": "اسم حامل البطاقة",
   "onboarding_last4Digits": "آخر {digits} أرقام",
   "onboarding_cardColor": "لون البطاقة",
-  "wrapped_zeroSpendOfDays": "من أصل {total} يوم بدون إنفاق",
+  "wrapped_zeroSpendOfDays": "{total, plural, zero{من أصل صفر يوم بدون إنفاق} one{من أصل يوم واحد بدون إنفاق} two{من أصل يومين بدون إنفاق} few{من أصل {totalText} أيام بدون إنفاق} many{من أصل {totalText} يوماً بدون إنفاق} other{من أصل {totalText} يوم بدون إنفاق}}",
   "wrapped_savingsRateLabel": "معدل الادخار",
   "wrapped_topCategoryLabel": "أعلى فئة",
   "wrapped_zeroSpendDaysLabel": "أيام بلا إنفاق",
