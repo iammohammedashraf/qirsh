@@ -613,10 +613,12 @@
   "pacing_onTrack": "On track",
   "pacing_fast": "Pacing fast",
   "pacing_alert": "Pace alert",
-  "pacing_daysLeft": "{days} days left",
+  "pacing_daysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
   "@pacing_daysLeft": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "pacing_setBudgetPrompt": "Tap to set budget limits →",
@@ -629,10 +631,12 @@
   },
   "calendar_title": "Financial Calendar",
   "calendar_subtitle": "Daily spending heatmap & due dates",
-  "calendar_zeroSpendDays": "{count} Zero-Spend Days",
+  "calendar_zeroSpendDays": "{count, plural, =1{1 Zero-Spend Day} other{{count} Zero-Spend Days}}",
   "@calendar_zeroSpendDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "calendar_zeroSpendDayTitle": "Zero-Spend Day!",
@@ -701,10 +705,12 @@
   "wrapped_biggestSplurgeSub": "Your single largest expense of the month",
   "wrapped_noSplurge": "No splurges! You had zero expenses this month.",
   "wrapped_heroHabitTitle": "Hero Habit",
-  "wrapped_zeroSpendAchieved": "{count} Zero-Spend Days",
+  "wrapped_zeroSpendAchieved": "{count, plural, =1{1 Zero-Spend Day} other{{count} Zero-Spend Days}}",
   "@wrapped_zeroSpendAchieved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "wrapped_heroHabitDesc": "You achieved {count} days with zero expenses. Outstanding financial discipline!",
@@ -821,19 +827,19 @@
   "home_smallMediumLarge": "Small, medium or large",
   "home_open": "Open",
   "home_tapToSetBudget": "Tap to set a budget",
-  "home_cashDueIn7Days": "Cash due in {days} days",
+  "home_cashDueIn7Days": "{days, plural, =1{Cash due in 1 day} other{Cash due in {days} days}}",
   "@home_cashDueIn7Days": {
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
-  "home_nothingDueIn7Days": "Nothing due in {days} days",
+  "home_nothingDueIn7Days": "{days, plural, =1{Nothing due in 1 day} other{Nothing due in {days} days}}",
   "@home_nothingDueIn7Days": {
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
