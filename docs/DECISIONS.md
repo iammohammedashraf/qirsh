@@ -966,3 +966,27 @@ because every later slide inherits it.
 
 **The test this decision is judged by.** A frame of an empty period on any of the three tabs shows no
 figure, one stated line, and the same ink as the other two.
+
+## D-029 - A release note calls a fix written only when it exists in a branch
+
+**Decided** by Mohamed through the main agent, Dec 29, 2026, after 189's note said both
+of the fixes it did not carry were "written and waiting on their own proof" when only one
+of them was.
+
+**The rule.** The "what this build does not carry" section of a note may use the word
+*written* about a fix only when that fix exists in a branch. Anything else is *decided*,
+*not started*, or left out of the note entirely. Silence about a known defect is honest;
+a claim that a fix is written when no code exists is not.
+
+**What happened.** 189's note named two things it did not carry - the year tab's totals
+after a transaction is added, and the pay button that sits under the add button on the
+Cards tab - and said both were written. The year tab's fix was written and in review
+(#281). The pay button's was not: two attempts at padding were tried and reverted, and
+what was settled on afterwards is a restructure that had not been built. A correction was
+appended to 189's entry in both languages rather than editing the tagged text.
+
+**Why it is the same failure as 188's.** 188's note claimed a month-tab change that had
+not merged. This one claimed a fix that did not exist. Both are a published note asserting
+something about the tree that the tree does not say, and both were corrected by an
+appended line rather than a silent edit - a reader who saw the first note needs to see the
+correction beside it.
