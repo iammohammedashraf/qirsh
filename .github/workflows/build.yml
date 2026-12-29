@@ -144,6 +144,15 @@ jobs:
             echo "ERROR: $REC does not carry the record's newest version ($NEWEST)"
             FAILED=1
           fi
+          # The writer also owns four committed places. If running it changed
+          # any of them, they had drifted from the record, and the branch is red
+          # until the record's own output is committed beside it.
+          RECFILES=$(git status --porcelain -- pubspec.yaml android/app/build.gradle lib/utils/app_version.dart lib/screens/settings_screen.dart | awk '{print $2}')
+          if [ -n "$RECFILES" ]; then
+            echo "ERROR: the record's own outputs disagree with it:"
+            printf '%s\n' "$RECFILES" | sed 's/^/  - /'
+            FAILED=1
+          fi
           if [ "$FAILED" = "1" ]; then
             echo ""
             echo "Run 'dart run build_runner build' and 'flutter gen-l10n', then commit the output."
