@@ -519,7 +519,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('monthSpend', 'analysis_tabMonth', Icons.trending_up_rounded, _allSizes,
         HomeSize.s, (c, size) {
-      return tile(c, size, Icons.trending_up_rounded, 'Spent this month',
+      return tile(c, size, Icons.trending_up_rounded,
+          AppLocalizations.of(c)!.budget_spentThisMonth,
           (app, fmt) {
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, 1);
@@ -551,7 +552,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('upcoming', 'home_upcomingPayments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
-      return tile(c, size, Icons.event_outlined, 'Cash due in 7 days',
+      return tile(c, size, Icons.event_outlined,
+          AppLocalizations.of(c)!.home_cashDueIn7Days,
           (app, fmt) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
@@ -566,7 +568,7 @@ List<_Spec> _buildSpecs() {
         return _TileData(
           fmt(total),
           soon.isEmpty
-              ? 'Nothing due in 7 days'
+              ? AppLocalizations.of(c)!.home_nothingDueIn7Days
               // The count is a figure like any other: it goes through the
               // numeral set, so an Arabic tile does not read "1 دفعة".
               : '${Numerals.count(soon.length)} '
@@ -634,7 +636,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('cards', 'home_cardsAvailableCredit', Icons.credit_card_outlined,
         _allSizes, HomeSize.s, (c, size) {
-      return tile(c, size, Icons.credit_card_outlined, 'Cards available',
+      return tile(c, size, Icons.credit_card_outlined,
+          AppLocalizations.of(c)!.home_cardsAvailable,
           (app, fmt) {
         // Only a card that really carries a limit: a paylater account is not a
         // credit card, and a card with no limit has no figure to add.
@@ -653,14 +656,15 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('goals', 'position_savingsGoals', Icons.flag_outlined, _allSizes, HomeSize.s,
         (c, size) {
-      return tile(c, size, Icons.flag_outlined, 'Savings goals', (app, fmt) {
+      return tile(c, size, Icons.flag_outlined,
+          AppLocalizations.of(c)!.position_savingsGoals, (app, fmt) {
         final goals = app.savingsGoals;
         final saved = goals.fold<double>(0, (s, g) => s + g.currentAmount);
         final target = goals.fold<double>(0, (s, g) => s + g.targetAmount);
         return _TileData(
           fmt(saved),
           goals.isEmpty
-              ? 'No goals yet'
+              ? AppLocalizations.of(c)!.home_noGoalsYet
               // No preposition here: the title above is the saved figure, so
               // the pair reads "12,000" over "50,000 · 3 goals". The Arabic
               // table cannot carry a bare "of" without rewriting a name.
@@ -680,7 +684,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('netWorthTrend', 'home_netWorthHistory', Icons.show_chart_rounded,
         _allSizes, HomeSize.s, (c, size) {
-      return tile(c, size, Icons.show_chart_rounded, 'Net worth history',
+      return tile(c, size, Icons.show_chart_rounded,
+          AppLocalizations.of(c)!.home_netWorthHistory,
           (app, fmt) {
         return const _TileData('Open', 'Trend over time');
       }, const PositionScreen(open: PositionOpen.worth));
