@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "今月の支出はありませんでした。"
+  "wrapped_noTopCategory": "今月の支出はありませんでした。",
+  "outlook_inDays": "{count, plural, other{{countText}日後}}",
+  "outlook_next45": "{count, plural, other{今後{countText}日間}}",
+  "bank_cleared": "{count, plural, other{{countText}件のメッセージを削除しました。}}",
+  "bank_hours": "{count, plural, other{{countText}時間}}",
+  "bank_minutes": "{count, plural, other{{countText}分}}",
+  "bank_months": "{count, plural, other{{countText}か月}}",
+  "bill_peopleCount": "{count, plural, other{{countText}人}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, other{{countText}件の取引から}}",
+  "gam3ya_monthsLeft": "{count, plural, other{残り{countText}か月}}",
+  "presets_count": "{count, plural, other{{countText}件のテンプレート}}",
+  "settings_periodLast30": "{count, plural, other{過去{countText}日間}}",
+  "settings_trashRetentionDays": "{count, plural, other{{countText}日}}",
+  "version_sheetBehind": "{count, plural, other{{countText}ビルド遅れています}}"
 }

@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "Non hai avuto spese questo mese."
+  "wrapped_noTopCategory": "Non hai avuto spese questo mese.",
+  "outlook_inDays": "{count, plural, =1{tra 1 giorno} other{tra {countText} giorni}}",
+  "outlook_next45": "{count, plural, =1{prossimo giorno} other{prossimi {countText} giorni}}",
+  "bank_cleared": "{count, plural, =1{1 messaggio rimosso.} other{{countText} messaggi rimossi.}}",
+  "bank_hours": "{count, plural, =1{1 ora} other{{countText} ore}}",
+  "bank_minutes": "{count, plural, =1{1 minuto} other{{countText} minuti}}",
+  "bank_months": "{count, plural, =1{1 mese} other{{countText} mesi}}",
+  "bill_peopleCount": "{count, plural, =1{1 persona} other{{countText} persone}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, =1{Da 1 movimento} other{Da {countText} movimenti}}",
+  "gam3ya_monthsLeft": "{count, plural, =1{1 mese rimasto} other{{countText} mesi rimasti}}",
+  "presets_count": "{count, plural, =1{1 modello} other{{countText} modelli}}",
+  "settings_periodLast30": "{count, plural, =1{ultimo giorno} other{ultimi {countText} giorni}}",
+  "settings_trashRetentionDays": "{count, plural, =1{1 giorno} other{{countText} giorni}}",
+  "version_sheetBehind": "{count, plural, =1{1 build indietro} other{{countText} build indietro}}"
 }

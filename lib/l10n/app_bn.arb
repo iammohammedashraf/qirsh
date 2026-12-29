@@ -1178,5 +1178,18 @@
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
   "@@locale": "bn",
-  "wrapped_noTopCategory": "এই মাসে কোনো খরচ হয়নি।"
+  "wrapped_noTopCategory": "এই মাসে কোনো খরচ হয়নি।",
+  "outlook_inDays": "{count, plural, =1{এক দিনে} other{{countText} দিনে}}",
+  "outlook_next45": "{count, plural, =1{আগামী এক দিন} other{আগামী {countText} দিন}}",
+  "bank_cleared": "{count, plural, =1{একটি বার্তা সরানো হয়েছে।} other{{countText}টি বার্তা সরানো হয়েছে।}}",
+  "bank_hours": "{count, plural, =1{এক ঘণ্টা} other{{countText} ঘণ্টা}}",
+  "bank_minutes": "{count, plural, =1{এক মিনিট} other{{countText} মিনিট}}",
+  "bank_months": "{count, plural, =1{এক মাস} other{{countText} মাস}}",
+  "bill_peopleCount": "{count, plural, =1{এক জন} other{{countText} জন}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, =1{একটি লেনদেন থেকে} other{{countText}টি লেনদেন থেকে}}",
+  "gam3ya_monthsLeft": "{count, plural, =1{আর এক মাস বাকি} other{আর {countText} মাস বাকি}}",
+  "presets_count": "{count, plural, =1{একটি টেমপ্লেট} other{{countText}টি টেমপ্লেট}}",
+  "settings_periodLast30": "{count, plural, =1{গত এক দিন} other{গত {countText} দিন}}",
+  "settings_trashRetentionDays": "{count, plural, =1{এক দিন} other{{countText} দিন}}",
+  "version_sheetBehind": "{count, plural, =1{একটি বিল্ড পিছিয়ে} other{{countText}টি বিল্ড পিছিয়ে}}"
 }

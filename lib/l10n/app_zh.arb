@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "本月没有支出。"
+  "wrapped_noTopCategory": "本月没有支出。",
+  "outlook_inDays": "{count, plural, other{{countText} 天后}}",
+  "outlook_next45": "{count, plural, other{未来 {countText} 天}}",
+  "bank_cleared": "{count, plural, other{已删除 {countText} 条消息。}}",
+  "bank_hours": "{count, plural, other{{countText} 小时}}",
+  "bank_minutes": "{count, plural, other{{countText} 分钟}}",
+  "bank_months": "{count, plural, other{{countText} 个月}}",
+  "bill_peopleCount": "{count, plural, other{{countText} 人}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, other{来自 {countText} 笔交易}}",
+  "gam3ya_monthsLeft": "{count, plural, other{还剩 {countText} 个月}}",
+  "presets_count": "{count, plural, other{{countText} 个模板}}",
+  "settings_periodLast30": "{count, plural, other{最近 {countText} 天}}",
+  "settings_trashRetentionDays": "{count, plural, other{{countText} 天}}",
+  "version_sheetBehind": "{count, plural, other{落后 {countText} 个版本}}"
 }

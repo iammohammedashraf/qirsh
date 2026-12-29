@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "इस महीने कोई खर्च दर्ज नहीं हुआ।"
+  "wrapped_noTopCategory": "इस महीने कोई खर्च दर्ज नहीं हुआ।",
+  "outlook_inDays": "{count, plural, =1{एक दिन में} other{{countText} दिनों में}}",
+  "outlook_next45": "{count, plural, =1{अगला एक दिन} other{अगले {countText} दिन}}",
+  "bank_cleared": "{count, plural, =1{एक संदेश हटाया गया।} other{{countText} संदेश हटाए गए।}}",
+  "bank_hours": "{count, plural, =1{एक घंटा} other{{countText} घंटे}}",
+  "bank_minutes": "{count, plural, =1{एक मिनट} other{{countText} मिनट}}",
+  "bank_months": "{count, plural, =1{एक महीना} other{{countText} महीने}}",
+  "bill_peopleCount": "{count, plural, =1{एक व्यक्ति} other{{countText} लोग}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, =1{एक लेन-देन से} other{{countText} लेन-देन से}}",
+  "gam3ya_monthsLeft": "{count, plural, =1{एक महीना बाकी} other{{countText} महीने बाकी}}",
+  "presets_count": "{count, plural, =1{एक टेम्पलेट} other{{countText} टेम्पलेट}}",
+  "settings_periodLast30": "{count, plural, =1{पिछला एक दिन} other{पिछले {countText} दिन}}",
+  "settings_trashRetentionDays": "{count, plural, =1{एक दिन} other{{countText} दिन}}",
+  "version_sheetBehind": "{count, plural, =1{एक बिल्ड पीछे} other{{countText} बिल्ड पीछे}}"
 }

@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "Vous n'avez eu aucune dépense ce mois-ci."
+  "wrapped_noTopCategory": "Vous n'avez eu aucune dépense ce mois-ci.",
+  "outlook_inDays": "{count, plural, =1{dans 1 jour} other{dans {countText} jours}}",
+  "outlook_next45": "{count, plural, =1{prochain jour} other{prochains {countText} jours}}",
+  "bank_cleared": "{count, plural, =1{1 message supprimé.} other{{countText} messages supprimés.}}",
+  "bank_hours": "{count, plural, =1{1 heure} other{{countText} heures}}",
+  "bank_minutes": "{count, plural, =1{1 minute} other{{countText} minutes}}",
+  "bank_months": "{count, plural, =1{1 mois} other{{countText} mois}}",
+  "bill_peopleCount": "{count, plural, =1{1 personne} other{{countText} personnes}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, =1{Sur 1 transaction} other{Sur {countText} transactions}}",
+  "gam3ya_monthsLeft": "{count, plural, =1{1 mois restant} other{{countText} mois restants}}",
+  "presets_count": "{count, plural, =1{1 modèle} other{{countText} modèles}}",
+  "settings_periodLast30": "{count, plural, =1{dernier jour} other{{countText} derniers jours}}",
+  "settings_trashRetentionDays": "{count, plural, =1{1 jour} other{{countText} jours}}",
+  "version_sheetBehind": "{count, plural, =1{1 version de retard} other{{countText} versions de retard}}"
 }

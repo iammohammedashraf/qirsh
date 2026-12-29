@@ -1177,5 +1177,18 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "В этом месяце у вас не было расходов."
+  "wrapped_noTopCategory": "В этом месяце у вас не было расходов.",
+  "outlook_inDays": "{count, plural, one{через {countText} день} few{через {countText} дня} many{через {countText} дней} other{через {countText} дня}}",
+  "outlook_next45": "{count, plural, one{следующий {countText} день} few{следующие {countText} дня} many{следующие {countText} дней} other{следующие {countText} дня}}",
+  "bank_cleared": "{count, plural, one{Удалено {countText} сообщение.} few{Удалено {countText} сообщения.} many{Удалено {countText} сообщений.} other{Удалено {countText} сообщения.}}",
+  "bank_hours": "{count, plural, one{{countText} час} few{{countText} часа} many{{countText} часов} other{{countText} часа}}",
+  "bank_minutes": "{count, plural, one{{countText} минута} few{{countText} минуты} many{{countText} минут} other{{countText} минуты}}",
+  "bank_months": "{count, plural, one{{countText} месяц} few{{countText} месяца} many{{countText} месяцев} other{{countText} месяца}}",
+  "bill_peopleCount": "{count, plural, one{{countText} человек} few{{countText} человека} many{{countText} человек} other{{countText} человека}}",
+  "cardDetail_reconcileBodyFrom": "{count, plural, one{Из {countText} операции} few{Из {countText} операций} many{Из {countText} операций} other{Из {countText} операции}}",
+  "gam3ya_monthsLeft": "{count, plural, one{остался {countText} месяц} few{осталось {countText} месяца} many{осталось {countText} месяцев} other{осталось {countText} месяца}}",
+  "presets_count": "{count, plural, one{{countText} шаблон} few{{countText} шаблона} many{{countText} шаблонов} other{{countText} шаблона}}",
+  "settings_periodLast30": "{count, plural, one{последний {countText} день} few{последние {countText} дня} many{последние {countText} дней} other{последние {countText} дня}}",
+  "settings_trashRetentionDays": "{count, plural, one{{countText} день} few{{countText} дня} many{{countText} дней} other{{countText} дня}}",
+  "version_sheetBehind": "{count, plural, one{отставание на {countText} сборку} few{отставание на {countText} сборки} many{отставание на {countText} сборок} other{отставание на {countText} сборки}}"
 }
