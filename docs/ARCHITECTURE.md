@@ -148,3 +148,15 @@ Direction-sensitive Material icons (`chevron_right`, `arrow_back`, `arrow_forwar
 The same applies to any `Transform.flip`/`flipX` wrapped around an icon. Directional layout - alignment, `textAlign`, slide offsets - still needs the flag; icons do not.
 
 To check a mirror in a frame rather than in the code, measure the glyph's ink: the flat base is the wide end, the vertex is the narrow end, and the vertex is where the arrow points. A frame that shows the right glyph is not proof that the screen is right.
+
+## Localisation: what a plural key costs
+
+A printed count never sits next to a fixed noun. The noun comes from the plural selector, the selector takes the `int`, and the figure the reader sees is a second placeholder fed by `Numerals.count(...)` - so Arabic gets «يومان» at two and «١١ يومًا» at eleven, and English gets its own two forms from the same key.
+
+Three facts about the toolchain, each of which cost a batch to learn:
+
+- **A plural key moves in every locale in the same commit.** `gen-l10n` builds the generated method's signature from the union of every locale, so converting `{days}` to a plural in English and Arabic alone leaves the other ten passing a placeholder the method no longer takes, and every call site fails to compile. That is why a plural batch is four or five keys rather than fifteen.
+- **The selector must be named `count`.** `{days, plural, ...}` is rejected with *"Placeholders used in plurals must be of type 'num' or 'int'"* even when its metadata says `int`; `{count, plural, ...}` is accepted. Every conversion therefore renames its placeholder, which is the second reason the locales move together.
+- **Punctuation goes inside the branch.** `=1{day}. other{...}` is an ICU lexing error; `=1{day.} other{...}` is not.
+
+Locales whose plural rules have only one form (Japanese, Chinese) and those with two (English, Spanish, German, French, Italian, Portuguese, Hindi, Bengali) and Russian's four are all written per CLDR; the branches a language does not use are simply never selected.

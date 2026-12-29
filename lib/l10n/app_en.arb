@@ -752,7 +752,7 @@
   "insights_addSomeTransactions": "Add some transactions to see insights",
   "insights_thisMonthVsLastMonth": "This Month vs Last Month",
   "insights_dailyAverage": "Daily Average",
-  "insights_perDayBasedOn": "per day · based on {days} days in this period",
+  "insights_perDayBasedOn": "per day · based on {count, plural, =1{1 day} other{{countText} days}} in this period",
   "insights_incomeVsExpenses": "Income vs Expenses",
   "insights_incomeAmount": "Income {amount}",
   "insights_expensesAmount": "Expenses {amount}",
@@ -2195,10 +2195,13 @@
     }
   },
   "insights_forecastDisclaimer": "Projection based on spending so far, doesn't include upcoming recurring bills.",
-  "insights_forecastAccuracy": "Based on the first {days} days — accuracy improves as the period goes on.",
+  "insights_forecastAccuracy": "Based on the first {count, plural, =1{day} other{{countText} days}} — accuracy improves as the period goes on.",
   "@insights_forecastAccuracy": {
     "placeholders": {
-      "days": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2861,10 +2864,13 @@
   "outlook_untilMonthEnd": "Until the end of the month",
   "outlook_nextPayday": "Next payday",
   "outlook_noPayday": "Add a recurring income so the plan can count to your payday",
-  "outlook_inDays": "in {days} days",
+  "outlook_inDays": "{count, plural, =1{in 1 day} other{in {countText} days}}",
   "@outlook_inDays": {
     "placeholders": {
-      "days": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2891,10 +2897,13 @@
     }
   },
   "outlook_upcoming": "Upcoming",
-  "outlook_next45": "Next {days} days",
+  "outlook_next45": "Next {count, plural, =1{day} other{{countText} days}}",
   "@outlook_next45": {
     "placeholders": {
-      "days": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -5202,5 +5211,15 @@
       }
     }
   },
-  "bank_statementEditHint": "Tap to type the statement amount"
+  "bank_statementEditHint": "Tap to type the statement amount",
+  "@insights_perDayBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  }
 }
