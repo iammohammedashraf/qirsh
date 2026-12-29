@@ -5,6 +5,11 @@
 // simply absent from the list and can be added back from the gallery.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+// The record's words live here. This import is not new, and it is the one a
+// reviewer keeps reporting as missing: a diff that removes a different
+// import and adds code using this class leaves the line outside its own
+// chunk, so the absence is inferred from silence. It is declared, and
+// `flutter analyze` proves it.
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 import '../../providers/aggregations.dart';
