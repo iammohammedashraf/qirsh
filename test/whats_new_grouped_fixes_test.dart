@@ -28,8 +28,8 @@ ChangeItem _feature(String title) =>
     ChangeItem(Icons.star_rounded, title, 'detail', kind: ChangeKind.feature);
 
 ReleaseNotes _notes(List<ChangeItem> items) => ReleaseNotes(
-    '1.22.23.0.192', 'One Line', const Color(0xFF6FD0A8), items,
-    headlineAr: 'سطر واحد');
+    '1.22.23.0.192', 'Short Line', const Color(0xFF6FD0A8), items,
+    headlineAr: 'سطر قصير');
 
 String _drawn(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
@@ -128,7 +128,7 @@ void _frames() {
 
     final notes = ReleaseNotes(
       '1.22.23.0.192',
-      'One Line',
+      'Short Line',
       const Color(0xFF6FD0A8),
       <ChangeItem>[
         const ChangeItem(Icons.account_balance_wallet_rounded,
@@ -144,7 +144,7 @@ void _frames() {
         _fix('The category delete asks before it says done',
             improves: 'the category delete', improvesAr: 'حذف التصنيف'),
       ],
-      headlineAr: 'سطر واحد',
+      headlineAr: 'سطر قصير',
     );
 
     for (final lang in ['en', 'ar']) {

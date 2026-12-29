@@ -71,7 +71,11 @@ void main() {
       final ar = lang == 'ar';
       expect(drawn, contains(ar ? (notes.headlineAr ?? notes.headline) : notes.headline),
           reason: 'the card is named for the work it belongs to');
-      expect(drawn, contains(ar ? Numerals.count(changes.length) : '${changes.length} changes'),
+      final l = await AppLocalizations.delegate.load(Locale(lang));
+      expect(
+          drawn,
+          contains(l.whatsNew_changes(
+              changes.length, Numerals.count(changes.length))),
           reason: 'it counts the changes it draws, and only those');
       for (final line in paperwork) {
         expect(drawn, isNot(contains(ar ? (line.titleAr ?? line.title) : line.title)),
@@ -82,8 +86,12 @@ void main() {
     testWidgets('the Changelog screen still shows them as a note ($lang)',
         (tester) async {
       await _pump(tester, lang, const ChangelogScreen());
-      expect(find.byKey(const Key('changelogAuditNote_1.22.21.4.190')),
-          findsOneWidget,
+      // The screen is a list of every card, newest first, and it builds only
+      // what is on screen: the 190 note is below the running build's card now.
+      final note = find.byKey(const Key('changelogAuditNote_1.22.21.4.190'));
+      await tester.scrollUntilVisible(note, 400,
+          scrollable: find.byType(Scrollable).first);
+      expect(note, findsOneWidget,
           reason: 'the record keeps its paperwork, on the screen that is the '
               'record');
     });
