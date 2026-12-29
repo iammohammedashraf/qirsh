@@ -315,6 +315,25 @@ class _DataTile extends StatelessWidget {
   }
 }
 
+/// A widget spec's title, in the language on screen.
+///
+/// The specs are a const list, so they carry the record's key rather than a
+/// word; the key is what the gallery, the tile header and the tests agree on,
+/// and the word is read where it is drawn.
+String _specTitle(AppLocalizations l10n, String key) => switch (key) {
+      'position_netWorth' => l10n.position_netWorth,
+      'pacing_dailyBudget' => l10n.pacing_dailyBudget,
+      'accountsOverview_title' => l10n.accountsOverview_title,
+      'home_debtsLoans' => l10n.home_debtsLoans,
+      'card_instalments' => l10n.card_instalments,
+      'gam3ya_title' => l10n.gam3ya_title,
+      'main_recurring' => l10n.main_recurring,
+      'analysis_tabMonth' => l10n.analysis_tabMonth,
+      'budget_budgets' => l10n.budget_budgets,
+      'position_savingsGoals' => l10n.position_savingsGoals,
+      _ => key,
+    };
+
 /// The comparison line under the month tile.
 ///
 /// It compares this month with the same stretch of last month. When last month
@@ -367,13 +386,13 @@ List<_Spec> _buildSpecs() {
   }
 
   return [
-    _Spec('netWorth', 'Net worth', Icons.account_balance_outlined, _fullOnly,
+    _Spec('netWorth', 'position_netWorth', Icons.account_balance_outlined, _fullOnly,
         HomeSize.l, (c, s) => const NetWorthCard()),
-    _Spec('safeToSpend', 'Daily budget', Icons.shield_outlined, _fullOnly,
+    _Spec('safeToSpend', 'pacing_dailyBudget', Icons.shield_outlined, _fullOnly,
         HomeSize.l, (c, s) => const SafeToSpendCard()),
-    _Spec('accounts', 'Accounts', Icons.account_balance_wallet_outlined,
+    _Spec('accounts', 'accountsOverview_title', Icons.account_balance_wallet_outlined,
         _fullOnly, HomeSize.l, (c, s) => const AccountsOverview()),
-    _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
+    _Spec('debts', 'home_debtsLoans', Icons.handshake_outlined, _allSizes,
         HomeSize.m, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.handshake_outlined, l10n.home_personalDebtsLoans,
@@ -424,7 +443,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const DebtsLoansScreen());
     }),
-    _Spec('instalments', 'Instalment plans', Icons.credit_score_outlined,
+    _Spec('instalments', 'card_instalments', Icons.credit_score_outlined,
         _allSizes, HomeSize.s, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.credit_score_outlined, l10n.card_instalments,
@@ -449,7 +468,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const CardInstalmentsScreen());
     }),
-    _Spec('gam3ya', 'Gam3ya', Icons.groups_2_outlined, _allSizes, HomeSize.s,
+    _Spec('gam3ya', 'gam3ya_title', Icons.groups_2_outlined, _allSizes, HomeSize.s,
         (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.groups_2_outlined, l10n.gam3ya_title,
@@ -471,7 +490,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const Gam3yaScreen());
     }),
-    _Spec('recurring', 'Recurring', Icons.repeat_rounded, _allSizes,
+    _Spec('recurring', 'main_recurring', Icons.repeat_rounded, _allSizes,
         HomeSize.s, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.repeat_rounded, l10n.main_recurring,
@@ -493,7 +512,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const RecurringScreen());
     }),
-    _Spec('monthSpend', 'This month', Icons.trending_up_rounded, _allSizes,
+    _Spec('monthSpend', 'analysis_tabMonth', Icons.trending_up_rounded, _allSizes,
         HomeSize.s, (c, size) {
       return tile(c, size, Icons.trending_up_rounded, 'Spent this month',
           (app, fmt) {
@@ -555,7 +574,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const RecurringScreen());
     }),
-    _Spec('budgets', 'Budgets', Icons.pie_chart_outline_rounded, _allSizes,
+    _Spec('budgets', 'budget_budgets', Icons.pie_chart_outline_rounded, _allSizes,
         HomeSize.m, (c, size) {
       return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
           (app, fmt) {
@@ -627,7 +646,7 @@ List<_Spec> _buildSpecs() {
             ]);
       }, const AccountsScreen());
     }),
-    _Spec('goals', 'Savings goals', Icons.flag_outlined, _allSizes, HomeSize.s,
+    _Spec('goals', 'position_savingsGoals', Icons.flag_outlined, _allSizes, HomeSize.s,
         (c, size) {
       return tile(c, size, Icons.flag_outlined, 'Savings goals', (app, fmt) {
         final goals = app.savingsGoals;
@@ -855,7 +874,7 @@ class _Editor extends StatelessWidget {
         shadowBlur: 10,
         child: ListTile(
                 leading: Icon(s.icon),
-                title: Text(dash(context, s.title)),
+                title: Text(_specTitle(AppLocalizations.of(context)!, s.title)),
                 subtitle: Text(dash(
                     context,
                     s.sizes.length == 1
@@ -907,7 +926,7 @@ class _EditRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(dash(context, spec.title),
+              Text(_specTitle(AppLocalizations.of(context)!, spec.title),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700)),
               if (spec.sizes.length > 1) ...[
