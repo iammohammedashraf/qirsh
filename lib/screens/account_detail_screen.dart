@@ -31,6 +31,7 @@ import 'loan_detail_screen.dart';
 import 'recurring_detail_screen.dart';
 import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
+import '../utils/account_names.dart';
 
 class AccountDetailScreen extends StatefulWidget {
   final String accountId;
@@ -293,7 +294,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         surfaceTintColor: Colors.transparent,
         foregroundColor: Ember.text,
         title: Text(
-          acc.name,
+          accountNameIn(context, acc),
           style: const TextStyle(
               color: Ember.text, fontWeight: FontWeight.w800),
           overflow: TextOverflow.ellipsis,
@@ -772,7 +773,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             _SectionLabel(text: l10n.accountDetail_linkedAccount),
             _LinkTile(
               icon: Icons.account_balance_outlined,
-              title: linkedAccount.name,
+              title: accountNameIn(context, linkedAccount),
               subtitle: _typeLabel(linkedAccount, l10n),
               color: Color(linkedAccount.colorValue),
               onTap: () {

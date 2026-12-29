@@ -580,7 +580,12 @@ class CardDetailScreen extends StatelessWidget {
             for (final t in recent)
               TransactionRow(
                 data: transactionRowData(app, t,
-                    fees: feesByTx[t.id] ?? const [], feeTag: AppLocalizations.of(context)!.transactions_feeTag),
+                    fees: feesByTx[t.id] ?? const [],
+                    // The language on screen, so a row's account name is drawn
+                    // in the language the app is in, like every other ledger
+                    // row: this list was the one place that left it out.
+                    localeName: Localizations.localeOf(context).languageCode,
+                    feeTag: AppLocalizations.of(context)!.transactions_feeTag),
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
