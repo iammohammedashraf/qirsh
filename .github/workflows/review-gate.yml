@@ -126,6 +126,7 @@ jobs:
           REPO = os.environ.get("GITHUB_REPOSITORY", "")
           PR_ENV = (os.environ.get("PR_NUMBER") or "").strip()
           HEAD_ENV = (os.environ.get("EVENT_HEAD") or "").strip().lower()
+          HEAD_BRANCH = (os.environ.get("HEAD_BRANCH") or "").strip()
           SERVER = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
           RUN_ID = os.environ.get("GITHUB_RUN_ID", "")
           WORKFLOW_PATH = ".github/workflows/pr-agent.yml"
