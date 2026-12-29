@@ -111,7 +111,8 @@ class _TileWhen {
 /// value is a word rather than a figure, so it goes through the same translator
 /// as its subtitle: before this it printed the Latin "None" on an Arabic Home
 /// while every card around it read «لا شيء».
-String budgetsEmptyValue(BuildContext c) => dash(c, 'None');
+String budgetsEmptyValue(BuildContext c) =>
+    AppLocalizations.of(c)!.shared_widgets_none;
 
 class _TileData {
   final String value;
@@ -777,7 +778,7 @@ class _Editor extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            dash(context, 'Drag to reorder. Pick a size, or remove a widget.'),
+            AppLocalizations.of(context)!.home_editHint,
             style: TextStyle(
                 fontSize: 12.5, color: Ember.muted),
           ),
@@ -818,13 +819,13 @@ class _Editor extends StatelessWidget {
                 ? null
                 : () => _showGallery(context, hidden, layout),
             icon: const Icon(Icons.add_rounded),
-            label: Text(dash(context, 'Add widget')),
+            label: Text(AppLocalizations.of(context)!.home_addWidget),
           ),
           TextButton(
             onPressed: () => context
                 .read<AppProvider>()
                 .updateSetting('homeLayout', <String>[]),
-            child: Text(dash(context, 'Reset to default layout')),
+            child: Text(AppLocalizations.of(context)!.home_resetLayout),
           ),
         ],
       ),
@@ -843,7 +844,7 @@ class _Editor extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(dash(context, 'Add a widget'),
+              child: Text(AppLocalizations.of(context)!.home_addWidgetTitle,
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w800)),
             ),
@@ -925,7 +926,7 @@ class _EditRow extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: dash(context, 'Remove'),
+          tooltip: AppLocalizations.of(context)!.home_remove,
           icon: const Icon(Icons.visibility_off_outlined, size: 20),
           onPressed: onRemove,
         ),
