@@ -61,7 +61,6 @@ class _EmberBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       button: true,
       label: MaterialLocalizations.of(context).backButtonTooltip,
@@ -76,8 +75,11 @@ class _EmberBackButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Ember.line),
           ),
+          // A back arrow, plainly: a Material arrow carries matchTextDirection
+          // and mirrors itself under RTL, so swapping it by hand as well turned
+          // it round twice.
           child: Icon(
-            rtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+            Icons.arrow_back_rounded,
             size: 20,
             color: Ember.muted,
           ),
