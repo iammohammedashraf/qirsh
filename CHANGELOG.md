@@ -359,6 +359,9 @@ clerk: 1.22.8.0.150
 - **The category delete asks before it says the deletion is done.** It read as though the category was already gone; it asks the question in the same formal Arabic the rest of the app uses, and the selection header above the list states the count once instead of twice. (#279)
 - **What this build does not carry.** Two known things are still in it: the year tab's totals after a transaction is added, and the pay button that sits under the add button on the Cards tab. Both fixes are written and waiting on their own proof.
 
+### Fixed
+- **Correction to this entry: the pay button's fix is not written.** The "what this build does not carry" item above says both fixes are written and waiting on their own proof. That is true of the year tab's totals, whose fix is in review. It is not true of the pay button under the add button on the Cards tab: nothing is written for it - two attempts at padding were tried and reverted, and what was settled on afterwards is a restructure that has not been built. This note overstated what is coming, and this line says what is.
+
 ## [1.22.21.2.188] - 2026-12-29 · plain-date
 
 ### Changed
@@ -1794,6 +1797,9 @@ alloy: 1.22.6.0.146
 - **السهم الذي يفتح صف الحساب المطوي يشير إلى الجهة التي يذهب إليها، في اللغتين.** على تطبيق عربي كان ينتقل إلى الحافة اليسرى ويظل يشير إلى اليمين، لأن السهم كان يُقلَب باليد ثم تقلبه اللغة التي يُرسم فيها. أربعة مواضع فعلت ذلك، وسهم الرجوع في أول شاشة بعد التثبيت أحدها. (#279)
 - **حذف التصنيف يسأل قبل أن يقول إن الحذف تم.** كان يُقرأ كأن التصنيف ذهب بالفعل؛ صار يسأل السؤال بالعربية الفصحى نفسها التي يستعملها بقية التطبيق، ورأس التحديد فوق القائمة يقول العدد مرة واحدة لا مرتين. (#279)
 - **ما لا يحمله هذا الإصدار.** أمران معروفان ما زالا فيه: أرقام تبويب السنة بعد تسجيل معاملة، وزر سداد فاتورة البطاقة الواقع تحت زر الإضافة في تبويب البطاقات. الإصلاحان مكتوبان وينتظران إثباتهما.
+
+### مصلح
+- **تصحيح لهذا الإدخال: إصلاح زر السداد غير مكتوب.** يقول بند «ما لا يحمله هذا الإصدار» أعلاه إن الإصلاحين مكتوبان وينتظران إثباتهما. هذا صحيح في أرقام تبويب السنة، وإصلاحها قيد المراجعة. وهو غير صحيح في زر سداد فاتورة البطاقة الواقع تحت زر الإضافة في تبويب البطاقات: لا شيء مكتوب له - جُرّبت محاولتان للحشو وأُرجعتا، وما استقر عليه الأمر بعدهما إعادة بناء لم تُبنَ. بالغ هذا الإدخال فيما هو آتٍ، وهذا السطر يقول ما هو.
 
 ## [1.22.21.2.188] - 2026-12-29 · plain-date
 
