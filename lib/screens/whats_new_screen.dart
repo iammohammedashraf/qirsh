@@ -284,16 +284,21 @@ Future<void> showWhatsNew(BuildContext context, {String? rangeFrom}) {
 }
 
 class WhatsNewScreen extends StatelessWidget {
-  const WhatsNewScreen({super.key, this.rangeFrom});
+  const WhatsNewScreen({super.key, this.rangeFrom, this.version = kAppVersion});
 
   /// The version he was running before this launch. Null when the card is
   /// reopened from Settings, and then only the running build is shown.
   final String? rangeFrom;
 
+  /// The build the card is about: the running one, unless a test names a past
+  /// build, so the card's own rules can be checked against an entry that has
+  /// the lines it must not draw. Nothing in the app passes this.
+  final String version;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final data = cardSince(kAppVersion, rangeFrom);
+    final data = cardSince(version, rangeFrom);
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final card = data.card;
     final sections = data.sections;
