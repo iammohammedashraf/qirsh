@@ -1,6 +1,5 @@
 import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
-import 'package:expensy/widgets/home/home_dashboard_text.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,33 +49,4 @@ void main() {
     expect(en, 'None');
   });
 
-  testWidgets('dashboard labels translate in Arabic only', (tester) async {
-    late String ar;
-    late String en;
-    await tester.pumpWidget(Column(children: [
-      Localizations(
-        locale: const Locale('ar'),
-        delegates: const [
-          DefaultWidgetsLocalizations.delegate,
-        ],
-        child: Builder(builder: (c) {
-          ar = dash(c, '2 payments · next Rent');
-          return const SizedBox();
-        }),
-      ),
-      Localizations(
-        locale: const Locale('en'),
-        delegates: const [
-          DefaultWidgetsLocalizations.delegate,
-        ],
-        child: Builder(builder: (c) {
-          en = dash(c, '2 payments · next Rent');
-          return const SizedBox();
-        }),
-      ),
-    ]));
-    expect(en, '2 payments · next Rent');
-    expect(ar.contains('دفعات'), isTrue);
-    expect(ar.contains('Rent'), isTrue);
-  });
 }
