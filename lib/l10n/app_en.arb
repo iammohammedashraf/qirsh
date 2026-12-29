@@ -5292,5 +5292,6 @@
   "bank_statementEditHint": "Tap to type the statement amount",
   "@@locale": "en",
   "wrapped_noTopCategory": "You had no spending this month.",
-  "wrapped_noZeroSpendDay": "No day this month went without spending."
+  "wrapped_noZeroSpendDay": "No day this month went without spending.",
+  "changelog_note": "Note"
 }

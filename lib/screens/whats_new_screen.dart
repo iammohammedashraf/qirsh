@@ -32,8 +32,16 @@ class ChangeItem {
   final ChangeKind kind;
   final String? titleAr;
   final String? detailAr;
+
+  /// A line about the record, not about the app: a correction, or what a build
+  /// does not carry. It is not a change the reader can see, so the launch card
+  /// does not draw it as one; the Changelog screen draws it as a note.
+  final bool audit;
   const ChangeItem(this.icon, this.title, this.detail,
-      {this.kind = ChangeKind.change, this.titleAr, this.detailAr});
+      {this.kind = ChangeKind.change,
+      this.titleAr,
+      this.detailAr,
+      this.audit = false});
 }
 
 class ReleaseNotes {
@@ -67,6 +75,7 @@ List<ReleaseNotes> _notesFromRecord() => <ReleaseNotes>[
                 kind: _kindFor(l.kind),
                 titleAr: l.titleAr,
                 detailAr: l.detailAr,
+                audit: l.audit,
               ),
           ],
           headlineAr: kChangelogWorks[e.work]?.ar,
@@ -169,6 +178,7 @@ ReleaseNotes _sectionNotes(CardSection s) => ReleaseNotes(
             kind: _kindFor(l.kind),
             titleAr: l.titleAr,
             detailAr: l.detailAr,
+            audit: l.audit,
           ),
       ],
       headlineAr: s.nameAr,
@@ -217,6 +227,7 @@ ReleaseNotes _cardAsNotes(WorkCard card) => ReleaseNotes(
             kind: _kindFor(l.kind),
             titleAr: l.titleAr,
             detailAr: l.detailAr,
+            audit: l.audit,
           ),
       ],
       headlineAr: card.nameAr,
@@ -322,8 +333,20 @@ class WhatsNewScreen extends StatelessWidget {
             ]),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            // The list fades out at the footer instead of being chopped by it:
+            // a row half-drawn at the edge reads as a mistake, and the reader
+            // cannot tell whether more is below. The extra bottom padding lets
+            // the last row come fully into view when he scrolls to the end.
+            child: ShaderMask(
+              shaderCallback: (Rect rect) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Colors.white, Colors.transparent],
+                stops: [0.0, 0.94, 1.0],
+              ).createShader(rect),
+              blendMode: BlendMode.dstIn,
+              child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -363,6 +386,7 @@ class WhatsNewScreen extends StatelessWidget {
                   ],
                 ],
               ),
+            ),
             ),
           ),
           Padding(
@@ -472,6 +496,7 @@ class CardWithSections extends StatelessWidget {
             notes: _sectionNotes(section),
             isAr: isAr,
             initiallyOpen: true,
+            hideIdentity: section.version == newest.version,
           ),
       ]),
     );
@@ -486,7 +511,8 @@ class SkippedVersionSection extends StatefulWidget {
       {super.key,
       required this.notes,
       required this.isAr,
-      this.initiallyOpen = false});
+      this.initiallyOpen = false,
+      this.hideIdentity = false});
   final ReleaseNotes notes;
   final bool isAr;
 
@@ -495,6 +521,13 @@ class SkippedVersionSection extends StatefulWidget {
   /// it. An older card below starts closed, because it is a door, not the
   /// reading.
   final bool initiallyOpen;
+
+  /// The accent card above this one already says the version and the work's
+  /// name, so the section that belongs to that same build does not say them
+  /// again. A skipped build below keeps both, because nothing above it named
+  /// it. The count chip stays: how much the build carried is the one thing the
+  /// header adds.
+  final bool hideIdentity;
   @override
   State<SkippedVersionSection> createState() => _SkippedVersionSectionState();
 }
@@ -522,25 +555,30 @@ class _SkippedVersionSectionState extends State<SkippedVersionSection> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                decoration: BoxDecoration(
-                    color: n.color.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(14)),
-                child: Text('v${n.version}',
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: n.color)),
-              ),
-              const SizedBox(width: 10),
+              if (!widget.hideIdentity) ...[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                  decoration: BoxDecoration(
+                      color: n.color.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Text('v${n.version}',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: n.color)),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
-                child: Text(headline,
+                child: Text(widget.hideIdentity ? '' : headline,
                     style: const TextStyle(
                         fontSize: 14.5, fontWeight: FontWeight.w700)),
               ),
               Text(
-                l.whatsNew_changes(n.items.length, Numerals.count(n.items.length)),
+                l.whatsNew_changes(
+                    n.items.where((it) => !it.audit).length,
+                    Numerals.count(n.items.where((it) => !it.audit).length)),
                 style: const TextStyle(fontSize: 11.5, color: Colors.white54),
               ),
               AnimatedRotation(
@@ -607,6 +645,60 @@ class ReleaseCard extends StatelessWidget {
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         KindGroups(notes: n, isAr: isAr, active: active, keyPrefix: n.version),
+        // The record's own paperwork, where someone checking the record finds
+        // it: a correction to this entry, or what the build did not carry. It
+        // is a note, not a row - no chevron, quieter ink - so it cannot be read
+        // as one more change the app made. The launch card does not draw these
+        // at all; this screen is where they live on the device.
+        if (n.items.any((it) => it.audit)) _AuditNote(notes: n, isAr: isAr),
+      ]),
+    );
+  }
+}
+
+/// A card's audit lines, as a note block.
+class _AuditNote extends StatelessWidget {
+  const _AuditNote({required this.notes, required this.isAr});
+  final ReleaseNotes notes;
+  final bool isAr;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final audit = notes.items.where((it) => it.audit).toList();
+    return Container(
+      key: Key('changelogAuditNote_${notes.version}'),
+      margin: const EdgeInsets.fromLTRB(4, 10, 4, 4),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: Colors.white.withValues(alpha: 0.04),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.info_outline_rounded,
+              size: 14, color: Colors.white.withValues(alpha: 0.55)),
+          const SizedBox(width: 6),
+          Text(l.changelog_note,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                  color: Colors.white.withValues(alpha: 0.6))),
+        ]),
+        const SizedBox(height: 6),
+        for (final it in audit)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              isAr && it.detailAr != null ? it.detailAr! : it.detail,
+              style: TextStyle(
+                  fontSize: 12,
+                  height: 1.5,
+                  color: Colors.white.withValues(alpha: 0.62)),
+            ),
+          ),
       ]),
     );
   }
@@ -641,10 +733,18 @@ class _KindGroupsState extends State<KindGroups> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final n = widget.notes;
+    // The groups are the app's changes. An audit line - a correction, or what
+    // a build does not carry - is paperwork, and a reader scrolling the fixes
+    // reads a correction as another fix. It is drawn by the Changelog screen as
+    // a note, never here.
+    final items = <ChangeItem>[
+      for (final it in n.items)
+        if (!it.audit) it,
+    ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final kind in ChangeKind.values)
-        if (n.items.any((it) => it.kind == kind)) ...[
-          _header(l, n, kind),
+        if (items.any((it) => it.kind == kind)) ...[
+          _header(l, n, items, kind),
           AnimatedSize(
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeInOut,
@@ -654,8 +754,8 @@ class _KindGroupsState extends State<KindGroups> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < n.items.length; i++)
-                        if (n.items[i].kind == kind) _item(n, i),
+                      for (var i = 0; i < items.length; i++)
+                        if (items[i].kind == kind) _item(items, i),
                     ],
                   ),
           ),
@@ -663,8 +763,9 @@ class _KindGroupsState extends State<KindGroups> {
     ]);
   }
 
-  Widget _header(AppLocalizations l, ReleaseNotes n, ChangeKind kind) {
-    final count = n.items.where((it) => it.kind == kind).length;
+  Widget _header(
+      AppLocalizations l, ReleaseNotes n, List<ChangeItem> items, ChangeKind kind) {
+    final count = items.where((it) => it.kind == kind).length;
     final open = !_closed.contains(kind);
     return InkWell(
       // The version is in the key because more than one build of a card can
@@ -710,8 +811,9 @@ class _KindGroupsState extends State<KindGroups> {
     );
   }
 
-  Widget _item(ReleaseNotes n, int i) {
-    final it = n.items[i];
+  Widget _item(List<ChangeItem> items, int i) {
+    final n = widget.notes;
+    final it = items[i];
     final title = widget.isAr && it.titleAr != null ? it.titleAr! : it.title;
     final detail = widget.isAr && it.detailAr != null ? it.detailAr! : it.detail;
     final open = _open == i;
