@@ -606,7 +606,8 @@ List<_Spec> _buildSpecs() {
         }
         rows.sort((a, b) => b.used.compareTo(a.used));
         if (rows.isEmpty) {
-          return _TileData(budgetsEmptyValue(c), 'Tap to set a budget');
+          return _TileData(
+              budgetsEmptyValue(c), AppLocalizations.of(c)!.home_tapToSetBudget);
         }
         final top = rows.first;
         final over = rows.where((r) => r.used >= 1).length;
@@ -679,7 +680,8 @@ List<_Spec> _buildSpecs() {
     _Spec('insights', 'insights_insights', Icons.insights_rounded, _allSizes,
         HomeSize.s, (c, size) {
       return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
-        return const _TileData('Open', 'Charts and trends');
+        return _TileData(AppLocalizations.of(c)!.home_open,
+            AppLocalizations.of(c)!.home_chartsAndTrends);
       }, const PositionScreen(open: PositionOpen.past));
     }),
     _Spec('netWorthTrend', 'home_netWorthHistory', Icons.show_chart_rounded,
@@ -687,7 +689,8 @@ List<_Spec> _buildSpecs() {
       return tile(c, size, Icons.show_chart_rounded,
           AppLocalizations.of(c)!.home_netWorthHistory,
           (app, fmt) {
-        return const _TileData('Open', 'Trend over time');
+        return _TileData(AppLocalizations.of(c)!.home_open,
+            AppLocalizations.of(c)!.home_trendOverTime);
       }, const PositionScreen(open: PositionOpen.worth));
     }),
     _Spec('quickLog', 'home_quickLog', Icons.bolt_rounded, _fullOnly, HomeSize.l,
@@ -885,11 +888,9 @@ class _Editor extends StatelessWidget {
         child: ListTile(
                 leading: Icon(s.icon),
                 title: Text(_specTitle(AppLocalizations.of(context)!, s.title)),
-                subtitle: Text(dash(
-                    context,
-                    s.sizes.length == 1
-                        ? 'Full width'
-                        : 'Small, medium or large')),
+                subtitle: Text(s.sizes.length == 1
+                    ? AppLocalizations.of(context)!.home_fullWidth
+                    : AppLocalizations.of(context)!.home_smallMediumLarge),
                 trailing: const Icon(Icons.add_circle_outline_rounded),
                 onTap: () {
                   Navigator.pop(ctx);
