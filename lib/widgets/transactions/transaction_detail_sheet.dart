@@ -16,6 +16,7 @@ import '../../utils/record_time.dart';
 import '../../utils/transfer_pairs.dart';
 import '../../utils/snackbar.dart';
 import '../shared_widgets.dart';
+import '../../utils/account_names.dart';
 
 /// Opens the card for [transaction]. Returns when it closes; the Edit button
 /// replaces it with the entry form.
@@ -138,9 +139,9 @@ class _TransactionDetailCard extends StatelessWidget {
                           child: AccountBlendPill(
                             arrow: true,
                             accounts: [
-                              BlendedAccount(acc.name,
+                              BlendedAccount(accountNameIn(context, acc),
                                   Color(acc.colorValue)),
-                              BlendedAccount(toAcc.name,
+                              BlendedAccount(accountNameIn(context, toAcc),
                                   Color(toAcc.colorValue)),
                             ],
                           ),
@@ -167,7 +168,7 @@ class _TransactionDetailCard extends StatelessWidget {
                       t.isTransfer ? l10n.transfer_transfer : t.description,
                       detail: (acc != null && toAcc != null)
                           ? AccountBlendPill(arrow: true, accounts: [
-                              BlendedAccount(acc.name, Color(acc.colorValue)),
+                              BlendedAccount(accountNameIn(context, acc), Color(acc.colorValue)),
                               BlendedAccount(
                                   toAcc.name, Color(toAcc.colorValue)),
                             ])
@@ -192,7 +193,7 @@ class _TransactionDetailCard extends StatelessWidget {
                   EmberRow(
                     icon: Icons.account_balance_wallet_outlined,
                     label: l10n.detail_account,
-                    value: acc.name,
+                    value: accountNameIn(context, acc),
                     accent: Ember.accent,
                   ),
                 if (mainCat != null)
