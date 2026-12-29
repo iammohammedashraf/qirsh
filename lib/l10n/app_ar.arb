@@ -371,7 +371,7 @@
   "insights_addSomeTransactions": "أضف بعض المعاملات لرؤية الرؤى",
   "insights_thisMonthVsLastMonth": "هذا الشهر مقابل الشهر الماضي",
   "insights_dailyAverage": "المتوسط اليومي",
-  "insights_perDayBasedOn": "يوميًا · استنادًا إلى {count, plural, zero{٠ يوم} one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} في هذه الفترة",
+  "insights_perDayBasedOn": "يوميًا · استنادًا إلى {count, plural, one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} في هذه الفترة",
   "insights_incomeVsExpenses": "الدخل مقابل المصروفات",
   "insights_incomeAmount": "الدخل {amount}",
   "insights_expensesAmount": "المصروفات {amount}",
