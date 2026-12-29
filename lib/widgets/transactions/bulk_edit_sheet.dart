@@ -19,6 +19,7 @@ import '../category_picker_sheets.dart';
 import '../shared_widgets.dart';
 import '../../theme/glass.dart';
 import '../../utils/numerals.dart';
+import '../../utils/account_names.dart';
 
 /// Opens the Bulk Edit sheet. Returns the number of updated transactions, or
 /// null when dismissed without applying.
@@ -223,7 +224,9 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
       case BulkEditField.account:
         final ids = rows.map((t) => t.paidViaAccountId ?? t.accountId).toSet();
         if (ids.length != 1) return l10n.bulkEdit_mixed;
-        return app.accountById(ids.first)?.name ?? l10n.bulkEdit_none;
+        return app.accountById(ids.first) == null
+            ? l10n.bulkEdit_none
+            : accountNameIn(context, app.accountById(ids.first)!);
       case BulkEditField.feeAmount:
         final fees = _feeRowsFor(app, f);
         if (fees.isEmpty) return l10n.bulkEdit_none;
@@ -235,7 +238,9 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         if (fees.isEmpty) return l10n.bulkEdit_none;
         final ids = fees.map((x) => x.accountId).toSet();
         if (ids.length != 1) return l10n.bulkEdit_mixed;
-        return app.accountById(ids.first)?.name ?? l10n.bulkEdit_none;
+        return app.accountById(ids.first) == null
+            ? l10n.bulkEdit_none
+            : accountNameIn(context, app.accountById(ids.first)!);
     }
   }
 
@@ -689,7 +694,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
           children: [
             for (final a in app.spendableAccounts)
               ChoiceChip(
-                label: Text(a.name),
+                label: Text(accountNameIn(context, a)),
                 selected: _account?.id == a.id,
                 onSelected: (_) => setState(() => _account = a),
               ),
@@ -729,7 +734,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
           children: [
             for (final a in app.spendableAccounts)
               ChoiceChip(
-                label: Text(a.name),
+                label: Text(accountNameIn(context, a)),
                 selected: _feeAccount?.id == a.id,
                 onSelected: (_) => setState(() => _feeAccount = a),
               ),
