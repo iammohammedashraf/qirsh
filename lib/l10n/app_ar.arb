@@ -371,7 +371,7 @@
   "insights_addSomeTransactions": "أضف بعض المعاملات لرؤية الرؤى",
   "insights_thisMonthVsLastMonth": "هذا الشهر مقابل الشهر الماضي",
   "insights_dailyAverage": "المتوسط اليومي",
-  "insights_perDayBasedOn": "يوميًا · استنادًا إلى {days} يومًا في هذه الفترة",
+  "insights_perDayBasedOn": "يوميًا · استنادًا إلى {count, plural, one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} في هذه الفترة",
   "insights_incomeVsExpenses": "الدخل مقابل المصروفات",
   "insights_incomeAmount": "الدخل {amount}",
   "insights_expensesAmount": "المصروفات {amount}",
@@ -1224,7 +1224,7 @@
   "insights_periodVsPrevious": "{current} مقابل {previous}",
   "insights_forecastSuffixPeriod": " بحلول نهاية هذه الفترة — متبقي {days} يوم.",
   "insights_forecastDisclaimer": "التوقع مبني على الإنفاق الحالي، ولا يشمل الفواتير المتكررة القادمة.",
-  "insights_forecastAccuracy": "بناءً على أول {days} أيام — تتحسن الدقة مع تقدم الفترة.",
+  "insights_forecastAccuracy": "بناءً على أول {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} — تتحسن الدقة مع تقدم الفترة.",
   "insights_projAmount": "المتوقع: {amount}",
   "insights_projOfBudget": " ({percent} من الميزانية)",
   "insights_outstanding": "المتبقي",
@@ -1484,7 +1484,7 @@
   "outlook_untilMonthEnd": "حتى آخر الشهر",
   "outlook_nextPayday": "الراتب القادم",
   "outlook_noPayday": "أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب",
-  "outlook_inDays": "بعد {days} يوم",
+  "outlook_inDays": "{count, plural, zero{اليوم} one{بعد يوم واحد} two{بعد يومين} few{بعد {countText} أيام} many{بعد {countText} يومًا} other{بعد {countText} يوم}}",
   "@outlook_inDays": {
     "placeholders": {
       "days": {
@@ -1514,7 +1514,7 @@
     }
   },
   "outlook_upcoming": "القادم",
-  "outlook_next45": "خلال {days} يومًا",
+  "outlook_next45": "خلال {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
   "outlook_nothingUpcoming": "لا شيء مجدول خلال {days} يومًا القادمة.",
   "outlook_projection": "نظرة أبعد",
   "outlook_projectionSub": "ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك",

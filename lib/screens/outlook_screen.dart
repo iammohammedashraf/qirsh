@@ -511,7 +511,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                 color: kSuccessColor,
               ),
                 Text(
-                  l10n.outlook_inDays(Numerals.count(p.daysFrom(plan.today))),
+                  l10n.outlook_inDays(p.daysFrom(plan.today), Numerals.count(p.daysFrom(plan.today))),
                   style: TextStyle(
                     fontSize: 11,
                     color: cs.onSurface.withValues(alpha: 0.6),
@@ -638,7 +638,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const Spacer(),
               Text(
-                l10n.outlook_next45(Numerals.count(45)),
+                l10n.outlook_next45(45, Numerals.count(45)),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: cs.onSurface.withValues(alpha: 0.55),

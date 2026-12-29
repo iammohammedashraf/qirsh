@@ -647,7 +647,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             size: 20,
                             weight: FontWeight.w800,
                             color: cs.primary),
-                        Text(l10n.insights_perDayBasedOn(periodDays.toString()),
+                        Text(l10n.insights_perDayBasedOn(periodDays, Numerals.count(periodDays)),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -744,7 +744,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      l10n.insights_forecastAccuracy(Numerals.count(daysElapsed)),
+                      l10n.insights_forecastAccuracy(daysElapsed, Numerals.count(daysElapsed)),
                       style: TextStyle(
                           fontSize: 12,
                           color: cs.onSurface.withValues(alpha: 0.6)),
