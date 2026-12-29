@@ -1210,6 +1210,8 @@
   "wrapped_zeroSpendDaysLabel": "أيام بلا إنفاق",
   "wrapped_footerTag": "★ إدارة مالية خاصة ودون اتصال ★",
   "yearly_noDataBadge": "لا توجد بيانات",
+  "analysis_noData": "لا توجد بيانات",
+  "analysis_noDataSub": "أضف معاملة فيمتلئ هذا الشهر.",
   "export_formatHeader": "صيغة التصدير",
   "export_pdfPeriod": "الفترة: {range}",
   "export_pdfCurrency": "العملة: {currency}",
