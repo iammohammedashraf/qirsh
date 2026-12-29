@@ -315,6 +315,46 @@ class _DataTile extends StatelessWidget {
   }
 }
 
+/// A widget spec's title, in the language on screen.
+///
+/// The specs are a const list, so they carry the record's key rather than a
+/// word: the key is what the gallery, the tile header and the tests agree on,
+/// and the word is read where it is drawn.
+String _specTitle(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'position_netWorth':
+      return l10n.position_netWorth;
+    case 'pacing_dailyBudget':
+      return l10n.pacing_dailyBudget;
+    case 'accountsOverview_title':
+      return l10n.accountsOverview_title;
+    case 'home_debtsLoans':
+      return l10n.home_debtsLoans;
+    case 'card_instalments':
+      return l10n.card_instalments;
+    case 'gam3ya_title':
+      return l10n.gam3ya_title;
+    case 'main_recurring':
+      return l10n.main_recurring;
+    case 'analysis_tabMonth':
+      return l10n.analysis_tabMonth;
+    case 'home_upcomingPayments':
+      return l10n.home_upcomingPayments;
+    case 'budget_budgets':
+      return l10n.budget_budgets;
+    case 'home_cardsAvailableCredit':
+      return l10n.home_cardsAvailableCredit;
+    case 'position_savingsGoals':
+      return l10n.position_savingsGoals;
+    case 'home_netWorthHistory':
+      return l10n.home_netWorthHistory;
+    case 'home_quickLog':
+      return l10n.home_quickLog;
+    default:
+      return key;
+  }
+}
+
 /// The comparison line under the month tile.
 ///
 /// It compares this month with the same stretch of last month. When last month
@@ -367,13 +407,13 @@ List<_Spec> _buildSpecs() {
   }
 
   return [
-    _Spec('netWorth', 'Net worth', Icons.account_balance_outlined, _fullOnly,
+    _Spec('netWorth', 'position_netWorth', Icons.account_balance_outlined, _fullOnly,
         HomeSize.l, (c, s) => const NetWorthCard()),
-    _Spec('safeToSpend', 'Daily budget', Icons.shield_outlined, _fullOnly,
+    _Spec('safeToSpend', 'pacing_dailyBudget', Icons.shield_outlined, _fullOnly,
         HomeSize.l, (c, s) => const SafeToSpendCard()),
-    _Spec('accounts', 'Accounts', Icons.account_balance_wallet_outlined,
+    _Spec('accounts', 'accountsOverview_title', Icons.account_balance_wallet_outlined,
         _fullOnly, HomeSize.l, (c, s) => const AccountsOverview()),
-    _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
+    _Spec('debts', 'home_debtsLoans', Icons.handshake_outlined, _allSizes,
         HomeSize.m, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.handshake_outlined, l10n.home_personalDebtsLoans,
@@ -424,7 +464,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const DebtsLoansScreen());
     }),
-    _Spec('instalments', 'Instalment plans', Icons.credit_score_outlined,
+    _Spec('instalments', 'card_instalments', Icons.credit_score_outlined,
         _allSizes, HomeSize.s, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.credit_score_outlined, l10n.card_instalments,
@@ -449,7 +489,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const CardInstalmentsScreen());
     }),
-    _Spec('gam3ya', 'Gam3ya', Icons.groups_2_outlined, _allSizes, HomeSize.s,
+    _Spec('gam3ya', 'gam3ya_title', Icons.groups_2_outlined, _allSizes, HomeSize.s,
         (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.groups_2_outlined, l10n.gam3ya_title,
@@ -471,7 +511,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const Gam3yaScreen());
     }),
-    _Spec('recurring', 'Recurring', Icons.repeat_rounded, _allSizes,
+    _Spec('recurring', 'main_recurring', Icons.repeat_rounded, _allSizes,
         HomeSize.s, (c, size) {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.repeat_rounded, l10n.main_recurring,
@@ -493,9 +533,10 @@ List<_Spec> _buildSpecs() {
         );
       }, const RecurringScreen());
     }),
-    _Spec('monthSpend', 'This month', Icons.trending_up_rounded, _allSizes,
+    _Spec('monthSpend', 'analysis_tabMonth', Icons.trending_up_rounded, _allSizes,
         HomeSize.s, (c, size) {
-      return tile(c, size, Icons.trending_up_rounded, 'Spent this month',
+      return tile(c, size, Icons.trending_up_rounded,
+          AppLocalizations.of(c)!.budget_spentThisMonth,
           (app, fmt) {
         final now = DateTime.now();
         final start = DateTime(now.year, now.month, 1);
@@ -525,9 +566,10 @@ List<_Spec> _buildSpecs() {
         ]);
       }, const PositionScreen(open: PositionOpen.past));
     }),
-    _Spec('upcoming', 'Upcoming payments', Icons.event_outlined,
+    _Spec('upcoming', 'home_upcomingPayments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
-      return tile(c, size, Icons.event_outlined, 'Cash due in 7 days',
+      return tile(c, size, Icons.event_outlined,
+          AppLocalizations.of(c)!.home_cashDueIn7Days,
           (app, fmt) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
@@ -542,7 +584,7 @@ List<_Spec> _buildSpecs() {
         return _TileData(
           fmt(total),
           soon.isEmpty
-              ? 'Nothing due in 7 days'
+              ? AppLocalizations.of(c)!.home_nothingDueIn7Days
               // The count is a figure like any other: it goes through the
               // numeral set, so an Arabic tile does not read "1 دفعة".
               : '${Numerals.count(soon.length)} '
@@ -555,7 +597,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const RecurringScreen());
     }),
-    _Spec('budgets', 'Budgets', Icons.pie_chart_outline_rounded, _allSizes,
+    _Spec('budgets', 'budget_budgets', Icons.pie_chart_outline_rounded, _allSizes,
         HomeSize.m, (c, size) {
       return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
           (app, fmt) {
@@ -580,7 +622,8 @@ List<_Spec> _buildSpecs() {
         }
         rows.sort((a, b) => b.used.compareTo(a.used));
         if (rows.isEmpty) {
-          return _TileData(budgetsEmptyValue(c), 'Tap to set a budget');
+          return _TileData(
+              budgetsEmptyValue(c), AppLocalizations.of(c)!.home_tapToSetBudget);
         }
         final top = rows.first;
         final over = rows.where((r) => r.used >= 1).length;
@@ -608,9 +651,10 @@ List<_Spec> _buildSpecs() {
         );
       }, const BudgetScreen());
     }),
-    _Spec('cards', 'Cards (available credit)', Icons.credit_card_outlined,
+    _Spec('cards', 'home_cardsAvailableCredit', Icons.credit_card_outlined,
         _allSizes, HomeSize.s, (c, size) {
-      return tile(c, size, Icons.credit_card_outlined, 'Cards available',
+      return tile(c, size, Icons.credit_card_outlined,
+          AppLocalizations.of(c)!.home_cardsAvailable,
           (app, fmt) {
         // Only a card that really carries a limit: a paylater account is not a
         // credit card, and a card with no limit has no figure to add.
@@ -627,16 +671,17 @@ List<_Spec> _buildSpecs() {
             ]);
       }, const AccountsScreen());
     }),
-    _Spec('goals', 'Savings goals', Icons.flag_outlined, _allSizes, HomeSize.s,
+    _Spec('goals', 'position_savingsGoals', Icons.flag_outlined, _allSizes, HomeSize.s,
         (c, size) {
-      return tile(c, size, Icons.flag_outlined, 'Savings goals', (app, fmt) {
+      return tile(c, size, Icons.flag_outlined,
+          AppLocalizations.of(c)!.position_savingsGoals, (app, fmt) {
         final goals = app.savingsGoals;
         final saved = goals.fold<double>(0, (s, g) => s + g.currentAmount);
         final target = goals.fold<double>(0, (s, g) => s + g.targetAmount);
         return _TileData(
           fmt(saved),
           goals.isEmpty
-              ? 'No goals yet'
+              ? AppLocalizations.of(c)!.home_noGoalsYet
               // No preposition here: the title above is the saved figure, so
               // the pair reads "12,000" over "50,000 · 3 goals". The Arabic
               // table cannot carry a bare "of" without rewriting a name.
@@ -651,17 +696,20 @@ List<_Spec> _buildSpecs() {
     _Spec('insights', 'Insights', Icons.insights_rounded, _allSizes,
         HomeSize.s, (c, size) {
       return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
-        return const _TileData('Open', 'Charts and trends');
+        return _TileData(AppLocalizations.of(c)!.home_open,
+            AppLocalizations.of(c)!.home_chartsAndTrends);
       }, const PositionScreen(open: PositionOpen.past));
     }),
-    _Spec('netWorthTrend', 'Net worth history', Icons.show_chart_rounded,
+    _Spec('netWorthTrend', 'home_netWorthHistory', Icons.show_chart_rounded,
         _allSizes, HomeSize.s, (c, size) {
-      return tile(c, size, Icons.show_chart_rounded, 'Net worth history',
+      return tile(c, size, Icons.show_chart_rounded,
+          AppLocalizations.of(c)!.home_netWorthHistory,
           (app, fmt) {
-        return const _TileData('Open', 'Trend over time');
+        return _TileData(AppLocalizations.of(c)!.home_open,
+            AppLocalizations.of(c)!.home_trendOverTime);
       }, const PositionScreen(open: PositionOpen.worth));
     }),
-    _Spec('quickLog', 'Quick log', Icons.bolt_rounded, _fullOnly, HomeSize.l,
+    _Spec('quickLog', 'home_quickLog', Icons.bolt_rounded, _fullOnly, HomeSize.l,
         (c, s) => const PresetsCarousel()),
   ];
 }
@@ -855,12 +903,10 @@ class _Editor extends StatelessWidget {
         shadowBlur: 10,
         child: ListTile(
                 leading: Icon(s.icon),
-                title: Text(dash(context, s.title)),
-                subtitle: Text(dash(
-                    context,
-                    s.sizes.length == 1
-                        ? 'Full width'
-                        : 'Small, medium or large')),
+                title: Text(_specTitle(AppLocalizations.of(context)!, s.title)),
+                subtitle: Text(s.sizes.length == 1
+                    ? AppLocalizations.of(context)!.home_fullWidth
+                    : AppLocalizations.of(context)!.home_smallMediumLarge),
                 trailing: const Icon(Icons.add_circle_outline_rounded),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -907,7 +953,7 @@ class _EditRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(dash(context, spec.title),
+              Text(_specTitle(AppLocalizations.of(context)!, spec.title),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700)),
               if (spec.sizes.length > 1) ...[
