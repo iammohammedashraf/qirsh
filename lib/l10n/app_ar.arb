@@ -294,11 +294,14 @@
   "pacing_onTrack": "ضمن المعدل",
   "pacing_fast": "صرف متسارع",
   "pacing_alert": "تنبيه الصرف",
-  "pacing_daysLeft": "{days, plural, zero{لا أيام متبقية} one{يوم واحد متبقٍ} two{يومان متبقيان} few{{days} أيام متبقية} many{{days} يومًا متبقيًا} other{{days} يوم متبقٍ}}",
+  "pacing_daysLeft": "{days, plural, zero{لا أيام متبقية} one{متبقي يوم واحد} two{متبقي يومان} few{متبقي {daysText} أيام} many{متبقي {daysText} يومًا} other{متبقي {daysText} يوم}}",
   "@pacing_daysLeft": {
     "placeholders": {
       "days": {
         "type": "int"
+      },
+      "daysText": {
+        "type": "String"
       }
     }
   },
@@ -307,11 +310,14 @@
   "pacing_perDay": "{amount} / يوم",
   "calendar_title": "التقويم المالي",
   "calendar_subtitle": "خريطة المصروفات اليومية ومواعيد الاستحقاق",
-  "calendar_zeroSpendDays": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{count} أيام بدون إنفاق} many{{count} يومًا بدون إنفاق} other{{count} يوم بدون إنفاق}}",
+  "calendar_zeroSpendDays": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
   "@calendar_zeroSpendDays": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -343,11 +349,14 @@
   "wrapped_biggestSplurgeSub": "أكبر مصروف فردي قمت به هذا الشهر",
   "wrapped_noSplurge": "لا يوجد إنفاق! لم تسجل أي مصروفات هذا الشهر.",
   "wrapped_heroHabitTitle": "عادتك البطولية",
-  "wrapped_zeroSpendAchieved": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{count} أيام بدون إنفاق} many{{count} يومًا بدون إنفاق} other{{count} يوم بدون إنفاق}}",
+  "wrapped_zeroSpendAchieved": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
   "@wrapped_zeroSpendAchieved": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -460,19 +469,25 @@
   "home_smallMediumLarge": "صغير أو متوسط أو كبير",
   "home_open": "فتح",
   "home_tapToSetBudget": "اضغط لتحديد ميزانية",
-  "home_cashDueIn7Days": "{days, plural, zero{لا نقد مستحق خلال أيام} one{نقد مستحق خلال يوم واحد} two{نقد مستحق خلال يومين} few{نقد مستحق خلال {days} أيام} many{نقد مستحق خلال {days} يومًا} other{نقد مستحق خلال {days} يوم}}",
+  "home_cashDueIn7Days": "{days, plural, zero{لا نقد مستحق خلال أيام} one{نقد مستحق خلال يوم واحد} two{نقد مستحق خلال يومين} few{نقد مستحق خلال {daysText} أيام} many{نقد مستحق خلال {daysText} يومًا} other{نقد مستحق خلال {daysText} يوم}}",
   "@home_cashDueIn7Days": {
     "placeholders": {
       "days": {
         "type": "int"
+      },
+      "daysText": {
+        "type": "String"
       }
     }
   },
-  "home_nothingDueIn7Days": "{days, plural, zero{لا مستحقات خلال أيام} one{لا مستحقات خلال يوم واحد} two{لا مستحقات خلال يومين} few{لا مستحقات خلال {days} أيام} many{لا مستحقات خلال {days} يومًا} other{لا مستحقات خلال {days} يوم}}",
+  "home_nothingDueIn7Days": "{days, plural, zero{لا مستحقات خلال أيام} one{لا مستحقات خلال يوم واحد} two{لا مستحقات خلال يومين} few{لا مستحقات خلال {daysText} أيام} many{لا مستحقات خلال {daysText} يومًا} other{لا مستحقات خلال {daysText} يوم}}",
   "@home_nothingDueIn7Days": {
     "placeholders": {
       "days": {
         "type": "int"
+      },
+      "daysText": {
+        "type": "String"
       }
     }
   },
