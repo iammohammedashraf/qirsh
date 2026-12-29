@@ -2158,7 +2158,7 @@
   "accounts_dueDayLabel": "يوم الاستحقاق",
   "accounts_cardsBalanceCounted": "{count, plural, zero{لا بطاقات} one{بطاقة واحدة، رصيدها} two{بطاقتان، رصيدهما} few{{countText} بطاقات، رصيدها} many{{countText} بطاقة، رصيدها} other{{countText} بطاقة، رصيدها}}",
   "accounts_cardsBalanceOne": "بطاقة واحدة، رصيدها",
-  "accounts_cardsBalanceExcluded": "{count, plural, one{بطاقة واحدة} two{بطاقتين} few{{countText} بطاقات} many{{countText} بطاقة} other{{countText} بطاقة}}، {names} غير محسوبة",
+  "accounts_cardsBalanceExcluded": "{count, plural, one{بطاقة واحدة} two{بطاقتان} few{{countText} بطاقات} many{{countText} بطاقة} other{{countText} بطاقة}}، {names} غير محسوبة",
   "update_markTooltip": "توجد نسخة أحدث",
   "update_markLabel": "تحديث",
   "update_title": "تحديث قرش",
