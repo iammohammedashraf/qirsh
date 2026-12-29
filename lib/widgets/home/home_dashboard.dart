@@ -555,9 +555,9 @@ List<_Spec> _buildSpecs() {
             ? null
             : (line.pct! <= 0 ? kSuccessColor : kDangerColor);
         return _TileData(fmt(thisM), vs, valueColor: color, lines: [
-          'Last month so far: ${fmt(lastSame)}',
-          'Last month total: ${fmt(lastAll)}',
-          'Daily average: ${fmt(now.day > 0 ? thisM / now.day : 0)}',
+          l10n.home_lastMonthSoFar(fmt(lastSame)),
+          l10n.home_lastMonthTotal(fmt(lastAll)),
+          l10n.home_dailyAverage(fmt(now.day > 0 ? thisM / now.day : 0)),
         ]);
       }, const PositionScreen(open: PositionOpen.past));
     }),
@@ -634,7 +634,9 @@ List<_Spec> _buildSpecs() {
           // budget cannot read two different answers on two screens. The
           // percentage stays, small, beside it.
           fmt(top.spendable),
-          over > 0 ? '$over over budget · $named' : named,
+          over > 0
+              ? AppLocalizations.of(c)!.home_overBudget('$over', named)
+              : named,
           valueColor: top.used >= 1
               ? kDangerColor
               : (top.used >= 0.8 ? Colors.orange : kSuccessColor),
