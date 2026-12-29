@@ -347,6 +347,18 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.21.3.189] - 2026-12-29 · plain-date
+
+### Fixed
+- **A month with nothing recorded in Wrapped says so, instead of five slides of zeros.** (#266)
+- **Arabic counts say the plural the language wants, not a bare figure.** Nine count strings across two batches - the day counts, and four others - said a figure where Arabic has its own form for two, for a few and for many. (#267, #269)
+- **The cards hero says «بطاقتان» in both of its two-card states.** One of the two was saying a different dual from the other. (#271)
+- **Three Home tiles had their subtitles swapped, and read them from the record now.** (#275)
+- **The home-screen widget is an «أداة» - the word the app already used for it - not a transliterated «ودجت».** (#278)
+- **The arrow that opens a folded account row points the way it is going, in both languages.** On an Arabic app it moved to the left edge and kept pointing right, because the arrow was turned by hand and then turned again by the language it was drawn in. Four places did that, the back arrow on the first screen after install among them. (#279)
+- **The category delete asks before it says the deletion is done.** It read as though the category was already gone; it asks the question in the same formal Arabic the rest of the app uses, and the selection header above the list states the count once instead of twice. (#279)
+- **What this build does not carry.** Two known things are still in it: the year tab's totals after a transaction is added, and the pay button that sits under the add button on the Cards tab. Both fixes are written and waiting on their own proof.
+
 ## [1.22.21.2.188] - 2026-12-29 · plain-date
 
 ### Changed
@@ -1770,6 +1782,18 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.3.189] - 2026-12-29 · plain-date
+
+### مصلح
+- **الشهر الذي لم يُسجَّل فيه شيء في «ملخص» يقول ذلك، بدل خمس شرائح من الأصفار.** (#266)
+- **العدّ بالعربية يقول صيغة الجمع التي تريدها اللغة، لا رقمًا مجردًا.** تسعة نصوص عدّ في دفعتين - عدّ الأيام وأربعة غيرها - كانت تقول رقمًا حيث للعربية صيغتها للمثنى وللقليل وللكثير. (#267، #269)
+- **واجهة البطاقات تقول «بطاقتان» في حالتيها الاثنتين.** إحداهما كانت تقول مثنى يخالف الأخرى. (#271)
+- **ثلاث بلاطات في الشاشة الرئيسية كانت عناوينها الفرعية متبادلة، وصارت تقرأها من السجل.** (#275)
+- **أداة الشاشة الرئيسية «أداة»، وهي الكلمة التي يستعملها التطبيق لها، لا «ودجت» منقولة.** (#278)
+- **السهم الذي يفتح صف الحساب المطوي يشير إلى الجهة التي يذهب إليها، في اللغتين.** على تطبيق عربي كان ينتقل إلى الحافة اليسرى ويظل يشير إلى اليمين، لأن السهم كان يُقلَب باليد ثم تقلبه اللغة التي يُرسم فيها. أربعة مواضع فعلت ذلك، وسهم الرجوع في أول شاشة بعد التثبيت أحدها. (#279)
+- **حذف التصنيف يسأل قبل أن يقول إن الحذف تم.** كان يُقرأ كأن التصنيف ذهب بالفعل؛ صار يسأل السؤال بالعربية الفصحى نفسها التي يستعملها بقية التطبيق، ورأس التحديد فوق القائمة يقول العدد مرة واحدة لا مرتين. (#279)
+- **ما لا يحمله هذا الإصدار.** أمران معروفان ما زالا فيه: أرقام تبويب السنة بعد تسجيل معاملة، وزر سداد فاتورة البطاقة الواقع تحت زر الإضافة في تبويب البطاقات. الإصلاحان مكتوبان وينتظران إثباتهما.
 
 ## [1.22.21.2.188] - 2026-12-29 · plain-date
 
