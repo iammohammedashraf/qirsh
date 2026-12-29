@@ -423,6 +423,41 @@
   "home_addWidgetTitle": "إضافة ودجت",
   "home_resetLayout": "إعادة التخطيط الافتراضي",
   "home_remove": "إزالة",
+  "home_lastMonthSoFar": "الشهر الماضي حتى الآن: {amount}",
+  "@home_lastMonthSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_lastMonthTotal": "إجمالي الشهر الماضي: {amount}",
+  "@home_lastMonthTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_dailyAverage": "المتوسط اليومي: {amount}",
+  "@home_dailyAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_overBudget": "{amount} تجاوزت الميزانية · {name}",
+  "@home_overBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "home_noSpendingYetThisMonth": "لا مصروفات هذا الشهر بعد",
   "home_noSpendingLastMonth": "لا إنفاق الشهر الماضي",
   "home_vsLastMonth": "{percent} مقارنة بنفس الأيام الشهر الماضي",

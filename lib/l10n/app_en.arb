@@ -805,6 +805,41 @@
   "home_addWidgetTitle": "Add a widget",
   "home_resetLayout": "Reset to default layout",
   "home_remove": "Remove",
+  "home_lastMonthSoFar": "Last month so far: {amount}",
+  "@home_lastMonthSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_lastMonthTotal": "Last month total: {amount}",
+  "@home_lastMonthTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_dailyAverage": "Daily average: {amount}",
+  "@home_dailyAverage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_overBudget": "{amount} over budget · {name}",
+  "@home_overBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "home_noSpendingYetThisMonth": "No spending yet this month",
   "home_noSpendingLastMonth": "No spending last month",
   "home_vsLastMonth": "{percent} vs same days last month",
