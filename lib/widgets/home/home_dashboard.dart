@@ -553,7 +553,7 @@ List<_Spec> _buildSpecs() {
     _Spec('upcoming', 'home_upcomingPayments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
       return tile(c, size, Icons.event_outlined,
-          AppLocalizations.of(c)!.home_cashDueIn7Days,
+          AppLocalizations.of(c)!.home_cashDueIn7Days(Numerals.count(7)),
           (app, fmt) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);
@@ -568,7 +568,7 @@ List<_Spec> _buildSpecs() {
         return _TileData(
           fmt(total),
           soon.isEmpty
-              ? AppLocalizations.of(c)!.home_nothingDueIn7Days
+              ? AppLocalizations.of(c)!.home_nothingDueIn7Days(Numerals.count(7))
               // The count is a figure like any other: it goes through the
               // numeral set, so an Arabic tile does not read "1 دفعة".
               : '${Numerals.count(soon.length)} '

@@ -805,8 +805,22 @@
   "home_addWidgetTitle": "Add a widget",
   "home_resetLayout": "Reset to default layout",
   "home_remove": "Remove",
-  "home_cashDueIn7Days": "Cash due in 7 days",
-  "home_nothingDueIn7Days": "Nothing due in 7 days",
+  "home_cashDueIn7Days": "Cash due in {days} days",
+  "@home_cashDueIn7Days": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "home_nothingDueIn7Days": "Nothing due in {days} days",
+  "@home_nothingDueIn7Days": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "home_cardsAvailable": "Cards available",
   "home_noGoalsYet": "No goals yet",
   "home_upcomingPayments": "Upcoming payments",
