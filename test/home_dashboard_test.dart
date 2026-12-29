@@ -1,6 +1,7 @@
 import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:expensy/widgets/home/home_dashboard_text.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -22,10 +23,13 @@ void main() {
   testWidgets('the empty budgets value reads in the app language', (tester) async {
     late String ar;
     late String en;
+    // The value is a record key now, not a word the substring table translates:
+    // it reads from AppLocalizations, so the test loads the real delegates the
+    // app loads rather than the default widget ones alone.
     await tester.pumpWidget(Column(children: [
       Localizations(
         locale: const Locale('ar'),
-        delegates: const [DefaultWidgetsLocalizations.delegate],
+        delegates: AppLocalizations.localizationsDelegates,
         child: Builder(builder: (c) {
           ar = budgetsEmptyValue(c);
           return const SizedBox();
@@ -33,7 +37,7 @@ void main() {
       ),
       Localizations(
         locale: const Locale('en'),
-        delegates: const [DefaultWidgetsLocalizations.delegate],
+        delegates: AppLocalizations.localizationsDelegates,
         child: Builder(builder: (c) {
           en = budgetsEmptyValue(c);
           return const SizedBox();
