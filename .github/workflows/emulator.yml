@@ -72,10 +72,14 @@ jobs:
           # The generated database is build output now, like the localisations:
           # both sides run the generator before they compile, or the build has
           # no schema to compile against.
-          (cd ../old_src && flutter pub get && dart run build_runner build && flutter gen-l10n && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
+          (cd ../old_src && flutter pub get && dart run build_runner build && flutter gen-l10n && dart run tool/changelog.dart && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
           flutter pub get
           dart run build_runner build
           flutter gen-l10n
+          # The generated record is build output (D-027): a commit that carries
+          # the ruling has no lib/generated/changelog.g.dart until the writer
+          # runs, and without this the debug build fails on a missing import.
+          dart run tool/changelog.dart
           flutter build apk --debug --target-platform android-x64
           cp build/app/outputs/flutter-apk/app-debug.apk apks/new/new.apk
           echo "old=$OLD_SHA new=$(git rev-parse --short HEAD)" | tee out/builds.txt
