@@ -30,3 +30,9 @@ Between 24 and 25 December, pull requests 15, 16, 17, 20 and 21 were merged with
 25 December, on pull request 24 (run 51753226947, head `0e0e2ba`), with the workflow's own token and `models: read` granted: litellm reached the host and the host answered a chat completion request with the literal body `OK`, content type `text/plain`. Not a completion, not an error: `OpenAIException - Empty or invalid response from LLM endpoint. Received: 'OK\r\n'`. The `github` provider answered `GithubException - Connection error` on the same runner (run 51752328608). A request naming a model that does not exist answers `OK` as well, so the endpoint is not validating the request at all.
 
 So there is no missing scope to ask the owner for: the permission is granted and the host still does not serve a review. Someone will try this again in six months; that line is here to save them a morning.
+
+## UNSTABLE is coverage, not a defect
+
+A copy head can reach `mergeStateStatus: UNSTABLE` with every required context green, because `review/coverage` is red while `review/pr-agent` is success. That is D-026 working: the review ran, read part of the diff, found nothing, and the gate publishes the required status as success while leaving the coverage arithmetic red as an honest label. Pull request 287 merged that way on 29 December 2026 with *"partial read: 13,736 of 5,500 tokens (250%) read, nothing found; merge rests on preview"*.
+
+So on a head that is mostly copy: `UNSTABLE` means the reviewer read part of it and said nothing, and the merge rests on `preview`. It does not mean a check failed on content. Read the two status descriptions before treating it as a red.
