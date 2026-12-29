@@ -53,7 +53,8 @@ void main() {
         type: 'debit');
     final all = <Account>[parent, card];
 
-    expect(accountDisplayName(card, all), 'CIB Debit Card');
+    expect(accountDisplayName(card, all, languageCode: 'en'),
+        'CIB Debit Card');
     expect(accountDisplayName(card, all, languageCode: 'ar'),
         'البنك التجاري الدولي Debit Card');
     expect(accountDisplayName(parent, all, languageCode: 'ar'),
