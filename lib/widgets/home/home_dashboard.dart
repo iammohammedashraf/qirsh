@@ -331,6 +331,10 @@ String _specTitle(AppLocalizations l10n, String key) => switch (key) {
       'analysis_tabMonth' => l10n.analysis_tabMonth,
       'budget_budgets' => l10n.budget_budgets,
       'position_savingsGoals' => l10n.position_savingsGoals,
+      'home_upcomingPayments' => l10n.home_upcomingPayments,
+      'home_cardsAvailableCredit' => l10n.home_cardsAvailableCredit,
+      'home_netWorthHistory' => l10n.home_netWorthHistory,
+      'home_quickLog' => l10n.home_quickLog,
       _ => key,
     };
 
@@ -544,7 +548,7 @@ List<_Spec> _buildSpecs() {
         ]);
       }, const PositionScreen(open: PositionOpen.past));
     }),
-    _Spec('upcoming', 'Upcoming payments', Icons.event_outlined,
+    _Spec('upcoming', 'home_upcomingPayments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
       return tile(c, size, Icons.event_outlined, 'Cash due in 7 days',
           (app, fmt) {
@@ -627,7 +631,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const BudgetScreen());
     }),
-    _Spec('cards', 'Cards (available credit)', Icons.credit_card_outlined,
+    _Spec('cards', 'home_cardsAvailableCredit', Icons.credit_card_outlined,
         _allSizes, HomeSize.s, (c, size) {
       return tile(c, size, Icons.credit_card_outlined, 'Cards available',
           (app, fmt) {
@@ -673,14 +677,14 @@ List<_Spec> _buildSpecs() {
         return const _TileData('Open', 'Charts and trends');
       }, const PositionScreen(open: PositionOpen.past));
     }),
-    _Spec('netWorthTrend', 'Net worth history', Icons.show_chart_rounded,
+    _Spec('netWorthTrend', 'home_netWorthHistory', Icons.show_chart_rounded,
         _allSizes, HomeSize.s, (c, size) {
       return tile(c, size, Icons.show_chart_rounded, 'Net worth history',
           (app, fmt) {
         return const _TileData('Open', 'Trend over time');
       }, const PositionScreen(open: PositionOpen.worth));
     }),
-    _Spec('quickLog', 'Quick log', Icons.bolt_rounded, _fullOnly, HomeSize.l,
+    _Spec('quickLog', 'home_quickLog', Icons.bolt_rounded, _fullOnly, HomeSize.l,
         (c, s) => const PresetsCarousel()),
   ];
 }
