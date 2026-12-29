@@ -48,7 +48,10 @@ name: Review gate
 # out by whoever touches this next.
 #
 # A disposition is either a reply on the finding's own thread, or one conversation comment on
-# the pull request that names the finding's id. A finding belongs to the head it was posted
+# the pull request that names the finding's id. The id has to stand as its own word: the check
+# compares whitespace-separated tokens after dropping commas, so an id in backticks, inside a
+# code span, or with punctuation attached is the same id to a reader and invisible to it. Write
+# the ids bare on a line of their own. A finding belongs to the head it was posted
 # on: fixing the code and pushing buys a new review on the new head, and the old finding stops
 # counting, which is the ordinary way a finding is answered. What has to be answered is what
 # the reviewer said about the head that will be merged.
@@ -60,6 +63,13 @@ name: Review gate
 #   - a finding on this head has no disposition     -> failure, with its ids in the description
 #   - the head moved while this ran                 -> nothing is published; the new head gets
 #                                                      its own run from the reviewer's trigger
+#
+# What the verdict says about coverage, and what it will not say: the gate's log read counts
+# failed chunks and clipped files, but a reviewer can also exclude a file outright and say so
+# only in its own footer - the log never prints it. When the footer names excluded files the
+# verdict says "read the diff except <files>" instead of claiming a whole read. This changes
+# the sentence, never the pass condition: an excluded file does not block a merge, and D-026
+# above stands unchanged.
 #
 # What this cannot prove, and does not pretend to: that the review read the whole diff, or that
 # a disposition is a good one. It reports what the API says about the run and what is written
@@ -216,8 +226,63 @@ jobs:
               if found:
                   fallback = found.group(1)
 
+          # Files the reviewer itself says it did not read. The log read above counts failed
+          # chunks and clipped files; an exclusion is a third thing it never prints, and it is
+          # the reviewer's own footer that names it. Read from the machine-readable state the
+          # reviewer leaves in its comment, and fall back to the footer's list when an older
+          # review left no state.
+          excluded = []
+
+          def note_excluded(name):
+              if name and name not in excluded:
+                  excluded.append(name)
+
+          for author, body in notes:
+              if author not in ("github-actions", "github-actions[bot]"):
+                  continue
+              found_state = re.search(r"pr-agent-review-state:v1\s*(\{.*?\})\s*-->", body, re.S)
+              if found_state:
+                  try:
+                      payload = json.loads(found_state.group(1))
+                      for name in ((payload.get("last_run") or {}).get("excluded_files") or []):
+                          note_excluded(name)
+                  except (ValueError, TypeError):
+                      pass
+                  continue
+              footer = re.search(r"no source changes analyzed in this review:\s*\n((?:-\s+`?[^\n`]+`?\s*\n)+)", body)
+              if footer:
+                  for line in footer.group(1).splitlines():
+                      note_excluded(line.strip().lstrip("-").strip().strip("`").strip())
+
+          def short_name(name):
+              # A file name short enough for a 140-character status description.
+              prefix = "lib/l10n/"
+              return name[len(prefix):] if name.startswith(prefix) else name
+
+          def read_claim(names):
+              # What the review read, as an object phrase: "the whole diff", or "the diff
+              # except <names>". "the whole diff" is a claim about evidence this gate does not
+              # have when the reviewer's own footer excluded a file, so the verdict carries
+              # what was read instead. The pass condition is untouched by this. Names are
+              # packed while the phrase still fits a status description's 140 characters.
+              if not names:
+                  return "the whole diff"
+              shown = []
+              for name in names:
+                  trial = shown + [short_name(name)]
+                  rest = len(names) - len(trial)
+                  phrase = ", ".join(trial) + (" and %d more" % rest if rest else "")
+                  if shown and len("the diff except " + phrase) > 60:
+                      break
+                  shown = trial
+              rest = len(names) - len(shown)
+              return "the diff except %s%s" % (", ".join(shown),
+                                               " and %d more" % rest if rest else "")
+
           print("Head %s: %d run(s) of the reviewer, %d finding(s) posted on this head, "
                 "%d comment(s) on the pull request." % (head, len(runs), len(findings), len(notes)))
+          if excluded:
+              print("The reviewer says it excluded: %s" % ", ".join(excluded))
           def reviewed(run_id):
               """True only when this run's review step ran and succeeded.
 
@@ -456,14 +521,14 @@ jobs:
                       len(open_findings), ", ".join(str(i) for i in open_findings))
               else:
                   state, target = "PRESENT", "success"
-                  detail = ("the reviewer ran on this head, read the whole diff, and every "
-                            "finding it posted here is dispositioned")
+                  detail = ("reviewer ran on this head, read %s; every finding dispositioned"
+                            % read_claim(excluded))
                   if fallback:
                       detail = "FALLBACK %s · %s" % (fallback, detail)
                   call("/repos/%s/statuses/%s" % (REPO, head), {
                       "state": "success",
                       "context": "review/coverage",
-                      "description": "the review read the whole diff",
+                      "description": ("the review read %s" % read_claim(excluded))[:140],
                       "target_url": "%s/%s/actions/runs/%s" % (SERVER, REPO, RUN_ID),
                   })
 
@@ -477,6 +542,12 @@ jobs:
                     "head gets its own review and its own run of this gate." % (head, after))
               sys.exit(0)
 
+          if excluded:
+              path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if path:
+                  with open(path, "a", encoding="utf-8") as summary_file:
+                      summary_file.write("\n## Excluded by the reviewer's own footer\n\n"
+                                         + "".join("  - `%s`\n" % name for name in excluded))
           call("/repos/%s/statuses/%s" % (REPO, head), {
               "state": target,
               "context": CONTEXT,
