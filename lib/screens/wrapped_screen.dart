@@ -883,8 +883,15 @@ class _HeroHabitSlide extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: Text(
-                    l10n.wrapped_heroHabitDesc(data.zeroSpendDays,
-                        Numerals.count(data.zeroSpendDays)),
+                    // A month spent on every day has no zero-spend day to
+                    // celebrate. Only two locales' copy could say that in the
+                    // plural branches, so the other ten congratulated the
+                    // reader for "0 days with zero expenses" - the branch is
+                    // here, where every language passes through it.
+                    data.zeroSpendDays == 0
+                        ? l10n.wrapped_noZeroSpendDay
+                        : l10n.wrapped_heroHabitDesc(data.zeroSpendDays,
+                            Numerals.count(data.zeroSpendDays)),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,

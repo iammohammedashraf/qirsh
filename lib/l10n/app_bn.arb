@@ -1178,5 +1178,6 @@
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
   "@@locale": "bn",
-  "wrapped_noTopCategory": "এই মাসে কোনো খরচ হয়নি।"
+  "wrapped_noTopCategory": "এই মাসে কোনো খরচ হয়নি।",
+  "wrapped_noZeroSpendDay": "এই মাসে কোনো দিনই খরচ ছাড়া যায়নি।"
 }

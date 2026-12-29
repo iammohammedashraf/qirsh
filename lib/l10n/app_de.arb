@@ -1177,5 +1177,6 @@
   "card_instalmentsDueLabel": "Due this month",
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "calendar_forwardDue": "Due in the next 30 days",
-  "wrapped_noTopCategory": "Du hattest diesen Monat keine Ausgaben."
+  "wrapped_noTopCategory": "Du hattest diesen Monat keine Ausgaben.",
+  "wrapped_noZeroSpendDay": "Diesen Monat verging kein Tag ohne Ausgabe."
 }
