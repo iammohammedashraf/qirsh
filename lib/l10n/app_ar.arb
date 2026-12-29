@@ -423,6 +423,17 @@
   "home_addWidgetTitle": "إضافة ودجت",
   "home_resetLayout": "إعادة التخطيط الافتراضي",
   "home_remove": "إزالة",
+  "home_sizeSmall": "صغير",
+  "home_sizeMedium": "متوسط",
+  "home_sizeLarge": "كبير",
+  "home_availableCards": "المتاح · {count} بطاقات",
+  "@home_availableCards": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "home_lastMonthSoFar": "الشهر الماضي حتى الآن: {amount}",
   "@home_lastMonthSoFar": {
     "placeholders": {
