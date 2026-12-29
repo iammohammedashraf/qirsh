@@ -331,6 +331,7 @@ String _specTitle(AppLocalizations l10n, String key) => switch (key) {
       'analysis_tabMonth' => l10n.analysis_tabMonth,
       'budget_budgets' => l10n.budget_budgets,
       'position_savingsGoals' => l10n.position_savingsGoals,
+      'insights_insights' => l10n.insights_insights,
       'home_upcomingPayments' => l10n.home_upcomingPayments,
       'home_cardsAvailableCredit' => l10n.home_cardsAvailableCredit,
       'home_netWorthHistory' => l10n.home_netWorthHistory,
@@ -671,7 +672,7 @@ List<_Spec> _buildSpecs() {
         );
       }, const WishlistScreen());
     }),
-    _Spec('insights', 'Insights', Icons.insights_rounded, _allSizes,
+    _Spec('insights', 'insights_insights', Icons.insights_rounded, _allSizes,
         HomeSize.s, (c, size) {
       return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
         return const _TileData('Open', 'Charts and trends');
