@@ -4829,6 +4829,19 @@
   "settings_appLockChange": "Change the PIN",
   "settings_appLockRecovery": "A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.",
   "settings_textSizeSmall": "Small",
+  "settings_textSizeMedium": "Medium",
+  "@settings_textSizeMedium": {
+    "description": "Middle size label, beside Small and Large"
+  },
+  "home_committedDue": "{amount} due",
+  "@home_committedDue": {
+    "description": "Budgets tile line: the committed part of the month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "settings_textSizeNormal": "Normal",
   "settings_textSizeLarge": "Large",
   "settings_periodAsLeft": "As you left it",

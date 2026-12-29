@@ -28,18 +28,21 @@ import 'accounts_overview.dart';
 import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
-import 'home_dashboard_text.dart';
 import '../../utils/numerals.dart';
 
 enum HomeSize { s, m, l }
 
-extension on HomeSize {
+extension HomeSizeLabel on HomeSize {
   String get token => name;
-  String get label => this == HomeSize.s
-      ? 'Small'
+
+  /// The size's name in the app's language, from the record like every other
+  /// word on this screen. It used to be an English literal pushed through the
+  /// dashboard's substitution table.
+  String label(AppLocalizations l10n) => this == HomeSize.s
+      ? l10n.settings_textSizeSmall
       : this == HomeSize.m
-          ? 'Medium'
-          : 'Large';
+          ? l10n.settings_textSizeMedium
+          : l10n.settings_textSizeLarge;
 }
 
 class HomeLayoutEntry {
@@ -166,9 +169,9 @@ class _DataTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final muted = Ember.muted;
-    final title = dash(context, this.title);
-    final data = _TileData(data0.value, dash(context, data0.subtitle),
-        lines: [for (final l in data0.lines) dash(context, l)],
+    final title = this.title;
+    final data = _TileData(data0.value, data0.subtitle,
+        lines: data0.lines,
         valueColor: data0.valueColor,
         number: data0.number,
         formatter: data0.formatter,
@@ -638,7 +641,8 @@ List<_Spec> _buildSpecs() {
               ? kDangerColor
               : (top.used >= 0.8 ? Colors.orange : kSuccessColor),
           lines: [
-            if (top.committed > 0.005) '${fmt(top.committed)} due',
+            if (top.committed > 0.005)
+              AppLocalizations.of(c)!.home_committedDue(fmt(top.committed)),
             for (final r in rows.take(4))
               '${r.name} · ${Numerals.percent(r.used * 100)}'
           ],
@@ -960,7 +964,8 @@ class _EditRow extends StatelessWidget {
                 Wrap(spacing: 6, children: [
                   for (final s in spec.sizes)
                     ChoiceChip(
-                      label: Text(dash(context, s.label), style: const TextStyle(fontSize: 11)),
+                      label: Text(s.label(AppLocalizations.of(context)!),
+                          style: const TextStyle(fontSize: 11)),
                       selected: entry.size == s,
                       visualDensity: VisualDensity.compact,
                       onSelected: (_) => onSize(s),

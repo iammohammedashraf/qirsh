@@ -1,7 +1,6 @@
 import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -50,28 +49,25 @@ void main() {
     expect(en, 'None');
   });
 
-  testWidgets('the payments tile subtitle comes from the record, not a table',
+  testWidgets('the size chips say the record\'s words, not English literals',
       (tester) async {
     late String ar;
     late String en;
-    Widget at(Locale locale, void Function(String) keep) => Localizations(
+    Widget at(Locale locale, void Function(String, String, String) keep) =>
+        Localizations(
           locale: locale,
           delegates: AppLocalizations.localizationsDelegates,
           child: Builder(builder: (c) {
-            keep(AppLocalizations.of(c)!
-                .home_paymentsNext(2, Numerals.count(2), 'Rent'));
+            final l = AppLocalizations.of(c)!;
+            keep(HomeSize.s.label(l), HomeSize.m.label(l), HomeSize.l.label(l));
             return const SizedBox();
           }),
         );
     await tester.pumpWidget(Column(children: [
-      at(const Locale('ar'), (v) => ar = v),
-      at(const Locale('en'), (v) => en = v),
+      at(const Locale('ar'), (s, m, l) => ar = '$s|$m|$l'),
+      at(const Locale('en'), (s, m, l) => en = '$s|$m|$l'),
     ]));
-    // English is unchanged from what the substitution table used to produce.
-    expect(en, '2 payments · next Rent');
-    // Arabic is the record's own dual, not a word swapped inside an English
-    // sentence: the table used to leave «دفعات» here whatever the count was.
-    expect(ar.contains('دفعتان'), isTrue);
-    expect(ar.contains('Rent'), isTrue);
+    expect(en, 'Small|Medium|Large');
+    expect(ar, 'صغير|متوسط|كبير');
   });
 }
