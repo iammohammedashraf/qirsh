@@ -8,6 +8,15 @@ on:
   workflow_run:
     workflows: ["Build APK"]
     types: [completed]
+  # A release tag proves itself. A workflow_run fires only for the Build APK
+  # runs GitHub reports a branch for, and every emulator run this repo has made
+  # carries head_branch main - so a tag build never produced one, and a release
+  # was proved only if main still happened to be the release commit when the
+  # main build finished. On 190 it was not: the run that would have proved
+  # 88fb2a85 was cancelled by the next push to main, and the release went out
+  # with no device proof at all.
+  push:
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -28,7 +37,7 @@ concurrency:
 
 jobs:
   emulator:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
