@@ -10,6 +10,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,9 +37,15 @@ void main() {
   });
 
   for (final lang in ['ar', 'en']) {
+    // The card draws the build the app is running, so a test that reads it
+    // without naming a build is a test about whichever build is current, and
+    // it goes stale the moment the next one is written. The audit rule is
+    // checked against 190, whose entry is the one carrying corrections, and
+    // the running build gets its own test below.
     testWidgets('the launch card at 190 carries no audit line ($lang)',
         (tester) async {
-      await _pump(tester, lang, const WhatsNewScreen());
+      await _pump(
+          tester, lang, const WhatsNewScreen(version: '1.22.21.4.190'));
       final drawn = _drawn(tester);
       final correction = lang == 'ar'
           ? 'تصحيح لهذا الإدخال'
@@ -52,6 +59,24 @@ void main() {
       // The build's three user-facing changes are still there.
       expect(drawn, contains(lang == 'ar' ? 'كل عدّ' : 'Every Count'));
       expect(drawn, contains(lang == 'ar' ? '٣ تغييرات' : '3 changes'));
+    });
+
+    testWidgets('the running build\'s card draws its own changes ($lang)',
+        (tester) async {
+      final notes = currentReleaseNotes();
+      final changes = notes.items.where((it) => !it.audit).toList();
+      final paperwork = notes.items.where((it) => it.audit).toList();
+      await _pump(tester, lang, const WhatsNewScreen());
+      final drawn = _drawn(tester);
+      final ar = lang == 'ar';
+      expect(drawn, contains(ar ? (notes.headlineAr ?? notes.headline) : notes.headline),
+          reason: 'the card is named for the work it belongs to');
+      expect(drawn, contains(ar ? Numerals.count(changes.length) : '${changes.length} changes'),
+          reason: 'it counts the changes it draws, and only those');
+      for (final line in paperwork) {
+        expect(drawn, isNot(contains(ar ? (line.titleAr ?? line.title) : line.title)),
+            reason: 'paperwork is not a change the reader can see');
+      }
     });
 
     testWidgets('the Changelog screen still shows them as a note ($lang)',
