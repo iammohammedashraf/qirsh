@@ -357,6 +357,8 @@ clerk: 1.22.8.0.150
 ### Fixed
 - **The year tab's month cards are gone.** Each of the twelve months was its own card with its own header, icon, colours and expander, drawing a forecast nobody could open, on top of the month tab's figures. A month there is now the month's name and the same three figures the month tab draws, each opening that month's ledger, and the twelve cards and their forecast machinery went with them.
 
+### Fixed
+- **Correction to this entry: the month tab's absence state is not in this build.** The line above says a month with nothing recorded states that instead of drawing four figures at 0.00. That change is #259 and it was not merged before this build: it is parked on a reviewer finding that its own `flutter analyze` and its own passing tests contradict - the finding says a collection-if is a syntax error, and the head it names compiles. The month tab still draws Income 0.00, Expenses 0.00, a savings rate and a Net 0.00 for an empty month. The rest of this entry is accurate item by item: the day-header year (#255), the year tab's twelve deleted month cards and its absence line (#253), and the three keys reading «المتبقي» (#258) are all in this build.
 ## [1.22.21.1.187] - 2026-12-29 · the-second-name
 
 ### Fixed
@@ -1779,6 +1781,8 @@ alloy: 1.22.6.0.146
 ### مصلح
 - **بطاقات الأشهر في تبويب السنة ذهبت.** كان كل شهر من الاثني عشر بطاقةً برأسها وأيقونتها وألوانها وموسّعها، ترسم توقعًا لا يمكن فتحه فوق أرقام تبويب الشهر. صار الشهر هناك اسمه والأرقام الثلاثة نفسها التي يرسمها تبويب الشهر، وكل رقم يفتح معاملات شهره، وذهبت البطاقات الاثنتا عشرة وآلة التوقعات معها.
 
+### مصلح
+- **تصحيح لهذا الإدخال: حالة الغياب في تبويب الشهر ليست في هذا الإصدار.** يقول السطر أعلاه إن الشهر الذي لم يُسجَّل فيه شيء يعرض ذلك بدل رسم أربعة أرقام عند ٠٫٠٠. هذا التغيير هو #259 ولم يُدمج قبل هذا الإصدار: هو موقوف على ملاحظة من المراجع يناقضها `flutter analyze` نفسه واختباراته الناجحة - تقول الملاحظة إن صيغة شرطية خطأ نحوي، والنسخة التي تشير إليها تُترجم. ما زال تبويب الشهر يرسم الدخل ٠٫٠٠ والمصروفات ٠٫٠٠ ومعدل الادخار والصافي ٠٫٠٠ لشهر فارغ. وبقية هذا الإدخال دقيقة بندًا بندًا: سنة رأس اليوم (#255)، وبطاقات الأشهر الاثنتا عشرة المحذوفة وسطر الغياب في تبويب السنة (#253)، والمفاتيح الثلاثة التي تقرأ «المتبقي» (#258) كلها في هذا الإصدار.
 ## [1.22.21.1.187] - 2026-12-29 · the-second-name
 
 ### مصلح
