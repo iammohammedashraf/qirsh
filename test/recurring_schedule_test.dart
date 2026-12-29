@@ -38,6 +38,28 @@ RecurringPayment plan({
     );
 
 void main() {
+  // The clamp belongs to the payment a month cannot hold, not to the series.
+  // Stepping off the previous date carried it forward: a plan on the 29th was
+  // clamped to the 28th in February and stayed there, and its thirteenth
+  // monthly payment then fell a day inside a twelve-month window, which made
+  // the Recurring screen's yearly figure over-state by one payment.
+  test('a plan on the 31st comes back to the 31st after a short month', () {
+    final r = plan(id: 'r_31', amount: 100, next: DateTime(2027, 1, 31));
+    final due = dueDatesIn(r, DateTime(2027, 1, 1), DateTime(2027, 6, 30, 23, 59));
+    expect(due.map((d) => '${d.year}-${d.month}-${d.day}').toList(),
+        ['2027-1-31', '2027-2-28', '2027-3-31', '2027-4-30', '2027-5-31', '2027-6-30']);
+  });
+
+  test('a plan on the 29th keeps twelve payments in twelve months', () {
+    final r = plan(id: 'r_29', amount: 500, next: DateTime(2027, 12, 29));
+    final window = yearBounds(DateTime(2027, 12, 29));
+    final due = dueDatesIn(r, window.from, window.to);
+    expect(due.length, 12,
+        reason: 'the thirteenth payment is the anniversary itself, one second '
+            'past the window');
+    expect(due.last, DateTime(2028, 11, 29));
+  });
+
   final today = DateTime(2026, 12, 1);
   final month = monthBounds(today);
   final year = yearBounds(today);
