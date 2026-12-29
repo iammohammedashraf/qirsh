@@ -320,7 +320,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 if (!ok && context.mounted) {
                   showAppSnackbar(
                       context,
-                      l10n.accounts_maxPinnedWarning(Numerals.count(3)));
+                      l10n.accounts_maxPinnedWarning(3, Numerals.count(3)));
                 }
               },
             );

@@ -2087,7 +2087,7 @@ class AppProvider extends ChangeNotifier {
     }
     final linkedCards = accounts.where((a) => a.linkedAccountId == id).length;
     if (linkedCards > 0) {
-      return l10n?.accounts_blockDeleteCards(Numerals.count(linkedCards)) ??
+      return l10n?.accounts_blockDeleteCards(linkedCards, Numerals.count(linkedCards)) ??
           'Account is linked to $linkedCards cards. Please unlink or delete them first.';
     }
     return null;

@@ -1911,10 +1911,13 @@
   "accounts_prepaidCard": "Prepaid Card",
   "accounts_pinToWidget": "Pin to Widget",
   "accounts_unpinFromWidget": "Unpin from Widget",
-  "accounts_maxPinnedWarning": "You cannot pin more than {count} accounts",
+  "accounts_maxPinnedWarning": "You cannot pin more than {count, plural, =1{1 account} other{{countText} accounts}}",
   "@accounts_maxPinnedWarning": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -1990,10 +1993,13 @@
       }
     }
   },
-  "accounts_blockDeleteCards": "Account is linked to {count} cards. Please unlink or delete them first.",
+  "accounts_blockDeleteCards": "Account is linked to {count, plural, =1{1 card} other{{countText} cards}}. Please unlink or delete them first.",
   "@accounts_blockDeleteCards": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -3678,9 +3684,20 @@
   "@accounts_cardsBalanceOne": {
     "description": "Cards tab balance hero when a single card is counted"
   },
-  "accounts_cardsBalanceExcluded": "{count} cards, {names} left out",
+  "accounts_cardsBalanceExcluded": "{count, plural, =1{1 card} other{{countText} cards}}, {names} left out",
   "@accounts_cardsBalanceExcluded": {
-    "description": "Cards tab balance hero, naming the cards left out"
+    "description": "Cards tab balance hero, naming the cards left out",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
   },
   "update_markTooltip": "A newer build is ready",
   "@update_markTooltip": {
@@ -4330,13 +4347,16 @@
     }
   },
   "card_instalmentsRemainingOf": "{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}",
-  "card_instalmentsSetAsideMonths": "Set aside {amount} a month for the {months} months left",
+  "card_instalmentsSetAsideMonths": "Set aside {amount} a month for the {months, plural, =1{last month} other{{monthsText} months left}}",
   "@card_instalmentsSetAsideMonths": {
     "placeholders": {
       "amount": {
         "type": "String"
       },
       "months": {
+        "type": "int"
+      },
+      "monthsText": {
         "type": "String"
       }
     }

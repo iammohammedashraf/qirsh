@@ -294,8 +294,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                             app.countedBalanceCardCount,
                             Numerals.count(app.countedBalanceCardCount))
                         : l10n.accounts_cardsBalanceExcluded(
-                            Numerals.count(app.countedBalanceCardCount),
                             app.excludedBalanceCardNames.join('، '),
+                            app.countedBalanceCardCount,
+                            Numerals.count(app.countedBalanceCardCount),
                           ),
                     key: const Key('cardsCountLine'),
                     style: TextStyle(fontSize: 11.5, color: Ember.muted),
