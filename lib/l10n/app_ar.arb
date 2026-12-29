@@ -2997,5 +2997,6 @@
       }
     }
   },
-  "bank_statementEditHint": "اضغط لكتابة مبلغ الكشف"
+  "bank_statementEditHint": "اضغط لكتابة مبلغ الكشف",
+  "wrapped_noTopCategory": "لم تُسجَّل أي مصروف هذا الشهر."
 }

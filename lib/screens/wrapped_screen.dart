@@ -558,6 +558,12 @@ class _TopCategorySlide extends StatelessWidget {
         ? app.localizedCategoryName(cat, l10n)
         : l10n.insights_other;
     final catColor = cat != null ? Color(cat.colorValue) : cs.primary;
+    // A month with income and no expenses has no top category. Naming one -
+    // "Other", with an empty amount and 0.0% of nothing under it - is the
+    // screen inventing a figure, which is the shape D-028 forbids. The slide
+    // states the absence instead, in the words the splurge slide already uses
+    // for the same month.
+    final nothingSpent = readsAsNothing(data.totalOutflow);
 
     // Render SingleChildScrollView layout container.
     return SingleChildScrollView(
@@ -589,7 +595,9 @@ class _TopCategorySlide extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: Text(
-              l10n.wrapped_topCategorySub(catName),
+              nothingSpent
+                  ? l10n.wrapped_noTopCategory
+                  : l10n.wrapped_topCategorySub(catName),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -599,6 +607,7 @@ class _TopCategorySlide extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 36),
+          if (!nothingSpent)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
@@ -1009,7 +1018,12 @@ class _ReceiptSummarySlide extends StatelessWidget {
                 const SizedBox(height: 10),
                 _ReceiptRow(
                   label: l10n.wrapped_topCategoryLabel,
-                  value: '$catName (${formatAmount(data.topCategoryAmount)})',
+                  // "Other (Nothing)" was the receipt naming a category the
+                  // month does not have, with the absence word in brackets
+                  // where an amount goes.
+                  value: readsAsNothing(data.totalOutflow)
+                      ? l10n.shared_widgets_none
+                      : '$catName (${formatAmount(data.topCategoryAmount)})',
                 ),
                 const SizedBox(height: 10),
                 _ReceiptRow(
