@@ -146,7 +146,7 @@ void main() {
       // The destination is chosen in the app's own category sheet, the same
       // one the move opens.
       await tester.tap(find.textContaining(lang == 'ar'
-          ? 'انقلهم لتصنيف'
+          ? 'انقلها إلى تصنيف'
           : 'Move them to a category'));
       await _settle(tester);
       expect(find.text('Multiple'), findsNothing);

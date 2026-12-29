@@ -102,13 +102,15 @@ class CategoriesScreen extends StatelessWidget {
     final choice = await showDialog<bool>(
       context: context,
       builder: (dlgCtx) => AlertDialog(
-        title: Text(l10n.common_itemDeleted(
+        // A question, not a past-tense claim: the row is still there while
+        // this asks what happens to it.
+        title: Text(l10n.categories_deleteTitle(
             AppProvider.localizeCategoryName(cat, l10n))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.categories_moveRowsTo(usage)),
+            Text(l10n.categories_moveRowsTo(usage, Numerals.count(usage))),
             if (children.isNotEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 10),

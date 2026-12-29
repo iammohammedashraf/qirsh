@@ -225,7 +225,6 @@ class MoreScreen extends StatelessWidget {
   /// Arabic by the ambient Directionality.
   Widget _buildCard(BuildContext context, _Item item, bool isDark) {
     final cs = Theme.of(context).colorScheme;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Container(
       decoration: BoxDecoration(
         color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -300,13 +299,12 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Icon(
-                  isRtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  size: 16,
-                  color: cs.onSurface.withValues(alpha: 0.3),
-                ),
+                // One right chevron: the engine mirrors a directional icon
+                // in an RTL paragraph, so swapping it by hand mirrored it
+                // twice and drew it pointing the wrong way.
+                Icon(Icons.chevron_right_rounded,
+                    size: 16,
+                    color: cs.onSurface.withValues(alpha: 0.3)),
               ],
             ),
           ),

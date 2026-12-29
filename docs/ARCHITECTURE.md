@@ -140,3 +140,11 @@ flowchart LR
     T1 & T2 & T3 & T4 --> R[(One registry: AppDatabase.backupTables)]
     R --> V[Validator and restore]
 ```
+
+## Right-to-left rendering
+
+Direction-sensitive Material icons (`chevron_right`, `arrow_back`, `arrow_forward`, `arrow_back_ios_new`, `reply`, `sort` and the like) carry `matchTextDirection` and mirror themselves when the paragraph runs right-to-left. **Never swap one by hand.** `rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded` asks for a left glyph in Arabic, the engine mirrors it, and the row ends up pointing the same way it does in English: two mirrors, no net direction. Write the glyph for the direction it means in a left-to-right paragraph and let the engine turn it.
+
+The same applies to any `Transform.flip`/`flipX` wrapped around an icon. Directional layout - alignment, `textAlign`, slide offsets - still needs the flag; icons do not.
+
+To check a mirror in a frame rather than in the code, measure the glyph's ink: the flat base is the wide end, the vertex is the narrow end, and the vertex is where the arrow points. A frame that shows the right glyph is not proof that the screen is right.
