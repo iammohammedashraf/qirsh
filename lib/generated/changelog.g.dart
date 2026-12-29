@@ -32,8 +32,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.20.0.183';
-const String kChangelogBuild = '183';
+const String kChangelogVersion = '1.22.20.1.184';
+const String kChangelogBuild = '184';
 const String kChangelogWork = 'one-mark';
 const String kChangelogVersionName = 'One Mark';
 
@@ -122,6 +122,9 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.20.1.184', '2026-12-29', 'one-mark', 'one-mark', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A monthly plan keeps its day after a short month', 'A plan dated the 29th, 30th or 31st was pulled back to the 28th when it passed February and stayed a day earlier for the rest of its life, so its thirteenth monthly payment fell a day inside a twelve-month window and the Recurring screen\'s yearly figure over-stated the commitment by one payment. On the screen\'s own fixture that read 15,600.98 where the arithmetic says 15,100.98 - 500.00, exactly one payment, on a figure he reads. Each payment is counted from the plan\'s own first date now, and the pull-back applies only to the month that cannot hold the day: the 31st in February is the 28th, and March is the 31st again', 'الخطة الشهرية تحتفظ بيومها بعد الشهر القصير', 'الخطة المؤرخة في ٢٩ أو ٣٠ أو ٣١ كانت تُسحب إلى ٢٨ عند تجاوز فبراير وتبقى متقدمة يومًا واحدًا لبقية عمرها، فوقع قسطها الشهري الثالث عشر داخل نافذة الاثني عشر شهرًا، وقرأ الرقم السنوي في شاشة المدفوعات المتكررة التزامًا أكبر بدفعة واحدة. على أرقام الشاشة نفسها كان يُقرأ ١٥٬٦٠٠٫٩٨ بينما الحساب يقول ١٥٬١٠٠٫٩٨ - أي ٥٠٠٫٠٠، دفعة واحدة بالضبط، على رقم يقرؤه هو. الآن تُحسب كل دفعة من تاريخ الخطة الأول، والسحب يقع على الشهر الذي لا يتسع لليوم فقط: الحادي والثلاثون في فبراير هو الثامن والعشرون، ومارس يعود الحادي والثلاثين', null),
+  ]),
   ChangelogEntry('1.22.20.0.183', '2026-12-28', 'one-mark', 'one-mark', <ChangelogLine>[
     ChangelogLine('Changed', 'The launch screen draws the app\'s own mark', 'The first thing the app showed on Android 11 and below was the blue-and-green wallet from before the rename, and then the app opened with the qaf he picked: two marks for one app, the wrong one first. The splash is that same qaf now, in the app\'s coral on the app\'s own ground, taken from the launcher\'s own artwork rather than redrawn, so the launch and the icon are one mark', 'شاشة البداية بقت بتحمل علامة التطبيق', 'أول حاجة التطبيق كان بيعرضها على أندرويد ١١ وتحت كانت المحفظة الزرقاء والخضراء اللي قبل تغيير الاسم، وبعدها التطبيق بيفتح بالقاف اللي اختارها: علامتين لتطبيق واحد، والغلط هي الأولى. دلوقتي شاشة البداية هي نفس القاف، بلون التطبيق الكورالي وعلى أرضية التطبيق، ومأخوذة من رسم الأيقونة نفسه مش مرسومة من جديد، فالإطلاق والأيقونة بقوا علامة واحدة', null),
     ChangelogLine('Changed', 'The ledger\'s day header names the day and keeps the weekday', 'Today reads "Today · Monday, 28 Dec" and yesterday "Yesterday · Sunday, 27 Dec", in Arabic «اليوم · الاثنين، ٢٨ ديسمبر» and «أمس · الأحد، ٢٧ ديسمبر», and any other day keeps its weekday alone. The word used to replace the weekday, which left the header saying "Today" and dropping the one thing the row beside it cannot tell him. The raised year keeps its place at the end of the line in the same ink as the words, and sits closer and tighter than it did so the longest day still fits the narrowest phone beside the day\'s net', 'هيدر اليوم في الكشف بيسمّي اليوم ويسيب اسم اليوم', 'النهاردة بقى يقرأ «اليوم · الاثنين، ٢٨ ديسمبر» وأمس «أمس · الأحد، ٢٧ ديسمبر»، وأي يوم تاني بيفضل باسم يومه لوحده. الكلمة كانت بتستبدل اسم اليوم، فالهيدر كان بيقول «اليوم» وبيسيب الحاجة الوحيدة اللي الصف جنبه مش هيقولها. والسنة المرفوعة فضلت في آخر السطر بنفس لون الكلمات، وبقت أقرب وأضيق من الأول عشان أطول يوم لسه يدخل في أضيق موبايل جنب صافي اليوم', null),

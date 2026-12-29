@@ -1,6 +1,6 @@
 // note: Display version, scheme 1.A.B.C.D (pubspec only holds three parts, so
 // the full number lives here). A = new feature or finished round,
 // B = improvement to an existing feature, C = fix, D = tiny tweak.
-const String kAppVersion = '1.22.20.0.183';
+const String kAppVersion = '1.22.20.1.184';
 const String kAppVersionName = 'One Mark';
-const int kAppBuild = 183;
+const int kAppBuild = 184;
