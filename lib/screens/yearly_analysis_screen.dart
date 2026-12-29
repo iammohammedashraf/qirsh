@@ -75,6 +75,7 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
   Map<String, double>? _cachedRates;
   String? _cachedCurrency;
   List<Account>? _cachedAccounts;
+  List<AppTransaction>? _cachedTransactions;
   @override
   void initState() {
     super.initState();
@@ -95,13 +96,18 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
         !identical(_cachedLended, app.lended) ||
         !identical(_cachedRates, app.exchangeRates) ||
         _cachedCurrency != app.settings.currency ||
-        !identical(_cachedAccounts, app.accounts)) {
+        !identical(_cachedAccounts, app.accounts) ||
+        // A transaction moves a month's inflow and outflow, and the year tab
+        // is built from them: without this the tab kept the totals it had
+        // before the transaction was added.
+        !identical(_cachedTransactions, app.transactions)) {
       _cachedRecurring = app.recurring;
       _cachedLoans = app.loans;
       _cachedLended = app.lended;
       _cachedRates = app.exchangeRates;
       _cachedCurrency = app.settings.currency;
       _cachedAccounts = app.accounts;
+      _cachedTransactions = app.transactions;
       _cachedAllData = buildYearlyAnalysis(app);
     }
 
