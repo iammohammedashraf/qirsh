@@ -51,7 +51,6 @@
       }
     }
   },
-  "@@locale": "en",
   "appTitle": "Qirsh",
   "settings_title": "Settings",
   "settings_appearance": "Appearance",
@@ -753,6 +752,16 @@
   "insights_thisMonthVsLastMonth": "This Month vs Last Month",
   "insights_dailyAverage": "Daily Average",
   "insights_perDayBasedOn": "per day · based on {count, plural, =1{1 day} other{{countText} days}} in this period",
+  "@insights_perDayBasedOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "insights_incomeVsExpenses": "Income vs Expenses",
   "insights_incomeAmount": "Income {amount}",
   "insights_expensesAmount": "Expenses {amount}",
@@ -5212,14 +5221,5 @@
     }
   },
   "bank_statementEditHint": "Tap to type the statement amount",
-  "@insights_perDayBasedOn": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  }
+  "@@locale": "en"
 }
