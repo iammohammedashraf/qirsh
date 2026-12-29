@@ -2008,50 +2008,68 @@
     }
   },
   "accounts_weightTimesPurity": "Weight × purity",
-  "accounts_blockDeleteRecurring": "Account has {count} active recurring payments. Please reassign or delete them first.",
+  "accounts_blockDeleteRecurring": "Account has {count, plural, =1{1 active recurring payment} other{{countText} active recurring payments}}. Please reassign or delete them first.",
   "@accounts_blockDeleteRecurring": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "accounts_blockDeleteLoans": "Account has {count} active loans. Please reassign or delete them first.",
+  "accounts_blockDeleteLoans": "Account has {count, plural, =1{1 active loan} other{{countText} active loans}}. Please reassign or delete them first.",
   "@accounts_blockDeleteLoans": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "accounts_blockDeleteCertificates": "Account has {count} active certificates. Please redeem or delete them first.",
+  "accounts_blockDeleteCertificates": "Account has {count, plural, =1{1 active certificate} other{{countText} active certificates}}. Please redeem or delete them first.",
   "@accounts_blockDeleteCertificates": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "accounts_blockDeleteLended": "Account has {count} unsettled lend/borrow records. Please settle them first.",
+  "accounts_blockDeleteLended": "Account has {count, plural, =1{1 unsettled lend/borrow record} other{{countText} unsettled lend/borrow records}}. Please settle them first.",
   "@accounts_blockDeleteLended": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "accounts_blockDeleteSavings": "Account is referenced by {count} savings contributions. Please reassign or delete them first.",
+  "accounts_blockDeleteSavings": "Account is referenced by {count, plural, =1{1 savings contribution} other{{countText} savings contributions}}. Please reassign or delete them first.",
   "@accounts_blockDeleteSavings": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "accounts_blockDeletePresets": "Account is used by {count} transaction presets. Please reassign or delete them first.",
+  "accounts_blockDeletePresets": "Account is used by {count, plural, =1{1 transaction preset} other{{countText} transaction presets}}. Please reassign or delete them first.",
   "@accounts_blockDeletePresets": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
