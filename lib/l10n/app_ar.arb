@@ -423,6 +423,16 @@
   "home_addWidgetTitle": "إضافة ودجت",
   "home_resetLayout": "إعادة التخطيط الافتراضي",
   "home_remove": "إزالة",
+  "home_noSpendingYetThisMonth": "لا مصروفات هذا الشهر بعد",
+  "home_noSpendingLastMonth": "لا إنفاق الشهر الماضي",
+  "home_vsLastMonth": "{percent} مقارنة بنفس الأيام الشهر الماضي",
+  "@home_vsLastMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "home_chartsAndTrends": "رسوم واتجاهات",
   "home_trendOverTime": "التغير عبر الزمن",
   "home_fullWidth": "عرض كامل",
