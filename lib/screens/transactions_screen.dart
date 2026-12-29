@@ -557,8 +557,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 title: l10n.transactions_selectedCount(
                     _selectedIds.length,
                     Numerals.count(_selectedIds.length)),
-                subtitle:
-                    l10n.transactions_selectedItemsCount(_selectedIds.length, Numerals.count(_selectedIds.length)),
                 leading: FintechCircleButton(
                   icon: Icons.close_rounded,
                   tooltip: l10n.transactions_clearSelection,
