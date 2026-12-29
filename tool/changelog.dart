@@ -575,6 +575,11 @@ void main(List<String> args) {
       wanted.forEach((path, want) {
         final f = File(path);
         final have = f.existsSync() ? f.readAsStringSync() : '';
+        // The generated record is build output now, like the database and the
+        // localisations: with no stored copy there is nothing to drift from, and
+        // a checkout that has not run the tool yet has no file to compare. The
+        // gate writes it and fails when the writer does not produce it.
+        if (path == kGenerated && !f.existsSync()) return;
         if (have != want) drift.add(path);
       });
       if (drift.isNotEmpty) {
@@ -593,6 +598,10 @@ void main(List<String> args) {
       final f = File(path);
       final have = f.existsSync() ? f.readAsStringSync() : '';
       if (have == content) return;
+      // The generated record's directory is not in the tree either: with the
+      // file untracked, a fresh checkout has no lib/generated at all, and a
+      // writer that assumed the directory existed failed on the runner.
+      f.parent.createSync(recursive: true);
       f.writeAsStringSync(content);
       stdout.writeln('wrote $path');
     });

@@ -39,3 +39,13 @@ lib/l10n/app_localizations*.dart
 # went unread. The gate regenerates it and fails when the generator does not
 # write it, so nothing is lost by not storing the output.
 lib/database/app_database.g.dart
+
+# The generated record (never commit): `dart run tool/changelog.dart` writes
+# lib/generated/changelog.g.dart from CHANGELOG.md, in both languages. It is
+# build output, the same ruling as the localisations and the database, and it
+# was doubling the cost of every record change: one rewritten Arabic line in
+# CHANGELOG.md rewrites a 1,200-1,800 character line of this file too, because
+# each line here carries the entry's English and Arabic text. The gate runs the
+# writer and fails when the output is missing or does not carry the record's
+# newest version, so nothing is lost by not storing it.
+lib/generated/changelog.g.dart

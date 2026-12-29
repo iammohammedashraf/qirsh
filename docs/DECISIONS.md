@@ -897,3 +897,41 @@ the record says.
 
 **If this ever weakens review, it comes back.** The test of that is simple: a schema round whose
 migration goes unread by the reviewer while the gate stays green.
+
+## D-027 - The generated record is build output, like the database and the localisations
+
+**Ruling**, 29 December 2026, from the repo's own authority for Qirsh, approved through
+the main agent at 05:03 on the same conditions as the database ruling: `lib/generated/changelog.g.dart`
+leaves the tree, the gate regenerates it, and the gate fails when the output is not the record's.
+
+**The arithmetic that forced it.** The published Arabic entries have to move to MSA - the user's
+rule is no colloquial anywhere in the app, and the Changelog tab draws these entries. Three rewritten
+entries measured **38,571 characters of diff**, about 23,800 tokens against the reviewer's 5,500.
+The cause is this file: every bullet is one line carrying both languages,
+
+```dart
+ChangelogLine('Changed', '<English title>', '<English body>', '<Arabic title>', '<Arabic body>')
+```
+
+so rewriting one Arabic line in `CHANGELOG.md` also rewrites a 1,200-1,800 character line here. At
+that cost the archive is 200+ pull requests for a change of register. The file is 324 KB of machine
+text generated from a file a person wrote, which is the same shape the localisations had in #212 and
+the database had in #219.
+
+**What replaces the stored copy.** The "generated code must match its source" step in both workflows
+runs `dart run tool/changelog.dart`, then fails when `lib/generated/changelog.g.dart` was not written,
+when its output does not carry the record's newest version, or when running the writer changed any of
+the four committed places it owns (`pubspec.yaml`, `android/app/build.gradle`, `lib/utils/app_version.dart`,
+`lib/screens/settings_screen.dart`). `--check` keeps comparing those four to the record and skips the
+generated record when no copy exists: with no stored copy there is nothing to drift from.
+
+**Proof it bites.** Scratch branch `proof-drift`, run **52438614152**: the record's newest version was
+changed to 1.22.21.0.999 and nothing regenerated, and the step failed with
+`ERROR: the record's own outputs disagree with it:` naming `android/app/build.gradle`,
+`lib/utils/app_version.dart` and `pubspec.yaml`. The branch was deleted; the run stays as the evidence.
+The first attempt proved a second thing on the way: with the file untracked a fresh checkout has no
+`lib/generated` directory at all, and the writer died with a `PathNotFoundException`, so the writer
+creates its own directory now.
+
+**If this ever weakens review, it comes back.** The test is simple: a record change whose generated
+output is stale on a branch while the gate stays green.

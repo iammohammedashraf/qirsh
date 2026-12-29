@@ -96,6 +96,7 @@ jobs:
           set -euo pipefail
           dart run build_runner build
           flutter gen-l10n
+          dart run tool/changelog.dart
           FAILED=0
           CODE=$(git status --porcelain -- '*.g.dart' '*.drift.dart' | awk '{print $2}')
           # The localisations are not committed any more: gen-l10n writes them
@@ -130,12 +131,34 @@ jobs:
             echo "ERROR: $DB does not carry the accounts table"
             FAILED=1
           fi
+          # The generated record is not committed either. What is checked is
+          # that the writer ran and produced it, and that its output carries the
+          # record's newest version - so a writer that silently stopped early
+          # cannot pass by leaving a stale file behind.
+          REC=lib/generated/changelog.g.dart
+          NEWEST=$(grep -oE '^## \[[0-9.]+\]' CHANGELOG.md | head -1 | tr -d '#[] ')
+          if [ ! -s "$REC" ]; then
+            echo "ERROR: $REC was not written by tool/changelog.dart"
+            FAILED=1
+          elif [ -n "$NEWEST" ] && ! grep -Fq "$NEWEST" "$REC"; then
+            echo "ERROR: $REC does not carry the record's newest version ($NEWEST)"
+            FAILED=1
+          fi
+          # The writer also owns four committed places. If running it changed
+          # any of them, they had drifted from the record, and the branch is red
+          # until the record's own output is committed beside it.
+          RECFILES=$(git status --porcelain -- pubspec.yaml android/app/build.gradle lib/utils/app_version.dart lib/screens/settings_screen.dart | awk '{print $2}')
+          if [ -n "$RECFILES" ]; then
+            echo "ERROR: the record's own outputs disagree with it:"
+            printf '%s\n' "$RECFILES" | sed 's/^/  - /'
+            FAILED=1
+          fi
           if [ "$FAILED" = "1" ]; then
             echo ""
             echo "Run 'dart run build_runner build' and 'flutter gen-l10n', then commit the output."
             exit 1
           fi
-          echo "The generated database and the localizations match their sources."
+          echo "The generated database, the localizations and the generated record match their sources."
 
       # Blocking: any analyzer error or warning fails the build. Infos are not
       # fatal (they are SDK deprecation notices, tracked separately).
