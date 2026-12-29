@@ -935,3 +935,34 @@ creates its own directory now.
 
 **If this ever weakens review, it comes back.** The test is simple: a record change whose generated
 output is stale on a branch while the gate stays green.
+
+## D-028 - Absence is stated, a real zero reads «لا شيء», and the three Analysis tabs answer the same way
+
+**Ruling**, 29 December 2026, from the parent on the frames of round 2a, which caught the state this
+decision exists to stop: the year tab's empty months had become bare bars carrying only a month name.
+The parent's instruction was to settle the shape once, on the user's own rulings rather than on taste,
+and to write it down so the next round does not answer the same question a fourth way.
+
+**The two states are different and both are already decided.**
+
+1. *Nothing recorded* is an absence, not a measurement. It draws no figures. It draws the subject's
+   name plus one line in the app's absence ink - `onSurface` at 50%, 12px, the string
+   `yearly_noDataBadge` ("No Data" / «لا توجد بيانات») or a shared successor key - so the row still
+   answers what happened in that period. The year tab has done this since round 2a; the month tab
+   does not yet, and today draws Income 0.00, Expenses 0.00, savings rate 0.00 and Net 0.00 on a month
+   with nothing in it, which reads as the app having lost the data.
+2. *A real zero inside a period that has activity* follows the user's amount ruling of 24 December
+   2026 14:36 (`ingressevent-01MAM0VA5AVDR3AZ3FX46C4HBJ`, approving the recommendation): a whole amount
+   drops its ".00" and a zero amount reads «لا شيء», never "0.00". `budgetsEmptyValue` is the existing
+   implementation. The month tab is to be checked against this half as well, because a figure that
+   nets to zero inside a month with activity is not an absence and must not be drawn as one.
+
+**Where it applies.** All three Analysis tabs - the month tab, the year tab and Wrapped - and any
+later screen that shows a period's figures. Same ink, same shape, same words for the same state.
+
+**Wrapped.** `lib/screens/wrapped_screen.dart` has no empty branch at all: on a year with nothing
+recorded it draws whatever falls out of the arithmetic. Its round begins by deciding that branch,
+because every later slide inherits it.
+
+**The test this decision is judged by.** A frame of an empty period on any of the three tabs shows no
+figure, one stated line, and the same ink as the other two.
