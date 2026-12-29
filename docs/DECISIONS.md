@@ -990,3 +990,37 @@ not merged. This one claimed a fix that did not exist. Both are a published note
 something about the tree that the tree does not say, and both were corrected by an
 appended line rather than a silent edit - a reader who saw the first note needs to see the
 correction beside it.
+
+## D-030 - A printed count never sits next to a fixed Arabic noun
+
+**Decided** by Mohamed through the main agent on Dec 29, 2026, when batch 3 of the plural
+programme landed (#285); written into this file the same evening, after the main agent found
+the number had been promised and never recorded.
+
+**The rule.** A count the app draws is an ICU plural. The selector takes the `int`, the noun
+comes from the selector's branches, and the figure the reader sees is a second placeholder fed
+by `Numerals.count(...)`. A key that prints `{count}` and then a fixed noun is a defect, not a
+style preference: Arabic reads «٣ يوم» at three days and «١١ يوم» at eleven, where the language
+has its own form for two, for a few and for many, so the sentence is wrong grammar at most
+counts and the reader sees it in the one place the app is reporting his own money. A zero
+branch states the absence in words, never a digit.
+
+**Where the recipe lives.** The toolchain constraints that make a conversion work - every locale
+in one commit, the selector named `count`, punctuation inside the branch, the metadata block in
+both `app_en.arb` and `app_ar.arb` because the Arabic metadata wins, and CLDR's per-language
+branch sets - are in `docs/ARCHITECTURE.md` under "Localisation: what a plural key costs", each
+with the exact compiler error it answers. This decision records the rule and points at the
+recipe rather than repeating it.
+
+**What it cost to settle.** Nine strings were converted in batches 1 and 2 and shipped in 189
+(#267, #269). Twenty-three more shipped in 190: four day counts (#285), the six strings that
+refuse an account delete (#286), eleven small counts (#287), and the imported-transaction count
+with the recurring subtitle (#289). Two batches were stopped by toolchain errors the architecture
+section now names - one by the selector's name, one by `app_ar.arb`'s own metadata overriding the
+template's.
+
+**The test this decision is judged by.** `test/additions_round_test.dart` fails on any Arabic
+string carrying an Arabic-Indic digit, so the figure can only come from `Numerals.count(...)`.
+`test/plural_batch_3_test.dart` through `test/plural_batch_6_test.dart` assert the drawn Arabic
+string at the counts that make the language change its noun, and `test/wrapped_plural_counts_test.dart`
+does the same for Wrapped. A count converted without one of those assertions is not converted.
