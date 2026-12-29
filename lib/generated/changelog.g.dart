@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.20.1.184';
-const String kChangelogBuild = '184';
-const String kChangelogWork = 'one-mark';
-const String kChangelogVersionName = 'One Mark';
+const String kChangelogVersion = '1.22.21.0.185';
+const String kChangelogBuild = '185';
+const String kChangelogWork = 'the-second-name';
+const String kChangelogVersionName = 'The Second Name';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'the-second-name': ChangelogWork('the-second-name', 'The Second Name', 'الاسم الثاني', '1.22.21.0.185'),
   'one-mark': ChangelogWork('one-mark', 'One Mark', 'علامة واحدة', '1.22.20.0.183'),
   'the-queue': ChangelogWork('the-queue', 'The Queue', 'الدور', '1.22.19.0.181'),
   'the-gap': ChangelogWork('the-gap', 'The Gap', 'الفرق', '1.22.18.0.180'),
@@ -122,6 +123,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.21.0.185', '2026-12-29', 'the-second-name', 'the-second-name', <ChangelogLine>[
+    ChangelogLine('Added', 'An account and a card can carry a second name, in Arabic', 'The account sheet and the card sheet ask for it on a row of its own, optional and empty by default, and the app draws whichever name belongs to the language it is in: an account entered as "NBE" and again as «البنك الأهلي» reads «البنك الأهلي» on an Arabic screen and NBE on an English one. A name left empty falls back to the other field, so no row is ever blank because a second name was not filled in', 'يمكن للحساب والبطاقة أن يحملا اسمًا ثانيًا بالعربية', 'يسأل نموذج الحساب ونموذج البطاقة عنه في صف خاص به، اختياري وفارغ افتراضيًا، ويعرض التطبيق الاسم الذي يخص اللغة التي هو فيها: الحساب المكتوب "NBE" ثم «البنك الأهلي» يُقرأ «البنك الأهلي» على شاشة عربية وNBE على شاشة إنجليزية. والاسم المتروك فارغًا يرجع إلى الحقل الآخر، فلا يبقى صف فارغًا لأن الاسم الثاني لم يُكتب', null),
+    ChangelogLine('Changed', 'Every screen that names an account names it in the language on screen', 'The account page, the ledger and its rows, the transaction detail sheet, the account picker, the card deck, the card\'s page, the recurring plans, the bulk edit and the delete confirm all read the name for the language, and a card that hangs under a bank keeps its parent\'s name, its kind and its last four digits in that language too. The card detail screen\'s recent list was the one place that never asked for the language and drew the English name on an Arabic app; it asks now', 'كل شاشة تسمّي حسابًا تسمّيه بلغة الشاشة', 'صفحة الحساب، والكشف وصفوفه، وورقة تفاصيل الحركة، ومنتقي الحساب، ومجموعة البطاقات، وصفحة البطاقة، والخطط المتكررة، والتعديل الجماعي، وتأكيد الحذف، كلها تقرأ الاسم بلغة الشاشة، والبطاقة التي تتبع بنكًا تحتفظ باسم أبيها ونوعها وآخر أربعة أرقام في تلك اللغة أيضًا. وكانت قائمة الحركات الأخيرة في صفحة البطاقة الموضع الوحيد الذي لم يسأل عن اللغة فرسم الاسم الإنجليزي على تطبيق عربي، وقد صار يسأل الآن', null),
+  ]),
   ChangelogEntry('1.22.20.1.184', '2026-12-29', 'one-mark', 'one-mark', <ChangelogLine>[
     ChangelogLine('Fixed', 'A monthly plan keeps its day after a short month', 'A plan dated the 29th, 30th or 31st was pulled back to the 28th when it passed February and stayed a day earlier for the rest of its life, so its thirteenth monthly payment fell a day inside a twelve-month window and the Recurring screen\'s yearly figure over-stated the commitment by one payment. On the screen\'s own fixture that read 15,600.98 where the arithmetic says 15,100.98 - 500.00, exactly one payment, on a figure he reads. Each payment is counted from the plan\'s own first date now, and the pull-back applies only to the month that cannot hold the day: the 31st in February is the 28th, and March is the 31st again', 'الخطة الشهرية تحتفظ بيومها بعد الشهر القصير', 'الخطة المؤرخة في ٢٩ أو ٣٠ أو ٣١ كانت تُسحب إلى ٢٨ عند تجاوز فبراير وتبقى متقدمة يومًا واحدًا لبقية عمرها، فوقع قسطها الشهري الثالث عشر داخل نافذة الاثني عشر شهرًا، وقرأ الرقم السنوي في شاشة المدفوعات المتكررة التزامًا أكبر بدفعة واحدة. على أرقام الشاشة نفسها كان يُقرأ ١٥٬٦٠٠٫٩٨ بينما الحساب يقول ١٥٬١٠٠٫٩٨ - أي ٥٠٠٫٠٠، دفعة واحدة بالضبط، على رقم يقرؤه هو. الآن تُحسب كل دفعة من تاريخ الخطة الأول، والسحب يقع على الشهر الذي لا يتسع لليوم فقط: الحادي والثلاثون في فبراير هو الثامن والعشرون، ومارس يعود الحادي والثلاثين', null),
   ]),

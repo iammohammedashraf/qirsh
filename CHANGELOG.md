@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+the-second-name:
+  en: The Second Name
+  ar: الاسم الثاني
+  opened: 1.22.21.0.185
 one-mark:
   en: One Mark
   ar: علامة واحدة
@@ -338,6 +342,14 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.21.0.185] - 2026-12-29 · the-second-name
+
+### Added
+- **An account and a card can carry a second name, in Arabic.** The account sheet and the card sheet ask for it on a row of its own, optional and empty by default, and the app draws whichever name belongs to the language it is in: an account entered as "NBE" and again as «البنك الأهلي» reads «البنك الأهلي» on an Arabic screen and NBE on an English one. A name left empty falls back to the other field, so no row is ever blank because a second name was not filled in.
+
+### Changed
+- **Every screen that names an account names it in the language on screen.** The account page, the ledger and its rows, the transaction detail sheet, the account picker, the card deck, the card's page, the recurring plans, the bulk edit and the delete confirm all read the name for the language, and a card that hangs under a bank keeps its parent's name, its kind and its last four digits in that language too. The card detail screen's recent list was the one place that never asked for the language and drew the English name on an Arabic app; it asks now.
 
 ## [1.22.20.1.184] - 2026-12-29 · one-mark
 
@@ -1728,6 +1740,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.0.185] - 2026-12-29 · the-second-name
+
+### مضاف
+- **يمكن للحساب والبطاقة أن يحملا اسمًا ثانيًا بالعربية.** يسأل نموذج الحساب ونموذج البطاقة عنه في صف خاص به، اختياري وفارغ افتراضيًا، ويعرض التطبيق الاسم الذي يخص اللغة التي هو فيها: الحساب المكتوب "NBE" ثم «البنك الأهلي» يُقرأ «البنك الأهلي» على شاشة عربية وNBE على شاشة إنجليزية. والاسم المتروك فارغًا يرجع إلى الحقل الآخر، فلا يبقى صف فارغًا لأن الاسم الثاني لم يُكتب.
+
+### متغير
+- **كل شاشة تسمّي حسابًا تسمّيه بلغة الشاشة.** صفحة الحساب، والكشف وصفوفه، وورقة تفاصيل الحركة، ومنتقي الحساب، ومجموعة البطاقات، وصفحة البطاقة، والخطط المتكررة، والتعديل الجماعي، وتأكيد الحذف، كلها تقرأ الاسم بلغة الشاشة، والبطاقة التي تتبع بنكًا تحتفظ باسم أبيها ونوعها وآخر أربعة أرقام في تلك اللغة أيضًا. وكانت قائمة الحركات الأخيرة في صفحة البطاقة الموضع الوحيد الذي لم يسأل عن اللغة فرسم الاسم الإنجليزي على تطبيق عربي، وقد صار يسأل الآن.
 
 ## [1.22.20.1.184] - 2026-12-29 · one-mark
 
