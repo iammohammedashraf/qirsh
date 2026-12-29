@@ -475,7 +475,13 @@ void main() {
     test('13b: a due day still to come this month is due this month', () async {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final day = today.day + 1 > 28 ? 28 : today.day + 1;
+      // A due day still to come this month. The old clamp chose 28 whenever
+      // tomorrow was past it, which on the 29th, 30th or 31st is a day that
+      // has already gone - so the test asserted "nothing overdue" about an
+      // instalment that was overdue, and went red on the last days of every
+      // month with 30 or 31 in it.
+      final lastDay = DateTime(today.year, today.month + 1, 0).day;
+      final day = today.day + 1 <= lastDay ? today.day + 1 : today.day;
       final l = await addLoan(day: day, start: today);
       expect(l.firstInstalmentMonth, DateTime(today.year, today.month, 1));
       expect(app.overdueLoanInstalments(today: today), isEmpty);
