@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+short-line:
+  en: Short Line
+  ar: سطر قصير
+  opened: 1.22.23.0.192
 two-tongues:
   en: Two Tongues
   ar: لسانان
@@ -354,6 +358,11 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.23.0.192] - 2026-12-30 · short-line
+
+### Changed
+- **The launch card gathers its small fixes into one short line that says what improved, and opens to each of them.** Five small fixes used to be five rows, and ten arrived at once. Now the fixes that do not change a screen are one line with the count beside it, and opening it lists each fix on its own; a new feature, or a change a reader can see, keeps its own row. The line is those fixes' own words joined, not a sentence written for the card, so it cannot claim more or less than they say, and a fix no phrase sums up honestly stays a row of its own. (#315)
 
 ## [1.22.22.0.191] - 2026-12-29 · two-tongues
 
@@ -1816,6 +1825,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.23.0.192] - 2026-12-30 · short-line
+
+### متغير
+- **بطاقة «ما الجديد» تجمع إصلاحاتها الصغيرة في سطر قصير يقول ما تحسّن، ويفتح على كل واحد منها.** خمسة إصلاحات صغيرة كانت خمسة صفوف، وعشرة كانت تأتي دفعة واحدة. صار ما لا يغيّر شاشة منها سطرًا واحدًا والعدد بجانبه، وفتحه يسرد كل إصلاح على حدة؛ والميزة الجديدة، أو التغيير الذي يراه القارئ، يبقى في صفه. والسطر كلمات تلك الإصلاحات نفسها مجموعة، لا جملة تُكتب للبطاقة، فلا يقول أكثر ولا أقل مما تقوله، والإصلاح الذي لا تلخّصه عبارة بصدق يبقى صفًا لنفسه. (#315)
 
 ## [1.22.22.0.191] - 2026-12-29 · two-tongues
 

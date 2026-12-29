@@ -37,12 +37,51 @@ class ChangeItem {
   /// does not carry. It is not a change the reader can see, so the launch card
   /// does not draw it as one; the Changelog screen draws it as a note.
   final bool audit;
+
+  /// What this change made better, in a few words, when it is a small fix that
+  /// does not alter a screen. The card joins these into one short row, so the
+  /// row cannot say more or less than the fixes under it. Null on a change that
+  /// keeps its own row: a feature, a change the reader can see, or a fix no
+  /// phrase sums up honestly.
+  final String? improves;
+  final String? improvesAr;
+
   const ChangeItem(this.icon, this.title, this.detail,
       {this.kind = ChangeKind.change,
       this.titleAr,
       this.detailAr,
-      this.audit = false});
+      this.audit = false,
+      this.improves,
+      this.improvesAr});
 }
+
+/// The one short line that stands in for several small fixes, or null when
+/// there is nothing to gather.
+///
+/// It is the phrases the lines carry, joined - not a sentence written for the
+/// card - so it cannot claim a thing the fixes under it do not say. Two of them
+/// make a group; one is its own row.
+String? groupedSummary(List<ChangeItem> items, {required bool isAr}) {
+  final phrases = <String>[];
+  for (final it in items) {
+    if (it.audit) continue;
+    final phrase = isAr ? (it.improvesAr ?? it.improves) : it.improves;
+    if (phrase == null || phrase.isEmpty) continue;
+    phrases.add(phrase);
+  }
+  if (phrases.length < 2) return null;
+  final sep = isAr ? '، ' : ', ';
+  final last = isAr ? ' و' : ' and ';
+  final line =
+      phrases.sublist(0, phrases.length - 1).join(sep) + last + phrases.last;
+  // The row starts a line, so its first letter is a capital where the script
+  // has case. Arabic has none and is left alone.
+  return isAr ? line : line[0].toUpperCase() + line.substring(1);
+}
+
+/// How many fixes a summary line stands for.
+int groupedCount(List<ChangeItem> items) =>
+    items.where((it) => !it.audit && (it.improves ?? '').isNotEmpty).length;
 
 class ReleaseNotes {
   final String version;
@@ -76,6 +115,8 @@ List<ReleaseNotes> _notesFromRecord() => <ReleaseNotes>[
                 titleAr: l.titleAr,
                 detailAr: l.detailAr,
                 audit: l.audit,
+                improves: l.improves,
+                improvesAr: l.improvesAr,
               ),
           ],
           headlineAr: kChangelogWorks[e.work]?.ar,
@@ -179,6 +220,8 @@ ReleaseNotes _sectionNotes(CardSection s) => ReleaseNotes(
             titleAr: l.titleAr,
             detailAr: l.detailAr,
             audit: l.audit,
+            improves: l.improves,
+            improvesAr: l.improvesAr,
           ),
       ],
       headlineAr: s.nameAr,
@@ -228,6 +271,8 @@ ReleaseNotes _cardAsNotes(WorkCard card) => ReleaseNotes(
             titleAr: l.titleAr,
             detailAr: l.detailAr,
             audit: l.audit,
+            improves: l.improves,
+            improvesAr: l.improvesAr,
           ),
       ],
       headlineAr: card.nameAr,
@@ -734,6 +779,9 @@ class _KindGroupsState extends State<KindGroups> {
   /// that reopens with its own content shut is a card that hides itself.
   final Set<ChangeKind> _closed = <ChangeKind>{};
 
+  /// The summary rows he opened. Like the sections, none of it persists.
+  final Set<ChangeKind> _openGroups = <ChangeKind>{};
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -759,8 +807,13 @@ class _KindGroupsState extends State<KindGroups> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Small fixes gather into one short line; a change the
+                      // reader can see keeps its own row above the rest.
+                      if (_covered(items, kind).length > 1) _groupedRow(items, kind),
                       for (var i = 0; i < items.length; i++)
-                        if (items[i].kind == kind) _item(items, i),
+                        if (items[i].kind == kind &&
+                            (items[i].improves ?? '').isEmpty)
+                          _item(items, i),
                     ],
                   ),
           ),
@@ -809,6 +862,86 @@ class _KindGroupsState extends State<KindGroups> {
               duration: const Duration(milliseconds: 160),
               child: Icon(Icons.expand_more_rounded,
                   size: 18, color: n.color.withValues(alpha: 0.7)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The indexes of the small fixes the summary line stands for: the ones in
+  /// this kind that carry a phrase.
+  List<int> _covered(List<ChangeItem> items, ChangeKind kind) => <int>[
+        for (var i = 0; i < items.length; i++)
+          if (items[i].kind == kind && (items[i].improves ?? '').isNotEmpty) i,
+      ];
+
+  /// One line for several small fixes, opening to each of them.
+  ///
+  /// The words are the phrases those fixes carry, joined; nothing is written
+  /// for the row itself, so it cannot claim more than the fixes say.
+  Widget _groupedRow(List<ChangeItem> items, ChangeKind kind) {
+    final n = widget.notes;
+    final covered = _covered(items, kind);
+    final line =
+        groupedSummary(<ChangeItem>[for (final i in covered) items[i]],
+            isAr: widget.isAr)!;
+    final open = _openGroups.contains(kind);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              key: Key('grouped_${widget.keyPrefix}_${kind.name}'),
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => setState(() {
+                if (!_openGroups.remove(kind)) _openGroups.add(kind);
+              }),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(line,
+                        style: const TextStyle(
+                            fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    Numerals.count(covered.length),
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: n.color.withValues(alpha: 0.85)),
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: const Icon(Icons.expand_more_rounded,
+                        color: Colors.white54),
+                  ),
+                ]),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: open
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 2),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final i in covered) _item(items, i),
+                        ],
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
           ],
         ),

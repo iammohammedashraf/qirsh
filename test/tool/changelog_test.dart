@@ -83,6 +83,37 @@ void main() {
     expect(() => tool.parseRecord(broken), throwsA(isA<tool.ChangelogException>()));
   });
 
+  test('a line with an improves phrase keeps it out of its own sentence', () {
+    final withPhrase = sample
+        .replaceFirst(
+            'The balance is the row\'s figure again.',
+            'The balance is the row\'s figure again. <!-- improves: the row figure -->')
+        .replaceFirst('الرصيد رجع هو رقم السطر.',
+            'الرصيد رجع هو رقم السطر. <!-- improves: رقم السطر -->');
+    final record = tool.parseRecord(withPhrase);
+    final line = record.entries.last.lines.first;
+    expect(line.improves, 'the row figure');
+    expect(line.improvesAr, 'رقم السطر');
+    expect(line.detail, isNot(contains('improves')));
+    expect(line.title, isNot(contains('improves')));
+  });
+
+  test('an improves phrase in one language only is refused', () {
+    final broken = sample.replaceFirst(
+        'The balance is the row\'s figure again.',
+        'The balance is the row\'s figure again. <!-- improves: the row figure -->');
+    expect(() => tool.parseRecord(broken),
+        throwsA(isA<tool.ChangelogException>()));
+  });
+
+  test('an empty improves phrase is refused', () {
+    final broken = sample.replaceFirst(
+        'The balance is the row\'s figure again.',
+        'The balance is the row\'s figure again. <!-- improves:    -->');
+    expect(() => tool.parseRecord(broken),
+        throwsA(isA<tool.ChangelogException>()));
+  });
+
   test('the committed generated file matches the record, or the gate fails', () {
     final record = tool.parseRecord(File('CHANGELOG.md').readAsStringSync());
     tool.validate(record);

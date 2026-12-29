@@ -1052,3 +1052,34 @@ from English.
 **The test this decision is judged by.** `AppLocalizations.supportedLocales` is
 `[ar, en]`; the picker lists three rows - system, English, العربية; and
 `gen-l10n`'s `untranslated.json` is `{}` with nothing left to fall back to.
+
+## D-032 - The card's small fixes gather into one line, and the line is their own words
+
+**Decided** by Mohamed, by voice, Dec 29, 2026, relayed the same night: a short
+summary line at the top level that opens to exactly what changed.
+
+**The rule.** Fixes that do not change a screen gather into one row: a short line
+saying what improved, with the count beside it, and opening it lists each fix on
+its own. A new feature, or a change a reader can see, keeps its own row. The line
+is generated from the fixes it covers rather than written for the card, so it
+cannot claim more or less than they do; a fix no phrase sums up honestly stays a
+row of its own.
+
+**How it is generated.** Each record line may carry an `improves:` phrase - the
+English one in the English half, the Arabic one in the Arabic half, and the
+parser refuses a line that carries it in one language and not the other. The row
+is those phrases joined (`a, b and c`; `أ، ب وج`), capitalised where the script
+has case. Nothing is written for the row itself. Two phrases make a group; one is
+its own row.
+
+**What it costs.** A note writer who wants a fix grouped has to say in a few
+words what it improved, in both languages. A line that carries no phrase cannot
+be gathered, which is the safe direction: work is never hidden behind a summary
+by omission.
+
+**The test this decision is judged by.** `test/whats_new_grouped_fixes_test.dart`
+holds the join, the one-phrase floor, the audit line that is never counted, the
+feature that keeps its row, the fix with no phrase that keeps its own, and the
+Arabic join with its figure; `test/tool/changelog_test.dart` refuses a phrase in
+one language only and an empty phrase. The frames in the same file draw a build
+with a feature and four small fixes, closed and open, in both languages.
