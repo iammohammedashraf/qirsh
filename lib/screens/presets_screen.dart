@@ -79,7 +79,7 @@ class _PresetsScreenState extends State<PresetsScreen> {
             children: [
               EmberHeader(
                 title: l10n.presets_title,
-                subtitle: l10n.presets_count(Numerals.count(app.presets.length)),
+                subtitle: l10n.presets_count(app.presets.length, Numerals.count(app.presets.length)),
                 onBack: () => Navigator.pop(context),
                 trailing: EmberPill(
                   label: l10n.presets_new,

@@ -160,3 +160,4 @@ Three facts about the toolchain, each of which cost a batch to learn:
 - **Punctuation goes inside the branch.** `=1{day}. other{...}` is an ICU lexing error; `=1{day.} other{...}` is not.
 
 Locales whose plural rules have only one form (Japanese, Chinese) and those with two (English, Spanish, German, French, Italian, Portuguese, Hindi, Bengali) and Russian's four are all written per CLDR; the branches a language does not use are simply never selected.
+- **The locale files carry metadata too, and it wins.** `app_ar.arb` declares its own `@key` placeholder types, so a key converted to a plural in English alone still fails with *"the placeholder count has its type set to String in locale ar, but it is int in the template"*. The metadata block goes in **both** `app_en.arb` and `app_ar.arb` - and the Arabic block sits under its own key there as well.

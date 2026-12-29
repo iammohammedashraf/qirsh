@@ -1748,7 +1748,17 @@
   "acct_groupCards": "Cards",
   "acct_groupPaylater": "Pay later",
   "acct_groupGold": "Gold",
-  "bill_peopleCount": "{count} people",
+  "bill_peopleCount": "{count, plural, =1{1 person} other{{countText} people}}",
+  "@bill_peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "common_enabledAt": "Enabled ({time})",
   "@common_enabledAt": {
     "placeholders": {
@@ -3192,7 +3202,17 @@
   "cardDetail_reconcileStored": "Stored {amount}",
   "cardDetail_reconcileComputed": "Transactions say {amount}",
   "cardDetail_reconcileBodyStored": "Stored balance: {amount}",
-  "cardDetail_reconcileBodyFrom": "From {count} transaction(s)",
+  "cardDetail_reconcileBodyFrom": "From {count, plural, =1{1 transaction} other{{countText} transactions}}",
+  "@cardDetail_reconcileBodyFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cardDetail_reconcileBodyChange": "Change: {amount}",
   "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
   "cardDetail_reconcileWillSet": "Reconcile will set the balance to {amount} and record the difference.",
@@ -3670,10 +3690,13 @@
       }
     }
   },
-  "gam3ya_monthsLeft": "{count} months left",
+  "gam3ya_monthsLeft": "{count, plural, =1{1 month left} other{{countText} months left}}",
   "@gam3ya_monthsLeft": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -3874,11 +3897,13 @@
   "@version_sheetBuild": {
     "description": "Row label: the build number of the running build"
   },
-  "version_sheetBehind": "{count} builds behind",
+  "version_sheetBehind": "{count, plural, =1{1 build behind} other{{countText} builds behind}}",
   "@version_sheetBehind": {
-    "description": "How many builds the release feed is ahead of this one",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4664,10 +4689,13 @@
   },
   "settings_backupStaleNudge": "Nudge me when the last copy is older than",
   "settings_trashRetention": "Trash retention",
-  "settings_trashRetentionDays": "{count} days",
+  "settings_trashRetentionDays": "{count, plural, =1{day} other{{countText} days}}",
   "@settings_trashRetentionDays": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4936,21 +4964,26 @@
   "settings_textSizeLarge": "Large",
   "settings_periodAsLeft": "As you left it",
   "settings_periodThisMonth": "This month",
-  "settings_periodLast30": "Last {count} days",
+  "settings_periodLast30": "Last {count, plural, =1{day} other{{countText} days}}",
   "@settings_periodLast30": {
-    "description": "The default period: the last 30 days. The count arrives already written in the app's numeral set, so an Arabic screen writes ٣٠ and the 123 setting writes 30.",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "settings_periodAll": "All time",
   "presets_title": "Templates",
-  "presets_count": "{count} templates",
+  "presets_count": "{count, plural, =1{1 template} other{{countText} templates}}",
   "@presets_count": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -5162,36 +5195,48 @@
   "bank_gapSub": "Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.",
   "bank_scanWindowTitle": "How far back the first read goes",
   "bank_scanWindowSub": "A first read is a list you have to get through, so it does not start at the beginning of time.",
-  "bank_months": "{count} months",
+  "bank_months": "{count, plural, =1{1 month} other{{countText} months}}",
   "@bank_months": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "bank_minutes": "{count} minutes",
+  "bank_minutes": "{count, plural, =1{1 minute} other{{countText} minutes}}",
   "@bank_minutes": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "bank_hours": "{count} hours",
+  "bank_hours": "{count, plural, =1{1 hour} other{{countText} hours}}",
   "@bank_hours": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "bank_clearTitle": "Clear the messages I have decided about",
   "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
-  "bank_cleared": "Removed {count} message(s).",
+  "bank_cleared": "Removed {count, plural, =1{1 message} other{{countText} messages}}.",
   "@bank_cleared": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }

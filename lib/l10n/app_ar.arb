@@ -1073,7 +1073,17 @@
   "upcoming_pay": "ادفع",
   "upcoming_edit": "تعديل",
   "upcoming_deposit": "استلم",
-  "bill_peopleCount": "{count} أشخاص",
+  "bill_peopleCount": "{count, plural, one{شخص واحد} two{شخصان} few{{countText} أشخاص} many{{countText} شخصًا} other{{countText} شخص}}",
+  "@bill_peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "acct_groupCash": "كاش",
   "acct_groupBanks": "بنوك",
   "acct_groupSavings": "مدخرات",
@@ -1755,7 +1765,17 @@
   "cardDetail_reconcileStored": "المخزون {amount}",
   "cardDetail_reconcileComputed": "والمعاملات تقول {amount}",
   "cardDetail_reconcileBodyStored": "الرصيد المخزون: {amount}",
-  "cardDetail_reconcileBodyFrom": "من {count} معاملة",
+  "cardDetail_reconcileBodyFrom": "من {count, plural, one{معاملة واحدة} two{معاملتين} few{{countText} معاملات} many{{countText} معاملة} other{{countText} معاملة}}",
+  "@cardDetail_reconcileBodyFrom": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cardDetail_reconcileBodyChange": "الفرق: {amount}",
   "cardDetail_reconcileNote": "رصيد البطاقة فقط هو الذي يتغير. لا تُضاف معاملة ولا تُحذف. ولو أدخلت رصيداً افتتاحياً عند إنشاء البطاقة فسيُحذف أيضاً.",
   "cardDetail_reconcileWillSet": "المطابقة هتخلّي الرصيد {amount} وتسجّل الفرق.",
@@ -2132,7 +2152,17 @@
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
   "gam3ya_payoutOn": "تُقبض في {date}",
   "card_instalmentsHeaderSub": "{plans} خطة · {amount} هذا الشهر",
-  "gam3ya_monthsLeft": "متبقي {count} شهر",
+  "gam3ya_monthsLeft": "{count, plural, one{متبقي شهر واحد} two{متبقي شهران} few{متبقي {countText} أشهر} many{متبقي {countText} شهرًا} other{متبقي {countText} شهر}}",
+  "@gam3ya_monthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_monthsCount": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
   "@gam3ya_monthsCount": {
     "placeholders": {
@@ -2253,7 +2283,17 @@
   "version_sheetTitle": "الإصدار",
   "version_sheetName": "الاسم",
   "version_sheetBuild": "البناء",
-  "version_sheetBehind": "متأخر بـ {count} إصدار",
+  "version_sheetBehind": "{count, plural, one{متأخر بإصدار واحد} two{متأخر بإصدارين} few{متأخر بـ {countText} إصدارات} many{متأخر بـ {countText} إصدارًا} other{متأخر بـ {countText} إصدار}}",
+  "@version_sheetBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "version_sheetCouldNotCheck": "لم أتمكن من الوصول إلى آخر إصدار",
   "version_sheetLastSeen": "آخر رد: بناء {build}",
   "accounts_cardsOwed": "أرصدة الكروت",
@@ -2517,7 +2557,17 @@
   "settings_ageDays": "{count, plural, =1{يوم} other{{countText} أيام}}",
   "settings_backupStaleNudge": "نبّهني لو النسخة بقالها",
   "settings_trashRetention": "مدة الاحتفاظ في السلة",
-  "settings_trashRetentionDays": "{count} يوم",
+  "settings_trashRetentionDays": "{count, plural, one{يوم واحد} two{يومان} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
+  "@settings_trashRetentionDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "settings_keepFor": "الاحتفاظ",
   "settings_trashAuto": "مسح العناصر القديمة تلقائياً",
   "settings_trashAutoSub": "العناصر الأقدم من المدة أدناه تُمسح نهائياً",
@@ -2619,21 +2669,26 @@
   "settings_textSizeLarge": "كبير",
   "settings_periodAsLeft": "كما تركتها",
   "settings_periodThisMonth": "هذا الشهر",
-  "settings_periodLast30": "آخر {count} يوم",
+  "settings_periodLast30": "آخر {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
   "@settings_periodLast30": {
-    "description": "الفترة الافتراضية: آخر ٣٠ يوم. العدد بيوصل مكتوب بأرقام التطبيق، فالشاشة العربية بتكتب ٣٠ وإعداد 123 بيكتب 30.",
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "settings_periodAll": "كل الوقت",
   "presets_title": "النماذج الجاهزة",
-  "presets_count": "{count} نموذج",
+  "presets_count": "{count, plural, one{قالب واحد} two{قالبان} few{{countText} قوالب} many{{countText} قالبًا} other{{countText} قالب}}",
   "@presets_count": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2834,36 +2889,48 @@
   "bank_gapSub": "مال يخرج من حساب ويصل إلى حساب آخر بالمبلغ نفسه داخل هذا الفارق يُعدّ تحويلًا واحدًا.",
   "bank_scanWindowTitle": "إلى أي مدى تعود القراءة الأولى",
   "bank_scanWindowSub": "القراءة الأولى قائمة تحتاج إلى مراجعة، فلا تبدأ من أول التاريخ.",
-  "bank_months": "{count} شهرًا",
+  "bank_months": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
   "@bank_months": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "bank_minutes": "{count} دقيقة",
+  "bank_minutes": "{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{countText} دقائق} many{{countText} دقيقة} other{{countText} دقيقة}}",
   "@bank_minutes": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "bank_hours": "{count} ساعة",
+  "bank_hours": "{count, plural, one{ساعة واحدة} two{ساعتان} few{{countText} ساعات} many{{countText} ساعة} other{{countText} ساعة}}",
   "@bank_hours": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "bank_clearTitle": "حذف الرسائل التي حسمتها",
   "bank_clearSub": "يحذف الرسائل التي حسمتها، المقبولة أو المرفوضة. أما المعاملات التي كتبتها فتبقى.",
-  "bank_cleared": "حُذفت {count} رسالة.",
+  "bank_cleared": "حُذفت {count, plural, one{رسالة واحدة} two{رسالتان} few{{countText} رسائل} many{{countText} رسالة} other{{countText} رسالة}}.",
   "@bank_cleared": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }

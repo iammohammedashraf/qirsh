@@ -467,7 +467,7 @@ class CardDetailScreen extends StatelessWidget {
                                 content: Text([
                                   l10n.cardDetail_reconcileBodyStored(
                                       fmt(rp.current)),
-                                  '${l10n.cardDetail_reconcileBodyFrom(Numerals.count(rp.txCount))}'
+                                  '${l10n.cardDetail_reconcileBodyFrom(rp.txCount, Numerals.count(rp.txCount))}'
                                   '  ·  '
                                   '${l10n.cardDetail_reconcileComputed(fmt(rp.computed))}',
                                   l10n.cardDetail_reconcileBodyChange(
