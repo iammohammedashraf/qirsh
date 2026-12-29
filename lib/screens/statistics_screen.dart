@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
+import '../widgets/analysis_figure.dart';
 import '../utils/numerals.dart';
 
 class StatisticsScreen extends StatefulWidget {
@@ -205,37 +206,33 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           // behind it, so no number is a dead end.
           Row(children: [
             Expanded(
-                child: _StatCard(
+                child: AnalysisFigure(
                     label: l10n.statistics_income,
                     value: fmt(_income),
                     color: kSuccessColor,
-                    isDark: isDark,
                     onTap: () => _openLedger(type: 'income'))),
             const SizedBox(width: 8),
             Expanded(
-                child: _StatCard(
+                child: AnalysisFigure(
                     label: l10n.statistics_expenses,
                     value: fmt(_expense),
                     color: kDangerColor,
-                    isDark: isDark,
                     onTap: () => _openLedger(type: 'expense'))),
           ]),
           const SizedBox(height: 8),
           Row(children: [
             Expanded(
-                child: _StatCard(
+                child: AnalysisFigure(
                     label: l10n.analysis_savingsRate,
                     value: _savingsRateLabel(),
                     color: kWarningColor,
-                    isDark: isDark,
                     onTap: () => _openLedger(type: 'all'))),
             const SizedBox(width: 8),
             Expanded(
-                child: _StatCard(
+                child: AnalysisFigure(
                     label: l10n.statistics_net,
                     value: fmt(_income - _expense),
                     color: _income >= _expense ? kAssetsColor : kWarningColor,
-                    isDark: isDark,
                     onTap: () => _openLedger(type: 'all'))),
           ]),
           const SizedBox(height: 16),
@@ -435,41 +432,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       ),
     );
   }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label, value;
-  final Color color;
-  final bool isDark;
-  final VoidCallback? onTap;
-  const _StatCard(
-      {required this.label,
-      required this.value,
-      required this.color,
-      required this.isDark,
-      this.onTap});
-  @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        decoration: BoxDecoration(
-            color: color.withValues(alpha: isDark ? 0.16 : 0.08),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withValues(alpha: isDark ? 0.35 : 0.2))),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label,
-              style: TextStyle(
-                  fontSize: 11, color: color, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w800, color: color)),
-        ]),
-      ));
 }
 
 /// Colored filter pill — solid fill when selected, tinted border + text idle.
