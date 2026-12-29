@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+every-count:
+  en: Every Count
+  ar: كل عدّ
+  opened: 1.22.21.4.190
 plain-date:
   en: Plain Date
   ar: تاريخ صريح
@@ -346,6 +350,16 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.21.4.190] - 2026-12-29 · every-count
+
+### Changed
+- **Twenty-three count strings, in all twelve locales, each saying the Arabic noun the number asks for.** A figure followed by one fixed noun reads «٣ يوم» at three days and «١١ يوم» at eleven, where Arabic has its own form for two, for a few and for many. The figure now comes from the number formatting the rest of the app uses and the noun agrees with it: «يومان», «٣ أيام», «١١ يومًا». The day counts, the six strings that refuse an account delete, the bank and bill counts, the presets and retention counts, the imported-transaction count and the recurring subtitle are all covered, in all twelve languages. (#285, #286, #287, #289)
+- **The Analysis month tab states an empty month instead of drawing four figures at 0.00.** Income 0.00, Expenses 0.00, a savings rate and a Net 0.00 read as the app having lost the month; the tab states the absence in the same block, words and ink the other tabs use. (#259)
+- **The year tab's figures follow a transaction added a moment ago.** The year's totals and its month cards were read once and kept, so a transaction recorded on the transactions tab moved the month tab and left the year tab on the old figures until the app was restarted. They are read again when a transaction lands. (#281)
+
+### Fixed
+- **What this build carries that the two before it said it did not.** 188's note said the month tab's absence state was not in that build and 189's said the year tab's totals were still wrong after a transaction. Both are in this one: the month tab is #259 and the year tab is #281. The two corrections stay where they were written, on the entries they correct.
 
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
@@ -1785,6 +1799,16 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.4.190] - 2026-12-29 · every-count
+
+### متغير
+- **ثلاثة وعشرون نص عدّ، في اللغات الاثنتي عشرة، كل واحد منها يقول الاسم العربي الذي يطلبه العدد.** الرقم يتبعه اسم واحد ثابت يُقرأ «٣ يوم» عند ثلاثة أيام و«١١ يوم» عند أحد عشر، وللعربية صيغتها للمثنى وللقليل وللكثير. صار الرقم يأتي من تنسيق الأرقام نفسه الذي يستعمله بقية التطبيق والاسم يطابقه: «يومان»، «٣ أيام»، «١١ يومًا». وعدّ الأيام، والنصوص الستة التي ترفض حذف حساب، وعدّ البنك والفاتورة، وعدّ القوالب ومدة الاحتفاظ، وعدّ المعاملات المستوردة، وعنوان الاشتراكات المتكررة، كلها مشمولة، في اللغات الاثنتي عشرة. (#285، #286، #287، #289)
+- **تبويب الشهر في التحليل يقول إن الشهر فارغ بدل أن يرسم أربعة أرقام عند ٠٫٠٠.** الدخل ٠٫٠٠ والمصروفات ٠٫٠٠ ومعدل الادخار والصافي ٠٫٠٠ كانت تُقرأ كأن التطبيق فقد الشهر؛ صار التبويب يقول الغياب في الكتلة والكلمات والحبر نفسها التي تستعملها بقية التبويبات. (#259)
+- **أرقام تبويب السنة تتبع معاملة سُجّلت للتو.** كانت أرقام السنة وبطاقات أشهرها تُقرأ مرة وتُحفظ، فمعاملة تُسجَّل في تبويب المعاملات تحرّك تبويب الشهر وتترك تبويب السنة على الأرقام القديمة حتى إعادة تشغيل التطبيق. صارت تُقرأ من جديد عند وصول معاملة. (#281)
+
+### مصلح
+- **ما يحمله هذا الإصدار ومِمّا قال الإصداران قبله إنهما لا يحملانه.** إدخال ١٨٨ قال إن حالة غياب تبويب الشهر ليست في ذلك الإصدار، وإدخال ١٨٩ قال إن أرقام تبويب السنة ما زالت خاطئة بعد معاملة. الاثنان في هذا الإصدار: تبويب الشهر هو #259 وتبويب السنة هو #281. والتصحيحان يبقيان حيث كُتبا، على الإدخالين اللذين يصححانهما.
 
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
