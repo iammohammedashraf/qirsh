@@ -1,0 +1,78 @@
+name: Main verify
+
+# Post-merge verification: the tree that actually lands, not the head that was
+# reviewed.
+#
+# A squash merge applies a pull request's diff to a main that has moved since
+# the branch was cut, and the result can differ from the head every check passed
+# on. On 29 December 2026 that is exactly what happened: #257's diff added a
+# class its base did not have, main already had it from #253, and the merge
+# carried it twice. Every check on the head was green and honest - the preview
+# compiled that head and it was fine - and main stopped compiling the moment the
+# merge landed. The build lane caught it before a tag moved, which is why it
+# never reached a phone.
+#
+# So this job runs on the merge itself. It is deliberately cheap and it does not
+# gate anything: main going red within a minute is the honest signal, and a red
+# main already cannot produce a release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      # In the order a clean checkout needs them, and each one is checked for
+      # its output: a generator that reports success and writes nothing is the
+      # same failure as a check that passes a tree it did not build. The
+      # unfiltered drift build was measured on 29 December 2026 writing every
+      # output except app_database.g.dart, which is why the filter is here.
+      - name: The generators must produce their output
+        run: |
+          set -euo pipefail
+          dart run tool/changelog.dart
+          test -s lib/generated/changelog.g.dart \
+            || { echo "ERROR: the changelog generator wrote no file."; exit 1; }
+          dart run build_runner build --delete-conflicting-outputs \
+            --build-filter="lib/database/app_database.g.dart"
+          test -s lib/database/app_database.g.dart \
+            || { echo "ERROR: the drift generator wrote no app_database.g.dart."; exit 1; }
+          flutter gen-l10n
+          test -s lib/l10n/app_localizations.dart \
+            || { echo "ERROR: gen-l10n wrote no localizations."; exit 1; }
+          echo "Every generator wrote its output."
+
+      - name: Analyze
+        run: flutter analyze --no-pub --no-fatal-infos lib test
+
+      - name: Tests
+        run: flutter test --no-pub
+
+      # The failure has to name the merge that broke it, so the repair is a
+      # revert of one commit rather than an investigation.
+      - name: Name the merge that broke it
+        if: failure()
+        run: |
+          echo "::error::main is broken at ${{ github.sha }}"
+          git log -1 --pretty='The merge that broke main: %h %s (%an, %ad)' --date=iso
