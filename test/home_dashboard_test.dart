@@ -2,6 +2,7 @@ import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:expensy/widgets/home/home_dashboard_text.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -50,33 +51,28 @@ void main() {
     expect(en, 'None');
   });
 
-  testWidgets('dashboard labels translate in Arabic only', (tester) async {
+  testWidgets('the payments tile subtitle comes from the record, not a table',
+      (tester) async {
     late String ar;
     late String en;
+    Widget at(Locale locale, void Function(String) keep) => Localizations(
+          locale: locale,
+          delegates: AppLocalizations.localizationsDelegates,
+          child: Builder(builder: (c) {
+            keep(AppLocalizations.of(c)!
+                .home_paymentsNext(2, Numerals.count(2), 'Rent'));
+            return const SizedBox();
+          }),
+        );
     await tester.pumpWidget(Column(children: [
-      Localizations(
-        locale: const Locale('ar'),
-        delegates: const [
-          DefaultWidgetsLocalizations.delegate,
-        ],
-        child: Builder(builder: (c) {
-          ar = dash(c, '2 payments · next Rent');
-          return const SizedBox();
-        }),
-      ),
-      Localizations(
-        locale: const Locale('en'),
-        delegates: const [
-          DefaultWidgetsLocalizations.delegate,
-        ],
-        child: Builder(builder: (c) {
-          en = dash(c, '2 payments · next Rent');
-          return const SizedBox();
-        }),
-      ),
+      at(const Locale('ar'), (v) => ar = v),
+      at(const Locale('en'), (v) => en = v),
     ]));
+    // English is unchanged from what the substitution table used to produce.
     expect(en, '2 payments · next Rent');
-    expect(ar.contains('دفعات'), isTrue);
+    // Arabic is the record's own dual, not a word swapped inside an English
+    // sentence: the table used to leave «دفعات» here whatever the count was.
+    expect(ar.contains('دفعتان'), isTrue);
     expect(ar.contains('Rent'), isTrue);
   });
 }

@@ -492,6 +492,9 @@
     }
   },
   "home_cardsAvailable": "المتاح في البطاقات",
+  "home_availableCards": "المتاح · {count, plural, one{بطاقة واحدة} two{بطاقتان} few{{countText} بطاقات} many{{countText} بطاقة} other{{countText} بطاقة}}",
+  "home_paymentsNext": "{count, plural, one{دفعة واحدة} two{دفعتان} few{{countText} دفعات} many{{countText} دفعة} other{{countText} دفعة}} · التالي {name}",
+  "home_targetGoals": "{target} · {count, plural, one{هدف واحد} two{هدفان} few{{countText} أهداف} many{{countText} هدفًا} other{{countText} هدف}}",
   "home_noGoalsYet": "لا أهداف بعد",
   "home_upcomingPayments": "الدفعات القادمة",
   "home_cardsAvailableCredit": "البطاقات (الرصيد المتاح)",

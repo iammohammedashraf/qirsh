@@ -582,9 +582,8 @@ List<_Spec> _buildSpecs() {
               ? AppLocalizations.of(c)!.home_nothingDueIn7Days(7, Numerals.count(7))
               // The count is a figure like any other: it goes through the
               // numeral set, so an Arabic tile does not read "1 دفعة".
-              : '${Numerals.count(soon.length)} '
-                  'payment${soon.length == 1 ? '' : 's'}'
-                  ' · next ${soon.first.name}',
+              : AppLocalizations.of(c)!.home_paymentsNext(soon.length,
+                  Numerals.count(soon.length), soon.first.name),
           lines: [
             for (final r in soon.take(4))
               '${_dateLabel(c, r.nextDate)} · ${r.name} · ${fmt(r.amount)}'
@@ -594,8 +593,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('budgets', 'budget_budgets', Icons.pie_chart_outline_rounded, _allSizes,
         HomeSize.m, (c, size) {
-      return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
-          (app, fmt) {
+      return tile(c, size, Icons.pie_chart_outline_rounded,
+          AppLocalizations.of(c)!.budget_budgets, (app, fmt) {
         final rows = <_BudgetTileRow>[];
         for (final b in app.nonOverlappingBudgets) {
           if (b.amount <= 0) continue;
@@ -659,7 +658,10 @@ List<_Spec> _buildSpecs() {
         // instalment plans will still bill. 1.22.11.6.160.
         final avail = cards.fold<double>(
             0, (s, a) => s + (app.cardAvailable(a) ?? 0));
-        return _TileData(fmt(avail), 'Available · ${cards.length} cards',
+        return _TileData(
+            fmt(avail),
+            AppLocalizations.of(c)!
+                .home_availableCards(cards.length, Numerals.count(cards.length)),
             lines: [
               for (final a in cards.take(4))
                 '${a.name} · ${fmt(app.getCreditCardStatement(a).availableCredit)}'
@@ -680,7 +682,8 @@ List<_Spec> _buildSpecs() {
               // No preposition here: the title above is the saved figure, so
               // the pair reads "12,000" over "50,000 · 3 goals". The Arabic
               // table cannot carry a bare "of" without rewriting a name.
-              : '${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
+              : AppLocalizations.of(c)!.home_targetGoals(
+                  fmt(target), goals.length, Numerals.count(goals.length)),
           lines: [
             for (final g in goals.take(3))
               '${g.name} · ${Numerals.percent(g.targetAmount > 0 ? g.currentAmount / g.targetAmount * 100 : 0)}'
@@ -690,7 +693,8 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('insights', 'insights_insights', Icons.insights_rounded, _allSizes,
         HomeSize.s, (c, size) {
-      return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
+      return tile(c, size, Icons.insights_rounded,
+          AppLocalizations.of(c)!.insights_insights, (app, fmt) {
         return _TileData(AppLocalizations.of(c)!.home_open,
             AppLocalizations.of(c)!.home_chartsAndTrends);
       }, const PositionScreen(open: PositionOpen.past));
