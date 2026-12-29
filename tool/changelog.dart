@@ -54,7 +54,8 @@ class Work {
 
 class Line {
   Line(this.kind, this.title, this.detail, this.titleAr, this.detailAr,
-      this.work, this.sep, this.sepAr);
+      this.work, this.sep, this.sepAr,
+      {this.improves, this.improvesAr});
   final String kind;
   final String title;
   final String detail;
@@ -69,6 +70,16 @@ class Line {
 
   /// The same join in the Arabic half, which writes its own comma.
   final String sepAr;
+
+  /// What this line made better, in a few words, when the change is a small
+  /// fix that does not alter a screen. The card gathers these into one short
+  /// row: the row's words are these phrases joined, so it cannot claim
+  /// anything the lines under it do not say. A line with no phrase keeps its
+  /// own row - the grouping is for the small stuff, not a place to hide work.
+  final String? improves;
+
+  /// The same phrase in Arabic, which the Arabic half writes.
+  final String? improvesAr;
 }
 
 class Entry {
@@ -211,11 +222,20 @@ Record parseRecord(String text) {
       final raw = buffer.join(' ').trim();
       buffer.clear();
       String? work;
+      String? improves;
       final workTag = RegExp(r'<!--\s*work:\s*([a-z0-9-]+)\s*-->').firstMatch(raw);
+      final improvesTag = RegExp(r'<!--\s*improves:\s*(.+?)\s*-->').firstMatch(raw);
       var text = raw;
       if (workTag != null) {
         work = workTag.group(1);
         text = text.replaceAll(workTag.group(0)!, '').trim();
+      }
+      if (improvesTag != null) {
+        improves = improvesTag.group(1)!.trim();
+        if (improves.isEmpty) {
+          throw ChangelogException('$kSource: a line carries an empty improves phrase.');
+        }
+        text = text.replaceAll(improvesTag.group(0)!, '').trim();
       }
       if (!text.startsWith('- ')) {
         throw ChangelogException('$kSource: a line under $kind does not start with "- ".');
@@ -258,7 +278,8 @@ Record parseRecord(String text) {
         throw ChangelogException(
             '$kSource: a line points at work "$work", which the works table has not got.');
       }
-      current!.lines.add(Line(kind!, title, detail, '', '', work, sep, sep));
+      current!.lines.add(
+          Line(kind!, title, detail, '', '', work, sep, sep, improves: improves));
     }
 
     for (final raw in body.split('\n')) {
@@ -340,8 +361,13 @@ Record parseRecord(String text) {
         throw ChangelogException(
             '$kSource: ${e.version} line ${j + 1} is under ${line.kind} in English and ${arLine.kind} in Arabic.');
       }
+      if ((line.improves == null) != (arLine.improves == null)) {
+        throw ChangelogException(
+            '$kSource: ${e.version} line ${j + 1} carries an improves phrase in one language and not the other.');
+      }
       merged.add(Line(line.kind, line.title, line.detail, arLine.title,
-          arLine.detail, line.work, line.sep, arLine.sep));
+          arLine.detail, line.work, line.sep, arLine.sep,
+          improves: line.improves, improvesAr: arLine.improves));
     }
     enEntries[i] = Entry(e.version, e.date, e.work, merged);
   }
@@ -429,7 +455,7 @@ String generateDart(Record record) {
   b.writeln('}');
   b.writeln();
   b.writeln('class ChangelogLine {');
-  b.writeln('  const ChangelogLine(this.kind, this.title, this.detail, this.titleAr, this.detailAr, this.work, {this.audit = false});');
+  b.writeln('  const ChangelogLine(this.kind, this.title, this.detail, this.titleAr, this.detailAr, this.work, {this.audit = false, this.improves, this.improvesAr});');
   b.writeln('  final String kind;');
   b.writeln('  final String title;');
   b.writeln('  final String detail;');
@@ -442,6 +468,13 @@ String generateDart(Record record) {
   b.writeln('  /// and on the release page; the launch card draws the app, not the');
   b.writeln('  /// paperwork.');
   b.writeln('  final bool audit;');
+
+  b.writeln('  /// What this line made better, when it is a small fix: the launch card');
+  b.writeln('  /// joins these phrases into one short row. Null on a line that keeps its');
+  b.writeln('  /// own row - a feature, a change a reader can see, or anything a phrase');
+  b.writeln('  /// cannot sum up honestly.');
+  b.writeln('  final String? improves;');
+  b.writeln('  final String? improvesAr;');
   b.writeln('}');
   b.writeln();
   b.writeln('class ChangelogEntry {');
@@ -470,7 +503,7 @@ String generateDart(Record record) {
   for (final e in record.entries) {
     b.writeln('  ChangelogEntry(${dartString(e.version)}, ${dartString(e.date)}, ${dartString(e.work)}, ${dartString(e.card)}, <ChangelogLine>[');
     for (final l in e.lines) {
-      b.writeln('    ChangelogLine(${dartString(l.kind)}, ${dartString(l.title)}, ${dartString(l.detail)}, ${dartString(l.titleAr)}, ${dartString(l.detailAr)}, ${l.work == null ? 'null' : dartString(l.work!)}${isAuditLine(l.title) ? ', audit: true' : ''}),');
+      b.writeln('    ChangelogLine(${dartString(l.kind)}, ${dartString(l.title)}, ${dartString(l.detail)}, ${dartString(l.titleAr)}, ${dartString(l.detailAr)}, ${l.work == null ? 'null' : dartString(l.work!)}${isAuditLine(l.title) ? ', audit: true' : ''}${l.improves == null ? '' : ', improves: ${dartString(l.improves!)}, improvesAr: ${dartString(l.improvesAr ?? l.improves!)}'}),');
     }
     b.writeln('  ]),');
   }
