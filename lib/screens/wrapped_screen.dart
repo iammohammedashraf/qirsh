@@ -842,7 +842,7 @@ class _HeroHabitSlide extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  '${data.zeroSpendDays}',
+                  Numerals.count(data.zeroSpendDays),
                   style: const TextStyle(
                     fontSize: 48,
                     fontWeight: FontWeight.w900,
@@ -1014,7 +1014,8 @@ class _ReceiptSummarySlide extends StatelessWidget {
                 const SizedBox(height: 10),
                 _ReceiptRow(
                   label: l10n.wrapped_zeroSpendDaysLabel,
-                  value: '${data.zeroSpendDays} / ${data.totalDaysInMonth}',
+                  value:
+                      '${Numerals.count(data.zeroSpendDays)} / ${Numerals.count(data.totalDaysInMonth)}',
                 ),
                 const SizedBox(height: 14),
                 Divider(color: cs.outlineVariant, thickness: 1),
