@@ -396,6 +396,18 @@ int compareVersions(String a, String b) {
   return 0;
 }
 
+/// Whether a line is about the record rather than about the app.
+///
+/// Two kinds exist and both are written by a convention the record keeps: a
+/// line that corrects an entry it follows, and the line that says what a build
+/// does not carry. They are audit lines - a reader of the launch card is
+/// reading what the app does now, and a correction among the fixes reads as
+/// another fix.
+bool isAuditLine(String title) =>
+    title.startsWith('Correction to this entry') ||
+    title.startsWith('What this build carries') ||
+    title.startsWith('What this build does not carry');
+
 // ---------------------------------------------------------------- emitting
 
 String dartString(String s) =>
@@ -417,13 +429,19 @@ String generateDart(Record record) {
   b.writeln('}');
   b.writeln();
   b.writeln('class ChangelogLine {');
-  b.writeln('  const ChangelogLine(this.kind, this.title, this.detail, this.titleAr, this.detailAr, this.work);');
+  b.writeln('  const ChangelogLine(this.kind, this.title, this.detail, this.titleAr, this.detailAr, this.work, {this.audit = false});');
   b.writeln('  final String kind;');
   b.writeln('  final String title;');
   b.writeln('  final String detail;');
   b.writeln('  final String titleAr;');
   b.writeln('  final String detailAr;');
   b.writeln('  final String? work;');
+  b.writeln();
+  b.writeln('  /// A line about the record rather than about the app: a correction to');
+  b.writeln('  /// an entry, or what a build does not carry. It belongs in the record');
+  b.writeln('  /// and on the release page; the launch card draws the app, not the');
+  b.writeln('  /// paperwork.');
+  b.writeln('  final bool audit;');
   b.writeln('}');
   b.writeln();
   b.writeln('class ChangelogEntry {');
@@ -452,7 +470,7 @@ String generateDart(Record record) {
   for (final e in record.entries) {
     b.writeln('  ChangelogEntry(${dartString(e.version)}, ${dartString(e.date)}, ${dartString(e.work)}, ${dartString(e.card)}, <ChangelogLine>[');
     for (final l in e.lines) {
-      b.writeln('    ChangelogLine(${dartString(l.kind)}, ${dartString(l.title)}, ${dartString(l.detail)}, ${dartString(l.titleAr)}, ${dartString(l.detailAr)}, ${l.work == null ? 'null' : dartString(l.work!)}),');
+      b.writeln('    ChangelogLine(${dartString(l.kind)}, ${dartString(l.title)}, ${dartString(l.detail)}, ${dartString(l.titleAr)}, ${dartString(l.detailAr)}, ${l.work == null ? 'null' : dartString(l.work!)}${isAuditLine(l.title) ? ', audit: true' : ''}),');
     }
     b.writeln('  ]),');
   }
