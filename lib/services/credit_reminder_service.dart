@@ -118,7 +118,8 @@ class CreditReminderService {
         await _plugin.zonedSchedule(
           id: _notifId(acc.id),
           title: loc.notif_creditBillDueTodayTitle,
-          body: loc.notif_creditBillDueTodayBody(acc.name),
+          body: loc.notif_creditBillDueTodayBody(
+              acc.nameIn(ServiceLocalizations.effectiveLanguageCode)),
           scheduledDate: tzDate,
           notificationDetails: _buildDetails(),
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -138,7 +139,8 @@ class CreditReminderService {
           await _plugin.zonedSchedule(
             id: _advanceId(acc.id),
             title: loc.notif_creditBillDueSoonTitle,
-            body: loc.notif_creditBillDueSoonBody(acc.name),
+            body: loc.notif_creditBillDueSoonBody(
+                acc.nameIn(ServiceLocalizations.effectiveLanguageCode)),
             scheduledDate: advTzDate,
             notificationDetails: _buildDetails(),
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

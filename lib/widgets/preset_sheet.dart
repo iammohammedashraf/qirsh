@@ -10,6 +10,7 @@ import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import 'app_numeric_keypad.dart';
+import '../utils/account_names.dart';
 
 class PresetSheet extends StatefulWidget {
   final TransactionPreset? existing;
@@ -383,7 +384,7 @@ class _PresetSheetState extends State<PresetSheet> {
           label: _type == 'transfer'
               ? l10n.recurring_fromAccount
               : l10n.add_transaction_account,
-          value: acc?.name,
+          value: acc == null ? null : accountNameIn(context, acc),
           placeholder: l10n.add_transaction_account,
           accent: typeColor,
           onTap: () async {
@@ -393,7 +394,9 @@ class _PresetSheetState extends State<PresetSheet> {
                   ? l10n.recurring_fromAccount
                   : l10n.add_transaction_account,
               selected: _accountId,
-              options: [for (final a in transferable) (a.name, a.id)],
+              options: [
+                for (final a in transferable) (accountNameIn(context, a), a.id)
+              ],
             );
             if (picked != null) {
               setState(() {
@@ -407,7 +410,7 @@ class _PresetSheetState extends State<PresetSheet> {
           EntryChoiceRow(
             icon: Icons.swap_horiz_rounded,
             label: l10n.recurring_toAccount,
-            value: toAcc?.name,
+            value: toAcc == null ? null : accountNameIn(context, toAcc),
             placeholder: l10n.recurring_toAccount,
             accent: typeColor,
             onTap: () async {
@@ -417,7 +420,7 @@ class _PresetSheetState extends State<PresetSheet> {
                 selected: _toAccountId,
                 options: [
                   for (final a in transferable)
-                    if (a.id != _accountId) (a.name, a.id),
+                    if (a.id != _accountId) (accountNameIn(context, a), a.id),
                 ],
               );
               if (picked != null) setState(() => _toAccountId = picked);
