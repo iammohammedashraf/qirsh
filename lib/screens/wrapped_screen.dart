@@ -850,7 +850,9 @@ class _HeroHabitSlide extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.wrapped_zeroSpendOfDays(Numerals.count(data.totalDaysInMonth)),
+                  l10n.wrapped_zeroSpendOfDays(
+                      data.totalDaysInMonth,
+                      Numerals.count(data.totalDaysInMonth)),
                   style: TextStyle(
                     fontSize: 13,
                     color: cs.onSurface.withValues(alpha: 0.6),
@@ -872,7 +874,8 @@ class _HeroHabitSlide extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: Text(
-                    l10n.wrapped_heroHabitDesc(Numerals.count(data.zeroSpendDays)),
+                    l10n.wrapped_heroHabitDesc(data.zeroSpendDays,
+                        Numerals.count(data.zeroSpendDays)),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
