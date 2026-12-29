@@ -366,6 +366,8 @@ clerk: 1.22.8.0.150
 
 ### Fixed
 - **Correction to this entry: thirteen of the twenty-three count strings are English and Arabic only.** The entry says all twenty-three are in all twelve locales. The six account-delete counts (#286) and the imported-transaction and recurring counts (#289) are. The two outlook counts (#285) and the eleven from #287 are not: the other ten locales - de, es, fr, it, pt, ru, bn, hi, ja, zh - carry no key for them at all and fall back to the English sentence, which is how a missing key passes a build, because gen-l10n fills any key a locale lacks from the template. The count work is right in Arabic, where it was asked for; it is not in twelve languages, and this line says so.
+### Fixed
+- **Correction to this entry: the build carries the importer fix for the two limits 1.22.11.14.168's entry names.** A kept child stays under its parent when that parent is mapped in the review, and the review lists only the categories the import will create, so an empty parent no longer appears on it. Written on 28 December (80459bcb, dd527b7d) and carried by every build since, this one included; no entry named it, and 168's entry still names both limits without saying they were fixed.
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
 ### Fixed
@@ -1820,6 +1822,8 @@ alloy: 1.22.6.0.146
 
 ### مصلح
 - **تصحيح لهذا الإدخال: ثلاثة عشر من نصوص العدّ الثلاثة والعشرين بالإنجليزية والعربية فقط.** يقول الإدخال إن الثلاثة والعشرين كلها في اللغات الاثنتي عشرة. الستة الخاصة برفض حذف الحساب (#286) ونصّا المعاملات المستوردة والاشتراكات (#289) كذلك. أما نصّا التوقعات (#285) والأحد عشر من #287 فليست: اللغات العشر الأخرى - de وes وfr وit وpt وru وbn وhi وja وzh - لا تحمل المفتاح أصلًا فترتد إلى الجملة الإنجليزية، وهكذا يمرّ مفتاح ناقص في البناء، لأن gen-l10n يملأ كل مفتاح تفتقده اللغة من القالب. عمل العدّ صحيح في العربية، حيث طُلب؛ وليس في اثنتي عشرة لغة، وهذا السطر يقول ذلك.
+### مصلح
+- **تصحيح لهذا الإدخال: يحمل الإصدار إصلاح المستورد للحدّين الذين يذكرهما إدخال ١.٢٢.١١.١٤.١٦٨.** الابن المحتفظ به يبقى تحت أبيه حين يُربط الأب في المراجعة، وقسم المراجعة لا يعرض إلا التصنيفات التي سينشئها الاستيراد، فلا يظهر فيه أب فارغ. كُتب في ٢٨ ديسمبر (80459bcb وdd527b7d) وحمله كل إصدار بعده، ومنها هذا؛ ولم يذكره أي إدخال، وما زال إدخال ١٦٨ يذكر الحدّين دون أن يقول إنهما أُصلحا.
 ## [1.22.21.3.189] - 2026-12-29 · plain-date
 
 ### مصلح
