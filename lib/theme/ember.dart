@@ -2833,17 +2833,21 @@ EmberDayParts emberDayParts(DateTime when, String localeName,
   );
 }
 
-/// A day header drawn as he set it: the words, then the year raised, smaller,
-/// in a colour of its own.
+/// A day header drawn as he set it: the day and the month, and the year only
+/// when the day is not in this year.
+///
+/// The year was raised, smaller and in a colour of its own when he asked for it
+/// on 28 December 2026; on 29 December he reversed that and asked for it flat -
+/// ordinary text on the same line, in the same ink, reading as part of the
+/// date - and said he never wanted it in the header in the first place. So a
+/// day in this year carries no year at all, and a day outside it carries the
+/// year as one more word in the sentence.
 class EmberDayLabel extends StatelessWidget {
   const EmberDayLabel({
     super.key,
     required this.when,
     required this.localeName,
     this.color = Ember.muted,
-    // The raised year is the same ink as the words beside it: a year in the
-    // accent read as a second thing to look at on a header that is a date.
-    this.yearColor = Ember.muted,
     this.fontSize = 12.5,
     this.fontWeight = FontWeight.w800,
     this.letterSpacing = 0.2,
@@ -2866,7 +2870,6 @@ class EmberDayLabel extends StatelessWidget {
   /// The day "today" means, so a test can hold the calendar still.
   final DateTime? now;
   final Color color;
-  final Color yearColor;
   final double fontSize;
   final FontWeight fontWeight;
   final double letterSpacing;
@@ -2885,52 +2888,36 @@ class EmberDayLabel extends StatelessWidget {
     return null;
   }
 
+  /// The year as it reads inside a date: four digits, in the app's numeral
+  /// set. Two digits sat beside a day number and read as one more day.
+  String _yearInSentence() {
+    final digits = '${when.year}';
+    return localeName.toLowerCase().startsWith('ar')
+        ? Numerals.digits(digits)
+        : digits;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final at = now ?? DateTime.now();
     final parts =
         emberDayParts(when, localeName, leadWord: _relativeWord());
-    // Two texts in a row rather than one rich string: the year is smaller and
-    // lifted, and a lifted run inside a paragraph is drawn inside the line box,
-    // where the paragraph's height can cut the top of it off. A row lets the
-    // year sit above the words without the words deciding its room. The row
-    // follows the reading direction, so the year falls at the end of the line
-    // in both languages - left of the words in Arabic, right of them in
-    // English - and the figures inside it keep their own order.
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          parts.dateLine,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: color,
-            fontSize: fontSize,
-            fontWeight: fontWeight,
-            letterSpacing: letterSpacing,
-          ),
-        ),
-        // The year is part of a date, and the two days that name themselves
-        // carry no date at all: "Today" is the whole header.
-        if (parts.leadWord == null) ...[
-        const SizedBox(width: 3),
-        Transform.translate(
-          offset: Offset(0, -fontSize * 0.34),
-          child: Text(
-            parts.year,
-            textDirection: TextDirection.ltr,
-            style: TextStyle(
-              fontSize: fontSize * 0.78,
-              fontWeight: fontWeight,
-              letterSpacing: 0.5,
-              height: 1,
-              color: yearColor,
-            ),
-          ),
-        ),
-        ],
-      ],
+    // One text, so the year sits on the words' own baseline in the words' own
+    // style: the two-days-that-name-themselves carry no date, and a day in this
+    // year carries no year.
+    final line = parts.leadWord == null && when.year != at.year
+        ? '${parts.dateLine} ${_yearInSentence()}'
+        : parts.dateLine;
+    return Text(
+      line,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: color,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        letterSpacing: letterSpacing,
+      ),
     );
   }
 }
