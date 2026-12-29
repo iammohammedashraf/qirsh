@@ -235,8 +235,14 @@ void main() {
     // His four headings, from the record's own kinds. Every build of the card
     // is open, so the headings of all of them are drawn.
     final open = cardSince(kAppVersion, kOlder).sections.first;
+    // The card draws the app's changes, not the record's audit lines, so the
+    // expectation is measured on the lines the card is allowed to draw. This
+    // used to read `open.lines`, and it passed because 190's only fixed lines
+    // were a correction and a what-this-build-carries note - exactly the rows
+    // the card no longer draws.
+    final visible = open.lines.where((l) => !l.audit);
     for (final label in ['مضاف', 'متغير', 'مصلح', 'محذوف']) {
-      if (open.lines.any((l) => _kindAr(l.kind) == label)) {
+      if (visible.any((l) => _kindAr(l.kind) == label)) {
         expect(find.text(label), findsWidgets, reason: label);
       }
     }
