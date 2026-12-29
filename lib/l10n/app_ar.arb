@@ -294,13 +294,33 @@
   "pacing_onTrack": "ضمن المعدل",
   "pacing_fast": "صرف متسارع",
   "pacing_alert": "تنبيه الصرف",
-  "pacing_daysLeft": "متبقي {days} أيام",
+  "pacing_daysLeft": "{days, plural, zero{لا أيام متبقية} one{متبقي يوم واحد} two{متبقي يومان} few{متبقي {daysText} أيام} many{متبقي {daysText} يومًا} other{متبقي {daysText} يوم}}",
+  "@pacing_daysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "daysText": {
+        "type": "String"
+      }
+    }
+  },
   "pacing_setBudgetPrompt": "انقر لتعيين حدود الميزانية ←",
   "pacing_dailyAvgPace": "المعدل اليومي",
   "pacing_perDay": "{amount} / يوم",
   "calendar_title": "التقويم المالي",
   "calendar_subtitle": "خريطة المصروفات اليومية ومواعيد الاستحقاق",
-  "calendar_zeroSpendDays": "{count} أيام بدون إنفاق",
+  "calendar_zeroSpendDays": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
+  "@calendar_zeroSpendDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "calendar_zeroSpendDayTitle": "يوم بلا إنفاق!",
   "calendar_zeroSpendDayDesc": "أحسنت! انضباط مالي رائع بدون أي مصروفات اليوم.",
   "calendar_billsDue": "الفواتير والاشتراكات المستحقة",
@@ -329,7 +349,17 @@
   "wrapped_biggestSplurgeSub": "أكبر مصروف فردي قمت به هذا الشهر",
   "wrapped_noSplurge": "لا يوجد إنفاق! لم تسجل أي مصروفات هذا الشهر.",
   "wrapped_heroHabitTitle": "عادتك البطولية",
-  "wrapped_zeroSpendAchieved": "{count} أيام بدون إنفاق",
+  "wrapped_zeroSpendAchieved": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
+  "@wrapped_zeroSpendAchieved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "wrapped_heroHabitDesc": "حققت {count} يوماً بدون أي مصروفات. انضباط مالي استثنائي!",
   "wrapped_receiptTitle": "البيان الشهري",
   "wrapped_obscureToggle": "إخفاء المبالغ للمشاركة",
@@ -439,8 +469,28 @@
   "home_smallMediumLarge": "صغير أو متوسط أو كبير",
   "home_open": "فتح",
   "home_tapToSetBudget": "اضغط لتحديد ميزانية",
-  "home_cashDueIn7Days": "نقد مستحق خلال {days} أيام",
-  "home_nothingDueIn7Days": "لا مستحقات في {days} أيام",
+  "home_cashDueIn7Days": "{days, plural, zero{لا نقد مستحق خلال أيام} one{نقد مستحق خلال يوم واحد} two{نقد مستحق خلال يومين} few{نقد مستحق خلال {daysText} أيام} many{نقد مستحق خلال {daysText} يومًا} other{نقد مستحق خلال {daysText} يوم}}",
+  "@home_cashDueIn7Days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "daysText": {
+        "type": "String"
+      }
+    }
+  },
+  "home_nothingDueIn7Days": "{days, plural, zero{لا مستحقات خلال أيام} one{لا مستحقات خلال يوم واحد} two{لا مستحقات خلال يومين} few{لا مستحقات خلال {daysText} أيام} many{لا مستحقات خلال {daysText} يومًا} other{لا مستحقات خلال {daysText} يوم}}",
+  "@home_nothingDueIn7Days": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "daysText": {
+        "type": "String"
+      }
+    }
+  },
   "home_cardsAvailable": "المتاح في البطاقات",
   "home_noGoalsYet": "لا أهداف بعد",
   "home_upcomingPayments": "الدفعات القادمة",

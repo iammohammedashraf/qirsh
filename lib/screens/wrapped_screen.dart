@@ -821,7 +821,7 @@ class _HeroHabitSlide extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.wrapped_zeroSpendAchieved(Numerals.count(data.zeroSpendDays)),
+            l10n.wrapped_zeroSpendAchieved(data.zeroSpendDays, Numerals.count(data.zeroSpendDays)),
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
