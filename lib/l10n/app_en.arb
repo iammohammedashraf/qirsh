@@ -2249,6 +2249,8 @@
   "wrapped_zeroSpendDaysLabel": "Zero-Spend Days",
   "wrapped_footerTag": "★ Private & Offline Financial Mastery ★",
   "yearly_noDataBadge": "No Data",
+  "analysis_noData": "No Data",
+  "analysis_noDataSub": "Add a transaction and this month fills in.",
   "export_formatHeader": "EXPORT FORMAT",
   "export_pdfPeriod": "Period: {range}",
   "@export_pdfPeriod": {

@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../widgets/analysis_figure.dart';
+import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 
 class StatisticsScreen extends StatefulWidget {
@@ -204,6 +205,26 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           // ── Summary cards ─────────────────────────────────────────────
           // Four figures for the chosen month. Each one opens the transactions
           // behind it, so no number is a dead end.
+          //
+          // A month with nothing recorded draws none of them. Four figures at
+          // 0.00 are a claim that income was nothing and spending was nothing,
+          // which is not the same statement as "nothing was recorded here" and
+          // reads as the app having lost the month. The absence is stated in
+          // the app's absence ink instead, the same line the year tab draws
+          // (D-028).
+          if (_mTxs.isEmpty)
+            // The app's own empty-state block, centred under the month bar: a
+            // lone grey word at the top of a black screen reads as a screen
+            // that failed to load, which is a worse lie than the zeros were.
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 48),
+              child: EmptyState(
+                icon: Icons.receipt_long_outlined,
+                message: l10n.analysis_noData,
+                subMessage: l10n.analysis_noDataSub,
+              ),
+            )
+          else ...[
           Row(children: [
             Expanded(
                 child: AnalysisFigure(
@@ -235,6 +256,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     color: _income >= _expense ? kAssetsColor : kWarningColor,
                     onTap: () => _openLedger(type: 'all'))),
           ]),
+          ],
           const SizedBox(height: 16),
 
           // ── Expense pie ───────────────────────────────────────────────
