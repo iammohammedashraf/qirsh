@@ -343,6 +343,11 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.21.1.187] - 2026-12-29 · the-second-name
+
+### Fixed
+- **This build replaces 1.22.21.1.186, which could not be proven on a device.** 186 carried the account-name fix - three screens that drew the English name on an Arabic app - and its APK was built, verified and published, but the device run that has to follow it never got past the build: the emulator compiles the app itself, and the change that made the app's changelog build output updated the preview and release workflows without the emulator's. Every path that compiles regenerates it now, the emulator's older side included, and this is the build that carries the device proof.
+
 ## [1.22.21.1.186] - 2026-12-29 · the-second-name
 
 ### Fixed
@@ -1745,6 +1750,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.21.1.187] - 2026-12-29 · the-second-name
+
+### مصلح
+- **هذا الإصدار يحل محل 1.22.21.1.186 الذي لم يُثبَت على جهاز.** حمل 186 إصلاح اسم الحساب - ثلاث شاشات كانت ترسم الاسم الإنجليزي على تطبيق عربي - وبُني ملفه وتُحقّق منه ونُشر، لكن تشغيل الجهاز الذي يجب أن يتبعه لم يتجاوز البناء: المحاكي يبني التطبيق بنفسه، والتغيير الذي جعل سجل التطبيق مخرَج بناء حدّث سير العمل للمعاينة والإصدار دون سير المحاكي. كل مسار يبني التطبيق يعيد توليده الآن، بما في ذلك الجانب الأقدم في المحاكي، وهذا هو الإصدار الذي يحمل إثبات الجهاز.
 
 ## [1.22.21.1.186] - 2026-12-29 · the-second-name
 
