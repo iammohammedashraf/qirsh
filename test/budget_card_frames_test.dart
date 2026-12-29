@@ -142,7 +142,7 @@ void main() {
       }
 
       final spentLine = only(tag == 'ar'
-          ? 'ما تم إنفاقه هذا الشهر'
+          ? 'المصروف هذا الشهر'
           : 'Spent this month');
       final allowanceLine = only(tag == 'ar'
           ? 'الميزانية المحددة في الشهر'

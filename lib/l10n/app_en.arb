@@ -4834,6 +4834,14 @@
     "description": "Middle size label, beside Small and Large"
   },
   "home_committedDue": "{amount} due",
+  "@home_committedDue": {
+    "description": "Budgets tile line: the committed part of the month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "home_lastMonthSoFar": "Last month so far: {amount}",
   "@home_lastMonthSoFar": {
     "description": "Analysis tile line: the same days last month",
@@ -4869,14 +4877,6 @@
         "type": "String"
       },
       "named": {
-        "type": "String"
-      }
-    }
-  },
-  "@home_committedDue": {
-    "description": "Budgets tile line: the committed part of the month",
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
