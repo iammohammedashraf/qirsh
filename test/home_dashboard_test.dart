@@ -1,6 +1,5 @@
 import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
-import 'package:expensy/widgets/home/home_dashboard_text.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:flutter_test/flutter_test.dart';
