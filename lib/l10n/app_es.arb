@@ -629,8 +629,6 @@
   "yearly_totalInflow": "Entrada total",
   "yearly_totalOutflow": "Salida total",
   "yearly_netCashFlow": "Flujo de caja neto",
-  "yearly_noData": "Sin actividad proyectada",
-  "yearly_noDataSub": "Añada pagos recurrentes o préstamos para ver un pronóstico",
   "budget_addBudget": "Añadir presupuesto",
   "budget_addGoal": "Añadir meta de ahorro",
   "split_transactions_title": "Dividir categorías",

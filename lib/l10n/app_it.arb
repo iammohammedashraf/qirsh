@@ -629,8 +629,6 @@
   "yearly_totalInflow": "Entrate totali",
   "yearly_totalOutflow": "Uscite totali",
   "yearly_netCashFlow": "Flusso di cassa netto",
-  "yearly_noData": "Nessuna attività prevista",
-  "yearly_noDataSub": "Aggiungi pagamenti ricorrenti o prestiti per vedere le previsioni",
   "budget_addBudget": "Aggiungi budget",
   "budget_addGoal": "Aggiungi obiettivo di risparmio",
   "split_transactions_title": "Dividi categorie",

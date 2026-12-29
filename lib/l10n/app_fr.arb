@@ -599,8 +599,6 @@
   "yearly_totalInflow": "Total des entrées",
   "yearly_totalOutflow": "Total des sorties",
   "yearly_netCashFlow": "Flux de trésorerie net",
-  "yearly_noData": "Aucune activité projetée",
-  "yearly_noDataSub": "Ajoutez des paiements récurrents, prêts ou dettes avec une date d'échéance pour voir les prévisions",
   "budget_addBudget": "Ajouter un budget",
   "budget_addGoal": "Ajouter un objectif d'épargne",
   "split_transactions_title": "Diviser les catégories",

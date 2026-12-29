@@ -629,8 +629,6 @@
   "yearly_totalInflow": "总流入",
   "yearly_totalOutflow": "总流出",
   "yearly_netCashFlow": "净现金流",
-  "yearly_noData": "暂无预测活动",
-  "yearly_noDataSub": "添加定期付款或贷款以查看预测",
   "budget_addBudget": "添加预算",
   "budget_addGoal": "添加储蓄目标",
   "split_transactions_title": "拆分分类",

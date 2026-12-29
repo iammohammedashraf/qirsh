@@ -599,8 +599,6 @@
   "yearly_totalInflow": "Gesamteinnahmen",
   "yearly_totalOutflow": "Gesamtausgaben",
   "yearly_netCashFlow": "Netto-Cashflow",
-  "yearly_noData": "Noch keine geplante Aktivität",
-  "yearly_noDataSub": "Fügen Sie wiederkehrende Zahlungen, Kredite oder geliehenes Geld mit Fälligkeitsdatum hinzu, um eine Prognose zu sehen",
   "budget_addBudget": "Budget hinzufügen",
   "budget_addGoal": "Sparziel hinzufügen",
   "split_transactions_title": "Kategorien aufteilen",

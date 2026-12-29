@@ -599,8 +599,6 @@
   "yearly_totalInflow": "कुल आवक",
   "yearly_totalOutflow": "कुल जावक",
   "yearly_netCashFlow": "शुद्ध कैश फ्लो",
-  "yearly_noData": "अभी तक कोई अनुमानित गतिविधि नहीं",
-  "yearly_noDataSub": "पूर्वानुमान देखने के लिए आवर्ती भुगतान, ऋण या नियत तिथि वाले उधार जोड़ें",
   "budget_addBudget": "बजट जोड़ें",
   "budget_addGoal": "बचत लक्ष्य जोड़ें",
   "split_transactions_title": "श्रेणियां विभाजित करें",

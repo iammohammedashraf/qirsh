@@ -629,8 +629,6 @@
   "yearly_totalInflow": "Всего доходов",
   "yearly_totalOutflow": "Всего расходов",
   "yearly_netCashFlow": "Чистый денежный поток",
-  "yearly_noData": "Нет запланированных операций",
-  "yearly_noDataSub": "Добавьте регулярные платежи или кредиты для просмотра прогноза",
   "budget_addBudget": "Добавить бюджет",
   "budget_addGoal": "Добавить финансовую цель",
   "split_transactions_title": "Разделить категории",

@@ -629,8 +629,6 @@
   "yearly_totalInflow": "総流入",
   "yearly_totalOutflow": "総流出",
   "yearly_netCashFlow": "純キャッシュフロー",
-  "yearly_noData": "予測アクティビティがありません",
-  "yearly_noDataSub": "定期的な支払いやローンを追加して予測を表示",
   "budget_addBudget": "予算を追加",
   "budget_addGoal": "貯蓄目標を追加",
   "split_transactions_title": "カテゴリを分割",

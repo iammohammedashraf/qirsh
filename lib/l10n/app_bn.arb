@@ -634,8 +634,6 @@
   "yearly_totalInflow": "মোট আয়",
   "yearly_totalOutflow": "মোট ব্যয়",
   "yearly_netCashFlow": "নিট নগদ প্রবাহ",
-  "yearly_noData": "এখনো কোনো সম্ভাব্য কার্যক্রম নেই",
-  "yearly_noDataSub": "পূর্বাভাস দেখতে নির্ধারিত তারিখসহ নিয়মিত পেমেন্ট, ঋণ বা ধারের তথ্য যোগ করুন",
   "budget_addBudget": "বাজেট যোগ করুন",
   "budget_addGoal": "সঞ্চয় লক্ষ্য যোগ করুন",
   "add_transaction_possibleDuplicate": "সম্ভাব্য অনুলিপি",

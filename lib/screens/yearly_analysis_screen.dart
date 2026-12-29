@@ -8,7 +8,6 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../widgets/analysis_figure.dart';
-import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 
 const _kGreenAccent = kSuccessColor;
@@ -110,31 +109,17 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
 
     double totalInflow = 0;
     double totalOutflow = 0;
-    bool hasAnyDataInApp = false;
-
-    for (final monthData in allData.values) {
-      for (final m in monthData.values) {
-        if (!m.isEmpty) {
-          hasAnyDataInApp = true;
-          break;
-        }
-      }
-      if (hasAnyDataInApp) break;
-    }
-
     for (final m in yearData.values) {
       totalInflow += m.totalInflow;
       totalOutflow += m.totalOutflow;
     }
     final netCashFlow = totalInflow - totalOutflow;
 
-    final content = !hasAnyDataInApp
-          ? EmptyState(
-              icon: Icons.calendar_month_outlined,
-              message: l10n.yearly_noData,
-              subMessage: l10n.yearly_noDataSub,
-            )
-          : Column(
+    // No empty state of its own: AnalysisScreen already owns "this app has
+    // nothing to analyse" and answers it before this tab is built, so the
+    // branch that used to live here could never run. A month with nothing
+    // recorded still says so in its own row, below.
+    final content = Column(
               children: [
                 // Year Navigator Row
                 Container(
