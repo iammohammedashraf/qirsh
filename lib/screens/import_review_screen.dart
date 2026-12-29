@@ -345,7 +345,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     required bool kept,
     required VoidCallback? onTap,
   }) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -389,7 +388,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           if (onTap != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 4),
-              child: Icon(rtl ? Icons.chevron_left : Icons.chevron_right,
+              child: Icon(Icons.chevron_right,
                   size: 18, color: Ember.faint),
             ),
         ]),

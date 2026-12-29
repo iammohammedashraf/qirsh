@@ -947,7 +947,6 @@ class _DebitBranch extends StatelessWidget {
 
   Widget _branchRow(BuildContext context, AppProvider app, Account card) {
     final color = Color(card.colorValue);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final name = _branchName(context, app, card);
     return InkWell(
       key: ValueKey('debitBranch_${card.id}'),
@@ -987,7 +986,10 @@ class _DebitBranch extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          Icon(rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+          // The engine already mirrors a directional icon in an RTL
+          // paragraph: asking for the left chevron here mirrored it twice and
+          // drew a right-pointing glyph on an Arabic row.
+          const Icon(Icons.chevron_right_rounded,
               size: 16, color: Ember.muted),
         ]),
       ),
