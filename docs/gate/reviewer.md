@@ -53,3 +53,22 @@ If a head must go in without a verdict, the pull request carries a comment sayin
 - It cannot tell whether a disposition is a good one, only that one exists.
 - It cannot tell whether the reviewer read the diff well, only that it did not report dropping any of it.
 - It cannot stop an administrator merging past a red check. Only turning on `enforce_admins` does that, and that decision belongs to the owner: it also means nothing merges while the gate itself is broken.
+
+## What "analyze clean" means
+
+Every workflow that analyzes runs `flutter analyze --no-pub --no-fatal-infos lib test`. The flag
+name is misleading: `--no-fatal-infos` makes **infos** non-fatal, and **warnings stay fatal**. An
+unused import is a warning, so it fails the step.
+
+Two different claims come out of that, and they are not interchangeable:
+
+- **"0 errors"** — true of almost every head, because the analyzer stops at the first thing that
+  breaks the build and everything else is a warning.
+- **"analyze clean"** — no errors *and* no warnings. This is what the gate means, and it is the
+  claim to make in a report.
+
+On 29 December a report said "0 errors" about a head whose preview was red on
+`warning • Unused import • test/home_dashboard_test.dart:3:8`. The filter behind that report
+looked for `error •` and could not see a warning. The steps are now named
+**"Analyze (errors and warnings; infos are not fatal)"** so the workflow says the same thing this
+page does, and the report line to use is: `analyze: 0 errors, 0 warnings`.
