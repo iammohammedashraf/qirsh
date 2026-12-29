@@ -344,19 +344,24 @@ String _specTitle(AppLocalizations l10n, String key) => switch (key) {
 /// It compares this month with the same stretch of last month. When last month
 /// has nothing to compare against, it says that; it never claims this month is
 /// quiet while the figure above it is not.
-({String text, int? pct}) monthCompareLine({
+({MonthCompare kind, int? pct}) monthCompareLine({
   required double thisMonth,
   required double lastSame,
 }) {
   if (thisMonth <= 0) {
-    return (text: 'No spending yet this month', pct: null);
+    return (kind: MonthCompare.quietThisMonth, pct: null);
   }
   if (lastSame <= 0) {
-    return (text: 'No spending last month', pct: null);
+    return (kind: MonthCompare.quietLastMonth, pct: null);
   }
   final pct = ((thisMonth - lastSame) / lastSame * 100).round();
-  return (text: '${Numerals.percent(pct, showPlus: true)} vs same days last month', pct: pct);
+  return (kind: MonthCompare.percent, pct: pct);
 }
+
+/// Which sentence the comparison line is. The words belong to the record, not
+/// to this function: it answers with the case and the number, and the caller
+/// says it in the language on screen.
+enum MonthCompare { quietThisMonth, quietLastMonth, percent }
 
 String _dateLabel(BuildContext context, DateTime d) =>
     AppDate('MMM d', Localizations.localeOf(context).toString()).format(d);
@@ -539,7 +544,13 @@ List<_Spec> _buildSpecs() {
         final lastSame = expense(lastStart, lastEnd.isAfter(cap) ? cap : lastEnd);
         final lastAll = expense(lastStart, start);
         final line = monthCompareLine(thisMonth: thisM, lastSame: lastSame);
-        final vs = line.text;
+        final l10n = AppLocalizations.of(c)!;
+        final vs = switch (line.kind) {
+          MonthCompare.quietThisMonth => l10n.home_noSpendingYetThisMonth,
+          MonthCompare.quietLastMonth => l10n.home_noSpendingLastMonth,
+          MonthCompare.percent =>
+            l10n.home_vsLastMonth(Numerals.percent(line.pct!, showPlus: true)),
+        };
         final color = line.pct == null
             ? null
             : (line.pct! <= 0 ? kSuccessColor : kDangerColor);

@@ -117,21 +117,23 @@ void main() {
   test('a quiet line is printed only when this month is actually quiet', () {
     // His screen: 2,812.68 spent this month, nothing last month to compare.
     final line = monthCompareLine(thisMonth: 2812.68, lastSame: 0);
-    // The trailing words were dropped with the Arabic table: " to compare"
-    // is not in it, so on an Arabic screen the sentence kept them in English.
-    // The line is complete without them in both languages.
-    expect(line.text, 'No spending last month');
+    // The line answers with the case, not the sentence: the words come from
+    // the record, so this checks the case and the caller says it in whatever
+    // language the screen is in.
+    expect(line.kind, MonthCompare.quietLastMonth);
     expect(line.pct, isNull);
 
     // Nothing spent this month: now the quiet line is the true one.
     final quiet = monthCompareLine(thisMonth: 0, lastSame: 900);
-    expect(quiet.text, 'No spending yet this month');
+    expect(quiet.kind, MonthCompare.quietThisMonth);
 
     // Both months have spending: the percentage, signed.
-    expect(monthCompareLine(thisMonth: 300, lastSame: 200).text,
-        '+50% vs same days last month');
-    expect(monthCompareLine(thisMonth: 200, lastSame: 300).text,
-        '-33% vs same days last month');
+    final up = monthCompareLine(thisMonth: 300, lastSame: 200);
+    expect(up.kind, MonthCompare.percent);
+    expect(up.pct, 50);
+    final down = monthCompareLine(thisMonth: 200, lastSame: 300);
+    expect(down.kind, MonthCompare.percent);
+    expect(down.pct, -33);
   });
 
   testWidgets('the card names its window: today for a one-day cycle',

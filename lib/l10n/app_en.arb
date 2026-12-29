@@ -805,6 +805,16 @@
   "home_addWidgetTitle": "Add a widget",
   "home_resetLayout": "Reset to default layout",
   "home_remove": "Remove",
+  "home_noSpendingYetThisMonth": "No spending yet this month",
+  "home_noSpendingLastMonth": "No spending last month",
+  "home_vsLastMonth": "{percent} vs same days last month",
+  "@home_vsLastMonth": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "home_chartsAndTrends": "Charts and trends",
   "home_trendOverTime": "Trend over time",
   "home_fullWidth": "Full width",
