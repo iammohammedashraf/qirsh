@@ -214,7 +214,12 @@ void main() {
       final app = await open(tester, (_) => const LoansScreen(), lang: lang);
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
-      final dueDay = today.day + 2 > 28 ? 28 : today.day + 2;
+      // A due day still to come this month, for the same reason as the debts
+      // round's 13b: clamping to 28 whenever tomorrow+1 was past it picked a
+      // day that had already gone on the 27th and later, and this frame is
+      // the nothing-overdue state.
+      final lastDay = DateTime(today.year, today.month + 1, 0).day;
+      final dueDay = today.day + 2 <= lastDay ? today.day + 2 : today.day;
       final loan = app.loans.first;
       await app.updateLoan(loan.copyWith(
         startDate: DateTime(today.year, today.month, 1),
