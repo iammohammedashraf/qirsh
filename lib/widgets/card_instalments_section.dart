@@ -260,6 +260,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                           ? l10n.card_instalmentsSetAsideTwoMonths(amount)
                           : setAside.monthsLeft <= 10
                               ? l10n.card_instalmentsSetAsideMonths(amount,
+                                  setAside.monthsLeft,
                                   Numerals.count(setAside.monthsLeft))
                               : l10n.card_instalmentsSetAsideManyMonths(amount,
                                   Numerals.count(setAside.monthsLeft));
