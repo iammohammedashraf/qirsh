@@ -4834,6 +4834,45 @@
     "description": "Middle size label, beside Small and Large"
   },
   "home_committedDue": "{amount} due",
+  "home_lastMonthSoFar": "Last month so far: {amount}",
+  "@home_lastMonthSoFar": {
+    "description": "Analysis tile line: the same days last month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_lastMonthTotal": "Last month total: {amount}",
+  "@home_lastMonthTotal": {
+    "description": "Analysis tile line: the whole of last month",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_dailyAverage": "Daily average: {amount}",
+  "@home_dailyAverage": {
+    "description": "Analysis tile line: this month divided by the days so far",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_overBudget": "Over budget by {over} · {named}",
+  "@home_overBudget": {
+    "description": "Budgets tile subtitle when a budget has gone past its limit",
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "named": {
+        "type": "String"
+      }
+    }
+  },
   "@home_committedDue": {
     "description": "Budgets tile line: the committed part of the month",
     "placeholders": {
