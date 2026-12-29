@@ -36,3 +36,13 @@ So there is no missing scope to ask the owner for: the permission is granted and
 A copy head can reach `mergeStateStatus: UNSTABLE` with every required context green, because `review/coverage` is red while `review/pr-agent` is success. That is D-026 working: the review ran, read part of the diff, found nothing, and the gate publishes the required status as success while leaving the coverage arithmetic red as an honest label. Pull request 287 merged that way on 29 December 2026 with *"partial read: 13,736 of 5,500 tokens (250%) read, nothing found; merge rests on preview"*.
 
 So on a head that is mostly copy: `UNSTABLE` means the reviewer read part of it and said nothing, and the merge rests on `preview`. It does not mean a check failed on content. Read the two status descriptions before treating it as a red.
+
+## A key that falls back to English passes every test that asserts a drawn string
+
+Ten of the twelve locales were missing 1,094 keys each on 29 December 2026, and nothing failed. `gen-l10n` does not fail on a key a locale lacks: it fills it from the template. So `lib/l10n/app_localizations_de.dart` compiled `bank_hours` as `'$countText hours' / '1 hour'`, the German app drew an English sentence, and every test that asserted a drawn string passed - because the drawn string was still a string. The same shape hid #285's two outlook counts and #287's eleven behind the words "in twelve locales".
+
+What that cost: a test can prove a string is right in the one locale it names, and prove nothing about the other eleven. Arabic is the locale the count work was written for, so Arabic was checked and the rest were assumed. The assumption was wrong for thirteen keys and untested for 1,094.
+
+What settled it was not more assertions. The measurement - every ARB against the template, and `untranslated.json` against what the build believed - showed ten languages that could not keep the promise the picker made, and the ten were removed (D-031). A completeness check would have been the other answer, and it would have to be a ratchet rather than a wall: a check that is red on every head from the day it lands is one everyone learns to ignore.
+
+The general rule: when a test asserts what a surface draws, name the locale it draws in, and know that the assertion says nothing about the others. And when a promise can be measured, measure it - a fallback is invisible from inside the language that provides it.

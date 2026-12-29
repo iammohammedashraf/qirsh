@@ -633,24 +633,15 @@ class _PageLanguage extends StatelessWidget {
   const _PageLanguage({required this.onNext});
 
   // Each language in its own script where the bundled fonts draw that script,
-  // and in Latin where they do not. The fonts carry Latin, Arabic and Cyrillic
-  // and nothing else, so Hindi, Bengali, Chinese and Japanese are named in
-  // Latin rather than printed as a row of empty boxes on the first screen of a
-  // new install. Checked by rendering the whole list, not by reading the names.
+  // The app ships in the two languages it is actually written in. It used to
+  // offer twelve; the other ten were missing most of their keys and fell back
+  // to the English sentence, so a reader who chose German read English for
+  // half the app. A language in this list is a promise that every word is in
+  // it, and only these two keep that promise.
   static const List<List<String>> _languages = [
     ['system', ''],
     ['en', 'English'],
     ['ar', 'العربية'],
-    ['fr', 'Français'],
-    ['de', 'Deutsch'],
-    ['es', 'Español'],
-    ['hi', 'Hindi'],
-    ['bn', 'Bengali'],
-    ['pt', 'Português'],
-    ['zh', 'Chinese'],
-    ['ja', 'Japanese'],
-    ['ru', 'Русский'],
-    ['it', 'Italiano'],
   ];
 
   @override

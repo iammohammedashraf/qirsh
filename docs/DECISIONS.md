@@ -1024,3 +1024,31 @@ string carrying an Arabic-Indic digit, so the figure can only come from `Numeral
 `test/plural_batch_3_test.dart` through `test/plural_batch_6_test.dart` assert the drawn Arabic
 string at the counts that make the language change its noun, and `test/wrapped_plural_counts_test.dart`
 does the same for Wrapped. A count converted without one of those assertions is not converted.
+
+## D-031 - The app ships in Arabic and English only
+
+**Decided** by Mohamed through the main agent, Dec 29, 2026, after the parity
+check found the ten other locales missing 1,094 keys each.
+
+**The rule.** The language picker offers the system default, English and Arabic.
+A language in that list is a promise that every word the app draws is in it; a
+locale that falls back to English for half its text breaks that promise in the
+one place a reader chose it, and the app cannot keep it in ten languages.
+
+**What went.** `app_bn.arb`, `app_de.arb`, `app_es.arb`, `app_fr.arb`,
+`app_hi.arb`, `app_it.arb`, `app_ja.arb`, `app_pt.arb`, `app_ru.arb` and
+`app_zh.arb`, their generated classes, and the ten entries in the onboarding
+picker, in the settings name table and in
+`ServiceLocalizations.supportedLanguageCodes`.
+
+**Why not translate them.** 1,094 keys across ten locales is about 10,900
+strings, and nobody asked for ten languages. The two that remain are the two
+the app was written in and the two that were complete.
+
+**What it costs.** A language added later has to be complete before it appears
+in the picker, and its plural rules are written from CLDR rather than borrowed
+from English.
+
+**The test this decision is judged by.** `AppLocalizations.supportedLocales` is
+`[ar, en]`; the picker lists three rows - system, English, العربية; and
+`gen-l10n`'s `untranslated.json` is `{}` with nothing left to fall back to.

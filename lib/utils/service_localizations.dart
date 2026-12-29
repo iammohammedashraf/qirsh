@@ -17,17 +17,7 @@ class ServiceLocalizations {
 
   static const Set<String> _supportedCodes = {
     'ar',
-    'bn',
-    'de',
     'en',
-    'es',
-    'fr',
-    'hi',
-    'it',
-    'ja',
-    'pt',
-    'ru',
-    'zh',
   };
 
   /// Updates the active language code and keeps [Intl.defaultLocale] aligned.

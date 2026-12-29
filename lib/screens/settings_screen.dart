@@ -1350,26 +1350,6 @@ class _SettingsBodyState extends State<SettingsBody> {
         return 'English';
       case 'ar':
         return 'العربية';
-      case 'fr':
-        return 'Français';
-      case 'de':
-        return 'Deutsch';
-      case 'hi':
-        return 'हिन्दी';
-      case 'bn':
-        return 'বাংলা';
-      case 'es':
-        return 'Español';
-      case 'pt':
-        return 'Português';
-      case 'zh':
-        return '中文';
-      case 'ja':
-        return '日本語';
-      case 'ru':
-        return 'Русский';
-      case 'it':
-        return 'Italiano';
       default:
         return l10n.settings_systemDefault;
     }
