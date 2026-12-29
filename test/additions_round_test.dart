@@ -102,11 +102,11 @@ void main() {
       // like every other count the app prints.
       final ar = AppLocalizationsAr();
       Numerals.setLanguageCode('ar');
-      expect(ar.settings_periodLast30(Numerals.count(30)), 'آخر ٣٠ يوم');
-      expect(ar.settings_trashRetentionDays(Numerals.count(7)), '٧ يوم');
+      expect(ar.settings_periodLast30(30, Numerals.count(30)), 'آخر ٣٠ يومًا');
+      expect(ar.settings_trashRetentionDays(7, Numerals.count(7)), '٧ أيام');
       Numerals.setStyle('latin');
-      expect(ar.settings_periodLast30(Numerals.count(30)), 'آخر 30 يوم');
-      expect(ar.settings_trashRetentionDays(Numerals.count(7)), '7 يوم');
+      expect(ar.settings_periodLast30(30, Numerals.count(30)), 'آخر 30 يومًا');
+      expect(ar.settings_trashRetentionDays(7, Numerals.count(7)), '7 أيام');
     });
   });
 

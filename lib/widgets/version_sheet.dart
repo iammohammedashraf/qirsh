@@ -211,7 +211,7 @@ class _VersionSheetState extends State<VersionSheet> {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              l10n.version_sheetBehind(Numerals.count(behind)),
+              l10n.version_sheetBehind(behind, Numerals.count(behind)),
               style: const TextStyle(
                   fontSize: 12.5,
                   color: Ember.text,

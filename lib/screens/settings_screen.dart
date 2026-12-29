@@ -543,7 +543,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                                 'last': l10n.settings_periodAsLeft,
                                 'thisMonth': l10n.settings_periodThisMonth,
                                 'last30': l10n.settings_periodLast30(
-                                    Numerals.count(30)),
+                                    30, Numerals.count(30)),
                                 'all': l10n.settings_periodAll,
                               },
                               current: s.defaultPeriod);
@@ -1028,6 +1028,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                               style: const TextStyle(fontSize: 14)),
                           trailing: Text(
                               l10n.settings_trashRetentionDays(
+                                  app.trashRetentionDays,
                                   Numerals.count(app.trashRetentionDays)),
                               style: TextStyle(
                                   color: cs.primary,
@@ -1040,7 +1041,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                                   for (final d in const [7, 14, 30, 60, 90])
                                     '$d':
                                         l10n.settings_trashRetentionDays(
-                                            Numerals.count(d)),
+                                            d, Numerals.count(d)),
                                 },
                                 current: '${app.trashRetentionDays}');
                             if (picked != null) {
@@ -1600,7 +1601,7 @@ String _defaultPeriodName(AppLocalizations l10n, String value) {
     case 'thisMonth':
       return l10n.settings_periodThisMonth;
     case 'last30':
-      return l10n.settings_periodLast30(Numerals.count(30));
+      return l10n.settings_periodLast30(30, Numerals.count(30));
     case 'all':
       return l10n.settings_periodAll;
     default:
