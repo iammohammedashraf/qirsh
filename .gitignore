@@ -49,3 +49,6 @@ lib/database/app_database.g.dart
 # writer and fails when the output is missing or does not carry the record's
 # newest version, so nothing is lost by not storing it.
 lib/generated/changelog.g.dart
+
+# Frame harnesses are scratch tools, not repo tests
+test/zz_*_frames.dart
