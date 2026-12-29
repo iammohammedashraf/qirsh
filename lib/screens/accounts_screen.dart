@@ -645,9 +645,9 @@ class _AccountCard extends StatelessWidget {
                       child: Text(
                           accountDisplayName(
                               acc,
-                              context
-                                  .read<AppProvider>()
-                                  .accounts),
+                              context.read<AppProvider>().accounts,
+                              languageCode:
+                                  Localizations.localeOf(context).languageCode),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

@@ -38,7 +38,7 @@ String cardKindLabel(String type) {
 /// Arabic name beside its English one, and the name shown is the one for the
 /// language on screen, falling back to the other when that field is empty.
 String accountDisplayName(Account a, Iterable<Account> all,
-    {String languageCode = 'en'}) {
+    {required String languageCode}) {
   final parentId = a.linkedAccountId;
   if (parentId == null || parentId.isEmpty) return a.nameIn(languageCode);
   Account? parent;

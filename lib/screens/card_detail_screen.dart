@@ -72,7 +72,9 @@ class CardDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(accountDisplayName(acc, app.accounts),
+        title: Text(
+            accountDisplayName(acc, app.accounts,
+                languageCode: Localizations.localeOf(context).languageCode),
             style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
@@ -112,7 +114,9 @@ class CardDetailScreen extends StatelessWidget {
                 Row(children: [
                   Expanded(
                     child: Text(
-                      accountDisplayName(acc, app.accounts),
+                      accountDisplayName(acc, app.accounts,
+                          languageCode:
+                              Localizations.localeOf(context).languageCode),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
