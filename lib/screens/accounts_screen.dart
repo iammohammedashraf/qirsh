@@ -1106,6 +1106,9 @@ class _AccountSheet extends StatefulWidget {
 
 class _AccountSheetState extends State<_AccountSheet> {
   final _nameCtrl = TextEditingController();
+  // The account's name in Arabic: optional, and shown instead of the English
+  // one when the app is in Arabic and this is filled.
+  final _nameArCtrl = TextEditingController();
   final _balCtrl = TextEditingController();
   final _gramsCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
@@ -1145,6 +1148,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     final e = widget.existing;
     if (e != null) {
       _nameCtrl.text = e.name;
+      _nameArCtrl.text = e.nameAr;
       _type = e.type;
       _currency = e.currency;
       _color = e.colorValue;
@@ -1175,6 +1179,7 @@ class _AccountSheetState extends State<_AccountSheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameArCtrl.dispose();
     _balCtrl.dispose();
     _gramsCtrl.dispose();
     _phoneCtrl.dispose();
@@ -1204,6 +1209,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
     final name = _nameCtrl.text.trim();
+    final nameAr = _nameArCtrl.text.trim();
     if (name.isEmpty) return;
     final app = context.read<AppProvider>();
 
@@ -1227,6 +1233,7 @@ class _AccountSheetState extends State<_AccountSheet> {
       if (isEdit) {
         await app.updateAccount(widget.existing!.copyWith(
           name: name,
+          nameAr: nameAr,
           type: _type,
           currency: _currency,
           balance: computedBalance,
@@ -1240,6 +1247,7 @@ class _AccountSheetState extends State<_AccountSheet> {
         await app.addAccount(Account(
           id: app.newId(),
           name: name,
+          nameAr: nameAr,
           type: _type,
           currency: _currency,
           balance: computedBalance,
@@ -1483,6 +1491,15 @@ class _AccountSheetState extends State<_AccountSheet> {
           hint: l10n.accounts_accountName,
           accent: colour,
           showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('accountNameAr'),
+          icon: Icons.translate_rounded,
+          label: l10n.accounts_accountNameArabicOptional,
+          controller: _nameArCtrl,
+          hint: l10n.accounts_accountNameArabicOptional,
+          accent: colour,
           onChanged: (_) => setState(() {}),
         ),
         if (isGold)
@@ -3319,7 +3336,7 @@ Future<void> confirmDeleteAccount(
                           return;
                         }
                         if (!context.mounted) return;
-                        if (!await showDeleteConfirm(context, acc.name)) return;
+                        if (!await showDeleteConfirm(context, accountNameIn(context, acc))) return;
                         if (!context.mounted) return;
                         final undo = await context
                             .read<AppProvider>()
