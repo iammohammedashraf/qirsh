@@ -39,6 +39,18 @@ class ServiceLocalizations {
     return 'en';
   }
 
+  /// The locale to hand Flutter for a saved code, or null to follow the device.
+  ///
+  /// A saved code the app no longer ships resolves through
+  /// [effectiveLanguageCode] instead of being passed through raw: a raw 'de' is
+  /// not in `supportedLocales`, and Flutter's resolution then takes the first
+  /// supported locale, which is Arabic - a reader who once chose German would
+  /// open the app in a language he never picked.
+  static Locale? localeFor(String code) {
+    if (code == 'system') return null;
+    return Locale(effectiveLanguageCode);
+  }
+
   /// Returns the [AppLocalizations] instance for the active language.
   static AppLocalizations get current =>
       lookupAppLocalizations(Locale(effectiveLanguageCode));
