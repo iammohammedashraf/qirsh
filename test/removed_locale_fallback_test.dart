@@ -44,4 +44,11 @@ void main() {
     ServiceLocalizations.setLanguageCode('en');
     expect(ServiceLocalizations.effectiveLanguageCode, 'en');
   });
+
+  test('localeFor answers from its argument, not from the current state', () {
+    ServiceLocalizations.setLanguageCode('ar');
+    expect(ServiceLocalizations.localeFor('en')!.languageCode, 'en',
+        reason: 'a shipped code is used as given, whatever the service holds');
+    expect(ServiceLocalizations.localeFor('ar')!.languageCode, 'ar');
+  });
 }

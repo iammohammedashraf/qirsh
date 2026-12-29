@@ -48,7 +48,10 @@ class ServiceLocalizations {
   /// open the app in a language he never picked.
   static Locale? localeFor(String code) {
     if (code == 'system') return null;
-    return Locale(effectiveLanguageCode);
+    // A code the app ships is used as given: the argument decides, not whatever
+    // the service was last set to, so the answer does not depend on call order.
+    // Only a code that is no longer shipped falls through to the effective one.
+    return Locale(_supportedCodes.contains(code) ? code : effectiveLanguageCode);
   }
 
   /// Returns the [AppLocalizations] instance for the active language.
