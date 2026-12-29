@@ -859,6 +859,48 @@
     }
   },
   "home_cardsAvailable": "Cards available",
+  "home_availableCards": "Available · {count, plural, =1{1 card} other{{countText} cards}}",
+  "@home_availableCards": {
+    "description": "Cards tile subtitle: available credit, then how many cards it covers",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "home_paymentsNext": "{count, plural, =1{1 payment} other{{countText} payments}} · next {name}",
+  "@home_paymentsNext": {
+    "description": "Upcoming tile subtitle: how many payments are due, then the next one by name",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "home_targetGoals": "{target} · {count, plural, =1{1 goal} other{{countText} goals}}",
+  "@home_targetGoals": {
+    "description": "Savings goals tile subtitle: the target figure, then how many goals it covers",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "home_noGoalsYet": "No goals yet",
   "home_upcomingPayments": "Upcoming payments",
   "home_cardsAvailableCredit": "Cards (available credit)",
