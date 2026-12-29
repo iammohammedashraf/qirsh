@@ -17,17 +17,7 @@ class ServiceLocalizations {
 
   static const Set<String> _supportedCodes = {
     'ar',
-    'bn',
-    'de',
     'en',
-    'es',
-    'fr',
-    'hi',
-    'it',
-    'ja',
-    'pt',
-    'ru',
-    'zh',
   };
 
   /// Updates the active language code and keeps [Intl.defaultLocale] aligned.
@@ -47,6 +37,21 @@ class ServiceLocalizations {
       return platformLang;
     }
     return 'en';
+  }
+
+  /// The locale to hand Flutter for a saved code, or null to follow the device.
+  ///
+  /// A saved code the app no longer ships resolves through
+  /// [effectiveLanguageCode] instead of being passed through raw: a raw 'de' is
+  /// not in `supportedLocales`, and Flutter's resolution then takes the first
+  /// supported locale, which is Arabic - a reader who once chose German would
+  /// open the app in a language he never picked.
+  static Locale? localeFor(String code) {
+    if (code == 'system') return null;
+    // A code the app ships is used as given: the argument decides, not whatever
+    // the service was last set to, so the answer does not depend on call order.
+    // Only a code that is no longer shipped falls through to the effective one.
+    return Locale(_supportedCodes.contains(code) ? code : effectiveLanguageCode);
   }
 
   /// Returns the [AppLocalizations] instance for the active language.

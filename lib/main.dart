@@ -259,7 +259,10 @@ class _ExpensyAppState extends State<ExpensyApp> with WidgetsBindingObserver {
           },
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: languageCode == 'system' ? null : Locale(languageCode),
+          // A saved code the app no longer ships resolves through
+          // ServiceLocalizations.localeFor, never raw: see that method for what
+          // passing 'de' straight through does.
+          locale: ServiceLocalizations.localeFor(languageCode),
           themeMode: resolveThemeMode(themeMode),
           theme: buildTheme(
             seed: themeSeed,

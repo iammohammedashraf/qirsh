@@ -10,7 +10,7 @@ flowchart TD
     P --> AGG[aggregations.dart<br/>period totals, category totals]
     P --> DB[(Drift / SQLite<br/>local only)]
     P --> SVC[Services<br/>notifications, backup, export]
-    UI --> L10N[l10n<br/>12 locales, Arabic RTL]
+    UI --> L10N[l10n<br/>2 locales, Arabic RTL]
     UI --> THEME[Theme<br/>pure black dark, teal accent]
     SVC --> BK[(Backup file<br/>JSON)]
     BK --> P
@@ -155,9 +155,9 @@ A printed count never sits next to a fixed noun. The noun comes from the plural 
 
 Three facts about the toolchain, each of which cost a batch to learn:
 
-- **A plural key moves in every locale in the same commit.** `gen-l10n` builds the generated method's signature from the union of every locale, so converting `{days}` to a plural in English and Arabic alone leaves the other ten passing a placeholder the method no longer takes, and every call site fails to compile. That is why a plural batch is four or five keys rather than fifteen.
+- **A plural key moves in every locale in the same commit.** `gen-l10n` builds the generated method's signature from the union of every locale, so converting `{days}` in one language and not the other leaves the other passing a placeholder the method no longer takes, and every call site fails to compile. That is why a plural batch is a handful of keys rather than fifteen.
 - **The selector must be named `count`.** `{days, plural, ...}` is rejected with *"Placeholders used in plurals must be of type 'num' or 'int'"* even when its metadata says `int`; `{count, plural, ...}` is accepted. Every conversion therefore renames its placeholder, which is the second reason the locales move together.
 - **Punctuation goes inside the branch.** `=1{day}. other{...}` is an ICU lexing error; `=1{day.} other{...}` is not.
 
-Locales whose plural rules have only one form (Japanese, Chinese) and those with two (English, Spanish, German, French, Italian, Portuguese, Hindi, Bengali) and Russian's four are all written per CLDR; the branches a language does not use are simply never selected.
+The app ships in English and Arabic (D-031). Both are written per CLDR - Arabic has zero, one, two, few, many and other, English has one and other - and a third language added later would bring its own set rather than borrowing one.
 - **The locale files carry metadata too, and it wins.** `app_ar.arb` declares its own `@key` placeholder types, so a key converted to a plural in English alone still fails with *"the placeholder count has its type set to String in locale ar, but it is int in the template"*. The metadata block goes in **both** `app_en.arb` and `app_ar.arb` - and the Arabic block sits under its own key there as well.
