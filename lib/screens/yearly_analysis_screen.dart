@@ -342,7 +342,7 @@ class _MonthRow extends StatelessWidget {
             // A bare bar that says only its name is worse than the card it
             // replaced, which said "No Data" in the app's own absence ink.
             if (empty)
-              Text(l10n.yearly_noDataBadge,
+              Text(l10n.analysis_noData,
                   style: TextStyle(
                       fontSize: 12,
                       color: cs.onSurface.withValues(alpha: 0.5))),
