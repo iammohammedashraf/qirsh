@@ -598,6 +598,10 @@ void main(List<String> args) {
       final f = File(path);
       final have = f.existsSync() ? f.readAsStringSync() : '';
       if (have == content) return;
+      // The generated record's directory is not in the tree either: with the
+      // file untracked, a fresh checkout has no lib/generated at all, and a
+      // writer that assumed the directory existed failed on the runner.
+      f.parent.createSync(recursive: true);
       f.writeAsStringSync(content);
       stdout.writeln('wrote $path');
     });
