@@ -3000,8 +3000,18 @@ class _RealWorldCard extends StatelessWidget {
                           ],
                         ],
                       ),
+                      const SizedBox(width: 8),
+                      // The chip and the action share the row at every width:
+                      // a Wrap, so on a narrow phone the action drops under the
+                      // chip instead of pushing the row off the screen.
+                      Flexible(
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
                       if (statement.dueDate != null)
-                        Row(mainAxisSize: MainAxisSize.min, children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
@@ -3052,7 +3062,6 @@ class _RealWorldCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
                         // The pay action, beside the chip that says when: the
                         // two answers to the same question, in one row.
                         FilledButton.icon(
@@ -3080,7 +3089,9 @@ class _RealWorldCard extends StatelessWidget {
                             CreditCardSettlementSheet.show(context, acc);
                           },
                         ),
-                        ]),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ] else ...[

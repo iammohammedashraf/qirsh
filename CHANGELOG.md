@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+top-row:
+  en: Top Row
+  ar: الصف العلوي
+  opened: 1.22.25.2.196
 one-keypad:
   en: One Keypad
   ar: لوحة واحدة
@@ -366,6 +370,11 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.2.196] - 2026-12-30 · top-row
+
+### Changed
+- **The way to pay a card sits beside the day it is due, in the panel's top row.** The card panel carried a full-width "Pay Card Bill" button on a row of its own under the statement figure, and the card page carried the same two answers on separate rows: what is owed, and when. The button is a compact Pay beside the due chip now, so the figure, the day and the way to pay it are one row, and the panel is shorter by exactly that row - which also takes the card panel out from under the Add button on the Cards tab, where the bottom of the panel used to run beneath it. Nothing else about the panel changed: same figure, same chip, same utilisation line, same page underneath. (#323)
 
 ## [1.22.25.1.195] - 2026-12-30 · one-keypad
 
@@ -1855,6 +1864,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.2.196] - 2026-12-30 · top-row
+
+### متغير
+- **طريق سداد البطاقة صار بجانب يوم استحقاقها، في الصف العلوي من اللوحة.** كانت لوحة البطاقة تحمل زرًّا بعرضها «سداد فاتورة البطاقة» في صفّ خاص تحت رقم الكشف، وكانت صفحة البطاقة تحمل الجوابين في صفّين: كم عليه، ومتى. صار الزر «دفع» مختصرًا بجانب شارة الاستحقاق، فصار الرقم واليوم وطريق السداد في صفّ واحد، وقصرت اللوحة بمقدار ذلك الصف وحده - وهذا يُخرج لوحة البطاقة من تحت زر الإضافة في تبويب البطاقات، حيث كان أسفلها يمتد تحته. ولم يتغيّر في اللوحة شيء آخر: الرقم نفسه، والشارة نفسها، وسطر الاستخدام نفسه، والصفحة تحتها. (#323)
 
 ## [1.22.25.1.195] - 2026-12-30 · one-keypad
 

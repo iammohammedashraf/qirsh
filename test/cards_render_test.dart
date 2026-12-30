@@ -137,7 +137,9 @@ void main() {
       await settle(tester);
       await captureFrame(
           tester, lang == 'en' ? 'cards-1-deck-top' : 'cards-1-deck-top-$lang');
-      final pay = find.widgetWithText(FilledButton, l10n.creditCard_payBill);
+      // The way to pay a card is the compact action beside the due chip now,
+      // not a full-width button on a row of its own.
+      final pay = find.byKey(const Key('cardPanelPay'));
       // A real drag, not ensureVisible: when the button is already on screen
       // ensureVisible moves nothing, and the frame it produced was byte for
       // byte the one above it - the guard was right that it drew nothing new.
