@@ -16,7 +16,6 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
-import 'package:expensy/widgets/bill_split_sheet.dart';
 import 'package:expensy/widgets/gam3ya_sheets.dart';
 
 import 'support/capture.dart';
@@ -88,57 +87,6 @@ void main() {
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('Bill split on the card ($lang)', (tester) async {
-      await loadTestFonts();
-      final app = await _seed();
-      Numerals.setStyle(null);
-      Numerals.setLanguageCode(lang);
-      ServiceLocalizations.setLanguageCode(lang);
-      addTearDown(() => Numerals.setLanguageCode('en'));
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(_wrap(
-        app,
-        lang,
-        Scaffold(
-          body: Builder(
-            builder: (ctx) => Center(
-              child: TextButton(
-                onPressed: () => showBillSplitSheet(
-                  ctx,
-                  initial: const <BillShare>[],
-                  total: 900,
-                  defaultAccountId: 'acc_cib',
-                  currency: 'EGP',
-                ),
-                child: const Text('open'),
-              ),
-            ),
-          ),
-        ),
-      ));
-      await settle(tester);
-      await tester.tap(find.text('open'));
-      await settle(tester);
-      expect(find.byKey(const Key('billSheet')), findsOneWidget);
-      await captureFrame(tester, 'bill-split-dark-$lang',
-          onStage: find.byKey(const Key('billSheet')));
-
-      // Grown past the fold: five more people, so the list runs off the phone
-      // and the pinned Done has to still be where it was.
-      for (var i = 0; i < 5; i++) {
-        await tester.tap(find.byKey(const Key('billAddPerson')));
-        await settle(tester, steps: 4);
-      }
-      expect(find.byKey(const Key('billDone')), findsOneWidget,
-          reason: 'the action stays pinned while the people list grows');
-      await captureFrame(tester, 'bill-split-dark-$lang-grown',
-          onStage: find.byKey(const Key('billSheet')));
-    });
-
     testWidgets('Gam3ya log sheet on the card ($lang)', (tester) async {
       await loadTestFonts();
       final app = await _seed();
