@@ -353,7 +353,7 @@
   "wrapped_netSavings": "صافي المدخرات",
   "wrapped_savingsRate": "معدل الادخار: {rate}",
   "wrapped_topCategoryTitle": "أين ذهبت أموالك؟",
-  "wrapped_topCategorySub": "أكبر فئة إنفاق كانت {category}",
+  "wrapped_topCategorySub": "أكبر فئة إنفاق: {category}",
   "wrapped_topCategoryShare": "{percent} من إجمالي إنفاقك",
   "wrapped_biggestSplurgeTitle": "أكبر عملية شراء",
   "wrapped_biggestSplurgeSub": "أكبر مصروف فردي قمت به هذا الشهر",
