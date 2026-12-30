@@ -231,8 +231,11 @@ if [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
   timeout 900 flutter drive --driver=test_driver/perf_driver.dart \
     --target=integration_test/perf_probe_test.dart -d emulator-5554 \
     --profile --no-pub > "$OUT/perf.log" 2>&1 || true
-  grep -h "^PERF " "$OUT/perf.log" | tee -a "$RESULT" || true
-  if ! grep -q "^PERF " "$OUT/perf.log"; then
+  # The probe's numbers are printed by the app, so they arrive in the drive log
+  # behind flutter's own "I/flutter ( pid): " prefix. Strip whatever is in front
+  # of PERF and keep the line itself.
+  grep -h "PERF " "$OUT/perf.log" | sed 's/^.*\(PERF \)/\1/' | tee -a "$RESULT" || true
+  if ! grep -q "PERF " "$OUT/perf.log"; then
     note "PERF: the probe printed no summary; see perf.log"
   fi
   tail -40 "$OUT/perf.log" > "$OUT/perf_tail.txt"

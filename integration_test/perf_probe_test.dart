@@ -22,6 +22,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:provider/provider.dart';
@@ -153,10 +154,48 @@ void main() {
     await p.load();
   }
 
-  /// One measured screen: [body] does the work, the timeline records it.
-  Future<void> probe(String key, Future<void> Function() body) async {
-    await binding.traceAction(body, reportKey: key);
-    debugPrint('PROBE done: $key');
+  /// One measured screen.
+  ///
+  /// The numbers come from the engine's own [FrameTiming] stream, not from
+  /// `traceAction`: that opens a timeline over the VM service, and on the
+  /// Android emulator the app cannot reach it - the first run of this probe
+  /// died on a socket connect inside `enableTimeline` before it measured
+  /// anything. FrameTiming is the same data a release build reports and it
+  /// needs no connection.
+  Future<void> probe(
+      WidgetTester tester, String key, Future<void> Function() body) async {
+    final samples = <FrameTiming>[];
+    void collect(List<FrameTiming> timings) => samples.addAll(timings);
+    SchedulerBinding.instance.addTimingsCallback(collect);
+    await body();
+    // Two frames after the work, so the last painted frame's timing is
+    // delivered before the callback comes off.
+    await frames(tester, 4);
+    SchedulerBinding.instance.removeTimingsCallback(collect);
+
+    if (samples.isEmpty) {
+      debugPrint('PERF $key: no frames reported');
+      return;
+    }
+    final build = samples.map((t) => t.buildDuration.inMicroseconds / 1000).toList();
+    final raster = samples.map((t) => t.rasterDuration.inMicroseconds / 1000).toList();
+    double avg(List<double> v) => v.reduce((a, b) => a + b) / v.length;
+    double worst(List<double> v) => v.reduce((a, b) => a > b ? a : b);
+    final totals = List<double>.generate(
+        samples.length, (i) => build[i] > raster[i] ? build[i] : raster[i]);
+    totals.sort();
+    double pct(List<double> sorted, double p) =>
+        sorted[((sorted.length - 1) * p).round()];
+    final over16 = totals.where((t) => t > 16.67).length;
+    final over32 = totals.where((t) => t > 32).length;
+    debugPrint('PERF $key frames=${samples.length} '
+        'build_avg=${avg(build).toStringAsFixed(2)}ms '
+        'build_worst=${worst(build).toStringAsFixed(2)}ms '
+        'raster_avg=${avg(raster).toStringAsFixed(2)}ms '
+        'raster_worst=${worst(raster).toStringAsFixed(2)}ms '
+        'p90=${pct(totals, 0.90).toStringAsFixed(2)}ms '
+        'over16=${over16}(${(100 * over16 / totals.length).toStringAsFixed(0)}%) '
+        'over32=$over32');
   }
 
   Future<void> tapTab(WidgetTester tester, int index) async {
@@ -170,18 +209,20 @@ void main() {
   }
 
   testWidgets('speed probe: the screens a person lives in', (tester) async {
+    // Frames as a person's finger makes them, not as a test's pump makes them.
+    binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
     final p = await boot(tester);
     await seed(p);
     await frames(tester, 20);
 
     // 1. Home: the first screen, with its cards and its list.
-    await probe('01_home', () async {
+    await probe(tester, '01_home', () async {
       await frames(tester, 20);
       await scrollFirstList(tester);
     });
 
     // 2. Transactions: the list and its day rows.
-    await probe('02_transactions', () async {
+    await probe(tester, '02_transactions', () async {
       await tapTab(tester, 1);
       await waitFor(tester, find.byType(Scaffold));
       await frames(tester, 10);
@@ -189,7 +230,7 @@ void main() {
     });
 
     // 3. The entry card, opened from the floating button.
-    await probe('03_entry_card', () async {
+    await probe(tester, '03_entry_card', () async {
       final fab = find.byType(FloatingActionButton);
       if (fab.evaluate().isEmpty) {
         debugPrint('PROBE: no floating action button on this screen');
@@ -213,7 +254,7 @@ void main() {
     }
 
     // 4. The cards deck, from the Accounts tab and its Cards inner tab.
-    await probe('04_accounts_deck', () async {
+    await probe(tester, '04_accounts_deck', () async {
       await tapTab(tester, 2);
       await frames(tester, 20);
       final cardsTab = find.text('Cards');
@@ -232,13 +273,13 @@ void main() {
     });
 
     // 5. Analysis and its Wrapped tab.
-    await probe('05_analysis', () async {
+    await probe(tester, '05_analysis', () async {
       await tapTab(tester, 3);
       await frames(tester, 20);
       await scrollFirstList(tester, moves: 6);
     });
 
-    await probe('06_wrapped', () async {
+    await probe(tester, '06_wrapped', () async {
       final wrappedTab = find.text('Wrapped');
       if (wrappedTab.evaluate().isEmpty) {
         debugPrint('PROBE: no Wrapped tab on this screen');
