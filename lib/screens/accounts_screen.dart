@@ -2685,31 +2685,38 @@ class _RealWorldCard extends StatelessWidget {
                   if (acc.isPaylater)
                     ..._bnplFaceRows(acc, app, l10n)
                   else ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text('**** **** **** ',
-                          style: TextStyle(
-                              color: Ember.muted,
-                              fontSize: 18,
-                              letterSpacing: 2)),
-                      Text(
-                          acc.cardNumberLast4?.isNotEmpty == true
-                              ? acc.cardNumberLast4!
-                              : '0000',
-                          style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 18,
-                              letterSpacing: 2,
-                              fontWeight: FontWeight.w600)),
-                    ],
+                  // The masked number is one unbreakable line, so it scales
+                  // down rather than running off a 320dp card.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text('**** **** **** ',
+                            style: TextStyle(
+                                color: Ember.muted,
+                                fontSize: 18,
+                                letterSpacing: 2)),
+                        Text(
+                            acc.cardNumberLast4?.isNotEmpty == true
+                                ? acc.cardNumberLast4!
+                                : '0000',
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 18,
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(l10n.accounts_cardHolderHeader,
@@ -2724,13 +2731,17 @@ class _RealWorldCard extends StatelessWidget {
                                       ? acc.cardHolderName!
                                       : l10n.settings_yourName)
                                   .toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   color: Ember.text,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                         ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       if (acc.cardExpiry?.isNotEmpty == true)
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -2796,6 +2807,7 @@ class _RealWorldCard extends StatelessWidget {
                                 _amt(app, acc.creditLimit ?? 0, acc.currency),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: _faceFigure(
                             label: l10n.accounts_owedLabel,
@@ -2803,7 +2815,8 @@ class _RealWorldCard extends StatelessWidget {
                                 app.getEffectiveBalance(acc).abs(), acc.currency),
                           ),
                         ),
-                        if (acc.showsCreditAvailable)
+                        if (acc.showsCreditAvailable) ...[
+                          const SizedBox(width: 8),
                           Expanded(
                             child: _faceFigure(
                               label: acc.isPaylater
@@ -2813,6 +2826,7 @@ class _RealWorldCard extends StatelessWidget {
                               end: true,
                             ),
                           ),
+                        ],
                       ],
                     ),
                     if (acc.dueDay != null) ...[
@@ -2879,11 +2893,14 @@ class _RealWorldCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Utilization Header
+                // 1. Utilization Header. The label and its percentage share
+                // the row; at 320dp the label gives way rather than pushing the
+                // percentage off the card.
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
+                    Flexible(
+                      child: Row(
                       children: [
                         Container(
                           width: 8,
@@ -2894,16 +2911,21 @@ class _RealWorldCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          l10n.creditCard_utilization,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurfaceVariant,
-                            letterSpacing: 0.3,
+                        Flexible(
+                          child: Text(
+                            l10n.creditCard_utilization,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurfaceVariant,
+                              letterSpacing: 0.3,
+                            ),
                           ),
                         ),
                       ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -2936,9 +2958,13 @@ class _RealWorldCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // Limits & Available Details
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // Limits & Available Details. A Wrap, not a Row: at 320dp the
+                // two figures do not fit side by side, and stacking them is
+                // what keeps the line readable instead of cut.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 10,
+                  runSpacing: 2,
                   children: [
                     if (acc.showsCreditAvailable)
                     Text(
