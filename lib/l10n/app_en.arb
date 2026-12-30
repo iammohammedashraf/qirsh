@@ -2391,6 +2391,7 @@
     }
   },
   "wrapped_savingsRateLabel": "Savings Rate",
+  "wrapped_overspendLabel": "Overspend",
   "wrapped_topCategoryLabel": "Top Category",
   "wrapped_zeroSpendDaysLabel": "Zero-Spend Days",
   "wrapped_footerTag": "★ Private & Offline Financial Mastery ★",

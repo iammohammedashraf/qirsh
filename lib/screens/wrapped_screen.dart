@@ -957,6 +957,12 @@ class _ReceiptSummarySlide extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
+    // The receipt reads its own two figures the way the first slide does, so
+    // the same month cannot be called saved on one slide and a rate on the
+    // other.
+    final net = data.netSaved;
+    final rate = data.totalInflow > 0 ? (net / data.totalInflow) * 100 : 0.0;
+
     final cat = data.topCategoryId != null
         ? app.categoryById(data.topCategoryId!)
         : null;
@@ -992,7 +998,9 @@ class _ReceiptSummarySlide extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'EXPENSY',
+                      // The app's own name, from the app's own words: this
+                      // receipt kept the name of the app it replaced.
+                      l10n.appTitle,
                       style: TextStyle(
                         fontSize: 14,
                         letterSpacing: 2,
@@ -1035,15 +1043,24 @@ class _ReceiptSummarySlide extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ReceiptRow(
-                  label: l10n.wrapped_netSavings,
-                  value: formatAmount(data.netSaved),
+                  label: net >= 0
+                      ? l10n.wrapped_netSavings
+                      : l10n.wrapped_netLoss,
+                  value: formatAmount(net),
                   valueColor: cs.primary,
                 ),
-                const SizedBox(height: 10),
-                _ReceiptRow(
-                  label: l10n.wrapped_savingsRateLabel,
-                  value: Numerals.percent(data.savingsRate, decimals: 1),
-                ),
+                // The same rule as the first slide: a month that overspent has
+                // no saving rate, and a month with no income has no rate at
+                // all, so the row is not printed as a zero.
+                if (data.totalInflow > 0) ...[
+                  const SizedBox(height: 10),
+                  _ReceiptRow(
+                    label: net >= 0
+                        ? l10n.wrapped_savingsRateLabel
+                        : l10n.wrapped_overspendLabel,
+                    value: Numerals.percent(rate.abs(), decimals: 1),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 _ReceiptRow(
                   label: l10n.wrapped_topCategoryLabel,
@@ -1060,19 +1077,8 @@ class _ReceiptSummarySlide extends StatelessWidget {
                   value:
                       '${Numerals.count(data.zeroSpendDays)} / ${Numerals.count(data.totalDaysInMonth)}',
                 ),
-                const SizedBox(height: 14),
-                Divider(color: cs.outlineVariant, thickness: 1),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    l10n.wrapped_footerTag,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ),
+                // The tagline that stood here said nothing about the month.
+                // A receipt ends where its figures end.
               ],
             ),
           ),
