@@ -354,7 +354,7 @@
   "wrapped_nothingStoodOutSub": "بقي أكبر مصروف لديك تحت ضعف متوسطك",
   "wrapped_nothingWentOutTitle": "لم يخرج شيء",
   "wrapped_noSplurge": "لم يُسجَّل أي مصروف هذا الشهر",
-  "wrapped_heroHabitTitle": "عادتك البطولية",
+  "wrapped_heroHabitTitle": "أيام بلا إنفاق",
   "wrapped_zeroSpendAchieved": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
   "@wrapped_zeroSpendAchieved": {
     "placeholders": {
@@ -366,7 +366,7 @@
       }
     }
   },
-  "wrapped_heroHabitDesc": "{count, plural, zero{لم تُسجّل أي يوم بدون إنفاق.} one{حققت يوماً واحداً بدون أي مصروفات. انضباط مالي استثنائي!} two{حققت يومين بدون أي مصروفات. انضباط مالي استثنائي!} few{حققت {countText} أيام بدون أي مصروفات. انضباط مالي استثنائي!} many{حققت {countText} يوماً بدون أي مصروفات. انضباط مالي استثنائي!} other{حققت {countText} يوم بدون أي مصروفات. انضباط مالي استثنائي!}}",
+  "wrapped_heroHabitDesc": "{count, plural, zero{لم يُسجَّل أي يوم بلا إنفاق.} one{قضيتَ يوماً واحداً بلا أي مصروفات.} two{قضيتَ يومين بلا أي مصروفات.} few{قضيتَ {countText} أيام بلا أي مصروفات.} many{قضيتَ {countText} يوماً بلا أي مصروفات.} other{قضيتَ {countText} يوم بلا أي مصروفات.}}",
   "wrapped_receiptTitle": "البيان الشهري",
   "wrapped_obscureToggle": "إخفاء المبالغ للمشاركة",
   "wrapped_showToggle": "إظهار المبالغ",

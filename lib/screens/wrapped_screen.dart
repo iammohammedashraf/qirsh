@@ -850,7 +850,7 @@ class _HeroHabitSlide extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: kSuccessColor, width: 2),
             ),
-            child: const Icon(Icons.military_tech_rounded,
+            child: const Icon(Icons.calendar_month_rounded,
                 size: 48, color: kSuccessColor),
           ),
           const SizedBox(height: 24),
@@ -910,28 +910,27 @@ class _HeroHabitSlide extends StatelessWidget {
                         const AlwaysStoppedAnimation<Color>(kSuccessColor),
                   ),
                 ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    // A month spent on every day has no zero-spend day to
-                    // celebrate. Only two locales' copy could say that in the
-                    // plural branches, so the other ten congratulated the
-                    // reader for "0 days with zero expenses" - the branch is
-                    // here, where every language passes through it.
-                    data.zeroSpendDays == 0
-                        ? l10n.wrapped_noZeroSpendDay
-                        : l10n.wrapped_heroHabitDesc(data.zeroSpendDays,
-                            Numerals.count(data.zeroSpendDays)),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: cs.onSurface.withValues(alpha: 0.8),
-                      height: 1.4,
+                // The slide states the habit and its number; the sentence that
+                // used to sit here only said the number again, and the praise
+                // it carried is not the slide's to give. A month spent on every
+                // day still needs words, because then there is no number to
+                // state.
+                if (data.zeroSpendDays == 0) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      l10n.wrapped_noZeroSpendDay,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurface.withValues(alpha: 0.8),
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.start,
                     ),
-                    textAlign: TextAlign.start,
                   ),
-                ),
+                ],
               ],
             ),
           ),
