@@ -1,0 +1,156 @@
+// The five Wrapped slides, one frame each, in both languages.
+//
+// The story advances itself every five seconds on a timer, so a test that pumps
+// five seconds moves one slide on; that is how each slide gets its own frame
+// without reaching into the widget's private page controller.
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/wrapped_screen.dart';
+import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/utils/service_localizations.dart';
+
+import 'support/capture.dart';
+import 'support/test_theme.dart';
+
+Future<AppProvider> _seed() async {
+  final app = AppProvider();
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  await app.addAccount(Account(
+      id: 'acc_cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 26400,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5));
+  await app.addCategory(AppCategory(
+      id: 'cat_food', name: 'Food', type: 'expense', colorValue: 0xFFE65100));
+  await app.addCategory(AppCategory(
+      id: 'cat_bills', name: 'Bills', type: 'expense', colorValue: 0xFFFF7043));
+
+  Future<void> add(String id, double amount, String cat, int day,
+      {String type = 'expense'}) async {
+    await app.addTransaction(AppTransaction(
+      id: id,
+      amount: amount,
+      type: type,
+      categoryId: type == 'income' ? '' : cat,
+      accountId: 'acc_cib',
+      date: DateTime(2026, 12, day),
+      description: '',
+      currency: 'EGP',
+    ));
+  }
+
+  // Through the provider, not straight into the list: a later load() rebuilds
+  // the list from the database and a month seeded in memory reads as empty.
+  await add('t1', 12000, '', 1, type: 'income');
+  await add('t2', 1450, 'cat_bills', 3);
+  await add('t3', 3800, 'cat_food', 8);
+  await add('t4', 260, 'cat_food', 11);
+  await add('t5', 900, 'cat_bills', 17);
+  await add('t6', 180, 'cat_food', 22);
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  return app;
+}
+
+Widget _app(AppProvider app, String lang) => RepoRoot(
+      app: app,
+      lang: lang,
+    );
+
+class RepoRoot extends StatelessWidget {
+  final AppProvider app;
+  final String lang;
+  const RepoRoot({super.key, required this.app, required this.lang});
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        key: shotKey,
+        child: ChangeNotifierProvider<AppProvider>.value(
+          value: app,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale(lang),
+            theme: testTheme(surface: TestSurface.dark, amoled: true),
+            home: WrappedScreen(initialMonth: DateTime(2026, 12, 1)),
+          ),
+        ),
+      );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  for (final lang in ['en', 'ar']) {
+    testWidgets('The five slides ($lang)', (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(lang);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setStyle(null);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      addTearDown(() => Numerals.setLanguageCode('en'));
+
+      await tester.pumpWidget(_app(app, lang));
+      await settle(tester);
+
+      // Advance by the story's own tap, not by pumping its five-second timer:
+      // a pumped clock lands between the timer and the page animation and
+      // draws the same slide twice. The tap is what a reader does, it resets
+      // the timer each time, and every frame is then a slide the app really
+      // shows.
+      // The next zone is the wide side of the screen, which is the right in
+      // English and the left in Arabic. Pumping only the page animation keeps
+      // the five-second timer from advancing a slide on its own, so each frame
+      // is the slide its name says.
+      final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final nextX = lang == 'ar' ? size.width * 0.2 : size.width * 0.8;
+      for (var i = 1; i <= 5; i++) {
+        await captureFrame(tester, 'wrapped-$lang-$i');
+        if (i == 5) break;
+        await tester.tapAt(Offset(nextX, size.height * 0.5));
+        // Several short frames, not one long one: the page animation has to
+        // start before it can be stepped to its end.
+        await settle(tester, steps: 5);
+      }
+    });
+  }
+}
