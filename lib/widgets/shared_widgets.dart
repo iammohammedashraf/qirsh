@@ -1387,6 +1387,9 @@ class _SheetShellState extends State<SheetShell> {
     // object on the same backdrop.
     return GlassPane(
       base: Ember.surface,
+      // The sheet's backdrop already blurs the page behind it (GlassBackdrop),
+      // so the pane does not blur it a second time.
+      blur: false,
       child: Padding(
       padding: EdgeInsetsDirectional.only(
         bottom: bottomInset + 16 + systemInset,
