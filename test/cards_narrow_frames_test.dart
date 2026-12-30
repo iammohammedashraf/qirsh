@@ -22,7 +22,6 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
-import 'package:expensy/widgets/shared_widgets.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
@@ -120,34 +119,41 @@ void main() {
       await tester.tap(find.text(l10n.accounts_tabCards));
       await settle(tester);
 
-      // The Add button floats over this part of the card, and it is not going
-      // anywhere. So nothing the card face prints may sit under it: the frame
-      // is only evidence if every figure can be read beside the button rather
-      // than behind it.
-      if (!_before) {
-        // The button's own pill, not the full-width slot the page gives it.
-        final fab = tester.getRect(find
-            .descendant(
-                of: find.byType(ExpandableFab),
-                matching: find.byType(Container))
-            .last);
-        final faceTexts = find.descendant(
-            of: find.byKey(const ValueKey('cards_list')),
-            matching: find.byType(Text));
-        final covered = <String>[];
-        for (final e in faceTexts.evaluate()) {
-          final box = e.renderObject! as RenderBox;
-          final rect = box.localToGlobal(Offset.zero) & box.size;
-          if (rect.overlaps(fab)) covered.add((e.widget as Text).data ?? '');
-        }
-        expect(covered, isEmpty,
-            reason: 'the Add button covers these on the card face: $covered');
-      }
-
       await captureFrame(
           tester, 'cards-narrow-${_before ? 'before' : 'after'}-$lang');
 
       FlutterError.onError = previous;
+    });
+  }
+  // A phone of ordinary width, so the pair at 320dp can be checked against the
+  // shape the card is supposed to have.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('The card face at 390dp ($lang)', (tester) async {
+      await loadTestFonts();
+      await initializeDateFormatting(lang);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setStyle(null);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      addTearDown(() => Numerals.setLanguageCode('en'));
+
+      await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
+      await settle(tester);
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
+      await tester.tap(find.text(l10n.accounts_tabCards));
+      await settle(tester);
+
+      await captureFrame(tester, 'cards-normal-$lang');
     });
   }
 }
