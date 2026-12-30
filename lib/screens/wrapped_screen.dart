@@ -853,16 +853,8 @@ class _HeroHabitSlide extends StatelessWidget {
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.wrapped_zeroSpendAchieved(data.zeroSpendDays, Numerals.count(data.zeroSpendDays)),
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: kSuccessColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          // The count is said once, in the card below: a line here repeating
+          // it made the slide say the same number three times.
           const SizedBox(height: 36),
           Container(
             width: double.infinity,
