@@ -27,7 +27,11 @@ import 'support/test_theme.dart';
 /// than it took in; `noIncome` is a month with spending and no income at all.
 /// Slide one has its own words for both, and neither may be a figure dressed
 /// up as the other.
-Future<AppProvider> _seed({bool overspent = false, bool noIncome = false}) async {
+Future<AppProvider> _seed(
+    {bool overspent = false,
+    bool noIncome = false,
+    bool flat = false,
+    bool noExpense = false}) async {
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
@@ -65,6 +69,18 @@ Future<AppProvider> _seed({bool overspent = false, bool noIncome = false}) async
     await add('t2', 1450, 'cat_bills', 3);
     await add('t3', 3800, 'cat_food', 8);
     await add('t4', 260, 'cat_food', 11);
+  } else if (flat) {
+    // Five expenses of the same size: the largest is one of five, not a
+    // splurge, and slide three has to say so.
+    await add('t1', 12000, '', 1, type: 'income');
+    await add('t2', 1400, 'cat_bills', 3);
+    await add('t3', 1450, 'cat_food', 8);
+    await add('t4', 1500, 'cat_food', 11);
+    await add('t5', 1600, 'cat_bills', 17);
+    await add('t6', 1550, 'cat_food', 22);
+  } else if (noExpense) {
+    // Income only: nothing went out at all.
+    await add('t1', 12000, '', 1, type: 'income');
   } else if (noIncome) {
     await add('t2', 1450, 'cat_bills', 3);
     await add('t3', 3800, 'cat_food', 8);
@@ -194,6 +210,45 @@ void main() {
         await tester.pumpWidget(_app(app, lang));
         await settle(tester);
         await captureFrame(tester, 'wrapped-$lang-1-$state');
+      });
+    }
+  }
+  // Slide three's three readings: an expense over twice the month's average, a
+  // month of similar expenses with nothing over the line, and a month with no
+  // expenses at all.
+  for (final lang in ['en', 'ar']) {
+    // The splurge month is the one the five-slide run already draws, so it is
+    // not drawn twice here; the capture helper refuses two identical frames in
+    // one run, and it is right to.
+    for (final state in ['flat', 'noexpense']) {
+      testWidgets('Slide three, $state ($lang)', (tester) async {
+        await loadTestFonts();
+        await initializeDateFormatting(lang);
+        tester.view.physicalSize = const Size(1170, 2532);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': lang}),
+        });
+        final app = await _seed(
+            flat: state == 'flat', noExpense: state == 'noexpense');
+        ServiceLocalizations.setLanguageCode(lang);
+        Numerals.setStyle(null);
+        Numerals.setLanguageCode(lang);
+        addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+        addTearDown(() => Numerals.setLanguageCode('en'));
+
+        await tester.pumpWidget(_app(app, lang));
+        await settle(tester);
+        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final nextX = lang == 'ar' ? size.width * 0.2 : size.width * 0.8;
+        for (var i = 0; i < 2; i++) {
+          await tester.tapAt(Offset(nextX, size.height * 0.5));
+          await settle(tester, steps: 5);
+        }
+        await captureFrame(tester, 'wrapped-$lang-3-$state');
       });
     }
   }

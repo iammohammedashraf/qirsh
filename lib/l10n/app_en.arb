@@ -729,8 +729,11 @@
     }
   },
   "wrapped_biggestSplurgeTitle": "Biggest Splurge",
-  "wrapped_biggestSplurgeSub": "Your single largest expense of the month",
-  "wrapped_noSplurge": "No splurges! You had zero expenses this month.",
+  "wrapped_biggestSplurgeSub": "At least twice your average expense this month",
+  "wrapped_nothingStoodOutTitle": "Nothing Stood Out",
+  "wrapped_nothingStoodOutSub": "Your largest expense stayed under twice your average",
+  "wrapped_nothingWentOutTitle": "Nothing Went Out",
+  "wrapped_noSplurge": "No expense was recorded this month",
   "wrapped_heroHabitTitle": "Hero Habit",
   "wrapped_zeroSpendAchieved": "{count, plural, =1{1 Zero-Spend Day} other{{countText} Zero-Spend Days}}",
   "@wrapped_zeroSpendAchieved": {
