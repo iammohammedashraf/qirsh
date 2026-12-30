@@ -22,6 +22,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
@@ -118,6 +119,30 @@ void main() {
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
       await tester.tap(find.text(l10n.accounts_tabCards));
       await settle(tester);
+
+      // The Add button floats over this part of the card, and it is not going
+      // anywhere. So nothing the card face prints may sit under it: the frame
+      // is only evidence if every figure can be read beside the button rather
+      // than behind it.
+      if (!_before) {
+        // The button's own pill, not the full-width slot the page gives it.
+        final fab = tester.getRect(find
+            .descendant(
+                of: find.byType(ExpandableFab),
+                matching: find.byType(Container))
+            .last);
+        final faceTexts = find.descendant(
+            of: find.byKey(const ValueKey('cards_list')),
+            matching: find.byType(Text));
+        final covered = <String>[];
+        for (final e in faceTexts.evaluate()) {
+          final box = e.renderObject! as RenderBox;
+          final rect = box.localToGlobal(Offset.zero) & box.size;
+          if (rect.overlaps(fab)) covered.add((e.widget as Text).data ?? '');
+        }
+        expect(covered, isEmpty,
+            reason: 'the Add button covers these on the card face: $covered');
+      }
 
       await captureFrame(
           tester, 'cards-narrow-${_before ? 'before' : 'after'}-$lang');
