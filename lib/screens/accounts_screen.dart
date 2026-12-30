@@ -490,6 +490,17 @@ Widget _faceFigure({
   );
 }
 
+// The narrowest screen the app is drawn on, and nothing wider. At that width
+// the Add button floats over the bottom of the card face, so the face is given
+// the room to clear it: the card is taller there by the height of the button's
+// band, and every figure sits above the band instead of behind the button.
+bool _narrowFace(BuildContext context) => MediaQuery.sizeOf(context).width < 340;
+
+/// The height of a card in the deck. The narrowest screens carry a taller card
+/// so nothing it prints lands under the Add button, which never moves.
+double _deckCardHeight(BuildContext context) =>
+    _narrowFace(context) ? kDeckCardHeight + 48 : kDeckCardHeight;
+
 // ── One of the two card figures ──────────────────────────────────────────────
 Widget _cardFigure({
   required String label,
@@ -2341,10 +2352,11 @@ class _CardDeckState extends State<_CardDeck> {
     if (_top >= n) _top = 0;
     const gap = 12.0;
     const peek = 16.0;
+    final cardH = _deckCardHeight(context);
     final visible = n < 3 ? n : 3;
     final stackH = _fanned
-        ? n * (kDeckCardHeight + gap)
-        : kDeckCardHeight + (visible - 1) * peek;
+        ? n * (cardH + gap)
+        : cardH + (visible - 1) * peek;
 
     final order = List<int>.generate(n, (d) => d);
     final children = <Widget>[];
@@ -2354,7 +2366,7 @@ class _CardDeckState extends State<_CardDeck> {
       final double inset;
       double opacity = 1;
       if (_fanned) {
-        topPos = d * (kDeckCardHeight + gap);
+        topPos = d * (cardH + gap);
         inset = 0;
       } else {
         final dd = d < 3 ? d : 2;
@@ -2369,7 +2381,7 @@ class _CardDeckState extends State<_CardDeck> {
         top: topPos,
         left: inset,
         right: inset,
-        height: kDeckCardHeight,
+        height: cardH,
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 200),
           opacity: opacity,
@@ -2380,7 +2392,8 @@ class _CardDeckState extends State<_CardDeck> {
             // numbers under the front card, which reads as cards overlapping.
             child: !_fanned && d != 0
                 ? _CardStackEdge(acc: acc)
-                : _RealWorldCard(acc: acc, part: _CardPart.cardOnly),
+                : _RealWorldCard(
+                    acc: acc, part: _CardPart.cardOnly, height: cardH),
           ),
         ),
       ));
@@ -2501,8 +2514,12 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
 class _RealWorldCard extends StatelessWidget {
   final Account acc;
   final _CardPart part;
+  final double height;
   const _RealWorldCard(
-      {super.key, required this.acc, this.part = _CardPart.full});
+      {super.key,
+      required this.acc,
+      this.part = _CardPart.full,
+      this.height = kDeckCardHeight});
 
   @override
   Widget build(BuildContext context) {
@@ -2517,7 +2534,7 @@ class _RealWorldCard extends StatelessWidget {
         MaterialPageRoute(builder: (_) => CardDetailScreen(account: acc)),
       ),
       child: Container(
-        height: kDeckCardHeight,
+        height: height,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -2685,31 +2702,38 @@ class _RealWorldCard extends StatelessWidget {
                   if (acc.isPaylater)
                     ..._bnplFaceRows(acc, app, l10n)
                   else ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text('**** **** **** ',
-                          style: TextStyle(
-                              color: Ember.muted,
-                              fontSize: 18,
-                              letterSpacing: 2)),
-                      Text(
-                          acc.cardNumberLast4?.isNotEmpty == true
-                              ? acc.cardNumberLast4!
-                              : '0000',
-                          style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 18,
-                              letterSpacing: 2,
-                              fontWeight: FontWeight.w600)),
-                    ],
+                  // The masked number is one unbreakable line, so it scales
+                  // down rather than running off a 320dp card.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const Text('**** **** **** ',
+                            style: TextStyle(
+                                color: Ember.muted,
+                                fontSize: 18,
+                                letterSpacing: 2)),
+                        Text(
+                            acc.cardNumberLast4?.isNotEmpty == true
+                                ? acc.cardNumberLast4!
+                                : '0000',
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 18,
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.w600)),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Column(
+                      Flexible(
+                        child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(l10n.accounts_cardHolderHeader,
@@ -2724,13 +2748,17 @@ class _RealWorldCard extends StatelessWidget {
                                       ? acc.cardHolderName!
                                       : l10n.settings_yourName)
                                   .toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   color: Ember.text,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                         ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       if (acc.cardExpiry?.isNotEmpty == true)
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -2787,34 +2815,74 @@ class _RealWorldCard extends StatelessWidget {
                   // the figure above already gives.
                   if (acc.isCreditLike) ...[
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _faceFigure(
+                    // The Add button floats over this part of the card and
+                    // does not move. On the narrowest screens the card is tall
+                    // enough that its row of figures lands in the button's
+                    // band, so there the figures leave the row and take a line
+                    // each at the card's own edge - the side the button is not
+                    // on, whichever language the card is read in - and the card
+                    // is that much taller. Above that width the three stay on
+                    // one row, exactly as they were.
+                    if (_narrowFace(context))
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _faceFigure(
                             label: l10n.creditCard_limit,
-                            value:
-                                _amt(app, acc.creditLimit ?? 0, acc.currency),
+                            value: _amt(app, acc.creditLimit ?? 0, acc.currency),
                           ),
-                        ),
-                        Expanded(
-                          child: _faceFigure(
+                          const SizedBox(height: 6),
+                          _faceFigure(
                             label: l10n.accounts_owedLabel,
-                            value: _amt(app,
-                                app.getEffectiveBalance(acc).abs(), acc.currency),
+                            value: _amt(app, app.getEffectiveBalance(acc).abs(),
+                                acc.currency),
                           ),
-                        ),
-                        if (acc.showsCreditAvailable)
-                          Expanded(
-                            child: _faceFigure(
+                          if (acc.showsCreditAvailable) ...[
+                            const SizedBox(height: 6),
+                            _faceFigure(
                               label: acc.isPaylater
                                   ? l10n.accounts_availableLabel
                                   : l10n.creditCard_availableCredit,
-                              value: _amt(app, app.cardAvailable(acc)!, acc.currency),
-                              end: true,
+                              value: _amt(
+                                  app, app.cardAvailable(acc)!, acc.currency),
+                            ),
+                          ],
+                        ],
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _faceFigure(
+                              label: l10n.creditCard_limit,
+                              value:
+                                  _amt(app, acc.creditLimit ?? 0, acc.currency),
                             ),
                           ),
-                      ],
-                    ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _faceFigure(
+                              label: l10n.accounts_owedLabel,
+                              value: _amt(app,
+                                  app.getEffectiveBalance(acc).abs(),
+                                  acc.currency),
+                            ),
+                          ),
+                          if (acc.showsCreditAvailable) ...[
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _faceFigure(
+                                label: acc.isPaylater
+                                    ? l10n.accounts_availableLabel
+                                    : l10n.creditCard_availableCredit,
+                                value: _amt(app, app.cardAvailable(acc)!,
+                                    acc.currency),
+                                end: true,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     if (acc.dueDay != null) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -2879,11 +2947,14 @@ class _RealWorldCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Utilization Header
+                // 1. Utilization Header. The label and its percentage share
+                // the row; at 320dp the label gives way rather than pushing the
+                // percentage off the card.
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
+                    Flexible(
+                      child: Row(
                       children: [
                         Container(
                           width: 8,
@@ -2894,16 +2965,21 @@ class _RealWorldCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          l10n.creditCard_utilization,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurfaceVariant,
-                            letterSpacing: 0.3,
+                        Flexible(
+                          child: Text(
+                            l10n.creditCard_utilization,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurfaceVariant,
+                              letterSpacing: 0.3,
+                            ),
                           ),
                         ),
                       ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -2936,9 +3012,13 @@ class _RealWorldCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                // Limits & Available Details
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // Limits & Available Details. A Wrap, not a Row: at 320dp the
+                // two figures do not fit side by side, and stacking them is
+                // what keeps the line readable instead of cut.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 10,
+                  runSpacing: 2,
                   children: [
                     if (acc.showsCreditAvailable)
                     Text(

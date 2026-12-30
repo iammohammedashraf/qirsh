@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+fit:
+  en: Fit
+  ar: يتّسع
+  opened: 1.22.25.4.198
 its-own-name:
   en: Its Own Name
   ar: باسمه
@@ -374,6 +378,11 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.4.198] - 2026-12-30 · fit
+
+### Fixed
+- **The card face fits the narrowest screen, and nothing it prints hides behind the Add button.** At 320dp four rows ran off the card - the masked number, the holder line, the utilisation header and the limits line under the figures - and two of them drew the overflow stripes. The number and the holder shrink or ellipsise now, the utilisation label yields to its percentage, and the limits line stacks under itself. The three figures then landed in the band the Add button floats over, so at that width they take a line each at the card's own edge - the edge the button is not on, in either language - and the card is taller by the height of that band, so every figure reads beside the button instead of behind it. The button has not moved, and nothing changes above 320dp.
 
 ## [1.22.25.3.197] - 2026-12-30 · its-own-name
 
@@ -1874,6 +1883,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.4.198] - 2026-12-30 · fit
+
+### مصلح
+- **وجه البطاقة يتّسع لأضيق شاشة، ولا شيء ممّا يطبعه يختفي تحت زر الإضافة.** على أضيق عرض تُرسم عليه الشاشة كانت أربعة صفوف تخرج عن البطاقة - رقم البطاقة المُخفى، وسطر حاملها، وعنوان الاستخدام، وسطر الحدود تحت الأرقام - واثنان منها كانا يرسمان خطوط التجاوز. الرقم والحامل يتقلّصان أو يُختصران الآن، وعنوان الاستخدام يتراجع أمام نسبته، وسطر الحدود ينزل تحت نفسه. ثم وقعت الأرقام الثلاثة في الشريط الذي يطفو عليه زر الإضافة، فصارت على ذلك العرض تأخذ سطرًا لكل رقم عند حافة البطاقة - الحافة التي ليس عليها الزر، بأي لغة تُقرأ البطاقة - وزاد ارتفاع البطاقة بمقدار ذلك الشريط، فيُقرأ كل رقم بجانب الزر لا خلفه. والزر لم يتحرّك، ولا يتغيّر شيء فوق ذلك العرض.
 
 ## [1.22.25.3.197] - 2026-12-30 · its-own-name
 
