@@ -563,6 +563,7 @@ void _showPurchaseDialog(
                     if (showPurchaseKeypad) ...[
                       const SizedBox(height: 8),
                       AppNumericKeypad(
+                        ember: true,
                         compact: true,
                         controller: amountCtrl,
                       ),

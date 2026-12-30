@@ -1059,6 +1059,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
           : l10n.accounts_saveChanges,
       keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _amountTarget ?? _amountCtrl,
               onChanged: (_) => setState(() {}),

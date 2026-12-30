@@ -497,6 +497,7 @@ class _PresetSheetState extends State<PresetSheet> {
               (_showAmountKeypad || _showToAmountKeypad) &&
               MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _showToAmountKeypad ? _toAmtCtrl : _amountCtrl,
               onChanged: (_) => setState(() {}),

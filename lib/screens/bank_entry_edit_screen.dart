@@ -349,6 +349,7 @@ class _BankEntryEditScreenState extends State<BankEntryEditScreen> {
           keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
               ? AppNumericKeypad(
                   key: const Key('bank_edit_keypad'),
+                  ember: true,
                   compact: true,
                   controller: _amount,
                   onChanged: (_) => setState(() {}),

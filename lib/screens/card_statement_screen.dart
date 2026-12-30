@@ -268,6 +268,7 @@ class _CardStatementScreenState extends State<CardStatementScreen> {
           keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
               ? AppNumericKeypad(
                   key: const Key('card_statement_keypad'),
+                  ember: true,
                   compact: true,
                   controller: _amount,
                   onChanged: (_) => setState(() {}),
