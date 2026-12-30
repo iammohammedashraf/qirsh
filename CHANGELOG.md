@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+speed:
+  en: Speed
+  ar: سرعة
+  opened: 1.22.25.6.200
 fit:
   en: Fit
   ar: يتّسع
@@ -378,6 +382,13 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.6.200] - 2026-12-31 · speed
+
+### Fixed
+- **The app stops working when nothing is happening.** The version dot in the header breathed forever once it had a status, including the status that says the app is current, and every breath redrew the whole screen behind it: the haze, the cards, the glass, again and again, for a decorative dot. It now takes three breaths when there is an update worth noticing and then holds still, and the screen is left alone until something actually changes. Measured on the same device and the same walk, Home and Transactions each stopped spending about 50ms of raster time per frame on it.
+- **A sheet blurs the page once instead of twice.** Every sheet sits on a backdrop that already blurs the page behind it, and the sheet's own surface then blurred the same page a second time - a second full-width blur every frame for a difference nobody could see. The sheet now takes its glass from the one blur behind it.
+- **A sheet's blur builds as the sheet arrives.** The full-screen blur used to run at full strength through the whole 260ms entrance, which is the most expensive frame of the whole interaction. The page now frosts as the sheet rises and reaches its resting blur exactly as the sheet settles, so the motion costs less and nothing pops at the end.
 
 ## [1.22.25.5.199] - 2026-12-30 · fit
 
@@ -1888,6 +1899,13 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.6.200] - 2026-12-31 · speed
+
+### مصلح
+- **التطبيق يكفّ عن العمل حين لا يحدث شيء.** كانت نقطة الإصدار في العنوان تتنفّس بلا توقّف بعد أن تعرف حالتها، حتى في الحالة التي تقول إن التطبيق محدَّث، وكل نفَس يعيد رسم الشاشة كلها خلفها: الضباب، والبطاقات، والزجاج، مرة بعد مرة، من أجل نقطة زينة. صارت تأخذ ثلاثة أنفاس عند وجود تحديث يستحق الانتباه ثم تسكن، وتُترك الشاشة حتى يتغيّر شيء فعلاً. وبالقياس على الجهاز نفسه وفي المشوار نفسه، كفّت الرئيسية والحركات عن إنفاق نحو ٥٠ مللي ثانية من زمن الرسم في كل إطار بسبها.
+- **الورقة تُضبّب الصفحة مرة واحدة لا مرتين.** كل ورقة تجلس على خلفية تُضبّب الصفحة خلفها أصلاً، ثم كان سطح الورقة نفسه يُضبّب الصفحة نفسها مرة ثانية - تضبيب ثانٍ بعرض الشاشة في كل إطار من أجل فرق لا يراه أحد. صارت الورقة تأخذ زجاجها من التضبيب الواحد الذي خلفها.
+- **تضبيب الورقة يتكوّن مع وصولها.** كان التضبيب بعرض الشاشة يعمل بكامل قوّته طوال الـ٢٦٠ مللي ثانية التي تصعد فيها الورقة، وهي أغلى لحظة في التفاعل كله. صارت الصفحة تتثلّج مع صعود الورقة وتصل إلى تضبيبها الكامل في اللحظة التي تستقر فيها، فتكلف الحركة أقل ولا يقفز شيء في النهاية.
 
 ## [1.22.25.5.199] - 2026-12-30 · fit
 
