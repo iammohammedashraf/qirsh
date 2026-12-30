@@ -3,7 +3,6 @@
 // editable amount, account, date, time and note), the payout log sheet, and
 // the edit sheet for a recorded period (status switch, delete).
 import 'package:flutter/material.dart';
-import 'motion.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
