@@ -359,8 +359,11 @@
   "wrapped_topCategorySub": "أكبر فئة إنفاق: {category}",
   "wrapped_topCategoryShare": "{percent} من إجمالي إنفاقك",
   "wrapped_biggestSplurgeTitle": "أكبر عملية شراء",
-  "wrapped_biggestSplurgeSub": "أكبر مصروف فردي قمت به هذا الشهر",
-  "wrapped_noSplurge": "لا يوجد إنفاق! لم تسجل أي مصروفات هذا الشهر.",
+  "wrapped_biggestSplurgeSub": "ضعف متوسط مصروفاتك هذا الشهر أو أكثر",
+  "wrapped_nothingStoodOutTitle": "لا شيء استثنائي",
+  "wrapped_nothingStoodOutSub": "بقي أكبر مصروف لديك تحت ضعف متوسطك",
+  "wrapped_nothingWentOutTitle": "لم يخرج شيء",
+  "wrapped_noSplurge": "لم يُسجَّل أي مصروف هذا الشهر",
   "wrapped_heroHabitTitle": "عادتك البطولية",
   "wrapped_zeroSpendAchieved": "{count, plural, zero{لا أيام بدون إنفاق} one{يوم واحد بدون إنفاق} two{يومان بدون إنفاق} few{{countText} أيام بدون إنفاق} many{{countText} يومًا بدون إنفاق} other{{countText} يوم بدون إنفاق}}",
   "@wrapped_zeroSpendAchieved": {

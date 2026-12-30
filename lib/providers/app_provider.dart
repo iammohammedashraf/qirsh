@@ -7085,6 +7085,7 @@ class AppProvider extends ChangeNotifier {
       topCategoryPercent: topCatPct,
       biggestSplurge: biggest,
       biggestSplurgeAmount: biggestAmt,
+      expenseCount: monthExpenses.length,
       zeroSpendDays: zeroDays,
       totalDaysInMonth: totalDays,
     );
