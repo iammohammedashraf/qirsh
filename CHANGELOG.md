@@ -370,6 +370,9 @@ clerk: 1.22.8.0.150
 - **The app now ships in Arabic and English, and the entries before this one speak of twelve languages because it offered twelve, most of them falling back to English for half their text.** Ten locales were each missing 1,094 of the 2,273 strings in the record, and a missing string is filled from the English template rather than failing the build - so a reader who chose German read English for roughly half the app, in the one place he had asked for German. Those ten are gone, the picker offers the system default, English and العربية, and a language the app no longer ships resolves to one it does instead of opening in a language nobody chose. (#310, D-031)
 - **The launch card draws what changed in the app, and no longer draws the record's own corrections.** A correction to an entry, and a line saying what a build does not carry, are paperwork about the record; drawn among the fixes they read as one more fix. They live in Settings > Changelog as a note and on the release page, and the card states the version once instead of twice. (#311)
 
+### Fixed
+- **Correction to this entry: the build also carries three changes the note does not name.** Wrapped's habit figure and its receipt row write Arabic digits (#302), a month with no spending states the absence instead of inventing a top category (#303), and a month spent on every day is no longer congratulated (#305). All three merged before this build was tagged and are in it, and the entry above names none of them.
+
 ## [1.22.21.4.190] - 2026-12-29 · every-count
 
 ### Changed
@@ -1836,6 +1839,9 @@ alloy: 1.22.6.0.146
 ### متغير
 - **التطبيق يصدر الآن بالعربية والإنجليزية، والإدخالات قبله تتحدث عن اثنتي عشرة لغة لأنه كان يعرضها، ومعظمها كان يرتد إلى الإنجليزية في نصف نصه.** عشر لغات كانت كل واحدة منها تنقصها ١٬٠٩٤ من ٢٬٢٧٣ نصًا في السجل، والنص الناقص يملؤه القالب الإنجليزي بدل أن يُفشل البناء - فالقارئ الذي اختار الألمانية كان يقرأ الإنجليزية في نحو نصف التطبيق، في الموضع الوحيد الذي طلب فيه الألمانية. تلك العشر ذهبت، وصار المنتقي يعرض لغة النظام والإنجليزية والعربية، واللغة التي لم يعد التطبيق يصدر بها تُحل إلى لغة يصدر بها بدل أن يفتح بلغة لم يخترها أحد. (#310، D-031)
 - **بطاقة «ما الجديد» ترسم ما تغيّر في التطبيق، ولم تعد ترسم تصحيحات السجل نفسها.** تصحيح إدخال، وبند يقول ما لا يحمله الإصدار، أوراق عن السجل؛ رسمها بين الإصلاحات يجعلها تُقرأ كإصلاح آخر. مكانها «الإعدادات > سجل التغييرات» كملاحظة، وصفحة الإصدار، والبطاقة تقول رقم الإصدار مرة واحدة لا مرتين. (#311)
+
+### مصلح
+- **تصحيح لهذا الإدخال: يحمل الإصدار ثلاثة تغييرات لا يذكرها الإدخال.** رقم «عادتك البطولية» وصف الإيصال في «ملخص» يكتبان الأرقام العربية (#302)، والشهر الذي لم يُصرف فيه شيء يقول الغياب بدل أن يخترع تصنيفًا أولًا (#303)، والشهر الذي صُرف فيه كل يوم لم يعد يُهنَّأ عليه (#305). الثلاثة دُمجت قبل وسم هذا الإصدار وهي فيه، والإدخال أعلاه لا يذكر أيًّا منها.
 
 ## [1.22.21.4.190] - 2026-12-29 · every-count
 
