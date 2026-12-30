@@ -379,6 +379,11 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.25.5.199] - 2026-12-30 · fit
+
+### Fixed
+- **The card is a card again at the narrowest width.** The Fit round gave the face a taller card so its figures could clear the Add button, and a card that grows to hold its own text stops being a card - which is the whole point of its shape. The face keeps its proportions at every width now: the figures are back on their row, at the size the rest of the card's text already uses, and the button floats over the face the way it floats over everything else. On the narrowest screens the row stops short of the button's lane and prints the limit and what is owed - the two figures that stay clear of it - because what the face prints has to be readable beside the button, never sliced under it; what it leaves off is printed by the summary card directly above the deck. What Fit fixed stays fixed: the number and the holder give way instead of running off the card, the utilisation label yields to its percentage, and the limits line stacks under itself.
+
 ## [1.22.25.4.198] - 2026-12-30 · fit
 
 ### Fixed
@@ -1883,6 +1888,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.5.199] - 2026-12-30 · fit
+
+### مصلح
+- **البطاقة بطاقة مرة أخرى على أضيق عرض.** منحت جولة «يتّسع» وجه البطاقة ارتفاعًا زائدًا كي تبتعد أرقامه عن زر الإضافة، والبطاقة التي تزيد ارتفاعها لتحمل نصّها تكفّ عن أن تكون بطاقة - وهذا معنى شكلها كلّه. صار الوجه يحتفظ بنسبه على كل عرض: عادت الأرقام إلى صفّها بالحجم الذي تُكتب به بقية نصوص البطاقة، والزر يطفو فوق الوجه كما يطفو فوق كل شيء آخر. وعلى أضيق الشاشات يقف الصفّ قبل ممرّ الزر ويطبع الحدّ والمستحق - الرقمين اللذين يبقيان بعيدين عنه - لأن ما يطبعه الوجه يجب أن يُقرأ بجانب الزر لا أن يُقطع تحته؛ وما يتركه يطبعه كرت الملخص فوق البطاقات مباشرة. وما أصلحته «يتّسع» يبقى مصلحًا: الرقم والحامل يتراجعان بدل أن يخرجا عن البطاقة، وعنوان الاستخدام يتراجع أمام نسبته، وسطر الحدود ينزل تحت نفسه.
 
 ## [1.22.25.4.198] - 2026-12-30 · fit
 
