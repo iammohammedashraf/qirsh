@@ -11,7 +11,7 @@ void main() {
 
   test('the habit sentence says the Arabic noun the count asks for', () {
     String text(int n) => ar.wrapped_heroHabitDesc(n, _figures(n));
-    expect(text(0), 'لم تُسجّل أي يوم بدون إنفاق.');
+    expect(text(0), 'لم يُسجَّل أي يوم بلا إنفاق.');
     expect(text(1), contains('يوماً واحداً'));
     expect(text(2), contains('يومين'));
     expect(text(3), contains('٣ أيام'));

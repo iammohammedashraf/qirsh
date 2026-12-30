@@ -42,11 +42,16 @@ void main() {
     expect(drawn, isNot(contains('انضباط مالي استثنائي')));
   });
 
-  testWidgets('a month with a zero-spend day still says what was achieved',
+  testWidgets('a month with a zero-spend day states the count and its share',
       (tester) async {
     await _pumpHabit(tester, spentDays: 30, language: 'en');
     final drawn = _drawn(tester);
-    expect(drawn, contains('Outstanding financial discipline'));
+    // The slide states the habit and its number. The sentence that used to
+    // congratulate him on the number it had just printed is gone, so the
+    // count and its share of the month are what is left to check.
+    expect(drawn, contains('Zero-Spend Days'));
+    expect(drawn, contains('of 31 days with zero spend'));
+    expect(drawn, isNot(contains('Outstanding financial discipline')));
     expect(drawn, isNot(contains('No day this month went without spending.')));
   });
 }
