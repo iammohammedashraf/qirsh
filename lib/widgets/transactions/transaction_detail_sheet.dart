@@ -366,7 +366,7 @@ class _TransactionDetailCard extends StatelessWidget {
                     accent: Ember.accent,
                     onTap: () {
                       Navigator.of(context).pop();
-                      Navigator.of(context).push(ExpensySlideUpRoute(
+                      Navigator.of(context).push(glassSheetRoute(
                           builder: (_) => AddTransactionScreen(existing: t)));
                     },
                   ),

@@ -169,7 +169,7 @@ class SplitTransactionSheet extends StatelessWidget {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      ExpensySlideUpRoute(
+                      glassSheetRoute(
                         builder: (_) =>
                             AddTransactionScreen(existing: transaction),
                       ),
@@ -281,7 +281,7 @@ class SplitTransactionSheet extends StatelessWidget {
         Navigator.pop(context);
         Navigator.push(
           context,
-          ExpensySlideUpRoute(
+          glassSheetRoute(
             builder: (_) => AddTransactionScreen(existing: transaction),
           ),
         );

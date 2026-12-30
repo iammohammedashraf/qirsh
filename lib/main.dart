@@ -22,6 +22,7 @@ import 'services/workmanager_service.dart';
 import 'services/auto_backup_service.dart';
 import 'utils/service_localizations.dart';
 import 'utils/date_locale_init.dart';
+import 'theme/glass.dart';
 
 /// Root navigator key so the "Quick Add Transaction" home screen widget can
 /// push [AddTransactionScreen] on top of whatever's currently showing,
@@ -117,21 +118,21 @@ class _ExpensyAppState extends State<ExpensyApp> with WidgetsBindingObserver {
       case QuickAddService.routeQuickAdd:
       case QuickAddService.routeExpense:
         nav.push(
-          ExpensySlideUpRoute(
+          glassSheetRoute(
             builder: (_) => const AddTransactionScreen(initialType: 'expense'),
           ),
         );
         break;
       case QuickAddService.routeIncome:
         nav.push(
-          ExpensySlideUpRoute(
+          glassSheetRoute(
             builder: (_) => const AddTransactionScreen(initialType: 'income'),
           ),
         );
         break;
       case QuickAddService.routeTransfer:
         nav.push(
-          ExpensySlideUpRoute(
+          glassSheetRoute(
             builder: (_) =>
                 const AddTransactionScreen(initialType: 'transfer'),
           ),

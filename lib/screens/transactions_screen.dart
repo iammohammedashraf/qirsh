@@ -1009,7 +1009,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               Navigator.pop(ctx);
               Navigator.push(
                 context,
-                ExpensySlideUpRoute(
+                glassSheetRoute(
                   builder: (_) =>
                       const AddTransactionScreen(initialType: 'expense'),
                 ),
@@ -1043,7 +1043,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               Navigator.pop(ctx);
               Navigator.push(
                 context,
-                ExpensySlideUpRoute(
+                glassSheetRoute(
                   builder: (_) =>
                       const AddTransactionScreen(initialType: 'income'),
                 ),
@@ -1076,7 +1076,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               Navigator.pop(ctx);
               Navigator.push(
                 context,
-                ExpensySlideUpRoute(
+                glassSheetRoute(
                   builder: (_) =>
                       const AddTransactionScreen(initialType: 'transfer'),
                 ),

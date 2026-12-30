@@ -19,6 +19,7 @@ import '../utils/nav_metrics.dart';
 import '../utils/nav_tabs.dart';
 import '../theme/ember.dart';
 import 'position_screen.dart';
+import '../theme/glass.dart';
 
 // ── class MainShell ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for MainShell.
@@ -187,7 +188,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             onPressed: () {
               AppHaptics.tap(context, HapticStrength.light);
               Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
+                glassSheetRoute(
                     builder: (_) => const AddTransactionScreen()),
               );
             },

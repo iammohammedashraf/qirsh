@@ -32,6 +32,7 @@ import 'recurring_detail_screen.dart';
 import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 import '../utils/account_names.dart';
+import '../theme/glass.dart';
 
 class AccountDetailScreen extends StatefulWidget {
   final String accountId;
@@ -653,7 +654,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               child: FilledButton.tonalIcon(
                 onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    glassSheetRoute(
                         builder: (_) => AddTransactionScreen(
                             initialAccountId: acc.id, initialType: 'income'))),
                 style: FilledButton.styleFrom(
@@ -674,7 +675,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               child: FilledButton.tonalIcon(
                 onPressed: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    glassSheetRoute(
                         builder: (_) => AddTransactionScreen(initialAccountId: acc.id))),
                 style: FilledButton.styleFrom(
                   backgroundColor: Ember.accent.withValues(alpha: 0.14),
@@ -1140,7 +1141,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           }
           Navigator.push(
             context,
-            MaterialPageRoute<void>(
+            glassSheetRoute<void>(
                 builder: (_) => AddTransactionScreen(existing: t)),
           );
         },

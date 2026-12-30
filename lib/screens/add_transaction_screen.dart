@@ -1150,6 +1150,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ? l10n.add_transaction_editTransaction
           : l10n.add_transaction_addTransaction,
       hero: EntryAmountHero(
+        amountKey: const Key('entryAmountTap'),
         controller: _amtCtrl,
         currencyLabel: emberCurrencyLabel(displayCurrency, localeName),
         eyebrow: cat != null || _isSplit
@@ -1273,18 +1274,15 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       // The pad has no close button of its own: the toggle on the trailing
       // edge of the row shows it and puts it away.
       keypad: (!isKeyboardOpen && _keypadVisible)
-          ? Column(mainAxisSize: MainAxisSize.min, children: [
-              AppNumericKeypad(
-                ember: true,
-                controller: _activeAmountController ?? _amtCtrl,
-                onChanged: (_) => setState(() => _submitted = false),
-              ),
-              Row(children: [
-                const Spacer(),
-                _keyboardToggle(),
-              ]),
-            ])
+          ? AppNumericKeypad(
+              ember: true,
+              controller: _activeAmountController ?? _amtCtrl,
+              onChanged: (_) => setState(() => _submitted = false),
+            )
           : null,
+      // The toggle stays on the action row whether the pad is up or away, so
+      // the pad can always be brought back.
+      actionTrailing: _keyboardToggle(),
       saveLabel: _isTransferMode
           ? l10n.transfer_transfer
           : (isEdit

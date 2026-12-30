@@ -80,7 +80,10 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         theme: testTheme(),
-        home: AddTransactionScreen(existing: stored),
+        // The screen is a sheet now, and the page under it is what owns
+        // the Scaffold a snackbar is drawn in - the same shape the app
+        // has when this sheet opens over a page.
+        home: Scaffold(body: AddTransactionScreen(existing: stored)),
       ),
     ));
     await settle(tester, steps: 24);
@@ -139,7 +142,10 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         theme: testTheme(),
-        home: AddTransactionScreen(existing: stored),
+        // The screen is a sheet now, and the page under it is what owns
+        // the Scaffold a snackbar is drawn in - the same shape the app
+        // has when this sheet opens over a page.
+        home: Scaffold(body: AddTransactionScreen(existing: stored)),
       ),
     ));
     await settle(tester, steps: 24);

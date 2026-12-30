@@ -65,6 +65,11 @@ class EntryCard extends StatefulWidget {
   /// The key a test (or the harness) finds the action by.
   final Key? saveKey;
 
+  /// A control beside the action, on the same pinned row: the entry screen's
+  /// keypad toggle sits on the trailing edge there, and it has to stay there
+  /// when the pad is put away - the pad's own close button is gone.
+  final Widget? actionTrailing;
+
 
   /// Whether the action stays pinned under the scroll. True everywhere the
   /// form can grow past a phone: the budget form already had to pin it.
@@ -83,6 +88,7 @@ class EntryCard extends StatefulWidget {
     required this.saveLabel,
     this.onSave,
     this.saveKey,
+    this.actionTrailing,
     this.pinnedSave = true,
   });
 
@@ -110,12 +116,19 @@ class _EntryCardState extends State<EntryCard> {
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _measurePinned());
-    final action = EmberSaveButton(
+    final save = EmberSaveButton(
       key: widget.saveKey,
       label: widget.saveLabel,
       onPressed: widget.onSave,
       radius: 22,
     );
+    final action = widget.actionTrailing == null
+        ? save
+        : Row(children: [
+            Expanded(child: save),
+            const SizedBox(width: 8),
+            widget.actionTrailing!,
+          ]);
     // The keypad and the action live under the scroll, not inside it: a keypad
     // that scrolls loses its last row under the action, which is the one thing
     // on this card he would see first. The entry screen has always pinned both
@@ -242,6 +255,10 @@ class EntryAmountHero extends StatelessWidget {
   /// type and category - and opens its picker when it is.
   final VoidCallback? onTapEyebrow;
 
+  /// The key the figure answers to, for the tests and the harnesses that tap
+  /// it to raise the keypad.
+  final Key? amountKey;
+
   /// Opens the currency picker when the unit itself is tapped.
   final VoidCallback? onTapCurrency;
 
@@ -265,6 +282,7 @@ class EntryAmountHero extends StatelessWidget {
     this.helperText,
     this.onTapMeta,
     this.onTapEyebrow,
+    this.amountKey,
     this.onTapCurrency,
     this.corner,
     this.underAmount,
@@ -305,6 +323,7 @@ class EntryAmountHero extends StatelessWidget {
       onEyebrowTap: onTapEyebrow,
       underAmount: underAmount,
       amount: GestureDetector(
+        key: amountKey,
         behavior: HitTestBehavior.opaque,
         onTap: onTapAmount,
         child: Padding(
