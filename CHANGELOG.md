@@ -367,7 +367,7 @@ clerk: 1.22.8.0.150
 
 ### Changed
 - **The bill's people sheet is the one entry card now, like the seventeen forms already on it.** The last of the four forms still drawn on a card of its own keeps everything it did and loses its own header, its own scroll and its own Done in a footer row: the people are rows on the card, each with a name, an amount and the paid, owed or loan choice, the add pill sits under them, and the share line sits where the summary sits. Done is pinned at the bottom, so a list that grows past the phone still ends on a button that is where it was. (#319)
-- **The gam3ya log sheet is the same card.** Recording a payment into a gam3ya keeps its rows, its amount and its keypad, and comes up on the card instead of a sheet of its own. (#319)
+- **The gam3ya log sheet is the same card.** Recording a payment into a gam3ya keeps its rows, its amount and its keypad, and comes up on the card instead of a sheet of its own. (#320)
 
 ## [1.22.24.0.193] - 2026-12-30 · one-card-every-form
 
@@ -1851,7 +1851,7 @@ alloy: 1.22.6.0.146
 
 ### متغير
 - **ورقة الأشخاص في الفاتورة صارت بطاقة الإدخال الواحدة، كالنماذج السبعة عشر التي عليها.** آخر النماذج الأربعة التي كانت على بطاقة خاصة بها تحتفظ بكل ما كانت تفعله وتفقد رأسها الخاص وتمريرها الخاص وزر تمّامها في صف سفلي: الأشخاص صفوف على البطاقة، لكل واحد اسم ومبلغ واختيار مدفوع أو مستحق أو سلفة، وزر الإضافة تحتهم، وسطر النصيب في موضع الملخّص. وزر تمّام مثبّت في الأسفل، فالقائمة التي تطول أكثر من الشاشة تنتهي عند زر في موضعه. (#319)
-- **ورقة تسجيل الجمعية هي البطاقة نفسها.** تسجيل دفعة في جمعية يحتفظ بصفوفه ومبلغه ولوحة أرقامه، ويصعد على البطاقة بدل ورقة قائمة بذاتها. (#319)
+- **ورقة تسجيل الجمعية هي البطاقة نفسها.** تسجيل دفعة في جمعية يحتفظ بصفوفه ومبلغه ولوحة أرقامه، ويصعد على البطاقة بدل ورقة قائمة بذاتها. (#320)
 
 ## [1.22.24.0.193] - 2026-12-30 · one-card-every-form
 
