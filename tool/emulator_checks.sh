@@ -221,7 +221,12 @@ tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_dr
 # Analysis, Wrapped - asking the framework for the frame timings of each one.
 # A slow number here is a number to fix, not a reason to fail a release, so this
 # step records what it measured and leaves the verdict alone.
-if [ "${PERF:-0}" = "1" ]; then
+# Two ways in: the emulator job passes PERF=1 when it is dispatched with
+# perf=true, and a checkout that carries tool/run_perf runs it too. The second
+# exists because a dispatch needs a token scope the release token does not have,
+# and a push to main already reaches this job - so the round that wants numbers
+# carries the marker and takes it out again when the numbers are in.
+if [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
   note "PERF: probing the screens a person lives in (profile build)"
   timeout 900 flutter drive --driver=test_driver/perf_driver.dart \
     --target=integration_test/perf_probe_test.dart -d emulator-5554 \
