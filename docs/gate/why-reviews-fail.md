@@ -46,3 +46,15 @@ What that cost: a test can prove a string is right in the one locale it names, a
 What settled it was not more assertions. The measurement - every ARB against the template, and `untranslated.json` against what the build believed - showed ten languages that could not keep the promise the picker made, and the ten were removed (D-031). A completeness check would have been the other answer, and it would have to be a ratchet rather than a wall: a check that is red on every head from the day it lands is one everyone learns to ignore.
 
 The general rule: when a test asserts what a surface draws, name the locale it draws in, and know that the assertion says nothing about the others. And when a promise can be measured, measure it - a fallback is invisible from inside the language that provides it.
+
+## A test that reads the clock is red on some future day, with no code change
+
+Twice now the suite has gone red on `main` because a test asked the calendar what day it was. On 30 December 2026, at 00:00 UTC, `date_surfaces_ar_test` started failing on a line that asked for a days-left figure ending in «أيام» - Arabic says «متبقي يوم واحد» at one day and «متبقي يومان» at two, and «أيام» only from three to ten, so the assertion held for part of every month and broke on the 30th. In the same minute `budget_card_frames_test` began reading the amount as the days left, because the pacing row prints no figure at all when the count has its own words.
+
+Neither was a defect in the app. Both were tests that computed their expectation from `DateTime.now()` and from a hard-coded word for one of the plural branches.
+
+Why it matters more than a normal red: nobody caused it. A red that arrives without a change teaches everyone that red means nothing, and the next real red gets merged through on the assumption that it is the calendar again.
+
+The rule: **no test may read the clock.** Build the expected value from the input the widget is given - the count the provider returns, the string the localisation builds for that count, the figure the card printed - never from today's date, and never from one branch of a plural. A test that needs a specific day passes it in.
+
+Checked before a push, not on the 30th: grep a new or changed test for `DateTime.now()`, `DateTime(` built from `now`, and for any expected word that only holds for part of a month.
