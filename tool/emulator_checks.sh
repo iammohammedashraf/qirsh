@@ -85,12 +85,25 @@ launch_and_wait() {
   if adb shell pidof "$PKG" >/dev/null 2>&1; then
     note "PASS: app is running after upgrade"
   else
-    # Name the reason instead of only the symptom: the launcher's own output,
-    # the crash lines, and the last of what the system said about the package.
+    # Not up at the moment we looked is not the same as cannot start, and the
+    # two were being reported as one thing: on 30 December this check went red
+    # on a run whose own log said the data survived and no crash was logged,
+    # because the process had gone between the launch and this line - the
+    # sqlite3 reads above take long enough on a loaded runner for the system to
+    # take an idle app away. So it is launched again, once, and only a second
+    # miss is a failure. A real crash still fails: the crash lines are read
+    # below either way, and a process that cannot stay up misses twice.
     adb shell am start -W -n "$PKG/com.ma.expensy.MainActivity" 2>&1 | tail -5 | sed 's/^/launch attempt: /' | tee -a "$RESULT"
-    adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
-    adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
-    note "FAIL: app is not running after upgrade"
+    launch_and_wait || true
+    if adb shell pidof "$PKG" >/dev/null 2>&1; then
+      note "PASS: app is running after upgrade (second launch; the first one had gone by the time it was checked)"
+    else
+      # Name the reason instead of only the symptom: the launcher's own output,
+      # the crash lines, and the last of what the system said about the package.
+      adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
+      adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
+      note "FAIL: app is not running after upgrade, after two launches"
+    fi
   fi
   adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
   adb logcat -d | grep -E "flutter|Expensy|expensy|DEBUG|Process $PKG|died|ActivityManager.*$PKG" | tail -40 > "$OUT/upgrade_log_tail.txt" || true
