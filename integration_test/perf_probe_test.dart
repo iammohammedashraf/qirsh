@@ -258,6 +258,16 @@ void main() {
       await frames(tester, 30);
     });
 
+    // The same sheet once it has settled. A sheet's cost is not one thing:
+    // the entrance animates a full-screen blur over 260ms, and what it costs
+    // afterwards is the resting screen. Measuring only the opening reads the
+    // animation as the screen, which is how a first-frame spike gets blamed on
+    // a widget that is not drawing anything.
+    await probe(tester, '03b_entry_card_settled', () async {
+      await frames(tester, 40);
+      await frames(tester, 20);
+    });
+
     // Back to the shell before the next screen: a pushed route would sit over
     // everything the next step taps.
     final pop = find.byTooltip('Back');
