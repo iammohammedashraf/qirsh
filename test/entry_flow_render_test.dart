@@ -77,7 +77,10 @@ Future<AppProvider> _seed() async {
 // The boundary sits outside MaterialApp so a sheet, which lives in the app's
 // overlay rather than in the page, is in the picture too: with it inside, the
 // split frame drew the form underneath the picker and the guard caught it.
-Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense'}) =>
+Widget _app(AppProvider app,
+        {bool arabic = false,
+        String initialType = 'expense',
+        TestSurface surface = TestSurface.light}) =>
     RepaintBoundary(
       key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
@@ -87,7 +90,7 @@ Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(arabic ? 'ar' : 'en'),
-          theme: testTheme(surface: TestSurface.light),
+          theme: testTheme(surface: surface),
           home: AddTransactionScreen(initialType: initialType),
         ),
       ),
@@ -181,6 +184,50 @@ void main() {
     await tester.pumpAndSettle();
     await captureFrame(tester, 'entry-7-expense-full');
   });
+
+  // The ground the phone is actually on, at the height it actually has: the
+  // two frames above are drawn on the light surface and are the only place the
+  // sheet's fade ever looked white. Both languages, at rest and scrolled to the
+  // end, so the last row of the summary can be seen clear of the fade.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('Entry flow: the sheet on the dark ground ($lang)',
+        (tester) async {
+      await loadTestFonts();
+      final app = await _seed();
+      final arabic = lang == 'ar';
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(_app(app,
+          arabic: arabic, surface: TestSurface.dark));
+      await settle(tester);
+      for (final k in '800'.split('')) {
+        await tester.tap(find.text(Numerals.digits(k)).last);
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await settle(tester);
+      await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
+      await tester.pumpAndSettle();
+      await captureFrame(tester, 'entry-9-sheet-dark-$lang');
+
+      // The second frame is the end of the scroll, and it only exists when
+      // there is more body than the viewport holds - in English this card fits
+      // and a drag moves nothing, so a second frame would be the first one
+      // again under a name that claims otherwise.
+      final scrollable = find.byType(Scrollable).first;
+      final before =
+          tester.state<ScrollableState>(scrollable).position.pixels;
+      await tester.drag(scrollable, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final after = tester.state<ScrollableState>(scrollable).position.pixels;
+      if (after != before) {
+        await captureFrame(tester, 'entry-10-sheet-dark-$lang-end');
+      }
+    });
+  }
 
   testWidgets('Entry flow: the whole form card in Arabic', (tester) async {
     await loadTestFonts();

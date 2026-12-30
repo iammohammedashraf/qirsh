@@ -1493,10 +1493,16 @@ class _SheetShellState extends State<SheetShell> {
                           // Ramp all the way to the bar: reaching full opacity
                           // half way leaves a wall the content disappears behind
                           // instead of a fade.
+                          // The sheet's own ground, not the theme's surface:
+                          // the pane under every shell sheet is Ember.surface,
+                          // so a fade drawn in the theme's colour washed white
+                          // over a near-black card whenever the phone was in
+                          // light mode. The fade has to disappear into what it
+                          // is fading into.
                           colors: [
-                            cs.surface.withValues(alpha: 0),
-                            cs.surface.withValues(alpha: 0.75),
-                            cs.surface,
+                            Ember.surface.withValues(alpha: 0),
+                            Ember.surface.withValues(alpha: 0.75),
+                            Ember.surface,
                           ],
                           stops: const [0.0, 0.7, 1.0],
                         ),
