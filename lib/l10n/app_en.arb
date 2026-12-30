@@ -696,8 +696,8 @@
     }
   },
   "wrapped_bannerSub": "Tap to explore your monthly financial story",
-  "wrapped_theBigPicture": "The Big Picture",
-  "wrapped_howMoneyMoved": "Here is how your money moved in {month}",
+  "wrapped_theBigPicture": "In, Out, and What Stayed",
+  "wrapped_howMoneyMoved": "Your money in {month}",
   "@wrapped_howMoneyMoved": {
     "placeholders": {
       "month": {}
@@ -706,10 +706,23 @@
   "wrapped_totalInflow": "Total Inflow",
   "wrapped_totalOutflow": "Total Outflow",
   "wrapped_netSavings": "Net Saved",
+  "wrapped_netLoss": "Net Loss",
   "wrapped_savingsRate": "Savings Rate: {rate}",
   "@wrapped_savingsRate": {
     "placeholders": {
       "rate": {}
+    }
+  },
+  "wrapped_overspentBy": "Overspent by {rate}",
+  "@wrapped_overspentBy": {
+    "placeholders": {
+      "rate": {}
+    }
+  },
+  "wrapped_noIncomeNoRate": "No income was recorded in {month}, so there is no rate",
+  "@wrapped_noIncomeNoRate": {
+    "placeholders": {
+      "month": {}
     }
   },
   "wrapped_topCategoryTitle": "Where Did It Go?",
