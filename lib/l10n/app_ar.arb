@@ -333,7 +333,7 @@
   "calendar_noActivity": "لا توجد معاملات أو التزامات في هذا التاريخ",
   "calendar_today": "اليوم",
   "calendar_averageDaily": "المتوسط اليومي: {amount}",
-  "wrapped_title": "ملخص إكسبنسي",
+  "wrapped_title": "ملخص قرش",
   "wrapped_bannerTitle": "ملخصك لشهر {month} جاهز!",
   "wrapped_bannerSub": "انقر لاستكشاف قصتك المالية الشهرية",
   "wrapped_theBigPicture": "الصورة الكبرى",
@@ -654,7 +654,7 @@
   "export_pdfNetWorthBreakdown": "الأصول والالتزامات",
   "export_pdfShare": "مشاركة التقرير",
   "export_pdfPrint": "طباعة / معاينة",
-  "export_pdfGeneratedBy": "تم الإنشاء بواسطة إكسبنسي • خاص وبدون إنترنت",
+  "export_pdfGeneratedBy": "تم الإنشاء بواسطة قرش • خاص وبدون إنترنت",
   "home_totalBalance": "إجمالي الرصيد",
   "home_accounts": "الحسابات",
   "home_recentTransactions": "أحدث المعاملات",
@@ -2998,7 +2998,7 @@
     }
   },
   "bank_statementEditHint": "اضغط لكتابة مبلغ الكشف",
-  "wrapped_noTopCategory": "لم تُسجَّل أي مصروف هذا الشهر.",
-  "wrapped_noZeroSpendDay": "لم تُسجَّل أي يوم بدون إنفاق.",
+  "wrapped_noTopCategory": "لم تُسجَّل أي مصروفات هذا الشهر.",
+  "wrapped_noZeroSpendDay": "لم يُسجَّل أي يوم بدون إنفاق.",
   "changelog_note": "ملاحظة"
 }

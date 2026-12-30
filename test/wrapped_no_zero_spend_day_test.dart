@@ -38,7 +38,7 @@ void main() {
   testWidgets('the same month in Arabic says it too', (tester) async {
     await _pumpHabit(tester, spentDays: 31, language: 'ar');
     final drawn = _drawn(tester);
-    expect(drawn, contains('لم تُسجَّل أي يوم بدون إنفاق.'));
+    expect(drawn, contains('لم يُسجَّل أي يوم بدون إنفاق.'));
     expect(drawn, isNot(contains('انضباط مالي استثنائي')));
   });
 
