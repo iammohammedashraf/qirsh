@@ -403,6 +403,7 @@ Route<T> glassSheetRoute<T>({
     pageBuilder: (ctx, animation, secondary) {
       final mq = MediaQuery.of(ctx);
       return GlassBackdrop(
+        animation: animation,
         child: Padding(
           // Every half-sheet lifts with the keyboard and settles back: the
           // behaviour belongs to the scaffolding, not to each sheet.
@@ -464,27 +465,53 @@ class _PaneBlur extends StatelessWidget {
 class GlassBackdrop extends StatelessWidget {
   final Widget child;
   final Alignment alignment;
+
+  /// The route's own animation, when the backdrop is inside one.
+  ///
+  /// A full-screen blur is the most expensive thing a sheet does, and the
+  /// sheet spends 260ms sliding in over it. Re-running that filter on every
+  /// frame of the entrance costs the most at the moment the screen can least
+  /// afford it, and the blur is at its least visible then too - the sheet is
+  /// still arriving, so most of what it covers is the sheet itself. The blur
+  /// therefore grows with the route: a light frost while it slides, the full
+  /// glass once it settles. Nothing pops at the end, because the last frame of
+  /// the curve is the sigma the sheet rests at.
+  final Animation<double>? animation;
+
   const GlassBackdrop({
     super.key,
     required this.child,
     this.alignment = Alignment.bottomCenter,
+    this.animation,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
+    final route = animation;
+    Widget backdrop(double sigma) => Positioned.fill(
           child: IgnorePointer(
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                  sigmaX: sheetSkin.blur, sigmaY: sheetSkin.blur),
+              filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
               child: ColoredBox(
                 color: Colors.black.withValues(alpha: sheetSkin.dim),
               ),
             ),
           ),
-        ),
+        );
+    return Stack(
+      children: [
+        if (route == null)
+          backdrop(sheetSkin.blur)
+        else
+          AnimatedBuilder(
+            animation: route,
+            builder: (context, _) {
+              // A quarter of the sigma is still frost rather than a sharp page,
+              // so the page never looks untouched while a sheet is over it.
+              final t = Curves.easeOut.transform(route.value.clamp(0.0, 1.0));
+              return backdrop(sheetSkin.blur * (0.25 + 0.75 * t));
+            },
+          ),
         Align(alignment: alignment, child: child),
       ],
     );
