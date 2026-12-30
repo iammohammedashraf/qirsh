@@ -744,7 +744,7 @@
   "wrapped_nothingStoodOutSub": "Your largest expense stayed under twice your average",
   "wrapped_nothingWentOutTitle": "Nothing Went Out",
   "wrapped_noSplurge": "No expense was recorded this month",
-  "wrapped_heroHabitTitle": "Hero Habit",
+  "wrapped_heroHabitTitle": "Zero-Spend Days",
   "wrapped_zeroSpendAchieved": "{count, plural, =1{1 Zero-Spend Day} other{{countText} Zero-Spend Days}}",
   "@wrapped_zeroSpendAchieved": {
     "placeholders": {
@@ -756,7 +756,7 @@
       }
     }
   },
-  "wrapped_heroHabitDesc": "{count, plural, =1{You achieved 1 day with zero expenses. Outstanding financial discipline!} other{You achieved {countText} days with zero expenses. Outstanding financial discipline!}}",
+  "wrapped_heroHabitDesc": "{count, plural, =1{You had 1 day with no expenses.} other{You had {countText} days with no expenses.}}",
   "@wrapped_heroHabitDesc": {
     "placeholders": {
       "count": {

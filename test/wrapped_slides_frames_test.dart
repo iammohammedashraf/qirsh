@@ -43,10 +43,20 @@ Future<AppProvider> _seed(
       balance: 26400,
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
+  // Both names, because his categories are bilingual and an Arabic screen
+  // that prints "Food" is printing the wrong one of the two.
   await app.addCategory(AppCategory(
-      id: 'cat_food', name: 'Food', type: 'expense', colorValue: 0xFFE65100));
+      id: 'cat_food',
+      name: 'Food',
+      nameAr: 'طعام',
+      type: 'expense',
+      colorValue: 0xFFE65100));
   await app.addCategory(AppCategory(
-      id: 'cat_bills', name: 'Bills', type: 'expense', colorValue: 0xFFFF7043));
+      id: 'cat_bills',
+      name: 'Bills',
+      nameAr: 'فواتير',
+      type: 'expense',
+      colorValue: 0xFFFF7043));
 
   Future<void> add(String id, double amount, String cat, int day,
       {String type = 'expense'}) async {
