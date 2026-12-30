@@ -298,12 +298,23 @@ class GlassPane extends StatelessWidget {
   final bool topOnly;
   final EdgeInsetsGeometry? padding;
 
+  /// Whether the pane blurs what is behind it.
+  ///
+  /// A sheet opened through [GlassBackdrop] already sits on a blurred page:
+  /// the backdrop blurs the whole screen behind it. Blurring again inside the
+  /// pane is a second full-width blur pass every frame, and it samples an
+  /// image that is already blurred, so it adds nothing but cost. A pane drawn
+  /// on a sharp page - the ones that sit inside a screen, not over it - keeps
+  /// its blur.
+  final bool blur;
+
   const GlassPane({
     super.key,
     required this.child,
     required this.base,
     this.topOnly = true,
     this.padding,
+    this.blur = true,
   });
 
   @override
@@ -314,9 +325,9 @@ class GlassPane extends StatelessWidget {
         : BorderSide.none;
     return ClipRRect(
       borderRadius: r,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(
-            sigmaX: sheetSkin.blur, sigmaY: sheetSkin.blur),
+      child: _PaneBlur(
+        enabled: blur,
+        sigma: sheetSkin.blur,
         // The fill is a Material, not a painted box: a sheet full of ListTiles
         // paints its ink and its tile colour on the nearest Material ancestor,
         // and a DecoratedBox between the two hides both. Making the pane the
@@ -427,6 +438,24 @@ Route<T> glassSheetRoute<T>({
       child: child,
     ),
   );
+}
+
+/// Blurs what is behind it, or does not: one place for the pane's blur so a
+/// sheet on an already-blurred backdrop can skip the second pass.
+class _PaneBlur extends StatelessWidget {
+  final bool enabled;
+  final double sigma;
+  final Widget child;
+  const _PaneBlur(
+      {required this.enabled, required this.sigma, required this.child});
+
+  @override
+  Widget build(BuildContext context) => enabled
+      ? BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: child,
+        )
+      : child;
 }
 
 /// The blurred page and the dim, with the pop-up laid over them at the bottom
