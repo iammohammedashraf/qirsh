@@ -5,11 +5,14 @@
 // fix. They stay in the record, on the release page and in Settings > Changelog
 // as a note block, and they are not rows on the card he sees on launch.
 import 'package:drift/native.dart';
+import 'package:expensy/changelog/record.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/generated/changelog.g.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
+import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:flutter/material.dart';
@@ -63,13 +66,17 @@ void main() {
 
     testWidgets('the running build\'s card draws its own changes ($lang)',
         (tester) async {
-      final notes = currentReleaseNotes();
-      final changes = notes.items.where((it) => !it.audit).toList();
-      final paperwork = notes.items.where((it) => it.audit).toList();
+      // The screen draws the running build's own section, not the whole card
+      // its work has grown into, so the count and the name come from that
+      // entry - the same source the screen reads.
+      final entry = recordFor(kAppVersion)!;
+      final work = kChangelogWorks[entry.work]!;
+      final changes = entry.lines.where((l) => !l.audit).toList();
+      final paperwork = entry.lines.where((l) => l.audit).toList();
       await _pump(tester, lang, const WhatsNewScreen());
       final drawn = _drawn(tester);
       final ar = lang == 'ar';
-      expect(drawn, contains(ar ? (notes.headlineAr ?? notes.headline) : notes.headline),
+      expect(drawn, contains(ar ? work.ar : work.en),
           reason: 'the card is named for the work it belongs to');
       final l = await AppLocalizations.delegate.load(Locale(lang));
       expect(
@@ -78,7 +85,7 @@ void main() {
               changes.length, Numerals.count(changes.length))),
           reason: 'it counts the changes it draws, and only those');
       for (final line in paperwork) {
-        expect(drawn, isNot(contains(ar ? (line.titleAr ?? line.title) : line.title)),
+        expect(drawn, isNot(contains(ar ? line.titleAr : line.title)),
             reason: 'paperwork is not a change the reader can see');
       }
     });

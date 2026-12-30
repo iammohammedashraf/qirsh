@@ -163,7 +163,14 @@ void main() {
     await open(tester);
     await tapFeeChip(tester);
     await settle(tester);
-    expect(find.byType(EntryCard), findsOneWidget);
+    // The entry screen is a card now, and the fee sheet opens a second one
+    // over it: the fee is typed on the sheet's own card, which is what this
+    // asserts by finding the card the sheet's Done button lives in.
+    expect(
+        find.ancestor(
+            of: find.byKey(const Key('feeSheetDone')),
+            matching: find.byType(EntryCard)),
+        findsOneWidget);
     // The fee is typed on the card's own keypad now.
     final pad = find.byType(AppNumericKeypad);
     for (final digit in ['2', '5']) {

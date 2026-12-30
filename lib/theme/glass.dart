@@ -369,7 +369,21 @@ Future<T?> showGlassSheet<T>(
   required WidgetBuilder builder,
   bool dismissible = true,
 }) {
-  return Navigator.of(context).push<T>(PageRouteBuilder<T>(
+  return Navigator.of(context)
+      .push<T>(glassSheetRoute<T>(builder: builder, dismissible: dismissible));
+}
+
+/// The same route, for the places that push it themselves - a quick action
+/// with its own navigator, a screen that pops itself before opening the form.
+///
+/// It is named the way the routes it replaced were, so a call site changes one
+/// word: `MaterialPageRoute` or `ExpensySlideUpRoute` becomes `glassSheetRoute`
+/// and nothing else moves.
+Route<T> glassSheetRoute<T>({
+  required WidgetBuilder builder,
+  bool dismissible = true,
+}) {
+  return PageRouteBuilder<T>(
     opaque: false,
     barrierDismissible: dismissible,
     barrierColor: Colors.transparent,
@@ -412,7 +426,7 @@ Future<T?> showGlassSheet<T>(
               parent: animation, curve: Curves.easeOutCubic)),
       child: child,
     ),
-  ));
+  );
 }
 
 /// The blurred page and the dim, with the pop-up laid over them at the bottom

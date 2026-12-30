@@ -25,6 +25,7 @@ import '../screens/add_transaction_screen.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/numerals.dart';
+import '../theme/glass.dart';
 
 class BalanceChangesSection extends StatelessWidget {
   final String accountId;
@@ -90,7 +91,7 @@ class BalanceChangesSection extends StatelessWidget {
                     if (t == null) return;
                     Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        glassSheetRoute(
                             builder: (_) => AddTransactionScreen(existing: t)));
                   },
           ),

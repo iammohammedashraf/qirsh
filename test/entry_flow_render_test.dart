@@ -77,7 +77,10 @@ Future<AppProvider> _seed() async {
 // The boundary sits outside MaterialApp so a sheet, which lives in the app's
 // overlay rather than in the page, is in the picture too: with it inside, the
 // split frame drew the form underneath the picker and the guard caught it.
-Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense'}) =>
+Widget _app(AppProvider app,
+        {bool arabic = false,
+        String initialType = 'expense',
+        TestSurface surface = TestSurface.light}) =>
     RepaintBoundary(
       key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
@@ -87,7 +90,7 @@ Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(arabic ? 'ar' : 'en'),
-          theme: testTheme(surface: TestSurface.light),
+          theme: testTheme(surface: surface),
           home: AddTransactionScreen(initialType: initialType),
         ),
       ),
@@ -138,6 +141,28 @@ void main() {
     }
   }
 
+
+  // Mount the app on the dark ground at the device's real height, with the
+  // numeral set pinned after the seed, since loading the app hands Numerals
+  // the stored language and setting.
+  Future<void> _mount(
+    WidgetTester tester,
+    String lang, {
+    String initialType = 'expense',
+  }) async {
+    final app = await _seed();
+    Numerals.setStyle(null);
+    Numerals.setLanguageCode(lang);
+    addTearDown(() => Numerals.setLanguageCode('en'));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(_app(app,
+        arabic: lang == 'ar', initialType: initialType, surface: TestSurface.dark));
+    await settle(tester);
+  }
+
   testWidgets('Entry flow: expense', (tester) async {
     await loadTestFonts();
     await open(tester);
@@ -181,6 +206,101 @@ void main() {
     await tester.pumpAndSettle();
     await captureFrame(tester, 'entry-7-expense-full');
   });
+
+  // The ground the phone is actually on, at the height it actually has: the
+  // two frames above are drawn on the light surface and are the only place the
+  // sheet's fade ever looked white. Both languages, at rest and scrolled to the
+  // end, so the last row of the summary can be seen clear of the fade.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('Entry flow: the sheet on the dark ground ($lang)',
+        (tester) async {
+      await loadTestFonts();
+      final app = await _seed();
+      final arabic = lang == 'ar';
+      // The numeral set is process-wide, and a frame is only evidence if it
+      // is the set the phone would be on: pin the setting to the language.
+      Numerals.setStyle(null);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(_app(app,
+          arabic: arabic, surface: TestSurface.dark));
+      await settle(tester);
+      for (final k in '800'.split('')) {
+        await tester.tap(find.text(Numerals.digits(k)).last);
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await settle(tester);
+      await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
+      await tester.pumpAndSettle();
+      await captureFrame(tester, 'entry-9-sheet-dark-$lang');
+
+      // The second frame is the end of the scroll, and it only exists when
+      // there is more body than the viewport holds - in English this card fits
+      // and a drag moves nothing, so a second frame would be the first one
+      // again under a name that claims otherwise.
+      final scrollable = find.byType(Scrollable).first;
+      final before =
+          tester.state<ScrollableState>(scrollable).position.pixels;
+      await tester.drag(scrollable, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final after = tester.state<ScrollableState>(scrollable).position.pixels;
+      if (after != before) {
+        await captureFrame(tester, 'entry-10-sheet-dark-$lang-end');
+      }
+    });
+  }
+
+  // The tallest state (keypad up) and the other mode of the same card, on the
+  // same ground, so a row that hides has nowhere to hide. Each state is its
+  // own test: a second pumpWidget in one test reuses the element tree, and the
+  // card then carries the previous state's amount and type into the frame.
+  for (final lang in ['en', 'ar']) {
+    testWidgets('Entry flow: keypad up, dark ground ($lang)', (tester) async {
+      await loadTestFonts();
+      await _mount(tester, lang);
+      for (final k in '800'.split('')) {
+        await tester.tap(find.text(Numerals.digits(k)).last);
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await settle(tester);
+      await captureFrame(tester, 'entry-11-sheet-dark-$lang-keypad');
+    });
+
+    testWidgets('Entry flow: transfer, dark ground ($lang)', (tester) async {
+      await loadTestFonts();
+      await _mount(tester, lang, initialType: 'transfer');
+      for (final k in '800'.split('')) {
+        await tester.tap(find.text(Numerals.digits(k)).last);
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await settle(tester);
+      await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
+      await tester.pumpAndSettle();
+      // A transfer's category is locked, so the summary must not offer one.
+      if (lang == 'en') {
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('entryReviewBox')),
+            matching: find.text('Category'),
+          ),
+          findsNothing,
+          reason: 'a transfer summary offers no category to pick',
+        );
+      }
+      await captureFrame(tester, 'entry-12-sheet-dark-$lang-transfer');
+      final scrollable = find.byType(Scrollable).first;
+      final before = tester.state<ScrollableState>(scrollable).position.pixels;
+      await tester.drag(scrollable, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      if (tester.state<ScrollableState>(scrollable).position.pixels != before) {
+        await captureFrame(tester, 'entry-13-sheet-dark-$lang-transfer-end');
+      }
+    });
+  }
 
   testWidgets('Entry flow: the whole form card in Arabic', (tester) async {
     await loadTestFonts();

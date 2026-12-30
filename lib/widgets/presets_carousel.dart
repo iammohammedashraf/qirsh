@@ -19,6 +19,7 @@ import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 import 'preset_empty_state.dart';
 import 'preset_sheet.dart';
+import '../theme/glass.dart';
 
 /// How many templates the strip shows before the rest go behind "See all".
 const int kPresetStripCap = 6;
@@ -39,7 +40,7 @@ class PresetsCarousel extends StatelessWidget {
   /// category and note filled in, the amount the only thing left to type.
   void _openAsking(BuildContext context, TransactionPreset preset) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      glassSheetRoute(
         builder: (_) => AddTransactionScreen(
           initialType: preset.type,
           initialAccountId: preset.accountId,

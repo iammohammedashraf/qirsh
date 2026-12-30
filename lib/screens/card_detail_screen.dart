@@ -23,6 +23,7 @@ import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'card_statement_screen.dart';
+import '../theme/glass.dart';
 
 class CardDetailScreen extends StatelessWidget {
   final Account account;
@@ -592,13 +593,13 @@ class CardDetailScreen extends StatelessWidget {
                     feeTag: AppLocalizations.of(context)!.transactions_feeTag),
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  glassSheetRoute(
                     builder: (_) => AddTransactionScreen(existing: t),
                   ),
                 ),
                 onLongPress: () => Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  glassSheetRoute(
                     builder: (_) => AddTransactionScreen(existing: t),
                   ),
                 ),

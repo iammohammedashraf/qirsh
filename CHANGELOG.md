@@ -359,6 +359,14 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.24.0.193] - 2026-12-30 · one-card-every-form
+
+### Changed
+- **The form he records every transaction on is the one entry card now, like the seventeen forms already on it.** It comes up from the bottom over the blurred page instead of opening as a page of its own: the amount at the top with the type and the category on their own line, the expense, income and transfer switch under it, the fields as rows that each open their own editor, the keypad under them, and one Save pinned at the bottom. Nothing it did changed - the figure still opens the keypad, the line under it still opens the category, the currency beside the figure still opens the currency, and the fee, the bill split, the repeat, the conversion preview and the transfer mode are where they were. (#318)
+
+### Fixed
+- **The summary no longer offers a category a transfer will not take.** In transfer mode the box carried a Category row reading "Choose a category", while the line directly under it said the category is locked and applied automatically to every transfer - the screen contradicting itself about the one thing it will not let him pick. A transfer's summary drops the row; income and expense keep it. (#318)
+
 ## [1.22.23.0.192] - 2026-12-30 · short-line
 
 ### Changed
@@ -1828,6 +1836,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.24.0.193] - 2026-12-30 · one-card-every-form
+
+### متغير
+- **النموذج الذي يسجّل عليه كل معاملة صار بطاقة الإدخال الواحدة، كالنماذج السبعة عشر التي عليها.** يصعد من أسفل الشاشة فوق الصفحة المموّهة بدل أن يُفتح صفحة قائمة بذاتها: المبلغ في الأعلى ونوع المعاملة والتصنيف في سطر خاص بهما، ومفتاح مصروف ودخل وتحويل تحته، والحقول صفوفًا كل واحد منها يفتح محرّره، ولوحة الأرقام تحتها، وزر حفظ واحد مثبّت في الأسفل. ولم يتغيّر شيء مما كان يفعله: الرقم ما زال يفتح لوحة الأرقام، والسطر تحته ما زال يفتح التصنيف، والعملة بجانب الرقم ما زالت تفتح العملة، والرسوم وتقاسم الفاتورة والتكرار ومعاينة التحويل ووضع التحويل في مواضعها. (#318)
+
+### مصلح
+- **الملخّص لم يعد يعرض تصنيفًا لا يقبله التحويل.** في وضع التحويل كان الصندوق يحمل صفّ التصنيف مكتوبًا فيه «اختر الفئة»، والسطر تحته مباشرة يقول إن التصنيف مغلق ويُطبَّق تلقائيًا على كل تحويل - الشاشة تناقض نفسها في الشيء الوحيد الذي لا تدعه يختاره. فصار ملخّص التحويل يُسقط الصف، ويبقى في المصروف والدخل. (#318)
 
 ## [1.22.23.0.192] - 2026-12-30 · short-line
 

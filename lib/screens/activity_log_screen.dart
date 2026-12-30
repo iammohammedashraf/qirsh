@@ -379,7 +379,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
           return;
         }
         await Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => AddTransactionScreen(existing: t)));
+            glassSheetRoute<void>(builder: (_) => AddTransactionScreen(existing: t)));
         break;
       case 'category':
         final c = app.categories.where((x) => x.id == id).firstOrNull;
