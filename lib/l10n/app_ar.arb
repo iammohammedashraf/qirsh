@@ -346,7 +346,7 @@
   "wrapped_overspentBy": "أنفقتَ أكثر مما دخل بـ {rate}",
   "wrapped_noIncomeNoRate": "لم يُسجَّل دخل في {month}، فلا معدل",
   "wrapped_topCategoryTitle": "أين ذهبت أموالك؟",
-  "wrapped_topCategorySub": "أكبر فئة إنفاق كانت {category}",
+  "wrapped_topCategorySub": "أكبر فئة إنفاق: {category}",
   "wrapped_topCategoryShare": "{percent} من إجمالي إنفاقك",
   "wrapped_biggestSplurgeTitle": "أكبر عملية شراء",
   "wrapped_biggestSplurgeSub": "ضعف متوسط مصروفاتك هذا الشهر أو أكثر",
