@@ -13,6 +13,7 @@ import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/category_picker_sheets.dart';
 import '../widgets/app_numeric_keypad.dart';
+import '../widgets/entry_card.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/numerals.dart';
@@ -1138,281 +1139,162 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       // The bill and the fee are not rows any more: they are the two squares
       // below the list, each carrying its own state on its face.
 
-    return Scaffold(
-      backgroundColor: Ember.bg,
-      body: EmberPage(
-      screenId: 'add',
-        glowColor: _isTransferMode
-            ? const Color(0x4D7B8CF7)
-            : (_type == 'income' ? const Color(0x4035D6BE) : Ember.glow),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              EmberHeader(
-                title: isEdit
-                    ? l10n.add_transaction_editTransaction
-                    : l10n.add_transaction_addTransaction,
-                onBack: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    if (_keypadVisible) setState(() => _keypadVisible = false);
-                  },
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // ── Expense / Income / Transfer ────────────────────
-                        EmberSegmented(
-                          index: _isTransferMode
-                              ? 2
-                              : (_type == 'income' ? 1 : 0),
-                          segments: [
-                            EmberSegment(l10n.add_transaction_expense,
-                                Ember.accent),
-                            EmberSegment(
-                                l10n.add_transaction_income, Ember.income),
-                            if (!isEdit)
-                              EmberSegment(
-                                  l10n.transfer_transfer, Ember.transfer),
-                          ],
-                          onChanged: (i) => _setType(
-                              const ['expense', 'income', 'transfer'][i]),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // ── The amount, and what it is ─────────────────────
-                        EmberHero(
-                          corner: IconButton(
-                            key: const Key('repeatIcon'),
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                                minWidth: 30, minHeight: 30),
-                            icon: Icon(Icons.repeat_rounded,
-                                size: 18,
-                                color: _isRepetitive
-                                    ? accent
-                                    : Ember.faint.withValues(alpha: 0.7)),
-                            onPressed: _openRepeatSheet,
-                          ),
-                          eyebrow: cat != null || _isSplit
-                              ? '$typeLabel · $categoryLabel'
-                              : typeLabel,
-                          accent: catColor,
-                          meta: dateMeta,
-                          onMetaTap: pickDate,
-                          onEyebrowTap:
-                              isLocked || _isSplit || _isNeutral || _isTransferMode
-                                  ? null
-                                  : pickCategory,
-                          amount: GestureDetector(
-                            key: const Key('entryAmountTap'),
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => openKeypad(_amtCtrl),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: EmberAmountDisplay(
-                                  // The amount is the point of this screen.
-                                  variant: EmberMoneyVariant.hero,
-                                  text: _amtCtrl.text,
-                                  currency: emberCurrencyLabel(
-                                      displayCurrency, localeName),
-                                  accent: accent,
-                                  size: 48,
-                                  errorText: amountError,
-                                  helperText: amountHelper,
-                                  onCurrencyTap: () async {
-                                    final currentCurrency = _currency.isNotEmpty
-                                        ? _currency
-                                        : accCurrency;
-                                    final picked = await showCurrencyPicker(
-                                        context, current: currentCurrency);
-                                    // Only a real change clears the fee. The
-                                    // sheet pops the tapped code even when it
-                                    // is the one already shown, and that tap is
-                                    // how anyone dismisses it - clearing there
-                                    // would delete a charge already on the row.
-                                    if (picked != null &&
-                                        mounted &&
-                                        picked != currentCurrency) {
-                                      setState(() {
-                                        _currency = picked;
-                                        // A fee is charged from an account in
-                                        // the entry's currency, and the chip is
-                                        // the only way into the fee sheet: a
-                                        // fee kept across a currency change can
-                                        // end up with no account to hold it,
-                                        // drawn quiet and impossible to edit or
-                                        // clear. It goes with the currency it
-                                        // was typed in.
-                                        _feeCtrl.clear();
-                                        _txFeeTarget = 'same';
-                                        _txFeeOtherId = null;
-                                        _feeSource = 'from';
-                                        _feeOtherId = null;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                            ),
-                          ),
-                          underAmount: _feeChip(l10n, accent, app),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // ── The rows ───────────────────────────────────────
-                        EmberGroup(children: rows),
-                        if (!isLocked && !_isTransferMode) ...[
-                          const SizedBox(height: 10),
-                          _entrySquares(l10n, accent, app, openKeypad),
-                        ],
-                        // ── Review ────────────────────────────────────────
-                        // One box under the form, and it only reads.
-                        if (!isLocked) ...[
-                          const SizedBox(height: 12),
-                          _reviewBox(app, l10n, categoryLabel),
-                        ],
-                        if (_isTransferMode) ...[
-                          const SizedBox(height: 8),
-                          Row(children: [
-                            const Icon(Icons.lock_outline_rounded,
-                                size: 14, color: Ember.faint),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                l10n.transfer_categoryLocked,
-                                style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Ember.muted,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ]),
-                        ],
-
-                        if (showSuggestTransfer) ...[
-                          const SizedBox(height: 10),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: EmberPill(
-                              key: const Key('suggestTransfer'),
-                              label:
-                                  'Looks like a deposit/withdrawal: use Transfer',
-                              icon: Icons.swap_horiz_rounded,
-                              accent: accent,
-                              onTap: () => _setType('transfer'),
-                            ),
-                          ),
-                        ],
-
-                        // Conversion preview
-                        if (convertedPreview != null) ...[
-                          const SizedBox(height: 10),
-                          _emberNotice(
-                            icon: Icons.swap_horiz_rounded,
-                            text: l10n.add_transaction_conversionPreview(
-                                formatAmount(convertedPreview, accCurrency),
-                                acc?.name ?? l10n.add_transaction_accountFallback),
-                            color: accent,
-                          ),
-                        ] else if (_isTransferMode && isTransferCrossCurrency) ...[
-                          const SizedBox(height: 10),
-                          _emberNotice(
-                            icon: Icons.currency_exchange_rounded,
-                            text: transferConverted != null
-                                ? '${formatAmount(inputAmount!, fromCurrency)} → ${formatAmount(transferConverted, toCurrency)}'
-                                : (app.exchangeRates.isEmpty
-                                    ? l10n.transfer_exchangeRatesNotLoaded
-                                    : l10n.transfer_enterAnAmountToSeeTh),
-                            color: app.exchangeRates.isEmpty && transferConverted == null
-                                ? Ember.danger
-                                : accent,
-                          ),
-                        ],
-
-
-                        // Split editors
-
-                        // Repetition settings
-                        if (_isRepetitive && !isEdit) ...[
-                          const SizedBox(height: 12),
-                          _emberRepeatEditor(l10n),
-                        ] else if (_subType == 'upcoming') ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.add_transaction_upcomingHint,
-                            style: const TextStyle(
-                                fontSize: 12,
-                                color: Ember.muted,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-
-                        const SizedBox(height: 8),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (!isKeyboardOpen && _keypadVisible)
-                EmberTray(
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    // The pad has no close button of its own any more: the one
-                    // toggle on the trailing edge of the bottom row shows it and
-                    // puts it away.
-                    AppNumericKeypad(
-                      ember: true,
-                      controller: _activeAmountController ?? _amtCtrl,
-                      onChanged: (_) => setState(() => _submitted = false),
-                    ),
-                  ]),
-                ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  child: Row(children: [
-                    Expanded(
-                      child: EmberSaveButton(
-                        label: _isTransferMode
-                            ? l10n.transfer_transfer
-                            : (isEdit
-                                ? l10n.add_transaction_saveChanges
-                                : l10n.settings_save),
-                        color: _isTransferMode
-                            ? Ember.saveTransfer
-                            : (_type == 'income'
-                                ? Ember.saveIncome
-                                : Ember.saveExpense),
-                        labelColor: _isTransferMode
-                            ? const Color(0xFFF6F5FF)
-                            : Ember.text,
-                        onPressed: () {
-                          AppHaptics.tap(context, HapticStrength.light);
-                          _submit();
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    // The toggle sits on the trailing edge of the row, so it is
-                    // at the far right in English and mirrors to the far left in
-                    // Arabic - the edge the thumb reaches, in both.
-                    _keyboardToggle(),
-                  ]),
-                ),
-              ),
-            ],
-          ),
+    // One entry card, like every other entry form (D-033): the title, the
+    // figure at the top, the type switch under it, the fields as rows, and one
+    // action pinned under the scroll. Everything this screen has always done
+    // stays where it was - the hero still opens the keypad, the eyebrow still
+    // opens the category, the corner still opens the repeat sheet, and the
+    // keypad and the action are pinned by the card rather than by hand.
+    return EntryCard(
+      title: isEdit
+          ? l10n.add_transaction_editTransaction
+          : l10n.add_transaction_addTransaction,
+      hero: EntryAmountHero(
+        controller: _amtCtrl,
+        currencyLabel: emberCurrencyLabel(displayCurrency, localeName),
+        eyebrow: cat != null || _isSplit
+            ? '$typeLabel · $categoryLabel'
+            : typeLabel,
+        accent: catColor,
+        size: 48,
+        errorText: amountError,
+        helperText: amountHelper,
+        meta: dateMeta,
+        onTapMeta: pickDate,
+        onTapAmount: () => openKeypad(_amtCtrl),
+        onTapEyebrow: isLocked || _isSplit || _isNeutral || _isTransferMode
+            ? null
+            : pickCategory,
+        corner: IconButton(
+          key: const Key('repeatIcon'),
+          visualDensity: VisualDensity.compact,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+          icon: Icon(Icons.repeat_rounded,
+              size: 18,
+              color:
+                  _isRepetitive ? accent : Ember.faint.withValues(alpha: 0.7)),
+          onPressed: _openRepeatSheet,
         ),
+        underAmount: _feeChip(l10n, accent, app),
+        onTapCurrency: () async {
+          final currentCurrency = _currency.isNotEmpty ? _currency : accCurrency;
+          final picked =
+              await showCurrencyPicker(context, current: currentCurrency);
+          // Only a real change clears the fee. The sheet pops the tapped code
+          // even when it is the one already shown, and that tap is how anyone
+          // dismisses it - clearing there would delete a charge already on the
+          // row.
+          if (picked != null && mounted && picked != currentCurrency) {
+            setState(() {
+              _currency = picked;
+              _feeCtrl.clear();
+              _txFeeTarget = 'same';
+              _txFeeOtherId = null;
+              _feeSource = 'from';
+              _feeOtherId = null;
+            });
+          }
+        },
       ),
+      underHero: [
+        EmberSegmented(
+          index: _isTransferMode ? 2 : (_type == 'income' ? 1 : 0),
+          segments: [
+            EmberSegment(l10n.add_transaction_expense, Ember.accent),
+            EmberSegment(l10n.add_transaction_income, Ember.income),
+            if (!isEdit)
+              EmberSegment(l10n.transfer_transfer, Ember.transfer),
+          ],
+          onChanged: (i) =>
+              _setType(const ['expense', 'income', 'transfer'][i]),
+        ),
+      ],
+      rows: rows,
+      extras: [
+        if (!isLocked && !_isTransferMode)
+          _entrySquares(l10n, accent, app, openKeypad),
+        // One box under the form, and it only reads.
+        if (!isLocked) _reviewBox(app, l10n, categoryLabel),
+        if (_isTransferMode)
+          Row(children: [
+            const Icon(Icons.lock_outline_rounded, size: 14, color: Ember.faint),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.transfer_categoryLocked,
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: Ember.muted,
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
+        if (showSuggestTransfer)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: EmberPill(
+              key: const Key('suggestTransfer'),
+              label: 'Looks like a deposit/withdrawal: use Transfer',
+              icon: Icons.swap_horiz_rounded,
+              accent: accent,
+              onTap: () => _setType('transfer'),
+            ),
+          ),
+        if (convertedPreview != null)
+          _emberNotice(
+            icon: Icons.swap_horiz_rounded,
+            text: l10n.add_transaction_conversionPreview(
+                formatAmount(convertedPreview, accCurrency),
+                acc?.name ?? l10n.add_transaction_accountFallback),
+            color: accent,
+          )
+        else if (_isTransferMode && isTransferCrossCurrency)
+          _emberNotice(
+            icon: Icons.currency_exchange_rounded,
+            text: transferConverted != null
+                ? '${formatAmount(inputAmount!, fromCurrency)} → ${formatAmount(transferConverted, toCurrency)}'
+                : (app.exchangeRates.isEmpty
+                    ? l10n.transfer_exchangeRatesNotLoaded
+                    : l10n.transfer_enterAnAmountToSeeTh),
+            color: app.exchangeRates.isEmpty && transferConverted == null
+                ? Ember.danger
+                : accent,
+          ),
+        if (_isRepetitive && !isEdit)
+          _emberRepeatEditor(l10n)
+        else if (_subType == 'upcoming')
+          Text(
+            l10n.add_transaction_upcomingHint,
+            style: const TextStyle(
+                fontSize: 12, color: Ember.muted, fontWeight: FontWeight.w600),
+          ),
+      ],
+      // The pad has no close button of its own: the toggle on the trailing
+      // edge of the row shows it and puts it away.
+      keypad: (!isKeyboardOpen && _keypadVisible)
+          ? Column(mainAxisSize: MainAxisSize.min, children: [
+              AppNumericKeypad(
+                ember: true,
+                controller: _activeAmountController ?? _amtCtrl,
+                onChanged: (_) => setState(() => _submitted = false),
+              ),
+              Row(children: [
+                const Spacer(),
+                _keyboardToggle(),
+              ]),
+            ])
+          : null,
+      saveLabel: _isTransferMode
+          ? l10n.transfer_transfer
+          : (isEdit
+              ? l10n.add_transaction_saveChanges
+              : l10n.settings_save),
+      saveKey: const Key('saveTransaction'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 

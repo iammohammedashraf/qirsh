@@ -238,6 +238,10 @@ class EntryAmountHero extends StatelessWidget {
   final VoidCallback onTapAmount;
   final VoidCallback? onTapMeta;
 
+  /// The line above the figure is a choice on some forms - the entry screen's
+  /// type and category - and opens its picker when it is.
+  final VoidCallback? onTapEyebrow;
+
   /// Opens the currency picker when the unit itself is tapped.
   final VoidCallback? onTapCurrency;
 
@@ -260,6 +264,7 @@ class EntryAmountHero extends StatelessWidget {
     this.errorText,
     this.helperText,
     this.onTapMeta,
+    this.onTapEyebrow,
     this.onTapCurrency,
     this.corner,
     this.underAmount,
@@ -297,6 +302,7 @@ class EntryAmountHero extends StatelessWidget {
       corner: corner,
       meta: meta ?? '',
       onMetaTap: onTapMeta,
+      onEyebrowTap: onTapEyebrow,
       underAmount: underAmount,
       amount: GestureDetector(
         behavior: HitTestBehavior.opaque,
