@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import 'app_numeric_keypad.dart';
+import 'entry_card.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/haptics.dart';
@@ -192,102 +193,63 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
     final own = _own;
-    return EmberFloatCard(
-      header: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Ember.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+    return EntryCard(
+      key: const Key('billSheet'),
+      title: l10n.bill_whoWasWith,
+      saveLabel: l10n.picker_done,
+      saveKey: const Key('billDone'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        final cleaned = _lines
+            .where((l) => l.amount > 0 || l.name.trim().isNotEmpty)
+            .toList();
+        Navigator.of(context).pop(cleaned);
+      },
+      extras: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
+          child: Text(
+            l10n.bill_hint,
+            style: const TextStyle(
+                color: Ember.muted,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600),
+          ),
+        ),
+        for (var i = 0; i < _lines.length; i++)
+          _row(i, app, l10n, widget.currency),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: EmberPill(
+            key: const Key('billAddPerson'),
+            label: l10n.bill_addPerson,
+            icon: Icons.person_add_alt_1_rounded,
+            compact: true,
+            onTap: _add,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(height: 1, color: Ember.line),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.bill_yourShare,
+                    style: const TextStyle(
+                        color: Ember.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
+                EmberMoney(formatAmount(own < 0 ? 0 : own, widget.currency),
+                    key: const Key('billOwnShare'),
+                    color: own < 0 ? Ember.danger : Ember.text,
+                    size: 15,
+                    weight: FontWeight.w800),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 2),
-              child: Text(
-                l10n.bill_whoWasWith,
-                style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
-              child: Text(
-                l10n.bill_hint,
-                style: const TextStyle(
-                    color: Ember.muted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600),
-              ),
-            ),
-        ],
-      ),
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            key: const Key('billSheet'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < _lines.length; i++)
-                      _row(i, app, l10n, widget.currency),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: EmberPill(
-                        key: const Key('billAddPerson'),
-                        label: l10n.bill_addPerson,
-                        icon: Icons.person_add_alt_1_rounded,
-                        compact: true,
-                        onTap: _add,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Container(height: 1, color: Ember.line),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.bill_yourShare,
-                        style: const TextStyle(
-                            color: Ember.muted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600)),
-                    EmberMoney(formatAmount(own < 0 ? 0 : own, widget.currency),
-                        key: const Key('billOwnShare'),
-                        color: own < 0 ? Ember.danger : Ember.text,
-                        size: 15,
-                        weight: FontWeight.w800),
-                  ],
-                ),
-              ),
-              EmberPill(
-                key: const Key('billDone'),
-                label: l10n.picker_done,
-                icon: Icons.check_rounded,
-                selected: true,
-                onTap: () {
-                  AppHaptics.tap(context, HapticStrength.light);
-                  final cleaned = _lines
-                      .where((l) =>
-                          l.amount > 0 || l.name.trim().isNotEmpty)
-                      .toList();
-                  Navigator.of(context).pop(cleaned);
-                },
-              ),
-            ]),
+          ),
+        ]),
       ],
     );
   }
