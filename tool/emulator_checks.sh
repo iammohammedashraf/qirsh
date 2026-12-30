@@ -215,6 +215,29 @@ else
   note "FAIL: the tap did not open the card"
 fi
 tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_drive_tail "$OUT/notice_drive_tail.txt"
+# The speed probe: a measurement, never a gate. It runs in profile mode, which
+# is the only build whose frame timings mean anything, and it walks the screens
+# a person lives in - Home, the cards deck, transactions, the entry card,
+# Analysis, Wrapped - asking the framework for the frame timings of each one.
+# A slow number here is a number to fix, not a reason to fail a release, so this
+# step records what it measured and leaves the verdict alone.
+# Two ways in: the emulator job passes PERF=1 when it is dispatched with
+# perf=true, and a checkout that carries tool/run_perf runs it too. The second
+# exists because a dispatch needs a token scope the release token does not have,
+# and a push to main already reaches this job - so the round that wants numbers
+# carries the marker and takes it out again when the numbers are in.
+if [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
+  note "PERF: probing the screens a person lives in (profile build)"
+  timeout 900 flutter drive --driver=test_driver/perf_driver.dart \
+    --target=integration_test/perf_probe_test.dart -d emulator-5554 \
+    --profile --no-pub > "$OUT/perf.log" 2>&1 || true
+  grep -h "^PERF " "$OUT/perf.log" | tee -a "$RESULT" || true
+  if ! grep -q "^PERF " "$OUT/perf.log"; then
+    note "PERF: the probe printed no summary; see perf.log"
+  fi
+  tail -40 "$OUT/perf.log" > "$OUT/perf_tail.txt"
+  annot perf_tail "$OUT/perf_tail.txt"
+fi
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
 if grep -q "^FAIL" "$RESULT"; then exit 1; fi

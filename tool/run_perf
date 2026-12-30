@@ -1,0 +1,1 @@
+A marker, not a setting: while this file exists the emulator job runs the speed probe after the walk. Delete it in the commit that lands the fixes.

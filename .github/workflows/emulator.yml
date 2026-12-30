@@ -18,6 +18,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      perf:
+        description: 'Run the speed probe instead of the upgrade walk'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -96,6 +101,8 @@ jobs:
 
       - name: Upgrade check and app tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PERF: ${{ inputs.perf && '1' || '0' }}
         with:
           api-level: 34
           arch: x86_64
