@@ -8307,7 +8307,7 @@ class AppProvider extends ChangeNotifier {
         jsonStr = utf8.decode(bytes);
       } catch (_) {
         throw const FormatException(
-          'Please select a valid .json or .enc Expensy backup file.',
+          'Please select a valid .json or .enc Qirsh backup file.',
         );
       }
     }
@@ -8345,7 +8345,7 @@ class AppProvider extends ChangeNotifier {
     };
     if (!data.keys.any(knownKeys.contains)) {
       throw const FormatException(
-        'Invalid backup file: no recognisable Expensy data found.',
+        'Invalid backup file: no recognisable Qirsh data found.',
       );
     }
     return data;

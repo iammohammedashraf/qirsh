@@ -238,7 +238,7 @@ class _ExpensyAppState extends State<ExpensyApp> with WidgetsBindingObserver {
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
         return MaterialApp(
-          title: 'Expensy',
+          title: 'Qirsh',
           navigatorKey: rootNavigatorKey,
           debugShowCheckedModeBanner: false,
           builder: (context, child) {

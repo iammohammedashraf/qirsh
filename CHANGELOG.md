@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+its-own-name:
+  en: Its Own Name
+  ar: باسمه
+  opened: 1.22.25.3.197
 top-row:
   en: Top Row
   ar: الصف العلوي
@@ -370,6 +374,12 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.3.197] - 2026-12-30 · its-own-name
+
+### Fixed
+- **The app stops calling itself by the name of the one it replaced.** Five places in the app still said it: the Wrapped story's Arabic title read «ملخص إكسبنسي», the PDF export's Arabic credit read «تم الإنشاء بواسطة إكسبنسي», the app's own title in the system's task switcher read Expensy, and two backup errors told him a file was not a valid "Expensy backup" and held "no recognisable Expensy data". All five say Qirsh and قرش now. Two places still name the upstream project and stay as they are: the GPL-3.0 attribution in the about block, and the changelog's own record of the day the backup filenames were renamed - one is a licence, the other is history.
+- **Two Arabic sentences in Wrapped said the absence ungrammatically.** «لم تُسجَّل أي يوم بدون إنفاق» put a feminine verb on a masculine noun and «لم تُسجَّل أي مصروف هذا الشهر» left a singular where the sentence needs the plural. They read «لم يُسجَّل أي يوم بدون إنفاق» and «لم تُسجَّل أي مصروفات هذا الشهر» now.
 
 ## [1.22.25.2.196] - 2026-12-30 · top-row
 
@@ -1864,6 +1874,12 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.3.197] - 2026-12-30 · its-own-name
+
+### مصلح
+- **توقّف التطبيق عن تسمية نفسه باسم التطبيق الذي حلّ محلّه.** خمسة مواضع كانت لا تزال تقوله: عنوان قصة الملخص بالعربية كان «ملخص إكسبنسي»، وإشارة تصدير الـ PDF بالعربية كانت «تم الإنشاء بواسطة إكسبنسي»، وعنوان التطبيق في مبدّل المهام في النظام كان Expensy، ورسالتا خطأ في الاسترجاع كانتا تقولان إن الملف ليس «Expensy backup» صالحًا وإنه لا يحمل «بيانات Expensy». الخمسة تقول قرش وQirsh الآن. ويبقى موضعان يذكران المشروع الأصلي كما هما: إشارة رخصة GPL-3.0 في شاشة «عن التطبيق»، وسجل التغييرات نفسه حين يروي يوم إعادة تسمية ملفات النسخ الاحتياطي - الأول رخصة، والثاني تاريخ.
+- **جملتان عربيتان في الملخص قالتا الغياب بخطأ نحوي.** «لم تُسجَّل أي يوم بدون إنفاق» أسندت فعلًا مؤنثًا إلى اسم مذكر، و«لم تُسجَّل أي مصروف هذا الشهر» تركت المفرد حيث تحتاج الجملة الجمع. صارتا «لم يُسجَّل أي يوم بدون إنفاق» و«لم تُسجَّل أي مصروفات هذا الشهر».
 
 ## [1.22.25.2.196] - 2026-12-30 · top-row
 
