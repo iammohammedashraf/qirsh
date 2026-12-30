@@ -280,6 +280,17 @@ void main() {
       await settle(tester);
       await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
       await tester.pumpAndSettle();
+      // A transfer's category is locked, so the summary must not offer one.
+      if (lang == 'en') {
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('entryReviewBox')),
+            matching: find.text('Category'),
+          ),
+          findsNothing,
+          reason: 'a transfer summary offers no category to pick',
+        );
+      }
       await captureFrame(tester, 'entry-12-sheet-dark-$lang-transfer');
       final scrollable = find.byType(Scrollable).first;
       final before = tester.state<ScrollableState>(scrollable).position.pixels;

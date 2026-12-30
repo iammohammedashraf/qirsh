@@ -1702,7 +1702,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             })
             .join(' · ')
         : categoryLabel;
-    line(l10n.add_transaction_category, categoryText);
+    // A transfer's category is locked, set automatically and never picked (23
+    // Dec), and the lock line under this box already says so. A row offering
+    // to choose one asks for something the screen will not take.
+    if (_type != 'transfer') {
+      line(l10n.add_transaction_category, categoryText);
+    }
 
     line(l10n.add_transaction_amount, formatAmount(_totalAmount, currency),
         color: Ember.text);
