@@ -53,16 +53,27 @@ class _VersionIndicatorState extends State<VersionIndicator>
     _pulseFor(_status);
   }
 
-  /// The dot glows and fades whenever it is saying something. The one state it
-  /// holds still in is the one where nothing has answered yet: there is no
-  /// answer to animate.
-  void _pulseFor(VersionStatus status) {
-    final wanted = status != VersionStatus.unknown;
-    if (wanted && !_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    } else if (!wanted && _pulse.isAnimating) {
-      _pulse.stop();
+  /// The dot breathes while it has something to say, and then holds still.
+  ///
+  /// It used to repeat for as long as any status existed - including the one
+  /// where everything is fine - which is a frame every 1.8 seconds for as long
+  /// as Home is open: motion that says nothing, and a renderer that never gets
+  /// to idle. An update is worth three breaths when the screen arrives; after
+  /// that the colour and the word carry it, and the dot holds at full opacity.
+  Future<void> _pulseFor(VersionStatus status) async {
+    final wantsAttention = status == VersionStatus.oneBehind ||
+        status == VersionStatus.outdated;
+    if (!wantsAttention) {
+      if (_pulse.isAnimating) _pulse.stop();
       _pulse.value = 1;
+      return;
+    }
+    for (var i = 0; i < 3 && mounted; i++) {
+      await _pulse.animateTo(0.0,
+          duration: const Duration(milliseconds: 700), curve: Curves.easeInOut);
+      if (!mounted) return;
+      await _pulse.animateTo(1.0,
+          duration: const Duration(milliseconds: 700), curve: Curves.easeInOut);
     }
   }
 

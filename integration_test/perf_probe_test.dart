@@ -215,6 +215,22 @@ void main() {
     await seed(p);
     await frames(tester, 20);
 
+    // 0. The baseline: a bare screen with one line of text, drawn by the same
+    // engine on the same machine. Without it there is no way to tell the app's
+    // own cost from what the emulator spends before the app draws anything -
+    // and on software GL that floor can be most of the number.
+    await probe(tester, '00_blank', () async {
+      final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
+      nav.push(MaterialPageRoute(
+          builder: (_) => const Scaffold(
+                backgroundColor: Color(0xFF0A0A0A),
+                body: Center(child: Text('baseline')),
+              )));
+      await frames(tester, 20);
+    });
+    Navigator.of(tester.element(find.byType(Scaffold).first)).pop();
+    await frames(tester, 10);
+
     // 1. Home: the first screen, with its cards and its list.
     await probe(tester, '01_home', () async {
       await frames(tester, 20);
