@@ -3000,6 +3000,17 @@ class _RealWorldCard extends StatelessWidget {
                           ],
                         ],
                       ),
+                      const SizedBox(width: 8),
+                      // The chip and the action share the row at every width:
+                      // a Wrap, so on a narrow phone the action drops under the
+                      // chip instead of pushing the row off the screen.
+                      Flexible(
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 6,
+                          children: [
                       if (statement.dueDate != null)
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -3051,34 +3062,37 @@ class _RealWorldCard extends StatelessWidget {
                             ],
                           ),
                         ),
+                        // The pay action, beside the chip that says when: the
+                        // two answers to the same question, in one row.
+                        FilledButton.icon(
+                          key: const Key('cardPanelPay'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: cs.primary,
+                            foregroundColor: cs.onPrimary,
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.payments_rounded, size: 16),
+                          label: Text(
+                            l10n.recurring_pay,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          onPressed: () {
+                            AppHaptics.tap(context, HapticStrength.light);
+                            CreditCardSettlementSheet.show(context, acc);
+                          },
+                        ),
+                          ],
+                        ),
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: 14),
-                  // Pay Card Bill Action Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: cs.primary,
-                        foregroundColor: cs.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: const Icon(Icons.payments_rounded, size: 18),
-                      label: Text(
-                        l10n.creditCard_payBill,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      onPressed: () {
-                        AppHaptics.tap(context, HapticStrength.light);
-                        CreditCardSettlementSheet.show(context, acc);
-                      },
-                    ),
                   ),
                 ] else ...[
                   // All caught up banner
