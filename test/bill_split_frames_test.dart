@@ -121,6 +121,20 @@ void main() {
           reason: 'the action stays pinned while the people list grows');
       await captureFrame(tester, 'bill-split-dark-$lang-grown',
           onStage: find.byKey(const Key('billSheet')));
+
+      // The end of the list, so the share line can be seen clear of the pinned
+      // action rather than only assumed to be reachable.
+      final scrollable = find.descendant(
+        of: find.byKey(const Key('billSheet')),
+        matching: find.byType(Scrollable),
+      ).first;
+      final before = tester.state<ScrollableState>(scrollable).position.pixels;
+      await tester.drag(scrollable, const Offset(0, -600));
+      await settle(tester);
+      if (tester.state<ScrollableState>(scrollable).position.pixels != before) {
+        await captureFrame(tester, 'bill-split-dark-$lang-grown-end',
+            onStage: find.byKey(const Key('billSheet')));
+      }
     });
   }
 }

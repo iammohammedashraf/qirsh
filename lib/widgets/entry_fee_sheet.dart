@@ -246,6 +246,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
       keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
               key: const Key('feeSheetKeypad'),
+              ember: true,
               compact: true,
               controller: _ctrl,
               onChanged: (_) => setState(() {}),

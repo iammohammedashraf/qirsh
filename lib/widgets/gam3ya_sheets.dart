@@ -421,6 +421,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       ],
       keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _amountTarget ?? _amountCtrl,
               onChanged: (_) => setState(() {}),
