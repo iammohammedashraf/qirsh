@@ -2545,28 +2545,6 @@ Widget splitSheetFooter(
   );
 }
 
-/// A frosted, rounded card used for the keypad tray.
-class EmberTray extends StatelessWidget {
-  final Widget child;
-  const EmberTray({super.key, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xF0070506),
-            border: Border(top: BorderSide(color: Ember.line)),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
 
 
 /// A day and a time written as one phrase in the language the app is in, so
