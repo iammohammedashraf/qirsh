@@ -365,6 +365,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
               _showKeypad &&
               MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _customAmountCtrl,
               onChanged: (_) => setState(() {}),

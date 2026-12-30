@@ -1640,6 +1640,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
       ],
       keypad: _keypadVisible && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _keypadTarget ?? _amtCtrl,
               onChanged: (_) => setState(() {}),

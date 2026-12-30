@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-keypad:
+  en: One Keypad
+  ar: لوحة واحدة
+  opened: 1.22.25.1.195
 all-in:
   en: All In
   ar: الكل داخل
@@ -362,6 +366,11 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.1.195] - 2026-12-30 · one-keypad
+
+### Fixed
+- **Nine forms on the card drew the theme's keypad instead of the card's own.** The keypad widget draws the card's keys only when it is told to; told nothing, it falls back to the theme, and the keys came out with a teal operator column and a dark red C beside the transaction form's neutral ones. The gam3ya log sheet did that from the moment it moved onto the card in the entry before this; the fee sheet, the preset form, the card settlement form, the gam3ya form, the card statement, the wishlist, the bank entry edit and the recurring form had done it since they were built. All nine ask for the card's keys now, so every form on the card draws the same pad, and a test fails the next form that forgets to. (#322)
 
 ## [1.22.25.0.194] - 2026-12-30 · all-in
 
@@ -1846,6 +1855,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.1.195] - 2026-12-30 · one-keypad
+
+### مصلح
+- **تسعة نماذج على البطاقة كانت ترسم لوحة أرقام السمة بدل لوحة البطاقة.** أداة لوحة الأرقام ترسم مفاتيح البطاقة فقط حين تُطلب منها؛ وحين لا تُطلب منها ترتدّ إلى السمة، فجاءت المفاتيح بعمود عمليات أخضر مزرق وحرف C أحمر غامق بجانب مفاتيح نموذج المعاملة المحايدة. ورقة تسجيل الجمعية فعلت ذلك من لحظة انتقالها إلى البطاقة في الإصدار السابق؛ وورقة الرسوم ونموذج القوالب ونموذج تسوية البطاقة ونموذج الجمعية نفسه وكشف البطاقة وقائمة الأمنيات وتعديل إدخال البنك ونموذج المتكررة كانوا يفعلونه منذ بُنوا. التسعة يطلبون مفاتيح البطاقة الآن، فترسم كل النماذج على البطاقة اللوحة نفسها، واختبار يُسقط أول نموذج ينسى ذلك. (#322)
 
 ## [1.22.25.0.194] - 2026-12-30 · all-in
 
