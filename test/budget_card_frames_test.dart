@@ -181,11 +181,22 @@ void main() {
       final committedPrinted = _figure(dueLine);
       // "Safe to spend: 145.00 EGP/day (8 left)" - the days left are the last
       // figure on that line, in either language.
-      final daysPrinted = _figure(
-          RegExp(r'[\d\u0660-\u0669][\d\u0660-\u0669,.]*')
-              .allMatches(dailyLine)
-              .last
-              .group(0)!);
+      // The days-left words depend on the count: at one day Arabic says
+      // «متبقي يوم واحد» and prints no figure at all, so the old "last number
+      // on the line" read the amount instead and the test failed on the 30th.
+      // The expected line is built from the same count the card is given.
+      final pacing = app.overallMonthlyBudgetPacing();
+      expect(pacing, isNotNull);
+      final days = pacing!.daysRemaining;
+      final l = await AppLocalizations.delegate.load(Locale(tag));
+      expect(
+          dailyLine,
+          contains(l.pacing_leftInBudget(
+              formatAmount((allowancePrinted - spentPrinted) / days, cur),
+              days,
+              Numerals.count(days))),
+          reason: 'the row prints the app words for $days days left, over the '
+              'row\'s own remainder a day');
 
       // What the card prints, not what the provider holds: the spent line was
       // read as zero over a real amount, and only the printed figures can
@@ -198,26 +209,22 @@ void main() {
       // The daily rate is the remainder over the days left, measured from the
       // three figures printed above it rather than from the provider, so a
       // card whose lines stop agreeing with each other fails here.
-      final pacing = app.overallMonthlyBudgetPacing();
-      expect(pacing, isNotNull);
-      expect(daysPrinted, pacing!.daysRemaining.toDouble());
       expect(pacing.safeDailyAllowance,
           closeTo(
-              (allowancePrinted - spentPrinted - committedPrinted) /
-                  daysPrinted,
+              (allowancePrinted - spentPrinted - committedPrinted) / days,
               0.01),
           reason: 'the daily rate is what is left after the spending and the '
               'bills already committed, over the days left: '
               '$allowancePrinted - $spentPrinted - $committedPrinted, over '
-              '$daysPrinted');
+              '$days');
 
       // The row subtracts nothing but its own spending: the bills the header
       // reserves are not this category's bills, and pushing them in would make
       // the row wrong in the other direction.
       expect(_figure(dailyLine),
-          closeTo((allowancePrinted - spentPrinted) / daysPrinted, 0.01),
+          closeTo((allowancePrinted - spentPrinted) / days, 0.01),
           reason: 'the row is this budget\'s own remainder a day: '
-              '$allowancePrinted - $spentPrinted, over $daysPrinted');
+              '$allowancePrinted - $spentPrinted, over $days');
 
       // And the figure the card draws in its hero is that same daily rate,
       // not a second computation that happens to sit beside it.

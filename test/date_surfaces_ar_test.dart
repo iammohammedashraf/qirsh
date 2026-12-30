@@ -29,6 +29,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
@@ -198,15 +199,25 @@ void main() {
       expect(_arabicIndic.hasMatch(line), isTrue,
           reason: 'the due date is in the app numerals: "$line"');
     }
-    final daysLeft = lines
-        .where((d) => d.startsWith('متبقي') && d.endsWith('أيام'))
-        .toList();
+    // The count decides the words: Arabic says «متبقي يوم واحد» at one day and
+    // «متبقي يومان» at two, and only three to ten read «أيام». A test that
+    // asked for "أيام" was asking for a day of the month, not for the numeral,
+    // and it failed on the 30th. The expected line is built from the same
+    // count the card is given, so the numeral rule is still what is checked.
+    final pacing = app.overallMonthlyBudgetPacing();
+    expect(pacing, isNotNull,
+        reason: 'the card draws a pacing line only when there is one');
+    final days = pacing!.daysRemaining;
+    final l = await AppLocalizations.delegate.load(const Locale('ar'));
+    final expected = l.pacing_daysLeft(days, Numerals.count(days));
+    final daysLeft = lines.where((d) => d.contains(expected)).toList();
     expect(daysLeft, isNotEmpty,
-        reason: 'the budgets card prints its days left on Home');
+        reason: 'the budgets card prints its days left in the app words for '
+            '$days: "$expected"');
     for (final line in daysLeft) {
-      expect(RegExp(r'[\u0660-\u0669]+ أيام').hasMatch(line), isTrue,
-          reason: 'the day count is in the app numerals: "٨ أيام", never '
-              '"8 أيام" - got "$line"');
+      if (RegExp(r'[0-9]').hasMatch(line)) {
+        fail('the day count is in the app numerals, never Latin: "$line"');
+      }
     }
   });
 
