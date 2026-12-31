@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+measure:
+  en: Measure
+  ar: قياس
+  opened: 1.22.25.6.203
 weight:
   en: Weight
   ar: ثقل
@@ -390,6 +394,14 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.6.203] - 2026-12-31 · measure
+
+### Added
+- **The app measures its own frames, on the phone it is running on.** The emulator renders in software, so it can rank screens and show a difference between two builds, but it cannot say what a real device does. This records the phone's own frame timings, build and raster, keeps the last ten seconds of them, and reports the same figures the release probe prints: how many frames, the average, the ninetieth percentile, the worst, and how many went over sixteen and over thirty-two milliseconds. It is off until it is switched on: tap the version number in Settings, hold your finger on the version line for a second, and a Frame report row appears with the numbers and a Copy button. Off, it records nothing and draws nothing. (#346)
+
+### Changed
+- **A correction to the note above this one.** 1.22.25.6.202 said ten backup errors now speak Arabic. The true count is nine error strings, thrown from ten places: the schema-incompatible message is one sentence used twice. The English of every one of them is unchanged; only where they live moved. (#342)
 
 ## [1.22.25.6.202] - 2026-12-31 · weight
 
@@ -1925,6 +1937,14 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.6.203] - 2026-12-31 · measure
+
+### مضاف
+- **التطبيق يقيس إطاراته بنفسه، على الهاتف الذي يعمل عليه.** المحاكي يرسم بالبرمجيات، فيستطيع أن يرتّب الشاشات وأن يُظهر فرقًا بين نسختين، لكنه لا يستطيع أن يقول ما يفعله جهاز حقيقي. هذا يسجّل أزمنة إطارات الهاتف نفسه، البناء والرسم، ويحتفظ بآخر عشر ثوانٍ منها، ويُبلغ بالأرقام نفسها التي يطبعها مسبار الإصدار: كم إطارًا، والمتوسط، والمئين التاسع، والأسوأ، وكم إطارًا تجاوز ستة عشر واثنين وثلاثين مللي ثانية. وهو متوقف حتى يُشغَّل: اضغط رقم الإصدار في الإعدادات، وأمسك سطر الإصدار لثانية، فيظهر صف «تقرير الإطارات» وفيه الأرقام وزر النسخ. وهو متوقف لا يسجّل شيئًا ولا يرسم شيئًا. (#346)
+
+### متغير
+- **تصحيح للملاحظة التي فوق هذه.** قال الإصدار 1.22.25.6.202 إن عشرة أخطاء نسخ احتياطي صارت تتكلم العربية. العدد الصحيح تسعة نصوص خطأ، تُرمى من عشرة مواضع: رسالة عدم التوافق جملة واحدة تُستخدم مرتين. وإنجليزية كل واحد منها لم تتغيّر؛ الذي تغيّر هو موضعها فقط. (#342)
 
 ## [1.22.25.6.202] - 2026-12-31 · weight
 
