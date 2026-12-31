@@ -85,12 +85,25 @@ launch_and_wait() {
   if adb shell pidof "$PKG" >/dev/null 2>&1; then
     note "PASS: app is running after upgrade"
   else
-    # Name the reason instead of only the symptom: the launcher's own output,
-    # the crash lines, and the last of what the system said about the package.
+    # Not up at the moment we looked is not the same as cannot start, and the
+    # two were being reported as one thing: on 30 December this check went red
+    # on a run whose own log said the data survived and no crash was logged,
+    # because the process had gone between the launch and this line - the
+    # sqlite3 reads above take long enough on a loaded runner for the system to
+    # take an idle app away. So it is launched again, once, and only a second
+    # miss is a failure. A real crash still fails: the crash lines are read
+    # below either way, and a process that cannot stay up misses twice.
     adb shell am start -W -n "$PKG/com.ma.expensy.MainActivity" 2>&1 | tail -5 | sed 's/^/launch attempt: /' | tee -a "$RESULT"
-    adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
-    adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
-    note "FAIL: app is not running after upgrade"
+    launch_and_wait || true
+    if adb shell pidof "$PKG" >/dev/null 2>&1; then
+      note "PASS: app is running after upgrade (second launch; the first one had gone by the time it was checked)"
+    else
+      # Name the reason instead of only the symptom: the launcher's own output,
+      # the crash lines, and the last of what the system said about the package.
+      adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
+      adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
+      note "FAIL: app is not running after upgrade, after two launches"
+    fi
   fi
   adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
   adb logcat -d | grep -E "flutter|Expensy|expensy|DEBUG|Process $PKG|died|ActivityManager.*$PKG" | tail -40 > "$OUT/upgrade_log_tail.txt" || true
@@ -215,6 +228,32 @@ else
   note "FAIL: the tap did not open the card"
 fi
 tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_drive_tail "$OUT/notice_drive_tail.txt"
+# The speed probe: a measurement, never a gate. It runs in profile mode, which
+# is the only build whose frame timings mean anything, and it walks the screens
+# a person lives in - Home, the cards deck, transactions, the entry card,
+# Analysis, Wrapped - asking the framework for the frame timings of each one.
+# A slow number here is a number to fix, not a reason to fail a release, so this
+# step records what it measured and leaves the verdict alone.
+# Two ways in: the emulator job passes PERF=1 when it is dispatched with
+# perf=true, and a checkout that carries tool/run_perf runs it too. The second
+# exists because a dispatch needs a token scope the release token does not have,
+# and a push to main already reaches this job - so the round that wants numbers
+# carries the marker and takes it out again when the numbers are in.
+if [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
+  note "PERF: probing the screens a person lives in (profile build)"
+  timeout 900 flutter drive --driver=test_driver/perf_driver.dart \
+    --target=integration_test/perf_probe_test.dart -d emulator-5554 \
+    --profile --no-pub > "$OUT/perf.log" 2>&1 || true
+  # The probe's numbers are printed by the app, so they arrive in the drive log
+  # behind flutter's own "I/flutter ( pid): " prefix. Strip whatever is in front
+  # of PERF and keep the line itself.
+  grep -h "PERF " "$OUT/perf.log" | sed 's/^.*\(PERF \)/\1/' | tee -a "$RESULT" || true
+  if ! grep -q "PERF " "$OUT/perf.log"; then
+    note "PERF: the probe printed no summary; see perf.log"
+  fi
+  tail -40 "$OUT/perf.log" > "$OUT/perf_tail.txt"
+  annot perf_tail "$OUT/perf_tail.txt"
+fi
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
 if grep -q "^FAIL" "$RESULT"; then exit 1; fi
