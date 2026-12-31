@@ -1054,28 +1054,37 @@
   "common_on": "مفعّل",
   "upcoming_sectionTitle": "قادم",
   "chip_split": "مقسم",
-  "coming_moreCount": "{count} أخرى",
+  "coming_moreCount": "{count, plural, one{واحدة أخرى} two{اثنتان أخريان} few{{countText} أخرى} many{{countText} أخرى} other{{countText} أخرى}}",
   "@coming_moreCount": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "coming_soonTitle": "قريب",
-  "coming_soonLine": "{count} قريب",
+  "coming_soonLine": "{count, plural, one{قريب واحد} two{قريبان} few{{countText} قريبون} many{{countText} قريبًا} other{{countText} قريب}}",
   "@coming_soonLine": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "coming_title": "قادم",
-  "coming_line": "{count} قادم",
+  "coming_line": "{count, plural, one{قادم واحد} two{قادمان} few{{countText} قادمون} many{{countText} قادمًا} other{{countText} قادم}}",
   "@coming_line": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -1265,7 +1274,17 @@
   "loans_transferTo": "تحويل مبلغ القرض إلى",
   "loans_payFrom": "دفع الأقساط من",
   "loans_dueDayTime": "الاستحقاق: يوم {day} الساعة {time}",
-  "more_activeCount": "{count} نشط",
+  "more_activeCount": "{count, plural, one{نشط واحد} two{نشطان} few{{countText} نشطة} many{{countText} نشطًا} other{{countText} نشط}}",
+  "@more_activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "more_toolsSubtitle": "{count} أدوات مالية وتفضيلات",
   "more_totalWealthCaps": "إجمالي الثروة",
   "more_liveNetWorthSub": "صافي الثروة المباشر عبر جميع الأصول",
@@ -2390,7 +2409,17 @@
   "transactions_where": "من أين جاءت",
   "transactions_anyDebt": "الكل",
   "transactions_reset": "إعادة ضبط",
-  "transactions_filtersOn": "{count} شغال",
+  "transactions_filtersOn": "{count, plural, one{مرشّح واحد شغّال} two{مرشّحان شغّالان} few{{countText} مرشّحات شغّالة} many{{countText} مرشّحًا شغّالًا} other{{countText} مرشّح شغّال}}",
+  "@transactions_filtersOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_showResults": "اعرض النتائج",
   "transactions_noFilters": "لا توجد تصفية مطبقة",
   "theming_title": "الألوان",

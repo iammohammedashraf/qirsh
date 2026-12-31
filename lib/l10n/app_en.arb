@@ -1715,28 +1715,37 @@
   "common_on": "On",
   "upcoming_sectionTitle": "Upcoming",
   "chip_split": "Split",
-  "coming_moreCount": "{count} more",
+  "coming_moreCount": "{count, plural, =1{1 more} other{{countText} more}}",
   "@coming_moreCount": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "coming_soonTitle": "Due soon",
-  "coming_soonLine": "{count} due soon",
+  "coming_soonLine": "{count, plural, =1{1 due soon} other{{countText} due soon}}",
   "@coming_soonLine": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
   "coming_title": "Coming up",
-  "coming_line": "{count} coming",
+  "coming_line": "{count, plural, =1{1 coming} other{{countText} coming}}",
   "@coming_line": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2283,10 +2292,13 @@
       }
     }
   },
-  "more_activeCount": "{count} active",
+  "more_activeCount": "{count, plural, =1{1 active} other{{countText} active}}",
   "@more_activeCount": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4337,7 +4349,17 @@
   "transactions_where": "Where it came from",
   "transactions_anyDebt": "Any",
   "transactions_reset": "Reset",
-  "transactions_filtersOn": "{count} on",
+  "transactions_filtersOn": "{count, plural, =1{1 filter on} other{{countText} filters on}}",
+  "@transactions_filtersOn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_showResults": "Show results",
   "transactions_noFilters": "No filters on",
   "theming_title": "Theming",

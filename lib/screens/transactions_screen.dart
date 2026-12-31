@@ -746,13 +746,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             if (soon.isNotEmpty)
               _quietLine(
                 key: const Key('soonLine'),
-                label: l10n.coming_soonLine(Numerals.count(soon.length)),
+                label: l10n.coming_soonLine(
+                    soon.length, Numerals.count(soon.length)),
                 onTap: () => showDueSoonSheet(context, entries: soon),
               ),
             if (coming.isNotEmpty)
               _quietLine(
                 key: const Key('comingLine'),
-                label: l10n.coming_line(Numerals.count(coming.length)),
+                label: l10n.coming_line(
+                    coming.length, Numerals.count(coming.length)),
                 onTap: () => showComingSheet(context, entries: coming),
               ),
 
@@ -2594,6 +2596,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                         active.isEmpty
                             ? l10n.transactions_noFilters
                             : l10n.transactions_filtersOn(
+                                active.length,
                                 Numerals.count(active.length)),
                         style: const TextStyle(
                           color: Ember.faint,

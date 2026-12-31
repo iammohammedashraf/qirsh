@@ -339,7 +339,7 @@ class _DayRow extends StatelessWidget {
                     entries.length == 1
                         ? _nameOf(app, entries.first)
                         : '${_nameOf(app, entries.first)}  ·  '
-                            '${l10n.coming_moreCount(Numerals.count(entries.length - 1))}',
+                            '${l10n.coming_moreCount(entries.length - 1, Numerals.count(entries.length - 1))}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Ember.faint, fontSize: 11.5),
