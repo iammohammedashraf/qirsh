@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+weight:
+  en: Weight
+  ar: ثقل
+  opened: 1.22.25.6.202
 plural-batch-3:
   en: Plural
   ar: جمع
@@ -386,6 +390,17 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.6.202] - 2026-12-31 · weight
+
+### Changed
+- **The card deck follows the finger.** A swipe across a card used to move nothing at all until the finger lifted, and then the stack changed as if the card had been tapped. The top card now follows the drag, lifts and tilts as it goes, and when a swipe does not turn it, it comes back with a slight overshoot, which is what makes it read as a card with weight rather than a picture jumping back into place. A swipe turns it by a flick as before, or now also by 96 pixels of travel. (#343)
+- **A screen gives way as the next one arrives.** A pushed screen used to fade in over a page that sat perfectly still, with 14 pixels of rise, which is under a fortieth of the height and reads as a cross-fade. The page underneath now slides aside a little as the new one comes over it, the arriving page travels 22 pixels, and it moves early and settles late. The 240ms it takes is unchanged. (#343)
+- **A sheet has weight as it settles.** The glass sheet's rise is 320ms where it was 260, and its fall is 160 where it was 200, so the most-seen transition in the app arrives over more of the gesture instead of having all but arrived by its first third. The number lives in EmberMotion.sheetRise. If it reads as slow rather than as weight, that one line goes back to 260. (#344)
+
+### Fixed
+- **The backup errors speak Arabic.** Ten errors in the import and restore sheet were English sentences thrown from the provider, so an Arabic-first app reported a failed import in English. Each is an ARB string now with MSA Arabic beside it, and the English is the same sentence it always was: an error is not the place to reword a sentence. (#342)
+- **One selected item is one Entity.** The backup sheet read "Export Selected (1) Entities". It says Entity at one now, and Arabic keeps its own wording, which does not need the noun. (#341)
 
 ## [1.22.25.6.201] - 2026-12-31 · plural-batch-3
 
@@ -1910,6 +1925,17 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.6.202] - 2026-12-31 · weight
+
+### متغير
+- **مجموعة البطاقات تتبع الإصبع.** كانت السحبة على البطاقة لا تحرّك شيئًا حتى يُرفع الإصبع، ثم تتغيّر المجموعة كأن البطاقة نُقرت. صارت البطاقة العليا تتبع السحبة، وترتفع وتميل معها، وإذا لم تُقلب السحبة عادت بميل بسيط يزيد عن موضعها، وهو ما يجعلها تُقرأ كبطاقة لها ثقل لا كصورة تقفز إلى مكانها. والسحبة تقلبها بالدفع كما كانت، أو الآن أيضًا بستة وتسعين بكسل من المسافة. (#343)
+- **الشاشة تفسح للتي تليها وهي تصل.** كانت الشاشة المدفوعة تظهر بتلاشٍ فوق صفحة ساكنة تمامًا مع أربعة عشر بكسل من الصعود، وهي أقل من جزء من أربعين من الارتفاع فلا يراها أحد، فتُقرأ كتلاشٍ متبادل. صارت الصفحة تحتها تنزاح قليلًا مع مرور الجديدة فوقها، والشاشة الواصلة تقطع اثنين وعشرين بكسل، وتتحرك بسرعة في أولها وتسكن في آخرها. ومدة الـ٢٤٠ مللي ثانية لم تتغيّر. (#343)
+- **للورقة ثقل وهي تستقر.** صعود ورقة الزجاج صار ٣٢٠ مللي ثانية بعد أن كان ٢٦٠، ونزولها ١٦٠ بعد أن كان ٢٠٠، فأكثر انتقال يراه المستخدم في التطبيق يصل على امتداد الحركة بدل أن يكون قد وصل في ثلثها الأول. والرقم يعيش في EmberMotion.sheetRise، وإن قُرئ بطيئًا لا ثقيلًا فذلك السطر يعود إلى ٢٦٠. (#344)
+
+### مصلح
+- **أخطاء النسخ الاحتياطي تتكلم العربية.** عشرة أخطاء في ورقة الاستيراد والاستعادة كانت جملًا إنجليزية تُرمى من المزوّد، فيبلّغ التطبيق العربي عن فشل استيراد بالإنجليزية. صار كل واحد منها نصًّا في ملفات الترجمة ومعه عربية فصحى، والإنجليزية هي الجملة نفسها كما كانت: الخطأ ليس موضعًا لإعادة صياغة جملة. (#342)
+- **عنصر واحد يعني كيانًا واحدًا.** كانت ورقة النسخ الاحتياطي تقرأ "Export Selected (1) Entities". صارت تقول Entity عند الواحد، والعربية تحتفظ بصياغتها التي لا تحتاج الاسم. (#341)
 
 ## [1.22.25.6.201] - 2026-12-31 · plural-batch-3
 
