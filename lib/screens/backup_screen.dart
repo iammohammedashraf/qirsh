@@ -830,7 +830,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
                 app.orphanLinkCount > 0
-                    ? l10n.backup_integrityFound(
+                    ? l10n.backup_integrityFound(app.orphanLinkCount,
                         Numerals.count(app.orphanLinkCount))
                     : l10n.backup_integritySub,
                 style: const TextStyle(fontSize: 11.5)),
@@ -849,7 +849,8 @@ class _BackupScreenState extends State<BackupScreen> {
                     children: [
                       Text(total == 0
                           ? l10n.backup_integrityClean
-                          : l10n.backup_integrityFound(Numerals.count(total))),
+                          : l10n.backup_integrityFound(
+                              total, Numerals.count(total))),
                       for (final e in report.entries)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -1671,7 +1672,8 @@ class _SelectiveRestoreSheetState extends State<_SelectiveRestoreSheet> {
                         child: Text(
                           item.$1 == 'settings'
                               ? l10n.backup_included
-                              : l10n.backup_countInBackup(Numerals.count(count)),
+                              : l10n.backup_countInBackup(
+                                  count, Numerals.count(count)),
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onSurface.withValues(alpha: 0.7)),
                         ),
                       ),
