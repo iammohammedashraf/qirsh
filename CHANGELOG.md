@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plural-batch-3:
+  en: Plural
+  ar: جمع
+  opened: 1.22.25.6.201
 speed:
   en: Speed
   ar: سرعة
@@ -382,6 +386,13 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.6.201] - 2026-12-31 · plural-batch-3
+
+### Fixed
+- **The counts on the daily screens say the Arabic plural.** Twenty lines that carried a number in front of a noun shaped for English now take Arabic's own branches, one and two and a few and many, and the figure in each of them goes through the app's numeral handling, so an Arabic screen prints Arabic-Indic digits. It is the transaction filters, the coming-soon line and its more-active count, the backup count and its integrity line, the outlook horizon and its due-in-horizon line, the position card's now line and its thirty-day line, the insights forecast suffix, the activity window and its empty state, the activity log's subtitle, the card's instalment lines and its schedule line, and the gam3ya's of-paid line. (#336, #337, #338, #339)
+- **The outlook card names the window it actually collected.** The card's header and its empty state were handed a fixed 45 days while the list under them is built over the plan's own window; both now read the window the plan carries, so a plan collected over another window cannot be labelled with the wrong one. (#338)
+- **Nine strings that could not run are gone.** The payday line, the forecast suffix, the rate-age minutes, hours and days, the short-days label, the lent-money and tools subtitles and the categories-defaults line went with the branches that referenced them instead of being rewritten. (#337, #338)
 
 ## [1.22.25.6.200] - 2026-12-31 · speed
 
@@ -1899,6 +1910,13 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.6.201] - 2026-12-31 · plural-batch-3
+
+### مصلح
+- **الأعداد في شاشات كل يوم تقول جمع العربية.** عشرون سطرًا كانت تحمل رقمًا أمام اسم على شكل الإنجليزية صارت تأخذ فروع العربية نفسها: الواحد والاثنان وجمع القلة وجمع الكثرة، والرقم في كل واحد منها يمرّ على معالجة الأرقام في التطبيق، فالشاشة العربية تطبع أرقامًا هندية. وهي مرشّحات الحركات، وسطر «قادم» وعدّاد «المزيد النشط»، وعدّاد النسخ الاحتياطي وسطر سلامتها، وأفق التوقعات وسطر الاستحقاق عليه، وسطر «الآن» في بطاقة المركز وسطر الثلاثين يومًا، ولاحقة توقعات التحليلات، ونافذة النشاط وحالتها الفارغة، وعنوان سجل النشاط، وأسطر الأقساط في البطاقة وسطر جدولها، وسطر «من المدفوع» في الجمعية. (#336، #337، #338، #339)
+- **بطاقة التوقعات تسمّي المدى الذي جُمعت عليه فعلاً.** كان عنوان البطاقة وحالتها الفارغة يأخذان خمسة وأربعين يومًا ثابتة بينما القائمة تحتهما مجموعة على مدى الخطة نفسه؛ صار كلاهما يقرأ المدى الذي تحمله الخطة، فخطة مجموعة على مدى آخر لا يمكن أن تُوسم بغيره. (#338)
+- **تسعة نصوص لا يمكن أن تعمل ذهبت.** سطر يوم القبض، ولاحقة التوقعات، ودقائق وساعات وأيام عمر السعر، ووسم الأيام القليلة، وعنوانا المال المُقرض والأدوات، وسطر فئات البداية، ذهبت مع الفروع التي كانت تشير إليها بدل أن تُعاد كتابتها. (#337، #338)
 
 ## [1.22.25.6.200] - 2026-12-31 · speed
 
