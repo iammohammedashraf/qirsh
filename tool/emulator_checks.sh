@@ -282,7 +282,13 @@ elif [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
   # The probe's numbers are printed by the app, so they arrive in the drive log
   # behind flutter's own "I/flutter ( pid): " prefix. Strip whatever is in front
   # of PERF and keep the line itself.
-  grep -h "PERF " "$OUT/perf.log" | sed 's/^.*\(PERF \)/\1/' | tee -a "$RESULT" || true
+  # Each line through the same helper as every other result, so the run's
+  # annotations carry the whole walk. They used to be tee'd into the summary
+  # only, and on 31 December that made a complete run look as if the walk had
+  # stopped at the sixth screen: a reader of the annotations saw the probe's own
+  # notices end and nothing after them, while out/perf.log held all eight lines.
+  grep -h "PERF " "$OUT/perf.log" | sed 's/^.*\(PERF \)/\1/' > "$OUT/perf_lines.txt" || true
+  while IFS= read -r line; do note "$line"; done < "$OUT/perf_lines.txt"
   if ! grep -q "PERF " "$OUT/perf.log"; then
     note "PERF: the probe printed no summary; see perf.log"
   fi
