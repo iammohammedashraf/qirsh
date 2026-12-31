@@ -263,6 +263,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                                   setAside.monthsLeft,
                                   Numerals.count(setAside.monthsLeft))
                               : l10n.card_instalmentsSetAsideManyMonths(amount,
+                                  setAside.monthsLeft,
                                   Numerals.count(setAside.monthsLeft));
               return Padding(
                 padding: const EdgeInsets.only(top: 6),
@@ -376,8 +377,8 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                         const SizedBox(height: 5),
                         Row(children: [
                           Text(
-                            l10n.card_instalmentLeft(
-                                Numerals.count(left), Numerals.count(total)),
+                            l10n.card_instalmentLeft(Numerals.count(left),
+                                total, Numerals.count(total)),
                             style: const TextStyle(
                                 fontSize: 11, color: Ember.muted),
                           ),
@@ -1097,10 +1098,11 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
             child: Text(
             l10n.card_instalmentSchedule(
-              Numerals.count(_months),
               money(_monthly),
               widget.card.name,
               AppDate('d MMM', localeName).format(_effectiveFirst),
+              _months,
+              Numerals.count(_months),
             ),
               key: const Key('instalmentSchedule'),
               style: TextStyle(
