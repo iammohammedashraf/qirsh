@@ -258,7 +258,23 @@ tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_dr
 # exists because a dispatch needs a token scope the release token does not have,
 # and a push to main already reaches this job - so the round that wants numbers
 # carries the marker and takes it out again when the numbers are in.
-if [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
+if [ -n "${COMPARE_REF:-}" ]; then
+  # Both builds in one session, which is the only way the two halves share a
+  # machine. The instrument is copied from this tree into the other one, so the
+  # probe cannot differ between the halves.
+  note "PERF: comparing $COMPARE_REF against this build in one emulator session"
+  OLD_TREE="$PWD/.perf-old"
+  rm -rf "$OLD_TREE"
+  if git worktree add --detach "$OLD_TREE" "$COMPARE_REF" > "$OUT/perf_worktree.txt" 2>&1; then
+    mkdir -p "$OLD_TREE/integration_test" "$OLD_TREE/test_driver"
+    cp integration_test/perf_probe_test.dart "$OLD_TREE/integration_test/perf_probe_test.dart"
+    cp test_driver/perf_driver.dart "$OLD_TREE/test_driver/perf_driver.dart"
+    ( cd "$OLD_TREE" && flutter pub get ) > "$OUT/perf_pub_old.txt" 2>&1 || note "PERF: pub get in the other tree did not finish; see out/perf_pub_old.txt"
+    bash tool/perf_compare.sh "$OLD_TREE" "$PWD" || note "PERF: the comparison did not finish cleanly"
+  else
+    note "PERF: could not check out $COMPARE_REF; see out/perf_worktree.txt"
+  fi
+elif [ "${PERF:-0}" = "1" ] || [ -f tool/run_perf ]; then
   note "PERF: probing the screens a person lives in (profile build)"
   timeout 900 flutter drive --driver=test_driver/perf_driver.dart \
     --target=integration_test/perf_probe_test.dart -d emulator-5554 \
