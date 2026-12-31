@@ -245,7 +245,16 @@ void main() {
     expect(find.textContaining(payday.label), findsOneWidget);
     expect(
         find.textContaining('لا توجد جمعية محسوبة في التوقعات'), findsOneWidget);
-    expect(find.textContaining('شهر الجايين'), findsOneWidget);
+    // The seeded forecast runs twelve months, and Arabic's 11-99 branch is the
+    // accusative singular (شهرًا), not the plain شهر the copy used to carry for
+    // every count. The figure in front of it is Arabic-Indic.
+    expect(find.textContaining('شهرًا الجايين'), findsOneWidget);
+    final horizonText = tester
+        .widgetList<Text>(find.textContaining('شهرًا الجايين'))
+        .single
+        .data!;
+    expect(RegExp(r'[0-9]').hasMatch(horizonText), isFalse,
+        reason: 'the Arabic header carries Arabic-Indic digits: $horizonText');
     await captureFrame(tester, 'outlook-3-leftout-ar');
   });
 
