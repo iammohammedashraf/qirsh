@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+own-words:
+  en: Own Words
+  ar: بكلماته
+  opened: 1.22.25.6.204
 measure:
   en: Measure
   ar: قياس
@@ -394,6 +398,15 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.25.6.204] - 2026-12-31 · own-words
+
+### Added
+- **A transaction can carry the name it is given.** The entry card had a Note field and no name of its own, so the ledger decided what to call a transaction and the card could not be told otherwise. The Description row is back beside the Note, optional, and what is typed there is what the transaction shows as its name; left empty, the automatic naming is used exactly as before. The Note is untouched: it still says what a note said, in its own place. (#348)
+
+### Fixed
+- **An entry row prints its value in the text colour.** The category row painted its value in the category's own identity colour, so one row of the entry card spoke in a different colour from the account and the amount beside it. Every row prints its value in the app's text colour now; a colour an identity owns still belongs to the account it names, not to a value sitting in a row. (#348)
+- **The summary over the button says it once.** The gold box above Save repeated the account, the category and the amount in a second palette, and added a second date the card had already shown. It is one quiet line in the app's own muted colour now, reading account, category, amount and flags once, with no second date. (#348)
 
 ## [1.22.25.6.203] - 2026-12-31 · measure
 
@@ -1937,6 +1950,15 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.25.6.204] - 2026-12-31 · own-words
+
+### مضاف
+- **للحركة الاسم الذي يُعطى إياها.** كانت بطاقة الإدخال تحمل حقل ملاحظة ولا تحمل اسمها، فكان السجل يقرّر ماذا يُسمّى القيد ولا سبيل لإخبار البطاقة بغيره. عاد صف الوصف بجانب الملاحظة، اختياريًا، وما يُكتب فيه هو ما تُعرض به الحركة كاسمها؛ ويُترك فارغًا فتُستخدم التسمية التلقائية كما كانت تمامًا. والملاحظة لم تُمسّ: ما زالت تقول ما قالته في موضعها. (#348)
+
+### مصلح
+- **صف الإدخال يطبع قيمته بلون النص.** كان صف الفئة يصبغ قيمته بلون هوية الفئة، فيتكلّم صف واحد في بطاقة الإدخال بلون غير لون الحساب والمبلغ بجانبه. صار كل صف يطبع قيمته بلون نص التطبيق؛ واللون الذي تملكه هوية يبقى للحساب الذي تسمّيه، لا لقيمة في صف. (#348)
+- **الملخّص فوق الزر يقولها مرة واحدة.** كان الصندوق الذهبي فوق زر الحفظ يعيد الحساب والفئة والمبلغ بلوحة ألوان ثانية، ويضيف تاريخًا ثانيًا سبق أن عرضته البطاقة. صار سطرًا هادئًا واحدًا بلون التطبيق الخافت، يقرأ الحساب والفئة والمبلغ والوسوم مرة واحدة، بلا تاريخ ثانٍ. (#348)
 
 ## [1.22.25.6.203] - 2026-12-31 · measure
 
