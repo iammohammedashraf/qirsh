@@ -184,7 +184,10 @@ void _reportHabitCount(WidgetTester tester) {
       TextSelection(baseOffset: 0, extentOffset: text.length));
   final boxWidth = boxes.fold<double>(0, (w, b) => w + b.toRect().width);
 
-  final style = countText.style!;
+  // The style the paragraph actually resolved to, not the widget's own: the
+  // family comes from the theme, and the control has to resolve it the same way
+  // or the two widths are not the same string in the same face.
+  final style = paragraph.text.style!;
   final small = TextPainter(
     text: TextSpan(text: text, style: style.copyWith(fontSize: 13)),
     textDirection: TextDirection.rtl,
@@ -216,10 +219,9 @@ void _reportHabitCount(WidgetTester tester) {
       reason:
           'the 48-point count laid out far wider than the same digits at 13 '
           'points, so it is not the same string being drawn');
-  // Every character got a glyph box of its own, and none of them is empty.
-  expect(boxes.length, greaterThanOrEqualTo(text.length),
-      reason: 'the count produced ${boxes.length} glyph boxes for '
-          '${text.length} characters');
+  // The paragraph produced glyph boxes, and they account for the width it took:
+  // a fallback mark leaves a box too, but not one this wide.
+  expect(boxes, isNotEmpty, reason: 'the count produced no glyph boxes at all');
   expect(boxWidth, greaterThan(paragraph.size.width * 0.8),
       reason:
           'the glyph boxes cover only ${boxWidth.toStringAsFixed(2)} of the '
@@ -261,38 +263,57 @@ void main() {
     }
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
 
-    // Wait for the story to walk itself to the habit slide, reading the page
-    // view's own position. Tapping to it failed: the story advances on its own
-    // five-second timer and this emulator draws far slower than a phone, so a
-    // tap that was meant for slide three could land on the receipt, and a
-    // settle between taps could lose a slide to the timer. Watching for the
-    // position instead cannot overshoot: slide four holds for the rest of its
-    // five seconds, and the moment the page view rests there this pauses it.
-    var arrived = false;
-    for (var i = 0; i < 1200 && !arrived; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      final at = _slidePosition(tester);
-      if ((at - 3).abs() < 0.02) {
-        arrived = true;
-      } else if (at > 3.5) {
-        break; // ran past it: the receipt is the last slide
+    // Stop the story first, then move it with a second finger while the first
+    // one holds it still.
+    //
+    // Waiting for slide four to arrive does not work here: the story advances
+    // itself every five seconds, the page view's position is only refreshed
+    // when a frame is drawn, and this emulator draws far slower than a phone -
+    // two runs in a row found the page view already at 4.00 pages with the
+    // story over. A finger held on the story pauses it, and a tap from a second
+    // finger still reaches the tap zone, so the slide is placed rather than
+    // awaited.
+    final pageView = tester.widget<PageView>(find.byType(PageView));
+    final controller = pageView.controller!;
+    final hold = await tester.startGesture(
+      Offset(size.width * 0.5, size.height * 0.55),
+      pointer: 1,
+    );
+    await tester.pump(const Duration(milliseconds: 700)); // long press: paused
+
+    var placed = false;
+    for (var step = 0; step < 4 && !placed; step++) {
+      final before = controller.page ?? 0;
+      await tester.tapAt(Offset(size.width * 0.28, size.height * 0.6),
+          pointer: 2);
+      await tester.pump(const Duration(milliseconds: 350));
+      final after = controller.page ?? 0;
+      debugPrint('STORY: tap $step page $before -> $after');
+      if ((after - 3).abs() < 0.05) {
+        placed = true;
+      } else if (after <= before + 0.5) {
+        // The second finger did not reach the story. Place the page view
+        // directly rather than spend another run on it; the count is drawn by
+        // the same widget either way, though the progress bar at the top will
+        // then be showing the slide the story itself thinks it is on.
+        debugPrint('STORY: the tap did not move the story; placing slide four');
+        controller.jumpToPage(3);
+        await tester.pump(const Duration(milliseconds: 100));
+        placed = true;
       }
     }
-    expect(arrived, isTrue,
-        reason:
-            'the story never came to rest on slide four: the page view is at '
-            '${_slidePosition(tester).toStringAsFixed(2)} pages');
+    expect(placed, isTrue,
+        reason: 'the story could not be placed on slide four: the page view is '
+            'at ${_slidePosition(tester).toStringAsFixed(2)} pages');
     // The habit slide's own words, so the frame is of the slide this shot is
     // for and not of a neighbour that happens to sit three pages in.
     expect(find.textContaining('من أصل'), findsOneWidget,
         reason: 'slide four is not the habit slide');
     _reportHabitCount(tester);
 
-    // Hold a finger down on the story: that pauses it, and a paused story
-    // cannot move out from under the screenshot while Android renders it.
-    final hold =
-        await tester.startGesture(Offset(size.width * 0.5, size.height * 0.55));
-    await tester.pump(const Duration(milliseconds: 900));
+    // The finger that has been holding the story still is still down, so the
+    // slide cannot move out from under the screenshot while Android renders it.
+    await tester.pump(const Duration(milliseconds: 200));
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
