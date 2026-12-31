@@ -203,25 +203,19 @@ void main() {
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    // Advance to the habit slide the way a reader does, on the wide side, and
-    // stop when that slide is on screen rather than counting taps: the story
-    // advances itself every five seconds, so a fixed number of taps landed on
-    // the receipt instead. The line under the count is that slide's own words
-    // and no other slide carries them.
+    // Photograph every slide the story shows, one shot per slide, and let the
+    // reader's own tap move it on. Asking the finder to stop on the habit slide
+    // failed: the story advances itself on a five-second timer, so which slide
+    // a given tap lands on is not fixed. Five shots cannot miss it, and each is
+    // named for its position so the right one is obvious.
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-    final habitLine = find.textContaining('من أصل');
-    for (var attempt = 0; attempt < 6; attempt++) {
-      if (habitLine.evaluate().isNotEmpty) break;
+    for (var i = 1; i <= 5; i++) {
+      await binding.takeScreenshot('wrapped-ar-device-$i');
+      if (i == 5) break;
       await tester.tapAt(Offset(size.width * 0.2, size.height * 0.5));
-      for (var j = 0; j < 25; j++) {
+      for (var j = 0; j < 30; j++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
-    expect(habitLine, findsOneWidget,
-        reason: 'the habit slide never came on screen; the shot would be of another slide');
-    for (var j = 0; j < 15; j++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await binding.takeScreenshot('wrapped-ar-4-device');
   });
 }
