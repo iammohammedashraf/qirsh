@@ -49,6 +49,7 @@ import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
 import '../theme/theme_tints.dart';
 import '../utils/transfer_pairs.dart';
+import '../utils/frame_metrics.dart';
 import '../utils/numerals.dart';
 import '../services/reminder_switches.dart';
 
@@ -667,6 +668,9 @@ class AppProvider extends ChangeNotifier {
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
     Numerals.setStyle(settings.numeralStyle);
+    // Off unless it was switched on: a meter that starts recording without
+    // being asked would spend frames on a phone that is already slow.
+    await FrameMetrics.load();
     ThemeTints.load(settings.themeOverrides);
     // The lock and the period the app opens on are both settled before the
     // first frame: a lock that arrives a frame late has already shown the
