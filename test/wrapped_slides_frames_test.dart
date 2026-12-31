@@ -135,6 +135,39 @@ class RepoRoot extends StatelessWidget {
       );
 }
 
+/// Waits until the story has come to rest on [index], then lets the slide's own
+/// entrance animation finish.
+///
+/// A fixed number of pumps is what produced a frame of a transition: the story
+/// advances by animating its page view, and pumping a set count lands wherever
+/// that count lands. This pumps until the page view's own scroll position is a
+/// whole page at [index] and its activity is idle, which cannot pass if the app
+/// never reached that slide, and fails loudly when it does not arrive in time.
+Future<void> settleOnSlide(WidgetTester tester, int index) async {
+  final pageView = find.byType(PageView);
+  expect(pageView, findsOneWidget, reason: 'the story has no page view');
+  // A slide can carry a scrollable of its own, so this takes the page view's
+  // own scrollable: the first one it builds.
+  final scrollable = find.descendant(of: pageView, matching: find.byType(Scrollable)).first;
+  final position = tester.state<ScrollableState>(scrollable).position;
+  final target = position.viewportDimension * index;
+  var arrived = false;
+  for (var i = 0; i < 150; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    if ((position.pixels - target).abs() < 0.5 && position.activity is IdleScrollActivity) {
+      arrived = true;
+      break;
+    }
+  }
+  expect(arrived, isTrue,
+      reason: 'the story never settled on slide ${index + 1}: the page view rests at '
+          '${position.pixels.toStringAsFixed(1)} where ${target.toStringAsFixed(1)} is that slide');
+  // The slide's own entrance animation, at rest.
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
@@ -183,12 +216,14 @@ void main() {
       // is the slide its name says.
       final size = tester.view.physicalSize / tester.view.devicePixelRatio;
       final nextX = lang == 'ar' ? size.width * 0.2 : size.width * 0.8;
+      await settleOnSlide(tester, 0);
       for (var i = 1; i <= 5; i++) {
+        // The frame is the slide its name says only once the story has come to
+        // rest on it; a fixed pump count photographed a transition instead.
+        await settleOnSlide(tester, i - 1);
         await captureFrame(tester, 'wrapped-$lang-$i');
         if (i == 5) break;
         await tester.tapAt(Offset(nextX, size.height * 0.5));
-        // Several short frames, not one long one: the page animation has to
-        // start before it can be stepped to its end.
         await settle(tester, steps: 5);
       }
     });
