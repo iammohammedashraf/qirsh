@@ -51,6 +51,16 @@ void main() {
     expect(FrameMetrics.recorded, FrameMetrics.window);
   });
 
+  test('the timings callback comes off when the meter goes off', () async {
+    // A callback left registered asks the engine to keep collecting timings
+    // for numbers nobody reads.
+    expect(FrameMetrics.listening, isFalse);
+    await FrameMetrics.setEnabled(true);
+    expect(FrameMetrics.listening, isTrue);
+    await FrameMetrics.setEnabled(false);
+    expect(FrameMetrics.listening, isFalse);
+  });
+
   test('switching it off forgets what it had', () async {
     await FrameMetrics.setEnabled(true);
     FrameMetrics.record(const FrameCost(1, 12));

@@ -74,6 +74,11 @@ class FrameMetrics {
   static bool get enabled => _enabled;
   static int get recorded => _frames.length;
 
+  /// Whether a timings callback is registered right now. Off, there is none:
+  /// the engine then does not collect timings for an app that is not reading
+  /// them.
+  static bool get listening => _listening;
+
   /// Reads the saved switch. Called once at startup; cheap when it is off.
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -89,6 +94,7 @@ class FrameMetrics {
     if (on) {
       _listen();
     } else {
+      _stop();
       _frames.clear();
     }
     if (persist) {
@@ -106,6 +112,15 @@ class FrameMetrics {
     if (_listening) return;
     _listening = true;
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
+  }
+
+  /// Takes the callback off again. A callback left registered on a meter that
+  /// is switched off asks the engine to keep collecting timings for numbers
+  /// nobody is reading.
+  static void _stop() {
+    if (!_listening) return;
+    _listening = false;
+    SchedulerBinding.instance.removeTimingsCallback(_onTimings);
   }
 
   /// Test seam: records a frame without a running engine.
