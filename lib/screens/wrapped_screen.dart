@@ -710,6 +710,33 @@ class _BiggestSplurgeSlide extends StatelessWidget {
         ? app.categoryById(splurge.categoryId)
         : null;
 
+    // A splurge is not simply the largest expense: in a month of five similar
+    // expenses the largest is one of five, and calling it a splurge says
+    // something about the month that the month does not say. The line is twice
+    // the month's average expense, and the slide prints that line under its
+    // title, so the claim can be checked against the record instead of taken on
+    // trust. A month with expenses and no expense over the line gets its own
+    // words, and a month with no expenses at all gets different ones again.
+    final hasExpenses = splurge != null && data.expenseCount > 0;
+    final averageExpense =
+        data.expenseCount > 0 ? data.totalOutflow / data.expenseCount : 0.0;
+    final isSplurge = hasExpenses &&
+        averageExpense > 0 &&
+        data.biggestSplurgeAmount >= averageExpense * 2;
+
+    final String title;
+    final String subtitle;
+    if (!hasExpenses) {
+      title = l10n.wrapped_nothingWentOutTitle;
+      subtitle = l10n.wrapped_noSplurge;
+    } else if (!isSplurge) {
+      title = l10n.wrapped_nothingStoodOutTitle;
+      subtitle = l10n.wrapped_nothingStoodOutSub;
+    } else {
+      title = l10n.wrapped_biggestSplurgeTitle;
+      subtitle = l10n.wrapped_biggestSplurgeSub;
+    }
+
     // Render SingleChildScrollView layout container.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 76, 24, 32),
@@ -728,7 +755,7 @@ class _BiggestSplurgeSlide extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            l10n.wrapped_biggestSplurgeTitle,
+            title,
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
             textAlign: TextAlign.center,
           ),
@@ -736,7 +763,7 @@ class _BiggestSplurgeSlide extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: Text(
-              l10n.wrapped_biggestSplurgeSub,
+              subtitle,
               style: TextStyle(
                 fontSize: 14,
                 color: cs.onSurface.withValues(alpha: 0.7),
@@ -745,7 +772,7 @@ class _BiggestSplurgeSlide extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 36),
-          if (splurge != null)
+          if (hasExpenses)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(24),
@@ -787,27 +814,6 @@ class _BiggestSplurgeSlide extends StatelessWidget {
                 ],
               ),
             )
-          else
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: cs.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.sentiment_very_satisfied_rounded,
-                      color: kSuccessColor, size: 36),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      l10n.wrapped_noSplurge,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );

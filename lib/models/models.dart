@@ -2752,6 +2752,11 @@ class ExpensyWrappedData {
   final double topCategoryPercent;
   final AppTransaction? biggestSplurge;
   final double biggestSplurgeAmount;
+  /// How many expenses the month holds. The splurge slide reads its own line
+  /// from it - an expense is a splurge when it is at least twice the month's
+  /// average expense - so the figure it prints and the claim it makes come
+  /// from the same record.
+  final int expenseCount;
   final int zeroSpendDays;
   final int totalDaysInMonth;
 
@@ -2766,6 +2771,7 @@ class ExpensyWrappedData {
     this.topCategoryPercent = 0.0,
     this.biggestSplurge,
     this.biggestSplurgeAmount = 0.0,
+    this.expenseCount = 0,
     required this.zeroSpendDays,
     required this.totalDaysInMonth,
   });
