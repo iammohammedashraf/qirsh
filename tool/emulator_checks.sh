@@ -176,8 +176,16 @@ for i in $(seq 1 90); do
   sleep 2
 done
 if [ "$ANSWERED" != "1" ]; then
+  # Keep the screen the ask step was actually looking at, and the app's own
+  # account of the run, so a red here names the step that missed instead of
+  # letting the test's later wait for the card speak for it. The dump is the
+  # last one tap_node took; the screenshot is taken here, after the loop, so it
+  # shows the screen at the moment the button was still not found.
+  shot notice_ask_ui
+  grep -m1 "notifier.run returned" "$OUT/notice_drive.log" > "$OUT/notice_ask_result.txt" 2>/dev/null || true
+  annot notice_ask_result "$OUT/notice_ask_result.txt"
   if grep -q "QIRSH_STEP test: ask expected from the run below" "$OUT/notice_drive.log"; then
-    note "FAIL: the app did not offer the permission ask on a launch that found a newer release"
+    note "FAIL: the notification permission ask was never answered: the driver reached the ask and the allow button was not in the screen dump (last dump out/notice_ui.xml, screenshot out/notice_ask_ui.png)"
   else
     note "FAIL: the driver never reached the ask (see notice_drive.log)"
   fi
@@ -197,7 +205,8 @@ if [ "$POSTED" = "1" ]; then
   if tap_node 'Qirsh update' shade_ui; then
     note "tapped the notice in the shade"
   else
-    note "CHECK: the notice was not in the shade's hierarchy; tapping where it is drawn"
+    shot notice_shade_no_node
+    note "CHECK: the notice was not in the shade's hierarchy; tapping where it is drawn (screenshot out/notice_shade_no_node.png)"
     adb shell input tap 360 300 >/dev/null 2>&1 || true
   fi
   sleep 5
