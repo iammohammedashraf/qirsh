@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+wrapped-story:
+  en: The Story
+  ar: الحكاية
+  opened: 1.22.26.0.205
 own-words:
   en: Own Words
   ar: بكلماته
@@ -398,6 +402,19 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.26.0.205] - 2026-12-31 · wrapped-story
+
+### Changed
+- **Slide one reads the month instead of heading it.** The title was a section heading over three figures; it names what the month did now - In, Out and What Stayed. Net Saved becomes Net Loss with its minus when the month spent more than it took in, and the line under the rows follows the same rule: a saving rate when something was saved, the overspend as a share of income when it was not, and the absence in words when there was no income to take a rate from, where both of those cases used to read 0.0%. The count is stated once, by the title that names it. (#357)
+- **A splurge is measured against the month's own average.** Slide three called the largest expense a splurge whenever there was one, and denied having any whenever there was not, which is only true of a month with no expenses at all. An expense is a splurge now when it is at least twice the month's average expense, the subtitle states that line so the claim can be checked, and a month with expenses and nothing over the line gets its own words instead of a denial. The month's expense count travels with the rest of its figures, so the average is the record's average rather than one recomputed from whatever list the screen holds. (#358)
+- **Slide four counts the days that cost nothing, without the praise.** Hero Habit and a medal became Zero-Spend Days and a calendar, and the congratulation is gone. The number and its fraction sit in the card under the title that names them; a month with no zero-spend day keeps its sentence, because then there is no number to state. (#359)
+- **The receipt is in the app's own name.** Slide five's header printed the name of the app this one replaced - hardcoded, a sixth place the rename round did not reach. It prints this app's own name now; its Net Saved row follows slide one's rule, its rate row becomes an overspend row when the month overspent and is not printed at all when there was no income, and the footer tagline is gone. (#359)
+
+### Fixed
+- **Arabic dates read in the order Arabic reads them.** They came out month-first because the pattern every call site passes is month-first; the order is decided in AppDate itself now, so a date cannot read one way on one screen and the other way on the next. (#357)
+- **Slide two's Arabic subtitle names its category** instead of leaning on a verb: «أكبر فئة إنفاق: طعام». (#356)
+- **Slide four's Arabic zero branch** carried the same fault the previous round fixed elsewhere - «لم تُسجّل» on a masculine noun - and speaks to its noun now. (#359)
 
 ## [1.22.25.6.204] - 2026-12-31 · own-words
 
@@ -1950,6 +1967,19 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.26.0.205] - 2026-12-31 · wrapped-story
+
+### متغير
+- **الشريحة الأولى تقرأ الشهر بدل أن تضع له عنوانًا.** كان العنوان عنوانَ قسم فوق ثلاثة أرقام؛ صار يسمّي ما فعله الشهر: الداخل، والخارج، وما بقي. ويصير «صافي المدخرات» «صافي الخسارة» بعلامته السالبة حين أنفق الشهر أكثر مما دخل، ويتبع السطر تحت الصفوف القاعدة نفسها: معدّل ادخار حين وُجد ما يُدَّخر، والزيادة في الإنفاق نسبةً إلى الدخل حين لم يوجد، وغياب ذلك بالكلام حين لم يكن هناك دخل تُحسب منه نسبة، وكانت الحالتان تُقرآن صفرًا. والعدد يُقال مرة واحدة، في العنوان الذي يسمّيه. (#357)
+- **التبذير يُقاس على متوسط الشهر نفسه.** كانت الشريحة الثالثة تسمّي أكبر مصروف تبذيرًا كلما وُجد، وتنكر وجود أي تبذير كلما لم يوجد، وهذا لا يصحّ إلا في شهر بلا مصروفات أصلًا. صار المصروف تبذيرًا حين يبلغ ضعف متوسط مصروف الشهر على الأقل، ويذكر العنوان الفرعي ذلك الحدّ ليُتحقّق من الدعوى، وشهر له مصروفات ولا شيء فيها فوق الحدّ يحصل على كلماته بدل النفي. وعدد مصروفات الشهر يسير مع بقية أرقامه، فيكون المتوسط متوسط السجل. (#358)
+- **الشريحة الرابعة تعدّ الأيام التي لم تكلّف شيئًا، بلا مدح.** صار «العادة البطولية» والميدالية «أيام بلا إنفاق» وتقويمًا، وذهب الثناء. والعدد وكسره في البطاقة تحت العنوان الذي يسمّيه؛ وشهر بلا يوم واحد من هذه الأيام يحتفظ بجملته، لأنه حينها لا عدد يُقال. (#359)
+- **الإيصال باسم التطبيق نفسه.** كان رأس الشريحة الخامسة يطبع اسم التطبيق الذي حلّ هذا محلّه، مكتوبًا في الشيفرة، وهو الموضع السادس الذي لم تصله جولة تغيير الاسم. صار يطبع اسم هذا التطبيق؛ ويتبع صفّ صافي المدخرات قاعدة الشريحة الأولى، ويصير صفّ المعدّل صفّ زيادة في الإنفاق حين زاد الإنفاق، ولا يُطبع أصلًا حين لم يكن هناك دخل، وذهب سطر الخاتمة. (#359)
+
+### مصلح
+- **التواريخ العربية تُقرأ بالترتيب الذي يقرأ به العربي.** كانت تخرج بالشهر أولًا لأن النمط الذي يمرّره كل موضع نداء يبدأ بالشهر؛ صار الترتيب يُقرَّر في AppDate نفسه، فلا يقرأ تاريخ بطريقة في شاشة وبأخرى في الشاشة التالية. (#357)
+- **العنوان الفرعي العربي في الشريحة الثانية يسمّي فئته** بدل أن يستند إلى فعل: «أكبر فئة إنفاق: طعام». (#356)
+- **فرع الصفر العربي في الشريحة الرابعة** حمل العيب نفسه الذي أصلحته الجولة السابقة في موضع آخر - «لم تُسجّل» على اسم مذكّر - وصار يخاطب اسمه. (#359)
 
 ## [1.22.25.6.204] - 2026-12-31 · own-words
 
