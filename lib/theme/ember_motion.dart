@@ -34,7 +34,12 @@ class EmberMotion {
   static const Curve settle = Curves.easeOutBack;
 
   /// How far a page or a row travels as it arrives, in logical pixels.
-  static const double rise = 14;
+  ///
+  /// Twenty-two rather than fourteen: at fourteen a full screen read as a
+  /// cross-fade, because the travel was under a fortieth of the height and the
+  /// eye never saw it. The travel is the same work to draw - it is a transform
+  /// on a layer the screen already paints.
+  static const double rise = 22;
 
   /// A bottom sheet's own animation. The platform draws it; we set the pace.
   static final AnimationStyle sheet = AnimationStyle(
@@ -56,17 +61,33 @@ class EmberMotion {
         if (MediaQuery.of(context).disableAnimations) return child;
         final curved = CurvedAnimation(
           parent: animation,
-          curve: standard,
+          curve: emphasized,
           reverseCurve: Curves.easeInCubic,
         );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, rise / 600),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
+        // The screen underneath gives way a little as the new one comes over
+        // it. Without this the old page sat perfectly still and the push read
+        // as a picture fading in over a picture, which is the flatness the
+        // owner called weak. It is a translation of a layer already painted,
+        // so it costs the frame nothing.
+        final leaving = CurvedAnimation(
+          parent: secondary,
+          curve: standard,
+          reverseCurve: standard,
+        );
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(-rise / 900, 0),
+          ).animate(leaving),
+          child: FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, rise / 600),
+                end: Offset.zero,
+              ).animate(curved),
+              child: child,
+            ),
           ),
         );
       },
