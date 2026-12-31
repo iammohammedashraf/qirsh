@@ -2523,18 +2523,24 @@
       }
     }
   },
-  "backup_exportSelected": "Export Selected ({count}) Entities",
+  "backup_exportSelected": "Export Selected ({countText}) {count, plural, =1{Entity} other{Entities}}",
   "@backup_exportSelected": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "backup_restoreSelected": "Restore Selected ({count}) Entities",
+  "backup_restoreSelected": "Restore Selected ({countText}) {count, plural, =1{Entity} other{Entities}}",
   "@backup_restoreSelected": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }

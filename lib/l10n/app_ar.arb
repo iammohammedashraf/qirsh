@@ -1377,8 +1377,28 @@
   "backup_deselectAll": "إلغاء تحديد الكل",
   "backup_selectiveSaved": "تم حفظ النسخة الانتقائية بنجاح!",
   "backup_exportFailed": "فشل التصدير: {error}",
-  "backup_exportSelected": "تصدير المحدد ({count})",
-  "backup_restoreSelected": "استعادة المحدد ({count})",
+  "backup_exportSelected": "تصدير المحدد ({countText})",
+  "@backup_exportSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "backup_restoreSelected": "استعادة المحدد ({countText})",
+  "@backup_restoreSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "backup_selectiveRestoreNote": "سيتم استعادة العناصر المحددة فقط. ستبقى حساباتك ومعاملاتك وإعداداتك الأخرى دون تغيير.",
   "backup_countInBackup": "{count, plural, one{سجل واحد في النسخة} two{سجلان في النسخة} few{{countText} سجلات في النسخة} many{{countText} سجلًا في النسخة} other{{countText} سجل في النسخة}}",
   "@backup_countInBackup": {

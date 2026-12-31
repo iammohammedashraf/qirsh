@@ -1479,7 +1479,8 @@ class _SelectiveBackupSheetState extends State<_SelectiveBackupSheet> {
           icon: _exporting
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.file_upload_outlined),
-          label: Text(l10n.backup_exportSelected(Numerals.count(_selected.length))),
+          label: Text(l10n.backup_exportSelected(
+                  _selected.length, Numerals.count(_selected.length))),
           style: sheetActionStyle(),
         ),
       ],
@@ -1713,7 +1714,8 @@ class _SelectiveRestoreSheetState extends State<_SelectiveRestoreSheet> {
           icon: _restoring
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.restore_page_outlined),
-          label: Text(l10n.backup_restoreSelected(Numerals.count(_selected.length))),
+          label: Text(l10n.backup_restoreSelected(
+                  _selected.length, Numerals.count(_selected.length))),
           style: sheetActionStyle(),
         ),
       ],
