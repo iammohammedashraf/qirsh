@@ -1367,6 +1367,18 @@
   "backup_errorNotJsonObject": "ملف النسخة الاحتياطية غير صالح: القيمة العليا ليست كائن JSON.",
   "backup_errorNoQirshData": "ملف النسخة الاحتياطية غير صالح: لم يُعثر على بيانات قرش معروفة.",
   "backup_errorSelectiveFullRestore": "لا يمكن تنفيذ استعادة كاملة من نسخة احتياطية انتقائية. يرجى استخدام الاستعادة الانتقائية بدلًا من ذلك.",
+  "backup_errorNewerBackup": "إصدار النسخة الاحتياطية {version} أحدث من إصدار التطبيق الحالي ({current}).",
+  "@backup_errorNewerBackup": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "backup_errorSchemaIncompatible": "ملف النسخة الاحتياطية غير صالح: الإصدار غير متوافق.",
   "backup_setPassword": "تعيين كلمة المرور",
   "backup_autoCreated": "تم إنشاء نسخة تلقائية: {file}",
   "backup_autoFailed": "فشل النسخ التلقائي: {error}",

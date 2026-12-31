@@ -42,6 +42,20 @@ void main() {
         'Cannot perform Full Restore on a selective backup. Please use Selective Restore instead.');
   });
 
+  test('the two stragglers say the same sentence they did', () {
+    expect(en.backup_errorSchemaIncompatible,
+        'Invalid backup file: schema incompatible.');
+    expect(en.backup_errorNewerBackup('5', '4'),
+        'Backup version 5 is newer than current app version (4).');
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(ar.backup_errorSchemaIncompatible),
+        isTrue);
+    final newer = ar.backup_errorNewerBackup('5', '4');
+    expect(RegExp(r'[\u0600-\u06FF]').hasMatch(newer), isTrue,
+        reason: 'the newer-backup error has no Arabic in it: $newer');
+    expect(newer.contains('5') && newer.contains('4'), isTrue,
+        reason: 'both version figures survive the translation: $newer');
+  });
+
   test('every backup error has Arabic beside it, in Arabic letters', () {
     final arabic = <String, String>{
       'password empty': ar.backup_passwordEmpty,

@@ -8496,7 +8496,8 @@ class AppProvider extends ChangeNotifier {
       final preview = BackupValidator.validate(data);
       if (!preview.isValid) {
         throw FormatException(
-          preview.errorMessage ?? 'Invalid backup file: schema incompatible.',
+          preview.errorMessage ??
+              ServiceLocalizations.current.backup_errorSchemaIncompatible,
         );
       }
 
@@ -8612,7 +8613,8 @@ class AppProvider extends ChangeNotifier {
       final preview = BackupValidator.validate(data);
       if (!preview.isValid) {
         throw FormatException(
-          preview.errorMessage ?? 'Invalid backup file: schema incompatible.',
+          preview.errorMessage ??
+              ServiceLocalizations.current.backup_errorSchemaIncompatible,
         );
       }
 

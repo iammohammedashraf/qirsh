@@ -2461,6 +2461,18 @@
   "backup_errorNotJsonObject": "Invalid backup file: top-level value is not a JSON object.",
   "backup_errorNoQirshData": "Invalid backup file: no recognisable Qirsh data found.",
   "backup_errorSelectiveFullRestore": "Cannot perform Full Restore on a selective backup. Please use Selective Restore instead.",
+  "backup_errorNewerBackup": "Backup version {version} is newer than current app version ({current}).",
+  "@backup_errorNewerBackup": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "backup_errorSchemaIncompatible": "Invalid backup file: schema incompatible.",
   "backup_setPassword": "Set Password",
   "backup_autoCreated": "Auto backup created: {file}",
   "@backup_autoCreated": {
