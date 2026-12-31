@@ -625,6 +625,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
     String Function(double) fmt,
   ) {
     final items = plan.upcoming.take(14).toList();
+    final windowDays = plan.upcomingDays;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDeco(cs),
@@ -639,7 +640,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const Spacer(),
               Text(
-                l10n.outlook_next45(45, Numerals.count(45)),
+                l10n.outlook_next45(windowDays, Numerals.count(windowDays)),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: cs.onSurface.withValues(alpha: 0.55),
@@ -663,7 +664,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                l10n.outlook_nothingUpcoming(45, Numerals.count(45)),
+                l10n.outlook_nothingUpcoming(windowDays, Numerals.count(windowDays)),
                 style: TextStyle(
                   fontSize: 12,
                   color: cs.onSurface.withValues(alpha: 0.6),

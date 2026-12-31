@@ -727,6 +727,10 @@ class CashFlowPlan {
 
   final List<ForecastItem> obligations;
   final List<ForecastItem> upcoming;
+
+  /// The window [upcoming] was collected over, in days, so a card that names
+  /// the window reads the plan's own figure instead of a literal.
+  final int upcomingDays;
   final List<ForecastItem> inflows;
 
   const CashFlowPlan({
@@ -750,6 +754,7 @@ class CashFlowPlan {
     this.leftOutNoTurn = const [],
     required this.obligations,
     required this.upcoming,
+    this.upcomingDays = 45,
     required this.inflows,
   });
 
@@ -882,6 +887,7 @@ CashFlowPlan buildCashFlowPlan(
     leftOutNoTurn: horizon.leftOutNoTurn,
     obligations: obligations,
     upcoming: all.where((i) => !i.isIncome).toList(),
+    upcomingDays: upcomingDays,
     inflows: incomes,
   );
 }
