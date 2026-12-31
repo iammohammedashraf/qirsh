@@ -23,6 +23,10 @@ on:
         description: 'Run the speed probe instead of the upgrade walk'
         type: boolean
         default: false
+      compare_ref:
+        description: 'Probe this ref and the checked-out build in one session (e.g. v1.22.25.5.199)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -139,6 +143,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           PERF: ${{ inputs.perf && '1' || '0' }}
+          COMPARE_REF: ${{ inputs.compare_ref }}
         with:
           api-level: 34
           arch: x86_64
