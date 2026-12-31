@@ -12,6 +12,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -159,45 +160,70 @@ double _slidePosition(WidgetTester tester) {
   return position.pixels / position.viewportDimension;
 }
 
-/// Pumps until the page view has come to rest, so a position read afterwards is
-/// the slide it settled on and not a point on the way there.
-Future<void> _settle(WidgetTester tester) async {
-  final pageView = find.byType(PageView);
-  if (pageView.evaluate().isEmpty) return;
-  final scrollable =
-      find.descendant(of: pageView, matching: find.byType(Scrollable)).first;
-  final position = tester.state<ScrollableState>(scrollable).position;
-  for (var i = 0; i < 60; i++) {
-    await tester.pump(const Duration(milliseconds: 16));
-    if (position.activity is IdleScrollActivity) break;
-  }
-}
+/// What the habit card's big count actually laid out, read from the paragraph
+/// the app built rather than from a picture of it.
+///
+/// A photograph answers "does it look right to me"; this answers the question
+/// underneath it, which is whether the app laid out real glyphs for the digits
+/// or a fallback mark. Two readings: the width the paragraph took, and the
+/// glyph boxes it produced for each character. The same string at 13 points is
+/// the control - that size is drawn elsewhere on the device and reads
+/// correctly - so a count that has collapsed to a sliver shows up as a ratio
+/// that cannot happen.
+void _reportHabitCount(WidgetTester tester) {
+  final countText = tester.widgetList<Text>(find.byType(Text)).firstWhere(
+        (t) =>
+            t.style?.fontSize == 48 && t.style?.fontWeight == FontWeight.w900,
+        orElse: () =>
+            throw StateError('the habit slide carries no 48-point count'),
+      );
+  final paragraph =
+      tester.renderObject<RenderParagraph>(find.byWidget(countText));
+  final text = countText.data!;
+  final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: text.length));
+  final boxWidth = boxes.fold<double>(0, (w, b) => w + b.toRect().width);
 
-/// Starts the story again from its first slide, by rebuilding the screen: the
-/// story is a stateful widget whose timer starts in initState, so a fresh tree
-/// is the same thing a person sees when they open Wrapped.
-Future<void> _restartStory(WidgetTester tester, Widget app) async {
-  await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pump();
-  await tester.pumpWidget(app);
-  await tester.pump(const Duration(milliseconds: 50));
-  await _settle(tester);
-}
+  final style = countText.style!;
+  final small = TextPainter(
+    text: TextSpan(text: text, style: style.copyWith(fontSize: 13)),
+    textDirection: TextDirection.rtl,
+  )..layout();
+  final ascii = TextPainter(
+    text: TextSpan(text: '26', style: style),
+    textDirection: TextDirection.ltr,
+  )..layout();
 
-/// Taps the half of the story that moves it forward, and says whether the page
-/// view actually moved. In Arabic the row of tap zones is laid out right to
-/// left, so the side that advances is not the side it is in English; this tries
-/// the reading direction's own forward side first and the other one if the page
-/// view did not move.
-Future<bool> _tapForward(WidgetTester tester, Size size) async {
-  final before = _slidePosition(tester);
-  for (final x in <double>[0.28, 0.72]) {
-    await tester.tapAt(Offset(size.width * x, size.height * 0.6));
-    await tester.pump(const Duration(milliseconds: 50));
-    await _settle(tester);
-    if (_slidePosition(tester) > before + 0.5) return true;
-  }
-  return false;
+  final ratio = small.width == 0 ? 0.0 : paragraph.size.width / small.width;
+  debugPrint('COUNT: text="$text" '
+      'paragraph=${paragraph.size.width.toStringAsFixed(2)}x'
+      '${paragraph.size.height.toStringAsFixed(2)} '
+      'glyph_boxes=${boxes.length} box_width=${boxWidth.toStringAsFixed(2)} '
+      'at13=${small.width.toStringAsFixed(2)} ratio=${ratio.toStringAsFixed(2)} '
+      'ascii26=${ascii.width.toStringAsFixed(2)} '
+      'family=${paragraph.text.style?.fontFamily} '
+      'fallback=${paragraph.text.style?.fontFamilyFallback}');
+
+  // Real digits at 48 points are between three and five times their own width
+  // at 13 points. A collapsed or missing glyph is a sliver and lands nowhere
+  // near that.
+  expect(ratio, greaterThan(2.5),
+      reason:
+          'the count laid out at ${paragraph.size.width.toStringAsFixed(2)} '
+          'where the same digits at 13 points take ${small.width.toStringAsFixed(2)}: '
+          'the 48-point count is drawing a mark, not digits');
+  expect(ratio, lessThan(5.5),
+      reason:
+          'the 48-point count laid out far wider than the same digits at 13 '
+          'points, so it is not the same string being drawn');
+  // Every character got a glyph box of its own, and none of them is empty.
+  expect(boxes.length, greaterThanOrEqualTo(text.length),
+      reason: 'the count produced ${boxes.length} glyph boxes for '
+          '${text.length} characters');
+  expect(boxWidth, greaterThan(paragraph.size.width * 0.8),
+      reason:
+          'the glyph boxes cover only ${boxWidth.toStringAsFixed(2)} of the '
+          '${paragraph.size.width.toStringAsFixed(2)} the paragraph took');
 }
 
 const Key shotKey = Key('shot');
@@ -227,29 +253,29 @@ void main() {
     Numerals.setLanguageCode('ar');
     final screen = _app(app, 'ar');
     await tester.pumpWidget(screen);
-    // The first build is the expensive one on this emulator. Pay it here, then
-    // start the story again so the slide hunt below runs on a warm engine and
-    // on a story that is definitely at its first slide.
+    // The first build is the expensive one on this emulator; pay it here so the
+    // wait below is spent watching the story rather than waiting for it to
+    // appear.
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
 
-    // Walk to the habit slide, reading the page view's own position. Earlier
-    // runs photographed the receipt slide because the story had already run to
-    // its end behind a fixed pump count; this cannot pass unless the story is
-    // actually resting on slide four.
+    // Wait for the story to walk itself to the habit slide, reading the page
+    // view's own position. Tapping to it failed: the story advances on its own
+    // five-second timer and this emulator draws far slower than a phone, so a
+    // tap that was meant for slide three could land on the receipt, and a
+    // settle between taps could lose a slide to the timer. Watching for the
+    // position instead cannot overshoot: slide four holds for the rest of its
+    // five seconds, and the moment the page view rests there this pauses it.
     var arrived = false;
-    for (var attempt = 0; attempt < 3 && !arrived; attempt++) {
-      await _restartStory(tester, screen);
-      for (var tap = 0; tap < 6; tap++) {
-        final at = _slidePosition(tester);
-        if ((at - 3).abs() < 0.05) {
-          arrived = true;
-          break;
-        }
-        if (at > 3.05) break; // ran past it: the receipt is the last slide
-        if (!await _tapForward(tester, size)) break;
+    for (var i = 0; i < 1200 && !arrived; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      final at = _slidePosition(tester);
+      if ((at - 3).abs() < 0.02) {
+        arrived = true;
+      } else if (at > 3.5) {
+        break; // ran past it: the receipt is the last slide
       }
     }
     expect(arrived, isTrue,
@@ -260,6 +286,7 @@ void main() {
     // for and not of a neighbour that happens to sit three pages in.
     expect(find.textContaining('من أصل'), findsOneWidget,
         reason: 'slide four is not the habit slide');
+    _reportHabitCount(tester);
 
     // Hold a finger down on the story: that pauses it, and a paused story
     // cannot move out from under the screenshot while Android renders it.
