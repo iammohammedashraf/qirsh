@@ -8,6 +8,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/account_names.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember_motion.dart';
 import '../theme/ember.dart';
 import 'position_screen.dart';
 import 'account_detail_screen.dart';
@@ -2332,10 +2333,57 @@ class _CardDeck extends StatefulWidget {
   State<_CardDeck> createState() => _CardDeckState();
 }
 
-class _CardDeckState extends State<_CardDeck> {
+class _CardDeckState extends State<_CardDeck>
+    with SingleTickerProviderStateMixin {
   int _top = 0;
   bool _fanned = false;
   double _dy = 0;
+
+  /// How far the top card has been pulled sideways, in logical pixels, while
+  /// the finger is down. It lives in a notifier so a drag repaints a transform
+  /// and does not rebuild the cards.
+  final ValueNotifier<double> _dragX = ValueNotifier<double>(0);
+
+  /// The card's way back when the swipe does not turn it: it returns with a
+  /// slight overshoot, which is what makes it read as a card with weight
+  /// rather than a picture that jumps back into place.
+  late final AnimationController _return = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 260))
+    ..addListener(_onReturnTick);
+  double _returnFrom = 0;
+
+  void _onReturnTick() {
+    _dragX.value =
+        _returnFrom * (1 - EmberMotion.settle.transform(_return.value));
+  }
+
+  @override
+  void dispose() {
+    _return.dispose();
+    _dragX.dispose();
+    super.dispose();
+  }
+
+  /// How far a card has to travel before the swipe turns it without a flick.
+  static const double _turnDistance = 96;
+
+  /// Wraps the front card so it moves and tilts with the finger, and returns
+  /// on its own. The child is built once and handed to the builder, so a drag
+  /// repaints a transform and nothing else.
+  Widget _dragged({required bool active, required Widget child}) {
+    if (!active) return child;
+    return ValueListenableBuilder<double>(
+      valueListenable: _dragX,
+      child: child,
+      builder: (_, dx, face) {
+        if (dx == 0) return face!;
+        return Transform.translate(
+          offset: Offset(dx, -4 * (dx.abs() / 240).clamp(0.0, 1.0)),
+          child: Transform.rotate(angle: dx / 2600, child: face),
+        );
+      },
+    );
+  }
 
   void _shift(int by) {
     final n = widget.cards.length;
@@ -2391,8 +2439,11 @@ class _CardDeckState extends State<_CardDeck> {
             // numbers under the front card, which reads as cards overlapping.
             child: !_fanned && d != 0
                 ? _CardStackEdge(acc: acc)
-                : _RealWorldCard(
-                    acc: acc, part: _CardPart.cardOnly, height: cardH),
+                : _dragged(
+                    active: !_fanned && d == 0,
+                    child: _RealWorldCard(
+                        acc: acc, part: _CardPart.cardOnly, height: cardH),
+                  ),
           ),
         ),
       ));
@@ -2415,11 +2466,32 @@ class _CardDeckState extends State<_CardDeck> {
                   if (_dy > 30) setState(() => _fanned = true);
                   _dy = 0;
                 },
+          onHorizontalDragStart: _fanned
+              ? null
+              : (_) {
+                  _return.stop();
+                  _dragX.value = 0;
+                },
+          // The card follows the finger. Before this the deck only answered
+          // once the finger lifted, so a swipe across a card moved nothing at
+          // all and the stack changed on release as if it had been tapped.
+          onHorizontalDragUpdate:
+              _fanned ? null : (d) => _dragX.value += d.delta.dx,
           onHorizontalDragEnd: (d) {
             if (_fanned) return;
             final v = d.primaryVelocity ?? 0;
-            if (v < -250) _shift(1);
-            if (v > 250) _shift(-1);
+            final travel = _dragX.value;
+            final turns = v < -250 ||
+                v > 250 ||
+                travel.abs() > _turnDistance;
+            if (turns) {
+              _shift(v < 0 || travel < 0 ? 1 : -1);
+              _dragX.value = 0;
+            } else if (travel != 0) {
+              // Back it goes, from where the finger left it.
+              _returnFrom = travel;
+              _return.forward(from: 0);
+            }
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 280),
