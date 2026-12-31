@@ -141,37 +141,63 @@ class RepoRoot extends StatelessWidget {
       );
 }
 
-/// Waits until the story has come to rest on [index], then lets the slide's own
-/// entrance animation finish.
+/// How many pages the story's page view has travelled, as a fraction: 0.0 is
+/// the first slide, 3.0 is the habit slide.
 ///
-/// A fixed number of pumps is what produced a frame of a transition: the story
-/// advances by animating its page view, and pumping a set count lands wherever
-/// that count lands. This pumps until the page view's own scroll position is a
-/// whole page at [index] and its activity is idle, which cannot pass if the app
-/// never reached that slide, and fails loudly when it does not arrive in time.
-Future<void> settleOnSlide(WidgetTester tester, int index) async {
+/// Read from the app's own scroll position rather than counted from taps. The
+/// story advances itself on a five-second timer and the emulator draws far
+/// slower than a phone, so a tap count says nothing about which slide is on
+/// screen; the position does.
+double _slidePosition(WidgetTester tester) {
   final pageView = find.byType(PageView);
   expect(pageView, findsOneWidget, reason: 'the story has no page view');
   // A slide can carry a scrollable of its own, so this takes the page view's
   // own scrollable: the first one it builds.
-  final scrollable = find.descendant(of: pageView, matching: find.byType(Scrollable)).first;
+  final scrollable =
+      find.descendant(of: pageView, matching: find.byType(Scrollable)).first;
   final position = tester.state<ScrollableState>(scrollable).position;
-  final target = position.viewportDimension * index;
-  var arrived = false;
-  for (var i = 0; i < 150; i++) {
+  return position.pixels / position.viewportDimension;
+}
+
+/// Pumps until the page view has come to rest, so a position read afterwards is
+/// the slide it settled on and not a point on the way there.
+Future<void> _settle(WidgetTester tester) async {
+  final pageView = find.byType(PageView);
+  if (pageView.evaluate().isEmpty) return;
+  final scrollable =
+      find.descendant(of: pageView, matching: find.byType(Scrollable)).first;
+  final position = tester.state<ScrollableState>(scrollable).position;
+  for (var i = 0; i < 60; i++) {
     await tester.pump(const Duration(milliseconds: 16));
-    if ((position.pixels - target).abs() < 0.5 && position.activity is IdleScrollActivity) {
-      arrived = true;
-      break;
-    }
+    if (position.activity is IdleScrollActivity) break;
   }
-  expect(arrived, isTrue,
-      reason: 'the story never settled on slide ${index + 1}: the page view rests at '
-          '${position.pixels.toStringAsFixed(1)} where ${target.toStringAsFixed(1)} is that slide');
-  // The slide's own entrance animation, at rest.
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 16));
+}
+
+/// Starts the story again from its first slide, by rebuilding the screen: the
+/// story is a stateful widget whose timer starts in initState, so a fresh tree
+/// is the same thing a person sees when they open Wrapped.
+Future<void> _restartStory(WidgetTester tester, Widget app) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(milliseconds: 50));
+  await _settle(tester);
+}
+
+/// Taps the half of the story that moves it forward, and says whether the page
+/// view actually moved. In Arabic the row of tap zones is laid out right to
+/// left, so the side that advances is not the side it is in English; this tries
+/// the reading direction's own forward side first and the other one if the page
+/// view did not move.
+Future<bool> _tapForward(WidgetTester tester, Size size) async {
+  final before = _slidePosition(tester);
+  for (final x in <double>[0.28, 0.72]) {
+    await tester.tapAt(Offset(size.width * x, size.height * 0.6));
+    await tester.pump(const Duration(milliseconds: 50));
+    await _settle(tester);
+    if (_slidePosition(tester) > before + 0.5) return true;
   }
+  return false;
 }
 
 const Key shotKey = Key('shot');
@@ -199,23 +225,56 @@ void main() {
     ServiceLocalizations.setLanguageCode('ar');
     Numerals.setStyle(null);
     Numerals.setLanguageCode('ar');
-    await tester.pumpWidget(_app(app, 'ar'));
-    for (var i = 0; i < 40; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
+    final screen = _app(app, 'ar');
+    await tester.pumpWidget(screen);
+    // The first build is the expensive one on this emulator. Pay it here, then
+    // start the story again so the slide hunt below runs on a warm engine and
+    // on a story that is definitely at its first slide.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
     }
-    // Photograph every slide the story shows, one shot per slide, and let the
-    // reader's own tap move it on. Asking the finder to stop on the habit slide
-    // failed: the story advances itself on a five-second timer, so which slide
-    // a given tap lands on is not fixed. Five shots cannot miss it, and each is
-    // named for its position so the right one is obvious.
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-    for (var i = 1; i <= 5; i++) {
-      await binding.takeScreenshot('wrapped-ar-device-$i');
-      if (i == 5) break;
-      await tester.tapAt(Offset(size.width * 0.2, size.height * 0.5));
-      for (var j = 0; j < 30; j++) {
-        await tester.pump(const Duration(milliseconds: 100));
+
+    // Walk to the habit slide, reading the page view's own position. Earlier
+    // runs photographed the receipt slide because the story had already run to
+    // its end behind a fixed pump count; this cannot pass unless the story is
+    // actually resting on slide four.
+    var arrived = false;
+    for (var attempt = 0; attempt < 3 && !arrived; attempt++) {
+      await _restartStory(tester, screen);
+      for (var tap = 0; tap < 6; tap++) {
+        final at = _slidePosition(tester);
+        if ((at - 3).abs() < 0.05) {
+          arrived = true;
+          break;
+        }
+        if (at > 3.05) break; // ran past it: the receipt is the last slide
+        if (!await _tapForward(tester, size)) break;
       }
     }
+    expect(arrived, isTrue,
+        reason:
+            'the story never came to rest on slide four: the page view is at '
+            '${_slidePosition(tester).toStringAsFixed(2)} pages');
+    // The habit slide's own words, so the frame is of the slide this shot is
+    // for and not of a neighbour that happens to sit three pages in.
+    expect(find.textContaining('من أصل'), findsOneWidget,
+        reason: 'slide four is not the habit slide');
+
+    // Hold a finger down on the story: that pauses it, and a paused story
+    // cannot move out from under the screenshot while Android renders it.
+    final hold =
+        await tester.startGesture(Offset(size.width * 0.5, size.height * 0.55));
+    await tester.pump(const Duration(milliseconds: 900));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await binding.takeScreenshot('wrapped-ar-4-device');
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await binding.takeScreenshot('wrapped-ar-4-device-b');
+    await hold.up();
+    await tester.pump();
   });
 }
