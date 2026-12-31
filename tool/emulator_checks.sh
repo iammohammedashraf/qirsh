@@ -247,6 +247,22 @@ else
   note "FAIL: the tap did not open the card"
 fi
 tail -30 "$OUT/notice_drive.log" > "$OUT/notice_drive_tail.txt"; annot notice_drive_tail "$OUT/notice_drive_tail.txt"
+# Wrapped slide four, in Arabic, drawn by the device: the frames harness loads
+# its own faces, and a glyph that only the harness gets wrong must not be read
+# as an app defect. Dispatched with wrapped_shot=1; proof only, never a gate.
+if [ "${WRAPPED_SHOT:-0}" = "1" ]; then
+  note "== Wrapped slide four, Arabic, on the device"
+  timeout 600 flutter drive --driver=test_driver/integration_test.dart \
+    --target=integration_test/wrapped_arabic_shot_test.dart -d emulator-5554 \
+    --no-pub > "$OUT/wrapped_shot.log" 2>&1 || true
+  tail -25 "$OUT/wrapped_shot.log" | cut -c1-200 | tee -a "$RESULT" || true
+  if ls screenshots_out/wrapped-ar-4-device.png >/dev/null 2>&1; then
+    note "PASS: the device drew the Arabic habit slide and the screenshot is in the artifact"
+  else
+    note "FAIL: the device shot did not arrive; see out/wrapped_shot.log"
+  fi
+fi
+
 # The speed probe: a measurement, never a gate. It runs in profile mode, which
 # is the only build whose frame timings mean anything, and it walks the screens
 # a person lives in - Home, the cards deck, transactions, the entry card,

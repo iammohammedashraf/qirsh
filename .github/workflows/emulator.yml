@@ -27,6 +27,10 @@ on:
         description: 'Probe this ref and the checked-out build in one session (e.g. v1.22.25.5.199)'
         type: string
         default: ''
+      wrapped_shot:
+        description: 'Draw Wrapped slide four in Arabic on the device and keep the screenshot'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -144,6 +148,7 @@ jobs:
         env:
           PERF: ${{ inputs.perf && '1' || '0' }}
           COMPARE_REF: ${{ inputs.compare_ref }}
+          WRAPPED_SHOT: ${{ inputs.wrapped_shot && '1' || '0' }}
         with:
           api-level: 34
           arch: x86_64
