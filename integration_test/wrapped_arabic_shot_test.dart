@@ -186,6 +186,11 @@ void main() {
   });
 
   testWidgets('the Arabic habit slide, on the device', (tester) async {
+    // Android will not hand a screenshot back until the Flutter surface is
+    // converted to an image; without this the call throws
+    // "Bad state: Call convertFlutterSurfaceToImage() before taking a
+    // screenshot" and no frame is saved.
+    await binding.convertFlutterSurfaceToImage();
     await initializeDateFormatting('ar');
     SharedPreferences.setMockInitialValues({
       'settings': jsonEncode({'languageCode': 'ar'}),
