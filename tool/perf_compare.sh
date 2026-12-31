@@ -42,12 +42,20 @@ probe() { # $1 = tree, $2 = pass name
   while IFS= read -r line; do note "PERFCOMPARE $name $line"; done < "$OUT/perf_compare_$2.txt"
 }
 
+# A pass that prints no summary is a broken instrument, not a slow build: it
+# must not end as a green step with half a comparison in it. The numbers are
+# never a gate; a missing half is.
+BROKEN=0
 # Warm-ups first, one per build, in the order old then new.
-probe "$OLD" old_warm || true
-probe "$NEW" new_warm || true
+probe "$OLD" old_warm || BROKEN=1
+probe "$NEW" new_warm || BROKEN=1
 # Measured passes, in the opposite order: new then old.
-probe "$NEW" new_measured || true
-probe "$OLD" old_measured || true
+probe "$NEW" new_measured || BROKEN=1
+probe "$OLD" old_measured || BROKEN=1
+if [ "$BROKEN" != "0" ]; then
+  note "PERFCOMPARE: at least one pass printed no summary, so this run proves nothing about either build"
+  exit 1
+fi
 
 # The floors, side by side, and whether they agree. A floor is the blank screen:
 # it draws nothing of the app, so it measures the machine.
