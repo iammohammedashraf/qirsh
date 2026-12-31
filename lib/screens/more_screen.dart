@@ -91,7 +91,8 @@ class MoreScreen extends StatelessWidget {
             icon: Icons.handshake_outlined,
             label: l10n.more_hubDebts,
             sub: _countSub(lendedLen + loansLen,
-                l10n.more_activeCount(Numerals.count(lendedLen + loansLen))),
+                l10n.more_activeCount(
+                    lendedLen + loansLen, Numerals.count(lendedLen + loansLen))),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
           ),
