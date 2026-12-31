@@ -1083,3 +1083,35 @@ feature that keeps its row, the fix with no phrase that keeps its own, and the
 Arabic join with its figure; `test/tool/changelog_test.dart` refuses a phrase in
 one language only and an empty phrase. The frames in the same file draw a build
 with a feature and four small fixes, closed and open, in both languages.
+
+## D-033 - A glyph that looks wrong is not a defect until the faces have been asked
+
+**Decided** in the Wrapped round, Dec 31, 2026, after a night spent chasing a
+defect that was a typeface doing its job.
+
+**The rule.** A mark on a screen that does not read the way the eye expects is a
+question, not a finding. Before it is written down as a defect, the same string
+is drawn from every bundled face at the same size, and the paragraph the app
+built is measured: its width, the width of the same string at a size that is
+known to draw, and the glyph boxes it produced. If the shapes are the face's own
+design, nothing is broken and nothing is fixed.
+
+**Why.** The Arabic habit card's count, ٢٦, drew as two arches in the frames
+harness. It looked like a fallback mark, and the round went after the weight
+that would "open it up". Asking for 800 instead of 900 produced a frame
+byte-identical to the one before it - Tajawal ships ExtraBold as its heaviest
+file, so 900 had never synthesised anything - and drawing the digits from every
+bundled face showed the arches at every weight Tajawal ships, with the codepoints
+mapped to the right glyph names. It was Tajawal's own ٢ and ٦. Noto Sans Arabic,
+the app's second Arabic face, draws them the familiar way, and that is the only
+change that would have altered the shapes.
+
+**What it costs.** A few minutes of rendering before a defect is filed, against
+six emulator dispatches spent on a picture of a font being itself.
+
+**The test this decision is judged by.** No automated test: the check is the
+comparison itself. The evidence for the case that produced this rule is in the
+Wrapped round's release, 1.22.26.0.205: the count measured 40.80 by 69.00 at 48
+points with one glyph box per character and a ratio of exactly 3.69 to the same
+digits at 13 points, and the bundled faces drew ٢ and ٦ the same way at Regular,
+Medium, Bold and ExtraBold.
