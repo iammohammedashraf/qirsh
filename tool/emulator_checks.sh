@@ -102,6 +102,16 @@ launch_and_wait() {
       # the crash lines, and the last of what the system said about the package.
       adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
       adb logcat -d | grep -E "ActivityManager.*$PKG|AndroidRuntime" | tail -20 | sed 's/^/after-upgrade: /' | tee -a "$RESULT"
+      # What the device was showing, on its own line, so a reader of the red
+      # does not have to open the artifact to learn it. On 31 December two main
+      # runs went red here on a release commit whose proof passed the same walk:
+      # the screenshot showed the emulator's own launcher in an ANR dialog with
+      # the permission ask behind it, and the summary said only that the app was
+      # not running. The focus line and the system's own ANR line say which app
+      # the device had given up on.
+      SCREEN=$(adb shell dumpsys window 2>/dev/null | grep -m1 -E "mCurrentFocus|mFocusedApp" | tr -d '\r' | sed 's/^ *//')
+      ANR=$(adb logcat -d 2>/dev/null | grep -m1 -E "ANR in " | tr -d '\r')
+      note "the screen at the failed launch: ${SCREEN:-nothing reported}; ${ANR:-no ANR line}"
       note "FAIL: app is not running after upgrade, after two launches"
     fi
   fi
