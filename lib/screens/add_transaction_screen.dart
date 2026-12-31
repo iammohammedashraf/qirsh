@@ -1104,12 +1104,43 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         value: categoryLabel,
         accent: catColor,
         selected: cat != null,
+        // A row's value is text, not an identity swatch. Painting it in the
+        // category's own colour made a set category with a neutral colour -
+        // "Balance Correction" is one - read as unset beside Account and Note,
+        // which are white in the same row style. The category's colour still
+        // carries the hero figure above.
+        valueColor: Ember.text,
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
     }
     // No Description row: what it held is already on the card above, and the
     // list names an entry by its category. The controller stays, so a saved
     // description is kept and written back when the entry is edited.
+    // The name the entry carries. It was removed on 22 Dec with the reason
+    // that the list names an entry by its category - but the list prints the
+    // description whenever it has one, so without this row nothing new could
+    // ever carry a name and only old entries kept theirs.
+    if (!_isTransferMode) {
+      rows.add(EmberRow(
+        key: const Key('descRow'),
+        icon: Icons.title_rounded,
+        label: l10n.entry_row_description,
+        value: _descCtrl.text.trim().isEmpty
+            ? null
+            : _descCtrl.text.trim().replaceAll('\n', ' '),
+        accent: accent,
+        onTap: () async {
+          final v = await showEmberTextSheet(
+            context,
+            title: l10n.add_transaction_descriptionOptional,
+            initial: _descCtrl.text,
+            maxLines: 2,
+          );
+          if (v != null && mounted) setState(() => _descCtrl.text = v);
+        },
+      ));
+    }
+
     rows.add(EmberRow(
       key: const Key('noteRow'),
       icon: Icons.sticky_note_2_outlined,
@@ -1730,41 +1761,31 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             ? l10n.add_transaction_deposit
             : l10n.add_transaction_withdraw,
     ];
-    if (flags.isNotEmpty) line(l10n.entry_reviewFlags, flags.join(' · '));
 
-    // The Summary: dark gold over black, one box holding every detail of the
-    // entry. It reads and it does not edit.
-    return Container(
+    // One quiet line instead of the gold box: what is about to be saved, said
+    // once, in the app's own colours. The box repeated the four rows directly
+    // above it, printed the date a second time when the header already carries
+    // it, and cost the height of a card between the keypad and Save - in a
+    // gold that belongs to no other part of the app.
+    final parts = <String>[
+      accountText,
+      if (_type != 'transfer') categoryText,
+      formatAmount(_totalAmount, currency),
+      ...flags,
+    ];
+    return Padding(
       key: const Key('entryReviewBox'),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1C1608), Color(0xFF0A0803)],
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
+      child: Text(
+        parts.join(' · '),
+        key: const Key('entryReviewLine'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Ember.muted,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          height: 1.35,
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFC9A227).withValues(alpha: 0.34)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFC9A227).withValues(alpha: 0.10),
-            blurRadius: 22,
-            spreadRadius: -8,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.entry_review,
-              style: const TextStyle(
-                  color: Color(0xFFD9B24C),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.3)),
-          ...rows,
-        ],
       ),
     );
   }
