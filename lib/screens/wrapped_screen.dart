@@ -907,6 +907,13 @@ class _HeroHabitSlide extends StatelessWidget {
                 // it carried is not the slide's to give. A month spent on every
                 // day still needs words, because then there is no number to
                 // state.
+                //
+                // So the sentence is not the slide's only statement of this: a
+                // month with one zero-spend day or more is stated twice above
+                // it - the title names the count and the card under it carries
+                // the number and the fraction - and this branch adds words only
+                // where there is no number to carry them. Nothing is missing on
+                // the other months; the same fact is stated once, in figures.
                 if (data.zeroSpendDays == 0) ...[
                   const SizedBox(height: 20),
                   SizedBox(
