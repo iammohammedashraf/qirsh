@@ -41,6 +41,13 @@ class EmberMotion {
   /// on a layer the screen already paints.
   static const double rise = 22;
 
+  /// The glass sheet's rise and fall. One number each, named here, because
+  /// this is the most-seen transition in the app and the owner judges it by
+  /// feel: the rise was 260ms before the motion pass, and it is 320 now. Put
+  /// it back by changing this line, not by hunting for a literal.
+  static const Duration sheetRise = Duration(milliseconds: 320);
+  static const Duration sheetFall = Duration(milliseconds: 160);
+
   /// A bottom sheet's own animation. The platform draws it; we set the pace.
   static final AnimationStyle sheet = AnimationStyle(
     duration: slow,

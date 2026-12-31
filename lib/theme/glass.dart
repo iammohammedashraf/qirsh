@@ -399,8 +399,8 @@ Route<T> glassSheetRoute<T>({
     opaque: false,
     barrierDismissible: dismissible,
     barrierColor: Colors.transparent,
-    transitionDuration: EmberMotion.slow,
-    reverseTransitionDuration: EmberMotion.fast,
+    transitionDuration: EmberMotion.sheetRise,
+    reverseTransitionDuration: EmberMotion.sheetFall,
     pageBuilder: (ctx, animation, secondary) {
       final mq = MediaQuery.of(ctx);
       return GlassBackdrop(
