@@ -2,6 +2,7 @@
 // note: Safety validator that inspects backup payloads, generates preview summaries, and detects orphans.
 
 import '../database/app_database.dart';
+import '../utils/service_localizations.dart';
 
 class RestorePreview {
   final bool isValid;
@@ -42,7 +43,8 @@ class BackupValidator {
         tableCounts: {},
         warnings: [],
         orphanCount: 0,
-        errorMessage: 'Backup version $version is newer than current app version ($currentSchemaVersion).',
+        errorMessage: ServiceLocalizations.current.backup_errorNewerBackup(
+            '$version', '$currentSchemaVersion'),
       );
     }
 
