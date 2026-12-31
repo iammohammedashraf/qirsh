@@ -504,7 +504,17 @@
   "backup_integrityTitle": "Data integrity",
   "backup_integritySub": "Check for records that point at something that no longer exists",
   "backup_integrityClean": "Nothing points at a record that is missing.",
-  "backup_integrityFound": "{count} links point at a record that is missing",
+  "backup_integrityFound": "{count, plural, =1{1 link points at a record that is missing} other{{countText} links point at a record that is missing}}",
+  "@backup_integrityFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "backup_replaceDataWarning": "This will replace ALL your current data with the backup.\nThis cannot be undone.",
   "backup_whatsIncluded": "What's included",
   "backup_backupDescription": "Every backup includes all of your data — accounts, transactions, recurring payments and their pay/skip history, budgets, wishlist items, lent & borrowed people and records, assets, categories, and app settings.",
@@ -807,7 +817,6 @@
   "more_wishlist": "Wishlist",
   "more_wishlistSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_lentMoney": "Lent Money",
-  "more_lentMoneySub": "{count} outstanding",
   "more_assets": "Assets",
   "more_assetsSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_categories": "Categories",
@@ -1679,14 +1688,6 @@
   "categories_parentCategory": "Parent Category",
   "categories_noneRoot": "None (Top-Level Category)",
   "categories_loadDefaults": "Load Default Subcategories",
-  "categories_defaultsLoaded": "Loaded {count} default subcategories",
-  "@categories_defaultsLoaded": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "categories_defaultsAlreadyLoaded": "Default subcategories are already loaded",
   "statistics_byCategory": "By Category",
   "statistics_bySubcategory": "By Subcategory",
@@ -2303,14 +2304,6 @@
       }
     }
   },
-  "more_toolsSubtitle": "{count} financial tools & preferences",
-  "@more_toolsSubtitle": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "more_totalWealthCaps": "TOTAL WEALTH",
   "more_liveNetWorthSub": "Live aggregated net worth across all holdings",
   "more_assetsAmount": "Assets: {amount}",
@@ -2558,10 +2551,13 @@
     }
   },
   "backup_selectiveRestoreNote": "Only the selected items will be restored. Your other accounts, transactions, and settings remain untouched.",
-  "backup_countInBackup": "{count} in backup",
+  "backup_countInBackup": "{count, plural, =1{1 in backup} other{{countText} in backup}}",
   "@backup_countInBackup": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2573,14 +2569,6 @@
   "backup_entityAssetsValuables": "Assets & Valuables",
   "backup_entityWishlistGoals": "Wishlist & Savings Goals",
   "common_perDay": "/ day",
-  "common_daysShort": "{count} d",
-  "@common_daysShort": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "common_splitCaps": "SPLIT",
   "budget_deletedCategory": "Deleted {name}",
   "@budget_deletedCategory": {

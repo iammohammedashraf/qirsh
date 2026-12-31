@@ -225,7 +225,17 @@
   "backup_integrityTitle": "سلامة البيانات",
   "backup_integritySub": "افحص السجلات التي تشير إلى شيء غير موجود",
   "backup_integrityClean": "لا يوجد أي سجل يشير إلى شيء غير موجود.",
-  "backup_integrityFound": "{count} رابط يشير إلى سجل غير موجود",
+  "backup_integrityFound": "{count, plural, one{رابط واحد يشير إلى سجل غير موجود} two{رابطان يشيران إلى سجل غير موجود} few{{countText} روابط تشير إلى سجل غير موجود} many{{countText} رابطًا يشير إلى سجل غير موجود} other{{countText} رابط يشير إلى سجل غير موجود}}",
+  "@backup_integrityFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "backup_replaceDataWarning": "سيؤدي هذا إلى استبدال كافة بياناتك الحالية بالنسخة الاحتياطية.\nلا يمكن التراجع عن هذا الإجراء.",
   "backup_whatsIncluded": "ما الذي يتضمنه",
   "backup_backupDescription": "تتضمن كل نسخة احتياطية جميع بياناتك — الحسابات، المعاملات، الدفعات المتكررة وسجل الدفع/التخطي الخاص بها، الميزانيات، عناصر قائمة الرغبات، الأشخاص والسجلات الخاصة بالإقراض والاقتراض، الأصول، الفئات، وإعدادات التطبيق.",
@@ -417,7 +427,6 @@
   "more_wishlist": "قائمة الرغبات",
   "more_wishlistSub": "{count, plural, =1{عنصر واحد} other{{count} عناصر}}",
   "more_lentMoney": "الأموال المقرضة",
-  "more_lentMoneySub": "{count} معلقة",
   "more_assets": "الأصول",
   "more_assetsSub": "{count, plural, =1{أصل واحد} other{{count} أصول}}",
   "more_categories": "الفئات",
@@ -1025,7 +1034,6 @@
   "categories_parentCategory": "الفئة الرئيسية",
   "categories_noneRoot": "بدون (فئة رئيسية)",
   "categories_loadDefaults": "تحميل الفئات الفرعية الافتراضية",
-  "categories_defaultsLoaded": "تم تحميل {count} فئة فرعية افتراضية",
   "categories_defaultsAlreadyLoaded": "الفئات الفرعية الافتراضية محملة بالفعل",
   "statistics_byCategory": "حسب الفئة",
   "statistics_bySubcategory": "حسب الفئة الفرعية",
@@ -1285,7 +1293,6 @@
       }
     }
   },
-  "more_toolsSubtitle": "{count} أدوات مالية وتفضيلات",
   "more_totalWealthCaps": "إجمالي الثروة",
   "more_liveNetWorthSub": "صافي الثروة المباشر عبر جميع الأصول",
   "more_assetsAmount": "الأصول: {amount}",
@@ -1367,7 +1374,17 @@
   "backup_exportSelected": "تصدير المحدد ({count})",
   "backup_restoreSelected": "استعادة المحدد ({count})",
   "backup_selectiveRestoreNote": "سيتم استعادة العناصر المحددة فقط. ستبقى حساباتك ومعاملاتك وإعداداتك الأخرى دون تغيير.",
-  "backup_countInBackup": "{count} في النسخة",
+  "backup_countInBackup": "{count, plural, one{سجل واحد في النسخة} two{سجلان في النسخة} few{{countText} سجلات في النسخة} many{{countText} سجلًا في النسخة} other{{countText} سجل في النسخة}}",
+  "@backup_countInBackup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "backup_entityTxSplitsPresets": "المعاملات والتقسيمات والقوالب",
   "backup_entityRecurringHistory": "المدفوعات المتكررة والسجل",
   "backup_entityLoansPayments": "القروض والمدفوعات",
@@ -1375,7 +1392,6 @@
   "backup_entityAssetsValuables": "الأصول والممتلكات",
   "backup_entityWishlistGoals": "قائمة الأمنيات وأهداف الادخار",
   "common_perDay": "/ يوم",
-  "common_daysShort": "{count} يوم",
   "common_splitCaps": "مقسم",
   "budget_deletedCategory": "تم حذف {name}",
   "loans_paymentDeleted": "تم حذف الدفعة",
