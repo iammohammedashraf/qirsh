@@ -269,7 +269,15 @@ if [ -n "${COMPARE_REF:-}" ]; then
     mkdir -p "$OLD_TREE/integration_test" "$OLD_TREE/test_driver"
     cp integration_test/perf_probe_test.dart "$OLD_TREE/integration_test/perf_probe_test.dart"
     cp test_driver/perf_driver.dart "$OLD_TREE/test_driver/perf_driver.dart"
-    ( cd "$OLD_TREE" && flutter pub get ) > "$OUT/perf_pub_old.txt" 2>&1 || note "PERF: pub get in the other tree did not finish; see out/perf_pub_old.txt"
+    # The other tree needs the same build output this one gets from the build
+    # step: the generated database, the localisations and the changelog record
+    # are all untracked, and without them the profile build stops on a missing
+    # import (kChangelog) before the probe can run. That is what the first
+    # dispatch of this comparison hit.
+    ( cd "$OLD_TREE" && flutter pub get && dart run build_runner build \
+        && flutter gen-l10n && dart run tool/changelog.dart ) \
+      > "$OUT/perf_prep_old.txt" 2>&1 \
+      || note "PERF: preparing the other tree did not finish; see out/perf_prep_old.txt"
     bash tool/perf_compare.sh "$OLD_TREE" "$PWD" || note "PERF: the comparison did not finish cleanly"
   else
     note "PERF: could not check out $COMPARE_REF; see out/perf_worktree.txt"
