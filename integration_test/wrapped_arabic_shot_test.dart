@@ -26,7 +26,7 @@ import 'package:expensy/screens/wrapped_screen.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-import '../test/support/test_theme.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 Future<AppProvider> _seed(
     {bool overspent = false,
@@ -129,7 +129,12 @@ class RepoRoot extends StatelessWidget {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: Locale(lang),
-            theme: testTheme(surface: TestSurface.dark, amoled: true),
+            theme: buildTheme(
+              seed: app.settings.themeSeed,
+              dark: true,
+              amoled: app.settings.amoledSurfaces,
+              appFont: app.settings.appFont,
+            ),
             home: WrappedScreen(initialMonth: DateTime(2026, 12, 1)),
           ),
         ),
@@ -181,7 +186,6 @@ void main() {
   });
 
   testWidgets('the Arabic habit slide, on the device', (tester) async {
-    await loadTestFonts();
     await initializeDateFormatting('ar');
     SharedPreferences.setMockInitialValues({
       'settings': jsonEncode({'languageCode': 'ar'}),
