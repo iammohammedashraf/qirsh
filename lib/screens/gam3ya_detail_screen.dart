@@ -121,7 +121,9 @@ class Gam3yaDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.gam3ya_ofPaid(Numerals.count(paid),
+                          l10n.gam3ya_ofPaid(
+                              Numerals.count(paid),
+                              g.durationMonths,
                               Numerals.count(g.durationMonths)),
                           style: const TextStyle(
                             color: Ember.muted,

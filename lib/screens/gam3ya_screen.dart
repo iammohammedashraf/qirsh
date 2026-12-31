@@ -215,8 +215,8 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
             ],
           ),
           Text(
-            l10n.gam3ya_ofPaid(
-                Numerals.count(paid), Numerals.count(g.durationMonths)),
+            l10n.gam3ya_ofPaid(Numerals.count(paid), g.durationMonths,
+                Numerals.count(g.durationMonths)),
             style: const TextStyle(
               color: Ember.muted,
               fontSize: 12,
