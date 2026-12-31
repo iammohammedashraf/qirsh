@@ -70,6 +70,42 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Wait for the device lane
+        # One emulator job at a time in this repository. On 31 December three ran
+        # at once and the emulator's own launcher ANR'd - "Pixel Launcher isn't
+        # responding" over the home screen - which turned two main runs red on a
+        # release commit whose tag proof passed the same walk. A wait costs
+        # minutes; a false red costs a read, and on a release commit it can hold
+        # back a build someone is waiting for. This only waits: it never cancels
+        # anything, so a tag's proof keeps its own run whatever is queued behind
+        # it, and the per-ref cancel-in-progress rule above still does its work.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waited=0
+          while true; do
+            busy=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Emulator tests" \
+              --status in_progress --limit 20 --json databaseId \
+              --jq '.[].databaseId' | grep -v -x "$GITHUB_RUN_ID" | wc -l)
+            if [ "$busy" -eq 0 ]; then
+              # A second look after a pause, so two jobs that start in the same
+              # second cannot both see an empty lane and both take it.
+              sleep 10
+              busy=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Emulator tests" \
+                --status in_progress --limit 20 --json databaseId \
+                --jq '.[].databaseId' | grep -v -x "$GITHUB_RUN_ID" | wc -l)
+              if [ "$busy" -eq 0 ]; then break; fi
+            fi
+            if [ "$waited" -ge 1500 ]; then
+              echo "::warning title=emulator::the device lane was busy for 25 minutes; starting anyway"
+              break
+            fi
+            echo "device lane busy; waiting (${waited}s so far)"
+            sleep 20
+            waited=$((waited + 20))
+          done
+          echo "device lane free after ${waited}s"
+
       - name: Build x86_64 debug APKs (previous release code and this commit)
         run: |
           # The release APK is arm64 only and cannot run on this x86_64 emulator,
