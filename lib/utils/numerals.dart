@@ -264,7 +264,18 @@ class AppDate extends DateFormat {
   /// nothing set that global - a frame harness, a background isolate, a test.
   /// The budgets card's due line read "٣١ Dec" for exactly that reason.
   AppDate([String? newPattern, String? locale])
-      : super(_displayPattern(newPattern), locale ?? Numerals.languageCode);
+      : super(
+            _displayPattern(_dayFirst(newPattern,
+                (locale ?? Numerals.languageCode ?? '').startsWith('ar'))),
+            locale ?? Numerals.languageCode);
+
+  /// Arabic writes the day before the month: «٨ ديسمبر», not «ديسمبر ٨». One
+  /// rule here rather than a different pattern at every call site, so a date
+  /// cannot come out month-first on one screen and day-first on the next.
+  static String? _dayFirst(String? pattern, bool arabic) {
+    if (pattern == null || !arabic) return pattern;
+    return pattern.replaceAll(RegExp(r'(MMMM?)\s+(dd?)'), r'$2 $1');
+  }
 
   static String? _displayPattern(String? pattern) {
     if (pattern == null || !pattern.contains('MMM')) return pattern;

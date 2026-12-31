@@ -383,6 +383,14 @@ class _BigPictureSlide extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
 
+    // What the month actually says, rather than a heading over it. A month that
+    // spent more than it took in has not saved anything, so neither the row nor
+    // the rate below may call that saving; a month with no income at all has no
+    // rate to give, and says so instead of printing a zero.
+    final net = data.netSaved;
+    final hasIncome = data.totalInflow > 0;
+    final rate = hasIncome ? (net / data.totalInflow) * 100 : 0.0;
+
     // Render SingleChildScrollView layout container.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 76, 24, 32),
@@ -435,8 +443,8 @@ class _BigPictureSlide extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _MetricCard(
-            title: l10n.wrapped_netSavings,
-            amount: formatAmount(data.netSaved),
+            title: net >= 0 ? l10n.wrapped_netSavings : l10n.wrapped_netLoss,
+            amount: formatAmount(net),
             color: data.netSaved >= 0 ? cs.primary : kWarningColor,
             icon: data.netSaved >= 0 ? Icons.savings_rounded : Icons.money_off_rounded,
           ),
@@ -451,14 +459,31 @@ class _BigPictureSlide extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.stars_rounded, color: cs.primary, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.wrapped_savingsRate(Numerals.percent(data.savingsRate, decimals: 1)),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                // The icon follows the line: a saving month gets the mark for
+                // it, a month that overspent does not.
+                Icon(
+                    !hasIncome
+                        ? Icons.info_outline_rounded
+                        : net >= 0
+                            ? Icons.stars_rounded
+                            : Icons.trending_down_rounded,
                     color: cs.primary,
-                    fontSize: 14,
+                    size: 20),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    !hasIncome
+                        ? l10n.wrapped_noIncomeNoRate(monthName)
+                        : net >= 0
+                            ? l10n.wrapped_savingsRate(
+                                Numerals.percent(rate, decimals: 1))
+                            : l10n.wrapped_overspentBy(
+                                Numerals.percent(rate.abs(), decimals: 1)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: cs.primary,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ],
@@ -828,16 +853,8 @@ class _HeroHabitSlide extends StatelessWidget {
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.wrapped_zeroSpendAchieved(data.zeroSpendDays, Numerals.count(data.zeroSpendDays)),
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: kSuccessColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          // The count is said once, in the card below: a line here repeating
+          // it made the slide say the same number three times.
           const SizedBox(height: 36),
           Container(
             width: double.infinity,

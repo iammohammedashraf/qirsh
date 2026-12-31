@@ -23,7 +23,11 @@ import 'package:expensy/utils/service_localizations.dart';
 import 'support/capture.dart';
 import 'support/test_theme.dart';
 
-Future<AppProvider> _seed() async {
+/// The month a frame is drawn from. `overspent` is a month that spent more
+/// than it took in; `noIncome` is a month with spending and no income at all.
+/// Slide one has its own words for both, and neither may be a figure dressed
+/// up as the other.
+Future<AppProvider> _seed({bool overspent = false, bool noIncome = false}) async {
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
@@ -56,12 +60,22 @@ Future<AppProvider> _seed() async {
 
   // Through the provider, not straight into the list: a later load() rebuilds
   // the list from the database and a month seeded in memory reads as empty.
-  await add('t1', 12000, '', 1, type: 'income');
-  await add('t2', 1450, 'cat_bills', 3);
-  await add('t3', 3800, 'cat_food', 8);
-  await add('t4', 260, 'cat_food', 11);
-  await add('t5', 900, 'cat_bills', 17);
-  await add('t6', 180, 'cat_food', 22);
+  if (overspent) {
+    await add('t1', 4000, '', 1, type: 'income');
+    await add('t2', 1450, 'cat_bills', 3);
+    await add('t3', 3800, 'cat_food', 8);
+    await add('t4', 260, 'cat_food', 11);
+  } else if (noIncome) {
+    await add('t2', 1450, 'cat_bills', 3);
+    await add('t3', 3800, 'cat_food', 8);
+  } else {
+    await add('t1', 12000, '', 1, type: 'income');
+    await add('t2', 1450, 'cat_bills', 3);
+    await add('t3', 3800, 'cat_food', 8);
+    await add('t4', 260, 'cat_food', 11);
+    await add('t5', 900, 'cat_bills', 17);
+    await add('t6', 180, 'cat_food', 22);
+  }
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
@@ -152,5 +166,35 @@ void main() {
         await settle(tester, steps: 5);
       }
     });
+  }
+  // Slide one's other two readings: a month that spent more than came in, and
+  // a month with no income to take a rate from. Both are drawn in both
+  // languages because the sentence is longest in Arabic.
+  for (final lang in ['en', 'ar']) {
+    for (final state in ['overspent', 'noincome']) {
+      testWidgets('Slide one, $state ($lang)', (tester) async {
+        await loadTestFonts();
+        await initializeDateFormatting(lang);
+        tester.view.physicalSize = const Size(1170, 2532);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': lang}),
+        });
+        final app = await _seed(
+            overspent: state == 'overspent', noIncome: state == 'noincome');
+        ServiceLocalizations.setLanguageCode(lang);
+        Numerals.setStyle(null);
+        Numerals.setLanguageCode(lang);
+        addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+        addTearDown(() => Numerals.setLanguageCode('en'));
+
+        await tester.pumpWidget(_app(app, lang));
+        await settle(tester);
+        await captureFrame(tester, 'wrapped-$lang-1-$state');
+      });
+    }
   }
 }
