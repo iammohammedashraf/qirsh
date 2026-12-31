@@ -850,7 +850,7 @@ class _HeroHabitSlide extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: kSuccessColor, width: 2),
             ),
-            child: const Icon(Icons.military_tech_rounded,
+            child: const Icon(Icons.calendar_month_rounded,
                 size: 48, color: kSuccessColor),
           ),
           const SizedBox(height: 24),
@@ -902,28 +902,34 @@ class _HeroHabitSlide extends StatelessWidget {
                         const AlwaysStoppedAnimation<Color>(kSuccessColor),
                   ),
                 ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    // A month spent on every day has no zero-spend day to
-                    // celebrate. Only two locales' copy could say that in the
-                    // plural branches, so the other ten congratulated the
-                    // reader for "0 days with zero expenses" - the branch is
-                    // here, where every language passes through it.
-                    data.zeroSpendDays == 0
-                        ? l10n.wrapped_noZeroSpendDay
-                        : l10n.wrapped_heroHabitDesc(data.zeroSpendDays,
-                            Numerals.count(data.zeroSpendDays)),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: cs.onSurface.withValues(alpha: 0.8),
-                      height: 1.4,
+                // The slide states the habit and its number; the sentence that
+                // used to sit here only said the number again, and the praise
+                // it carried is not the slide's to give. A month spent on every
+                // day still needs words, because then there is no number to
+                // state.
+                //
+                // So the sentence is not the slide's only statement of this: a
+                // month with one zero-spend day or more is stated twice above
+                // it - the title names the count and the card under it carries
+                // the number and the fraction - and this branch adds words only
+                // where there is no number to carry them. Nothing is missing on
+                // the other months; the same fact is stated once, in figures.
+                if (data.zeroSpendDays == 0) ...[
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      l10n.wrapped_noZeroSpendDay,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurface.withValues(alpha: 0.8),
+                        height: 1.4,
+                      ),
+                      textAlign: TextAlign.start,
                     ),
-                    textAlign: TextAlign.start,
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -957,6 +963,12 @@ class _ReceiptSummarySlide extends StatelessWidget {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+
+    // The receipt reads its own two figures the way the first slide does, so
+    // the same month cannot be called saved on one slide and a rate on the
+    // other.
+    final net = data.netSaved;
+    final rate = data.totalInflow > 0 ? (net / data.totalInflow) * 100 : 0.0;
 
     final cat = data.topCategoryId != null
         ? app.categoryById(data.topCategoryId!)
@@ -993,7 +1005,9 @@ class _ReceiptSummarySlide extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'EXPENSY',
+                      // The app's own name, from the app's own words: this
+                      // receipt kept the name of the app it replaced.
+                      l10n.appTitle,
                       style: TextStyle(
                         fontSize: 14,
                         letterSpacing: 2,
@@ -1036,15 +1050,24 @@ class _ReceiptSummarySlide extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 _ReceiptRow(
-                  label: l10n.wrapped_netSavings,
-                  value: formatAmount(data.netSaved),
+                  label: net >= 0
+                      ? l10n.wrapped_netSavings
+                      : l10n.wrapped_netLoss,
+                  value: formatAmount(net),
                   valueColor: cs.primary,
                 ),
-                const SizedBox(height: 10),
-                _ReceiptRow(
-                  label: l10n.wrapped_savingsRateLabel,
-                  value: Numerals.percent(data.savingsRate, decimals: 1),
-                ),
+                // The same rule as the first slide: a month that overspent has
+                // no saving rate, and a month with no income has no rate at
+                // all, so the row is not printed as a zero.
+                if (data.totalInflow > 0) ...[
+                  const SizedBox(height: 10),
+                  _ReceiptRow(
+                    label: net >= 0
+                        ? l10n.wrapped_savingsRateLabel
+                        : l10n.wrapped_overspendLabel,
+                    value: Numerals.percent(rate.abs(), decimals: 1),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 _ReceiptRow(
                   label: l10n.wrapped_topCategoryLabel,
@@ -1061,19 +1084,8 @@ class _ReceiptSummarySlide extends StatelessWidget {
                   value:
                       '${Numerals.count(data.zeroSpendDays)} / ${Numerals.count(data.totalDaysInMonth)}',
                 ),
-                const SizedBox(height: 14),
-                Divider(color: cs.outlineVariant, thickness: 1),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    l10n.wrapped_footerTag,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ),
+                // The tagline that stood here said nothing about the month.
+                // A receipt ends where its figures end.
               ],
             ),
           ),
