@@ -8005,17 +8005,19 @@ class AppProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     if (on) {
       if (password == null || password.isEmpty) {
-        throw const FormatException('Password cannot be empty');
+        throw FormatException(ServiceLocalizations.current.backup_passwordEmpty);
       }
       const sample = '{"test":true}';
       final enc = await BackupEncryptionService.encrypt(jsonStr: sample, password: password);
       final dec = await BackupEncryptionService.decrypt(bytes: enc, password: password);
       if (dec != sample) {
-        throw const FormatException('Encryption self-test verification failed');
+        throw FormatException(
+            ServiceLocalizations.current.backup_errorSelfTestFailed);
       }
       final saved = await ExpensySaf.setSecret(AutoBackupService.secretKey, password);
       if (!saved) {
-        throw const FormatException('Failed to securely store encryption key in Android KeyStore');
+        throw FormatException(
+            ServiceLocalizations.current.backup_errorKeyStoreFailed);
       }
       await prefs.setBool('ab_encrypted', true);
     } else {
@@ -8306,16 +8308,16 @@ class AppProvider extends ChangeNotifier {
       try {
         jsonStr = utf8.decode(bytes);
       } catch (_) {
-        throw const FormatException(
-          'Please select a valid .json or .enc Qirsh backup file.',
+        throw FormatException(
+          ServiceLocalizations.current.backup_errorNotBackupFile,
         );
       }
     }
 
     final dynamic decoded = jsonDecode(jsonStr);
     if (decoded is! Map) {
-      throw const FormatException(
-        'Invalid backup file: top-level value is not a JSON object.',
+      throw FormatException(
+        ServiceLocalizations.current.backup_errorNotJsonObject,
       );
     }
     final data = Map<String, dynamic>.from(decoded);
@@ -8344,8 +8346,8 @@ class AppProvider extends ChangeNotifier {
       'selective',
     };
     if (!data.keys.any(knownKeys.contains)) {
-      throw const FormatException(
-        'Invalid backup file: no recognisable Qirsh data found.',
+      throw FormatException(
+        ServiceLocalizations.current.backup_errorNoQirshData,
       );
     }
     return data;
@@ -8487,8 +8489,8 @@ class AppProvider extends ChangeNotifier {
   Future<int> restoreBackupData(Map<String, dynamic> data) async {
     return _serializeMutation(() async {
       if (data['selective'] == true) {
-        throw const FormatException(
-          'Cannot perform Full Restore on a selective backup. Please use Selective Restore instead.',
+        throw FormatException(
+          ServiceLocalizations.current.backup_errorSelectiveFullRestore,
         );
       }
       final preview = BackupValidator.validate(data);

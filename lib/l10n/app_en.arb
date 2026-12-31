@@ -2455,6 +2455,12 @@
   "backup_encryptAutoDesc": "Protect your auto-backups with AES-GCM-256 encryption. If you forget this password, your backups cannot be restored.",
   "backup_passwordEmpty": "Password cannot be empty",
   "backup_passwordsMismatch": "Passwords do not match",
+  "backup_errorSelfTestFailed": "Encryption self-test verification failed",
+  "backup_errorKeyStoreFailed": "Failed to securely store encryption key in Android KeyStore",
+  "backup_errorNotBackupFile": "Please select a valid .json or .enc Qirsh backup file.",
+  "backup_errorNotJsonObject": "Invalid backup file: top-level value is not a JSON object.",
+  "backup_errorNoQirshData": "Invalid backup file: no recognisable Qirsh data found.",
+  "backup_errorSelectiveFullRestore": "Cannot perform Full Restore on a selective backup. Please use Selective Restore instead.",
   "backup_setPassword": "Set Password",
   "backup_autoCreated": "Auto backup created: {file}",
   "@backup_autoCreated": {
