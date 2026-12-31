@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../services/update_service.dart';
 import '../theme/ember.dart';
 import '../utils/app_version.dart';
+import '../utils/frame_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 import 'update_card.dart';
@@ -59,6 +60,7 @@ class _VersionSheetState extends State<VersionSheet> {
   bool _checking = true;
   UpdateCheck? _check;
   String? _lastSeen;
+  bool _meterOn = FrameMetrics.enabled;
 
   @override
   void initState() {
@@ -120,10 +122,23 @@ class _VersionSheetState extends State<VersionSheet> {
           ]),
           const SizedBox(height: 2),
           // The identifier, always Latin: a card number, not a count.
-          Text(
-            kAppVersion,
-            key: const Key('versionSheetRunning'),
-            style: const TextStyle(fontSize: 12, color: Ember.muted),
+          //
+          // A long press here switches the frame meter on or off. It is the
+          // one gesture that reaches it, and it is the gesture nobody makes by
+          // accident: tapping the line does nothing, and the meter records
+          // nothing until it has been switched on.
+          GestureDetector(
+            key: const Key('versionSheetMeterToggle'),
+            onLongPress: () async {
+              final on = await FrameMetrics.toggle();
+              if (!mounted) return;
+              setState(() => _meterOn = on);
+            },
+            child: Text(
+              kAppVersion,
+              key: const Key('versionSheetRunning'),
+              style: const TextStyle(fontSize: 12, color: Ember.muted),
+            ),
           ),
         ],
       ),
@@ -133,7 +148,81 @@ class _VersionSheetState extends State<VersionSheet> {
         _row(l10n.version_sheetBuild, '$kAppBuild'),
         const SizedBox(height: 12),
         _statusBlock(context, l10n, status, newest),
+        if (_meterOn) ...[
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: Ember.line),
+          const SizedBox(height: 8),
+          InkWell(
+            key: const Key('versionSheetFrameReport'),
+            onTap: () => _showFrameReport(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                const Icon(Icons.speed_rounded, size: 18, color: Ember.accentSoft),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text('Frame report',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Ember.text)),
+                ),
+                Text('${FrameMetrics.recorded}',
+                    style: const TextStyle(fontSize: 12, color: Ember.muted)),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right_rounded,
+                    size: 18, color: Ember.muted),
+              ]),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+
+  /// What this phone's frames cost, with the one button that matters: copy,
+  /// so it can be sent without retyping a number.
+  Future<void> _showFrameReport(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => EmberFloatCard(
+        header: const Text('Frame report',
+            style: TextStyle(
+                color: Ember.text, fontSize: 16, fontWeight: FontWeight.w800)),
+        children: [
+          SelectableText(
+            FrameMetrics.report().line,
+            key: const Key('frameReportLine'),
+            style: const TextStyle(
+                fontSize: 12, height: 1.5, color: Ember.text),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            TextButton.icon(
+              key: const Key('frameReportCopy'),
+              onPressed: () async {
+                await Clipboard.setData(
+                    ClipboardData(text: FrameMetrics.report().line));
+                if (ctx.mounted) {
+                  showAppSnackbar(ctx, 'Frame report copied');
+                }
+              },
+              icon: const Icon(Icons.copy_rounded, size: 16),
+              label: const Text('Copy'),
+            ),
+            TextButton.icon(
+              key: const Key('frameReportClear'),
+              onPressed: () {
+                FrameMetrics.clear();
+                Navigator.of(ctx).maybePop();
+              },
+              icon: const Icon(Icons.restart_alt_rounded, size: 16),
+              label: const Text('Start over'),
+            ),
+          ]),
+        ],
+      ),
     );
   }
 
