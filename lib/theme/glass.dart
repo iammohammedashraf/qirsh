@@ -14,6 +14,7 @@
 // The three drafts below are the directions to choose between; the app uses
 // whichever one is assigned to [sheetSkin].
 import 'dart:ui' as ui;
+import 'ember_motion.dart';
 
 import 'package:flutter/material.dart';
 
@@ -398,8 +399,8 @@ Route<T> glassSheetRoute<T>({
     opaque: false,
     barrierDismissible: dismissible,
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 260),
-    reverseTransitionDuration: const Duration(milliseconds: 200),
+    transitionDuration: EmberMotion.sheetRise,
+    reverseTransitionDuration: EmberMotion.sheetFall,
     pageBuilder: (ctx, animation, secondary) {
       final mq = MediaQuery.of(ctx);
       return GlassBackdrop(
@@ -435,7 +436,7 @@ Route<T> glassSheetRoute<T>({
       position: Tween<Offset>(
               begin: const Offset(0, 1), end: Offset.zero)
           .animate(CurvedAnimation(
-              parent: animation, curve: Curves.easeOutCubic)),
+              parent: animation, curve: EmberMotion.standard)),
       child: child,
     ),
   );
