@@ -1211,7 +1211,8 @@ class _SettingsBodyState extends State<SettingsBody> {
                           color: cs.primary),
                       title: Text(l10n.settings_activityLog,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(l10n.settings_activityLogSub(Numerals.count(24))),
+                      subtitle:
+                          Text(l10n.settings_activityLogSub(24, Numerals.count(24))),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

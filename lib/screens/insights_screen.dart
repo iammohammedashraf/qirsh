@@ -705,6 +705,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                       color: forecastColor)),
                               TextSpan(
                                   text: l10n.insights_forecastSuffixPeriod(
+                                    remainingDays,
                                     Numerals.count(remainingDays),
                                   )),
                             ],
