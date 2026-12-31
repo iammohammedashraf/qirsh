@@ -560,9 +560,6 @@
   "currency_converter_loadingRates": "جاري تحميل أسعار الصرف...",
   "currency_converter_ratesUnavailable": "أسعار الصرف غير متوفرة. اتصل بالإنترنت للمزامنة.",
   "currency_converter_rateAgeJustNow": "الآن",
-  "currency_converter_rateAgeMins": "منذ {minutes} دقيقة",
-  "currency_converter_rateAgeHours": "منذ {hours} ساعة",
-  "currency_converter_rateAgeDays": "منذ {days} يوم",
   "currency_converter_commonConversions": "التحويلات الشائعة من {fromCurrency}",
   "transfer_fromAcc": "من ({currency})",
   "transfer_toAcc": "إلى ({currency})",
@@ -1267,9 +1264,18 @@
   "insights_loanPaymentsThisMonth": "مدفوعات القروض في الفترة",
   "insights_spendingForecast": "توقعات الإنفاق",
   "insights_forecastPrefix": "بهذا المعدل، ستنفق ",
-  "insights_forecastSuffix": " بحلول نهاية {month} — متبقي {days} يوم.",
   "insights_periodVsPrevious": "{current} مقابل {previous}",
-  "insights_forecastSuffixPeriod": " بحلول نهاية هذه الفترة — متبقي {days} يوم.",
+  "insights_forecastSuffixPeriod": " بحلول نهاية هذه الفترة — {count, plural, one{متبقي يوم واحد.} two{متبقي يومان.} few{متبقي {countText} أيام.} many{متبقي {countText} يومًا.} other{متبقي {countText} يوم.}}",
+  "@insights_forecastSuffixPeriod": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "insights_forecastDisclaimer": "التوقع مبني على الإنفاق الحالي، ولا يشمل الفواتير المتكررة القادمة.",
   "insights_forecastAccuracy": "بناءً على أول {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} — تتحسن الدقة مع تقدم الفترة.",
   "insights_projAmount": "المتوقع: {amount}",
@@ -1535,17 +1541,6 @@
       }
     }
   },
-  "outlook_untilPayday": "حتى الراتب في {date}، المتبقي {days} يوم",
-  "@outlook_untilPayday": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "outlook_untilMonthEnd": "حتى آخر الشهر",
   "outlook_nextPayday": "الراتب القادم",
   "outlook_noPayday": "أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب",
@@ -1580,7 +1575,17 @@
   },
   "outlook_upcoming": "القادم",
   "outlook_next45": "خلال {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
-  "outlook_nothingUpcoming": "لا شيء مجدول خلال {days} يومًا القادمة.",
+  "outlook_nothingUpcoming": "{count, plural, one{لا شيء مجدول خلال يوم واحد.} two{لا شيء مجدول خلال يومين.} few{لا شيء مجدول خلال {countText} أيام.} many{لا شيء مجدول خلال {countText} يومًا.} other{لا شيء مجدول خلال {countText} يوم.}}",
+  "@outlook_nothingUpcoming": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "outlook_projection": "نظرة أبعد",
   "outlook_projectionSub": "ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك",
   "outlook_shortfall": "ناقص {amount} قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.",
@@ -1608,21 +1613,27 @@
     }
   },
   "outlook_leftOutNoTurn": "غير داخلين في الخطة: {names}. لا يوجد شهر دور مسجل للجمعية بعد.",
-  "outlook_dueInHorizon": "{amount} مستحق على الـ {months} شهر الجايين",
+  "outlook_dueInHorizon": "{amount} مستحق على {count, plural, one{الشهر الجاي} two{الشهرين الجايين} few{الـ{countText} أشهر الجايين} many{الـ{countText} شهرًا الجايين} other{الـ{countText} شهر الجايين}}",
   "@outlook_dueInHorizon": {
     "placeholders": {
       "amount": {
         "type": "String"
       },
-      "months": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "outlook_horizonMonths": "الـ{months} شهر الجايين",
+  "outlook_horizonMonths": "{count, plural, one{الشهر الجاي} two{الشهرين الجايين} few{الـ{countText} أشهر الجايين} many{الـ{countText} شهرًا الجايين} other{الـ{countText} شهر الجايين}}",
   "@outlook_horizonMonths": {
     "placeholders": {
-      "months": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2365,10 +2376,40 @@
   "settings_lab": "المختبر",
   "settings_labSub": "كل ما هو تجريبي أو غير مكتمل، ولكل واحد مفتاحه",
   "settings_activityLog": "سجل النشاط",
-  "settings_activityLogSub": "كل ما تغيّر في آخر {hours} ساعة",
+  "settings_activityLogSub": "{count, plural, one{كل ما تغيّر في الساعة الأخيرة} two{كل ما تغيّر في الساعتين الأخيرتين} few{كل ما تغيّر في آخر {countText} ساعات} many{كل ما تغيّر في آخر {countText} ساعة} other{كل ما تغيّر في آخر {countText} ساعة}}",
+  "@settings_activityLogSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "activity_title": "سجل النشاط",
-  "activity_window": "آخر {hours} ساعة",
-  "activity_empty": "لم يتغير شيء خلال آخر {hours} ساعة.",
+  "activity_window": "{count, plural, one{آخر ساعة} two{آخر ساعتين} few{آخر {countText} ساعات} many{آخر {countText} ساعة} other{آخر {countText} ساعة}}",
+  "@activity_window": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_empty": "{count, plural, one{لم يتغير شيء خلال الساعة الأخيرة.} two{لم يتغير شيء خلال الساعتين الأخيرتين.} few{لم يتغير شيء خلال آخر {countText} ساعات.} many{لم يتغير شيء خلال آخر {countText} ساعة.} other{لم يتغير شيء خلال آخر {countText} ساعة.}}",
+  "@activity_empty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "activity_added": "إضافة",
   "activity_edited": "تعديل",
   "activity_deleted": "حذف",
@@ -2524,11 +2565,40 @@
   "payment_groupCardsPaylater": "بطاقات ودفع آجل",
   "position_empty": "لا توجد بيانات بعد. بمجرد تسجيل معاملة أو حساب، يبدأ حساب المركز.",
   "position_safeToSpend": "تقدر تصرف",
-  "position_nowLines": "متاح {available} · محجوز {committed} · قبل نهاية المهلة {days} يوم",
+  "position_nowLines": "متاح {available} · محجوز {committed} · قبل نهاية المهلة {count, plural, one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
+  "@position_nowLines": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "position_shortfall": "ناقص {amount} قبل نهاية الخطة",
   "position_netWorth": "صافي الثروة",
   "position_reserve": "الاحتياطي",
-  "position_due30": "{amount} مستحق في {days} يوم",
+  "position_due30": "{amount} مستحق في {count, plural, one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}}",
+  "@position_due30": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "position_due30Sub": "{count, plural, =1{التزام واحد} =2{التزامين} few{{countText} التزامات} many{{countText} التزام} other{{countText} التزام}}",
   "position_partBills": "الفواتير",
   "position_partInstalments": "الأقساط",

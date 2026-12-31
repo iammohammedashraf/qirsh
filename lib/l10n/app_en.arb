@@ -1026,9 +1026,6 @@
   "currency_converter_loadingRates": "Loading exchange rates…",
   "currency_converter_ratesUnavailable": "Exchange rates unavailable. Connect to the internet and sync.",
   "currency_converter_rateAgeJustNow": "Just now",
-  "currency_converter_rateAgeMins": "{minutes}m ago",
-  "currency_converter_rateAgeHours": "{hours}h ago",
-  "currency_converter_rateAgeDays": "{days}d ago",
   "currency_converter_commonConversions": "Common Conversions from {fromCurrency}",
   "transfer_fromAcc": "From ({currency})",
   "transfer_toAcc": "To ({currency})",
@@ -2217,17 +2214,6 @@
   "insights_loanPaymentsThisMonth": "Debt / Loan Payments in Period",
   "insights_spendingForecast": "Spending Forecast",
   "insights_forecastPrefix": "At this rate, you'll spend ",
-  "insights_forecastSuffix": " by the end of {month} — {days} days left.",
-  "@insights_forecastSuffix": {
-    "placeholders": {
-      "month": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "insights_periodVsPrevious": "{current} vs {previous}",
   "@insights_periodVsPrevious": {
     "placeholders": {
@@ -2239,10 +2225,13 @@
       }
     }
   },
-  "insights_forecastSuffixPeriod": " by the end of this period — {days} days left.",
+  "insights_forecastSuffixPeriod": " by the end of this period — {count, plural, =1{1 day left.} other{{countText} days left.}}",
   "@insights_forecastSuffixPeriod": {
     "placeholders": {
-      "days": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2893,17 +2882,6 @@
       }
     }
   },
-  "outlook_untilPayday": "Until payday on {date}, {days} days away",
-  "@outlook_untilPayday": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "outlook_untilMonthEnd": "Until the end of the month",
   "outlook_nextPayday": "Next payday",
   "outlook_noPayday": "Add a recurring income so the plan can count to your payday",
@@ -2951,10 +2929,13 @@
       }
     }
   },
-  "outlook_nothingUpcoming": "Nothing scheduled in the next {days} days.",
+  "outlook_nothingUpcoming": "{count, plural, =1{Nothing scheduled in the next day.} other{Nothing scheduled in the next {countText} days.}}",
   "@outlook_nothingUpcoming": {
     "placeholders": {
-      "days": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -2986,21 +2967,27 @@
     }
   },
   "outlook_leftOutNoTurn": "Left out of this forecast: {names}. No turn month is set on the circle yet.",
-  "outlook_dueInHorizon": "{amount} due over the next {months} months",
+  "outlook_dueInHorizon": "{amount} due over the {count, plural, =1{next month} other{next {countText} months}}",
   "@outlook_dueInHorizon": {
     "placeholders": {
       "amount": {
         "type": "String"
       },
-      "months": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "outlook_horizonMonths": "Next {months} months",
+  "outlook_horizonMonths": "{count, plural, =1{Next month} other{Next {countText} months}}",
   "@outlook_horizonMonths": {
     "placeholders": {
-      "months": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4088,11 +4075,13 @@
   "@settings_activityLog": {
     "description": "Settings row opening the 24-hour activity log"
   },
-  "settings_activityLogSub": "Everything that changed in the last {hours} hours",
+  "settings_activityLogSub": "{count, plural, =1{Everything that changed in the last hour} other{Everything that changed in the last {countText} hours}}",
   "@settings_activityLogSub": {
-    "description": "Subtitle of the activity log row",
     "placeholders": {
-      "hours": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4101,20 +4090,24 @@
   "@activity_title": {
     "description": "Title of the activity log screen"
   },
-  "activity_window": "The last {hours} hours",
+  "activity_window": "{count, plural, =1{The last hour} other{The last {countText} hours}}",
   "@activity_window": {
-    "description": "The window the activity log covers",
     "placeholders": {
-      "hours": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
   },
-  "activity_empty": "Nothing has changed in the last {hours} hours.",
+  "activity_empty": "{count, plural, =1{Nothing has changed in the last hour.} other{Nothing has changed in the last {countText} hours.}}",
   "@activity_empty": {
-    "description": "Empty state of the activity log",
     "placeholders": {
-      "hours": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
         "type": "String"
       }
     }
@@ -4550,11 +4543,40 @@
   "payment_groupCardsPaylater": "Cards & Paylater",
   "position_empty": "Nothing to show yet. Once you record a transaction or an account, Position starts filling in.",
   "position_safeToSpend": "Safe to spend",
-  "position_nowLines": "{available} available · {committed} claimed · {days} days to the end of the window",
+  "position_nowLines": "{available} available · {committed} claimed · {count, plural, =1{1 day} other{{countText} days}} to the end of the window",
+  "@position_nowLines": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "position_shortfall": "{amount} short before the plan ends",
   "position_netWorth": "Net worth",
   "position_reserve": "Reserve",
-  "position_due30": "{amount} due in {days} days",
+  "position_due30": "{amount} due in {count, plural, =1{1 day} other{{countText} days}}",
+  "@position_due30": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "position_due30Sub": "{count, plural, =1{1 commitment} other{{countText} commitments}}",
   "position_partBills": "Bills",
   "position_partInstalments": "Instalments",

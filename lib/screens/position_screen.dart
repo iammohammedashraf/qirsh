@@ -182,6 +182,7 @@ class _PositionScreenState extends State<PositionScreen> {
                     l10n.position_nowLines(
                         formatAmount(plan.availableNow, cur),
                         formatAmount(plan.committed, cur),
+                        plan.daysLeft,
                         Numerals.count(plan.daysLeft)),
                     style: const TextStyle(fontSize: 12, color: Ember.muted),
                   ),
@@ -285,7 +286,7 @@ class _NextBand extends StatelessWidget {
           shadowBlur: 26,
           onTap: () => showForwardListSheet(context,
               title: l10n.position_due30(
-                  formatAmount(parts.total, currency), Numerals.count(30)),
+                  formatAmount(parts.total, currency), 30, Numerals.count(30)),
               items: due,
               currency: currency),
           child: _Card(
@@ -293,7 +294,7 @@ class _NextBand extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.position_due30(formatAmount(parts.total, currency),
+                l10n.position_due30(formatAmount(parts.total, currency), 30,
                     Numerals.count(30)),
                 style: const TextStyle(
                     fontSize: 18,

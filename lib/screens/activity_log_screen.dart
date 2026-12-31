@@ -317,7 +317,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                             : (selected.length > 1
                                 ? l10n.activity_editOneOnly
                                 : l10n.activity_editUnavailable))
-                        : l10n.activity_window(Numerals.count(24)),
+                        : l10n.activity_window(24, Numerals.count(24)),
                     style: const TextStyle(fontSize: 12, color: Ember.muted)),
               ),
             ),
@@ -332,7 +332,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                     const Icon(Icons.history_rounded,
                         size: 34, color: Ember.faint),
                     const SizedBox(height: 10),
-                    Text(l10n.activity_empty(Numerals.count(24)),
+                    Text(l10n.activity_empty(24, Numerals.count(24)),
                         textAlign: TextAlign.center,
                         style:
                             const TextStyle(fontSize: 13, color: Ember.muted)),

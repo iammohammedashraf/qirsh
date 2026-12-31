@@ -116,7 +116,7 @@ void main() {
                   onPressed: () => showForwardListSheet(
                     ctx,
                     title: l10n.position_due30(
-                        formatAmount(partitionDue(_due).total, cur),
+                        formatAmount(partitionDue(_due).total, cur), 30,
                         Numerals.count(30)),
                     items: _due,
                     currency: cur,
@@ -138,7 +138,7 @@ void main() {
     // The card's figure is in the sheet's title...
     expect(
         find.text(l10n.position_due30(
-            formatAmount(cardFigure, cur), Numerals.count(30))),
+            formatAmount(cardFigure, cur), 30, Numerals.count(30))),
         findsOneWidget);
 
     // ...and it is the sheet's own headline, labelled, not the sum of every

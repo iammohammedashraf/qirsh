@@ -53,7 +53,8 @@ class _OutlookScreenState extends State<OutlookScreen> {
 
     // The header carries the horizon the whole screen is about, so the cards
     // below do not have to explain it again.
-    final horizon = l10n.outlook_horizonMonths(Numerals.count(plan.horizonMonths));
+    final horizon = l10n.outlook_horizonMonths(
+        plan.horizonMonths, Numerals.count(plan.horizonMonths));
 
     return Scaffold(
       body: SafeArea(
@@ -192,7 +193,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           Text(
             plan.nextPayday == null
                 ? l10n.outlook_dueInHorizon(fmt(plan.horizonCommitted),
-                    Numerals.count(plan.horizonMonths))
+                    plan.horizonMonths, Numerals.count(plan.horizonMonths))
                 : l10n.outlook_committedBeforePayday(
                     fmt(plan.committed),
                     fmt(plan.availableNow),
@@ -624,6 +625,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
     String Function(double) fmt,
   ) {
     final items = plan.upcoming.take(14).toList();
+    final windowDays = plan.upcomingDays;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDeco(cs),
@@ -638,7 +640,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const Spacer(),
               Text(
-                l10n.outlook_next45(45, Numerals.count(45)),
+                l10n.outlook_next45(windowDays, Numerals.count(windowDays)),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: cs.onSurface.withValues(alpha: 0.55),
@@ -662,7 +664,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
-                l10n.outlook_nothingUpcoming(Numerals.count(45)),
+                l10n.outlook_nothingUpcoming(windowDays, Numerals.count(windowDays)),
                 style: TextStyle(
                   fontSize: 12,
                   color: cs.onSurface.withValues(alpha: 0.6),

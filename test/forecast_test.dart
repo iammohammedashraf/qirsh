@@ -360,6 +360,19 @@ void main() {
       expect(plan.safeToSpend, 600);
     });
 
+    test('the plan carries the window its upcoming list was built over', () {
+      // The outlook card names the window in its own copy. It reads this
+      // figure, so the card can never say 45 over a list built over 30.
+      final plan = buildCashFlowPlan(
+        _inputs(today: DateTime(2026, 3, 5), opening: 1000),
+        upcomingDays: 30,
+      );
+      expect(plan.upcomingDays, 30);
+      final wide = buildCashFlowPlan(
+          _inputs(today: DateTime(2026, 3, 5), opening: 1000));
+      expect(wide.upcomingDays, 45);
+    });
+
     test('what-if spending can break the reserve', () {
       final plan = buildCashFlowPlan(_inputs(
         today: DateTime(2026, 3, 5),
