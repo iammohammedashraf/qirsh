@@ -1,4 +1,5 @@
 // lib/screens/statistics_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,8 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
-import '../widgets/analysis_figure.dart';
+import '../utils/month_review.dart';
+import '../widgets/analysis_centre_block.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 
@@ -35,7 +37,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   String? _cachedFilterAccountId;
 
   List<AppTransaction> _mTxs = [];
-  double _income = 0;
   double _expense = 0;
   Map<String, double> _expBycat = {};
   Map<String, String> _expBycatId = {};
@@ -76,7 +77,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       resolveCurrency: app.txCurrency,
       convert: app.convertToMain,
     );
-    _income = mTotals.income;
     _expense = mTotals.expense;
 
 
@@ -225,37 +225,79 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ),
             )
           else ...[
-          Row(children: [
-            Expanded(
-                child: AnalysisFigure(
-                    label: l10n.statistics_income,
-                    value: fmt(_income),
-                    color: kSuccessColor,
-                    onTap: () => _openLedger(type: 'income'))),
-            const SizedBox(width: 8),
-            Expanded(
-                child: AnalysisFigure(
-                    label: l10n.statistics_expenses,
-                    value: fmt(_expense),
-                    color: kDangerColor,
-                    onTap: () => _openLedger(type: 'expense'))),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-                child: AnalysisFigure(
-                    label: l10n.analysis_savingsRate,
-                    value: _savingsRateLabel(),
-                    color: kWarningColor,
-                    onTap: () => _openLedger(type: 'all'))),
-            const SizedBox(width: 8),
-            Expanded(
-                child: AnalysisFigure(
-                    label: l10n.statistics_net,
-                    value: fmt(_income - _expense),
-                    color: _income >= _expense ? kAssetsColor : kWarningColor,
-                    onTap: () => _openLedger(type: 'all'))),
-          ]),
+          // ── The four answers ─────────────────────────────────────────
+          // Where this month stands against the last, what a day costs, the
+          // biggest single expense, and where the month is heading. Each one
+          // opens the list behind it; the other figures this tab used to draw
+          // are not deleted, they are simply not the centre any more.
+          Builder(builder: (context) {
+            final review = monthReview(
+              transactions: app.transactions,
+              month: _month,
+              now: clock.now(),
+              accountId: _filterAccountId,
+              convert: (amount, currency) =>
+                  app.convertToMain(amount, currency),
+              resolveCurrency: (t) => t.currency,
+            );
+
+            final change = review.expenseChange;
+            final ratio = review.expenseChangeRatio;
+            final changeText = ratio == null
+                ? l10n.centre_noLastMonth
+                : (change <= 0
+                    ? l10n.centre_lessThanLast(fmt(change.abs()))
+                    : l10n.centre_moreThanLast(fmt(change)));
+
+            final biggest = review.biggestExpense;
+            final biggestName = biggest == null
+                ? l10n.centre_noExpense
+                : '${app.categoryById(biggest.categoryId)?.name ?? biggest.description}'
+                    ' · ${AppDate('d MMM').format(biggest.date)}';
+
+            return Column(children: [
+              AnalysisCentreBlock(
+                label: l10n.centre_vsLast,
+                value: fmt(review.thisMonth.expense),
+                meaning: changeText,
+                color: change <= 0 ? kSuccessColor : kDangerColor,
+                onTap: () => _openLedger(type: 'expense'),
+              ),
+              const SizedBox(height: 8),
+              AnalysisCentreBlock(
+                label: l10n.centre_daily,
+                value: fmt(review.dailyAverage),
+                meaning: l10n.centre_overDays(review.elapsedDays,
+                    Numerals.count(review.elapsedDays)),
+                color: kWarningColor,
+                onTap: () => _openLedger(type: 'expense'),
+              ),
+              const SizedBox(height: 8),
+              AnalysisCentreBlock(
+                label: l10n.centre_biggest,
+                value: fmt(biggest?.amount.abs() ?? 0),
+                meaning: biggestName,
+                color: kDangerColor,
+                onTap: () => _openLedger(type: 'expense'),
+              ),
+              const SizedBox(height: 8),
+              AnalysisCentreBlock(
+                label: l10n.centre_heading,
+                value: review.monthIsOver || review.paceIsMeaningful
+                    ? fmt(review.projectedExpense)
+                    : '\u2014',
+                meaning: review.monthIsOver
+                    ? l10n.centre_monthClosed
+                    : (review.paceIsMeaningful
+                        ? l10n.centre_atThisPace(
+                            review.daysInMonth,
+                            Numerals.count(review.daysInMonth))
+                        : l10n.centre_tooEarly),
+                color: kAssetsColor,
+                onTap: () => _openLedger(type: 'expense'),
+              ),
+            ]);
+          }),
           ],
           const SizedBox(height: 16),
 
@@ -434,12 +476,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  /// Share of the month's income that was not spent. Nothing is shown when no
-  /// income was recorded, because a rate against zero would be invented.
-  String _savingsRateLabel() {
-    if (_income <= 0) return '—';
-    return Numerals.percent(((_income - _expense) / _income * 100), decimals: 0);
-  }
 
   /// Opens the ledger on the transactions behind a figure.
   void _openLedger({required String type}) {

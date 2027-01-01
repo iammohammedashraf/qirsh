@@ -158,18 +158,22 @@ void main() {
     expect(find.byType(AppBar), findsOneWidget);
   });
 
-  testWidgets('this month shows income, spend, savings rate and the split',
-      (tester) async {
+  testWidgets('this month answers with the four centre blocks', (tester) async {
     final app = _seededProvider();
     await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Income'), findsWidgets);
-    expect(find.text('Expenses'), findsWidgets);
-    expect(find.text('Savings rate'), findsOneWidget);
-    // 10,000 in, 2,500 out, recorded in this month only.
-    expect(find.text('75%'), findsOneWidget);
-    expect(find.text('Expenses by Category'), findsOneWidget);
+    // Where he stands, what a day costs, the biggest single expense, and where
+    // the month is heading. Each block states a figure and what it means.
+    expect(find.text('This month vs last'), findsOneWidget);
+    expect(find.text('A day costs'), findsOneWidget);
+    expect(find.text('Biggest expense'), findsOneWidget);
+    expect(find.text('Heading for'), findsOneWidget);
+
+    // The four figure cards that used to sit here are gone from the centre;
+    // what they answered is still reachable from the ledgers the blocks open.
+    expect(find.text('Savings rate'), findsNothing);
+    expect(find.text('Income'), findsNothing);
   });
 
   testWidgets('trends moved to the Past band and still draws what it drew',
