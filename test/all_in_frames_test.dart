@@ -66,7 +66,7 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: testTheme(surface: TestSurface.dark, amoled: true),
+          theme: testTheme(appFont: 'default'),
           home: home,
         ),
       ),
