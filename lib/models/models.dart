@@ -1,6 +1,8 @@
 // lib/models/models.dart
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import '../l10n/app_localizations.dart';
 import '../services/bank_message_parser.dart';
 
@@ -115,7 +117,7 @@ class Account {
     this.statementMinimumDueDate,
     this.statementDueDate,
   })  : setAside = setAside ?? (type == 'savings'),
-        createdAt = createdAt ?? DateTime.now();
+        createdAt = createdAt ?? clock.now();
 
   /// True when this account tracks a physical gold holding.
   bool get isGold => type == 'gold';
@@ -213,7 +215,7 @@ class Account {
         dontLinkToCard: (m['dont_link_to_card'] as int? ?? 0) == 1,
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
-            : DateTime.now(),
+            : clock.now(),
         goldKarat: m['gold_karat'] as int?,
         goldGrams: (m['gold_grams'] as num?)?.toDouble(),
         cardHolderName: m['card_holder_name'] as String?,
@@ -676,7 +678,7 @@ class AppTransaction {
         categoryId: (m['category_id'] as String?) ?? '',
         date: m['date'] != null
             ? DateTime.parse(m['date'] as String)
-            : DateTime.now(),
+            : clock.now(),
         note: (m['note'] as String?) ?? '',
         currency: (m['currency'] as String?) ?? '',
         transferGroupId: m['transfer_group_id'] as String?,
@@ -970,10 +972,10 @@ class RecurringPayment {
         freqUnit: (m['freq_unit'] as String?) ?? 'months',
         startDate: m['start_date'] != null
             ? DateTime.parse(m['start_date'] as String)
-            : DateTime.now(),
+            : clock.now(),
         nextDate: m['next_date'] != null
             ? DateTime.parse(m['next_date'] as String)
-            : DateTime.now(),
+            : clock.now(),
         endDate: m['end_date'] != null
             ? DateTime.parse(m['end_date'] as String)
             : null,
@@ -1085,7 +1087,7 @@ class WishlistItem {
     this.notes = '',
     DateTime? createdAt,
     this.goalId,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? clock.now();
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1107,7 +1109,7 @@ class WishlistItem {
         notes: (m['notes'] as String?) ?? '',
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
-            : DateTime.now(),
+            : clock.now(),
         goalId: m['goal_id'] as String?,
       );
 
@@ -1148,7 +1150,7 @@ class TrashEntry {
     required this.label,
     required this.payload,
     DateTime? deletedAt,
-  }) : deletedAt = deletedAt ?? DateTime.now();
+  }) : deletedAt = deletedAt ?? clock.now();
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1164,7 +1166,7 @@ class TrashEntry {
         label: (m['label'] as String?) ?? '',
         payload: (m['payload'] as String?) ?? '{}',
         deletedAt: DateTime.tryParse((m['deleted_at'] as String?) ?? '') ??
-            DateTime.now(),
+            clock.now(),
       );
 }
 
@@ -1204,7 +1206,7 @@ class ActivityEntry {
 
   static ActivityEntry fromMap(Map<String, dynamic> m) => ActivityEntry(
         id: (m['id'] as String?) ?? '',
-        at: DateTime.tryParse((m['at'] as String?) ?? '') ?? DateTime.now(),
+        at: DateTime.tryParse((m['at'] as String?) ?? '') ?? clock.now(),
         action: (m['action'] as String?) ?? '',
         kind: (m['kind'] as String?) ?? '',
         objectId: m['object_id'] as String?,
@@ -1229,7 +1231,7 @@ class LendedPerson {
     this.notes = '',
     DateTime? createdAt,
     this.folder,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? clock.now();
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1247,7 +1249,7 @@ class LendedPerson {
         notes: (m['notes'] as String?) ?? '',
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
-            : DateTime.now(),
+            : clock.now(),
         folder: (m['folder'] as String?)?.trim().isEmpty ?? true
             ? null
             : (m['folder'] as String).trim(),
@@ -1344,7 +1346,7 @@ class LendedMoney {
         isSettled: (m['is_settled'] as int? ?? 0) == 1,
         date: m['date'] != null
             ? DateTime.parse(m['date'] as String)
-            : DateTime.now(),
+            : clock.now(),
         dueDate: m['due_date'] != null
             ? DateTime.parse(m['due_date'] as String)
             : null,
@@ -1412,7 +1414,7 @@ class LendedPayment {
     DateTime? createdAt,
     this.accountId,
     this.noTransaction = false,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : createdAt = createdAt ?? clock.now();
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1431,7 +1433,7 @@ class LendedPayment {
         amount: (m['amount'] as num?)?.toDouble() ?? 0.0,
         date: m['date'] != null
             ? DateTime.parse(m['date'] as String)
-            : DateTime.now(),
+            : clock.now(),
         notes: (m['notes'] as String?) ?? '',
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
