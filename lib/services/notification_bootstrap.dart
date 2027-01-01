@@ -6,6 +6,7 @@ import 'certificate_reminder_service.dart';
 import 'credit_reminder_service.dart';
 import 'daily_reminder_service.dart';
 import 'lended_notification_service.dart';
+import 'instalment_reminder_service.dart';
 import 'loan_reminder_service.dart';
 import 'notification_service.dart';
 
@@ -63,6 +64,12 @@ class NotificationBootstrap {
           importance: Importance.high,
         )),
         android.createNotificationChannel(const AndroidNotificationChannel(
+          'expensy_instalments',
+          'Instalment Plan Reminders',
+          description: 'Reminders when an instalment plan payment is due',
+          importance: Importance.high,
+        )),
+        android.createNotificationChannel(const AndroidNotificationChannel(
           'expensy_credit',
           'Credit Card Reminders',
           description: 'Reminders to pay credit card bills',
@@ -83,6 +90,7 @@ class NotificationBootstrap {
       BudgetNotificationService().initialize(),
       DailyReminderService().initialize(),
       LoanReminderService().initialize(),
+      InstalmentReminderService().initialize(),
       CreditReminderService().initialize(),
       CertificateReminderService().initialize(),
     ]);

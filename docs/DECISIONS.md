@@ -1142,6 +1142,7 @@ logic.
 pin staying out of the app, and the twelve files that were red on 1 January, which
 pin the day and pass.
 
+<<<<<<< HEAD
 ## D-035 - A جمعية contribution reminds him, and a late one still speaks
 
 **Decided** on 1 January 2027, when the notification map found جمعية outside
@@ -1172,3 +1173,37 @@ for the moment a reminder is set for, late and not late, each case handing the
 planner its own "now"; `test/gam3ya_reminder_wiring_test.dart` for the boot pass
 still arming the circles; and `test/upgrade_v55_test.dart` for the one-time flip
 leaving a circle's own figures alone.
+=======
+## D-036 - An instalment plan has its own reminder family
+
+**Decided** on 1 January 2027, when the notification map found instalment plans
+riding a family that was never theirs.
+
+**The rule.** A plan is a `RecurringPayment` row and always was, so the
+subscription scheduler carried it: its switch sat under "Recurring", its notice
+arrived on the recurring channel, and its advance notice ignored the shared lead
+setting. A plan has its own family now - channel `expensy_instalments`, the
+`ReminderSwitches.instalments` switch with its own row in Settings, its own id
+partition, and its own boot pass - and the subscription scheduler refuses a plan
+outright, so one payment is never announced twice.
+
+**Why it was needed.** Two families sharing one switch is a switch that means
+nothing: turning off subscriptions silenced plans he was still paying for, and
+turning them on announced both. A plan's notice also has a shape subscriptions
+do not - the payment is a fixed count, it ends, and what is left to bill is a
+number he can read. The advance notice now follows the same `reminderLeadDays`
+as every other family with a date, instead of a hardcoded two days.
+
+**What it costs.** One more switch in Settings, one more channel, and one more
+boot pass. A plan already in the app keeps its own `reminderEnabled` value; the
+family switch starts on, so a plan whose switch is on starts speaking at the
+next boot rather than waiting for an edit.
+
+**The test this decision is judged by.**
+`test/instalment_reminder_plan_test.dart` for when a plan speaks, late and not
+late, each case handing the planner its own "now";
+`test/instalment_reminder_wiring_test.dart` for the plan staying out of the
+subscription scheduler and the boot pass arming it; and
+`test/settings_fields_test.dart` for the family switch round-tripping with the
+other five.
+>>>>>>> 184211f6 (An instalment plan has its own reminder family (#366))

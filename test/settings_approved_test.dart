@@ -126,6 +126,7 @@ void main() {
       'switch_remindersCertificates',
       'switch_remindersRecurring',
       'switch_remindersLended',
+      'switch_remindersInstalments',
       'openReminderLead',
       'openTrashRetention',
     ]) {
@@ -146,6 +147,8 @@ void main() {
         reason: 'the schedulers read this, not the settings object');
     expect(ReminderSwitches.loans, isTrue,
         reason: 'one family moved, the others did not');
+    expect(ReminderSwitches.instalments, isTrue,
+        reason: 'the instalment family has its own switch');
   });
 
   testWidgets('text size is stored, and the app scales from it',
