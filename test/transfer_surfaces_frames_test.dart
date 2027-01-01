@@ -8,7 +8,6 @@
 // test was green.
 import 'dart:convert';
 
-import 'package:clock/clock.dart';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';

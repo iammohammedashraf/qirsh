@@ -3,7 +3,6 @@
 // midnight count as "no time recorded" and show no time.
 import 'package:drift/native.dart';
 
-import 'package:clock/clock.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/l10n/app_localizations.dart';

@@ -5,7 +5,6 @@
 // beside it stays exactly as it is. Every other day keeps its weekday.
 import 'dart:convert';
 
-import 'package:clock/clock.dart';
 
 import 'package:drift/native.dart';
 import 'package:intl/date_symbol_data_local.dart';
