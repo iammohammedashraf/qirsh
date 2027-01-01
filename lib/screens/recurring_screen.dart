@@ -4,6 +4,7 @@
 // lib/screens/recurring_screen.dart
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
+import '../utils/calendar_days.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -122,9 +123,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
     _cachedExpenseSubFilter = _expenseSubFilter;
     _cachedTabIndex = _tabIndex;
 
-    _expenses = app.recurring.where((r) => r.paymentType == 'expense').toList();
-    _incomes = app.recurring.where((r) => r.paymentType == 'income').toList();
-    _transfers = app.recurring.where((r) => r.isTransfer).toList();
+    // An instalment plan that has paid its last instalment is finished, not
+    // active: it keeps no row here, offers no Pay, and adds nothing to the
+    // counts or the month figure. Its history lives on the card it was bought
+    // with.
+    bool active(RecurringPayment r) => !r.isInstallmentEnded;
+    _expenses =
+        app.recurring.where((r) => r.paymentType == 'expense' && active(r)).toList();
+    _incomes =
+        app.recurring.where((r) => r.paymentType == 'income' && active(r)).toList();
+    _transfers = app.recurring.where((r) => r.isTransfer && active(r)).toList();
     _filteredExpenses =
         _expenses.where((r) => r.recurringType == _expenseSubFilter).toList();
     // Each tab's count is the length of the list it opens, and the header is
@@ -607,10 +615,7 @@ class _RecurringCardState extends State<_RecurringCard> {
     final catColor = r.isTransfer
         ? cs.primary
         : (cat != null ? Color(cat.colorValue) : cs.primary);
-    final now = clock.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final nextDay = DateTime(r.nextDate.year, r.nextDate.month, r.nextDate.day);
-    final days = nextDay.difference(today).inDays;
+    final days = calendarDaysUntil(r.nextDate);
     final overdue = days < 0;
     final paused = app.isRecurringPaused(r.id);
 
