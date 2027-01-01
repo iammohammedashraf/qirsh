@@ -38,6 +38,23 @@ import '../utils/account_names.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
+/// The period a ledger is showing, in the app's own date form: the day first,
+/// the month by name, the year last - «١ - ٣١ ديسمبر ٢٠٢٦».
+///
+/// It used to be `d/M/yyyy`, which on an Arabic screen reads right to left as
+/// "26/12/01": the year first, and a range nobody can parse at a glance. One
+/// month is named once; a range that crosses months spells both ends.
+String periodLabel(DateTime? from, DateTime? to) {
+  if (from == null && to == null) return '…';
+  if (from == null) return '… - ${AppDate('d MMM yyyy').format(to!)}';
+  if (to == null) return '${AppDate('d MMM yyyy').format(from)} - …';
+  if (from.year == to.year && from.month == to.month) {
+    return '${AppDate('d').format(from)} - ${AppDate('d MMM yyyy').format(to)}';
+  }
+  return '${AppDate('d MMM yyyy').format(from)} - '
+      '${AppDate('d MMM yyyy').format(to)}';
+}
+
 class TransactionsScreen extends StatefulWidget {
   /// Pre-selects the account filter, e.g. when opened from a card detail.
   final String? initialAccountId;
@@ -472,11 +489,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return allItems;
   }
 
-  // One end of the period, in the reader's own digits. A missing end prints as
-  // an ellipsis rather than as a date, because "no end" is not a day.
-  String _rangeEnd(DateTime? d) =>
-      d == null ? '…' : Numerals.digits(DateFormat('d/M/yyyy').format(d));
-
   // Helper method `_clearSelection`: handles user action or computes derived UI state.
   void _clearSelection() {
     if (_selectedIds.isNotEmpty) {
@@ -650,7 +662,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         Expanded(
                           child: Text(
                             '${l10n.transactions_dateRange}: '
-                            '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+                            '${periodLabel(_from, _to)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -2233,7 +2245,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
     }
     if (_from != null || _to != null) {
       out.add((
-        label: '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+        label: periodLabel(_from, _to),
         clear: () => setState(() {
           _from = null;
           _to = null;
@@ -2250,11 +2262,6 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
     }
     return out;
   }
-
-  // One end of the period in the reader's own digits; a missing end is an
-  // ellipsis rather than a date, because "no end" is not a day.
-  String _rangeEnd(DateTime? d) =>
-      d == null ? '…' : Numerals.digits(DateFormat('d/M/yyyy').format(d));
 
   // Both ends are picked together: a period with one end chosen and the other
   // still open is a state the reader would have to reason about.
@@ -2531,7 +2538,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                           child: Text(
                             _from == null && _to == null
                                 ? l10n.transactions_dateRangeAny
-                                : '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+                                : periodLabel(_from, _to),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,

@@ -255,16 +255,18 @@ void main() {
     await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
     await tester.pumpAndSettle();
 
-    // Collapsed, the chart names five categories; the categories beyond them
-    // are behind one button that says how many, never dropped.
+    // Collapsed, the chart names five categories and folds the rest into one
+    // grey "Other" row, so every colour on the ring has a name under it.
     final legendRows = find.byType(LinearProgressIndicator);
-    expect(legendRows, findsNWidgets(5));
+    expect(legendRows, findsNWidgets(6));
+    expect(find.text('Other'), findsOneWidget);
     final more = find.textContaining('more categor');
     expect(more, findsOneWidget);
 
     await tester.tap(more);
     await tester.pumpAndSettle();
     expect(legendRows, findsNWidgets(7));
+    expect(find.text('Other'), findsNothing);
     expect(find.textContaining('more categor'), findsNothing);
   });
 

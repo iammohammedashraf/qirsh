@@ -329,6 +329,26 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     .toList(),
                 cs,
               );
+              // The ring and the legend are one list, always: the five named
+              // categories and, while the rest are folded away, one grey slice
+              // that holds them. A ring whose colours have no name is a chart
+              // he has to guess at, and the guess is the thing he will ask
+              // about first.
+              final folded = !_showAllCategories && entries.length > 5;
+              final shownIndexes = [
+                for (var i = 0; i < entries.length; i++)
+                  if (!folded || i < 5) i
+              ];
+              final restIndexes = [
+                for (var i = 0; i < entries.length; i++)
+                  if (folded && i >= 5) i
+              ];
+              final restTotal = restIndexes.fold<double>(
+                  0, (sum, i) => sum + entries[i].value);
+              final restColor = cs.onSurfaceVariant.withValues(alpha: 0.35);
+              double pctOf(double v) =>
+                  _expense > 0 ? v / _expense * 100 : 0.0;
+
               return Container(
                 decoration: BoxDecoration(
                   color: cs.surfaceContainer
@@ -354,9 +374,32 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             ),
                             SegmentedButton<bool>(
                               showSelectedIcon: false,
-                              style: const ButtonStyle(
+                              // The chosen side wears the same accent the
+                              // account chips above it wear, so one rule
+                              // covers both: selected is the accent ground
+                              // with its own text, not a pale block that
+                              // pulls the eye to the side that is off.
+                              style: ButtonStyle(
                                 visualDensity: VisualDensity.compact,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                backgroundColor:
+                                    WidgetStateProperty.resolveWith((states) =>
+                                        states.contains(WidgetState.selected)
+                                            ? cs.primary
+                                            : Colors.transparent),
+                                foregroundColor:
+                                    WidgetStateProperty.resolveWith((states) =>
+                                        states.contains(WidgetState.selected)
+                                            ? cs.onPrimary
+                                            : cs.onSurfaceVariant),
+                                side: WidgetStateProperty.resolveWith(
+                                    (states) => BorderSide(
+                                          color: states.contains(
+                                                  WidgetState.selected)
+                                              ? cs.primary
+                                              : hairlineBorderColor(cs),
+                                        )),
                               ),
                               segments: [
                                 ButtonSegment<bool>(
@@ -383,22 +426,37 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         SizedBox(
                           height: 200,
                           child: PieChart(PieChartData(
-                            sections: entries.asMap().entries.map((e) {
-                              final color = chartColors[e.key];
-                              final pct = _expense > 0
-                                  ? (e.value.value / _expense * 100)
-                                  : 0.0;
-                              return PieChartSectionData(
-                                value: e.value.value,
-                                color: color,
-                                radius: 60,
-                                title: Numerals.percent(pct, decimals: 0),
-                                titleStyle: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white),
-                              );
-                            }).toList(),
+                            sections: [
+                              for (final i in shownIndexes)
+                                PieChartSectionData(
+                                  value: entries[i].value,
+                                  color: chartColors[i],
+                                  radius: 60,
+                                  title: Numerals.percent(
+                                      pctOf(entries[i].value),
+                                      decimals: 0),
+                                  titleStyle: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white),
+                                ),
+                              // The folded categories keep their share of the
+                              // ring in one grey slice, so the ring still adds
+                              // up to the month and every colour on it has a
+                              // name under it.
+                              if (restIndexes.isNotEmpty)
+                                PieChartSectionData(
+                                  value: restTotal,
+                                  color: restColor,
+                                  radius: 60,
+                                  title: Numerals.percent(pctOf(restTotal),
+                                      decimals: 0),
+                                  titleStyle: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white),
+                                ),
+                            ],
                             sectionsSpace: 2,
                             centerSpaceRadius: 32,
                           )),
@@ -406,12 +464,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         const SizedBox(height: 10),
 
                         // Legend with category-matched color bars
-                        ...entries.take(_showAllCategories ? entries.length : 5).toList().asMap().entries.map((e) {
-                          final color = chartColors[e.key];
-                          final pct = _expense > 0
-                              ? (e.value.value / _expense * 100)
-                              : 0.0;
-                          final catId = _expBycatId[e.value.key];
+                        ...shownIndexes.map((i) {
+                          final entry = entries[i];
+                          final color = chartColors[i];
+                          final pct = pctOf(entry.value);
+                          final catId = _expBycatId[entry.key];
                           return InkWell(
                             borderRadius: BorderRadius.circular(8),
                             onTap: catId == null
@@ -443,11 +500,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                             shape: BoxShape.circle)),
                                     const SizedBox(width: 6),
                                     Expanded(
-                                      child: Text(e.value.key,
+                                      child: Text(entry.key,
                                           style: const TextStyle(fontSize: 11)),
                                     ),
                                     Text(
-                                      '${fmt(e.value.value)} · ${Numerals.percent(pct)}',
+                                      '${fmt(entry.value)} · ${Numerals.percent(pct)}',
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -475,6 +532,55 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           ),
                           );
                         }),
+                        // The folded categories, as the grey slice above
+                        // them: one row, one name, one figure.
+                        if (restIndexes.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(children: [
+                                    Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                            color: restColor,
+                                            shape: BoxShape.circle)),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(l10n.statistics_other,
+                                          style: const TextStyle(fontSize: 11)),
+                                    ),
+                                    Text(
+                                      '${fmt(restTotal)} · ${Numerals.percent(pctOf(restTotal))}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ]),
+                                  const SizedBox(height: 3),
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                        start: 16),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(3),
+                                      child: LinearProgressIndicator(
+                                        value:
+                                            (pctOf(restTotal) / 100).clamp(0.0, 1.0),
+                                        minHeight: 3,
+                                        backgroundColor:
+                                            restColor.withValues(alpha: 0.14),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                restColor),
+                                      ),
+                                    ),
+                                  ),
+                                ]),
+                          ),
                         if (!_showAllCategories && entries.length > 5)
                           Align(
                             alignment: AlignmentDirectional.centerStart,
