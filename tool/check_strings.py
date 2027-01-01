@@ -126,6 +126,7 @@ def main():
                 return 1
             print("REMOVED %d dead key(s) from %s, none referenced by any source file"
                   % (len(removed), path))
+            changed += len(removed)
         for key in sorted(old):
             # A key this diff removed is not in `new` to compare: the removal
             # was judged above, and reading it here raised a KeyError on the
