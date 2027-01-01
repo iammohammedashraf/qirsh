@@ -432,7 +432,11 @@ int compareVersions(String a, String b) {
 bool isAuditLine(String title) =>
     title.startsWith('Correction to this entry') ||
     title.startsWith('What this build carries') ||
-    title.startsWith('What this build does not carry');
+    title.startsWith('What this build does not carry') ||
+    // Work he cannot see: it changes how the app reads the clock or keeps its
+    // books, not what a screen says. It belongs in the record and on the
+    // release page; the launch card draws the app he uses.
+    title.startsWith('Internally');
 
 // ---------------------------------------------------------------- emitting
 
