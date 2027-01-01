@@ -3,6 +3,7 @@
 // saved in settings.homeLayout (so it travels with backups). Sizes: s = half
 // width, m = full width, l = full width with extra detail. Hidden widgets are
 // simply absent from the list and can be added back from the gallery.
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -87,7 +88,7 @@ double _monthlyOf(RecurringPayment r) {
 /// text and the only target on the card is the module behind it.
 _TileWhen _whenFor<T>(BuildContext context, DateTime date,
     Widget Function(T item) screen, T item) {
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final late = DateTime(date.year, date.month, date.day).isBefore(today);
   return _TileWhen(date,
@@ -486,7 +487,7 @@ List<_Spec> _buildSpecs() {
       final l10n = AppLocalizations.of(c)!;
       return tile(c, size, Icons.groups_2_outlined, l10n.gam3ya_title,
           (app, fmt) {
-        final now = DateTime.now();
+        final now = clock.now();
         final active = app.gam3yas
             .where((g) =>
                 !g.payoutReceived ||
@@ -530,7 +531,7 @@ List<_Spec> _buildSpecs() {
       return tile(c, size, Icons.trending_up_rounded,
           AppLocalizations.of(c)!.budget_spentThisMonth,
           (app, fmt) {
-        final now = DateTime.now();
+        final now = clock.now();
         final start = DateTime(now.year, now.month, 1);
         final lastStart = DateTime(now.year, now.month - 1, 1);
         double expense(DateTime a, DateTime b) =>
@@ -570,7 +571,7 @@ List<_Spec> _buildSpecs() {
       return tile(c, size, Icons.event_outlined,
           AppLocalizations.of(c)!.home_cashDueIn7Days(7, Numerals.count(7)),
           (app, fmt) {
-        final now = DateTime.now();
+        final now = clock.now();
         final today = DateTime(now.year, now.month, now.day);
         final soon = app.recurring
             .where((r) =>

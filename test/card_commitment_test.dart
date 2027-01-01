@@ -4,6 +4,8 @@
 // draws the frame in both languages.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,7 @@ import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/test_theme.dart';
 
 
@@ -51,7 +54,7 @@ Future<AppProvider> _seed() async {
     dueDay: 3,
   ));
 
-  final now = DateTime.now();
+  final now = clock.now();
   await app.addRecurring(RecurringPayment(
     id: 'rec_1',
     name: 'TNT H7 Mirror',
@@ -120,7 +123,7 @@ void main() {
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('a card with scheduled instalments never says nothing is due '
+    pinnedTestWidgets('a card with scheduled instalments never says nothing is due '
         '($lang)', (tester) async {
       await loadTestFonts();
       await initializeDateFormatting(lang);

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:collection/collection.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -3570,7 +3571,7 @@ class AppProvider extends ChangeNotifier {
     final cur = periodRangeFor(st);
     final from = cur.from;
     if (from == null) return null;
-    final to = cur.to ?? DateTime.now();
+    final to = cur.to ?? clock.now();
     final prevTo = from.subtract(const Duration(days: 1));
     if (st.periodType == 'cycle') {
       return (
@@ -3667,7 +3668,10 @@ class AppProvider extends ChangeNotifier {
 
   /// Period computation for any settings snapshot (also used for previews).
   static ({DateTime? from, DateTime? to}) periodRangeFor(AppSettings st) {
-    final now = DateTime.now();
+    // The one reading of the wall clock on the period path. Tests pin it with
+    // through the shared clock so a fixture and the screen it feeds cannot
+    // disagree about which day it is (D-034).
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     switch (st.periodType) {
       case 'pastDays':
@@ -5425,7 +5429,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   DateTime getCurrentPeriodStart(Budget budget, [DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     if (budget.period == 'weekly') {
       final dow = now.weekday; // 1=Mon, 7=Sun
       final offset = settings.weekStart == 'monday' ? (dow - 1) : (dow % 7);
@@ -5436,7 +5440,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   DateTime getPreviousPeriodStart(Budget budget, [DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     if (budget.period == 'weekly') {
       final currentStart = getCurrentPeriodStart(budget, now);
       return currentStart.subtract(const Duration(days: 7));
@@ -5476,7 +5480,7 @@ class AppProvider extends ChangeNotifier {
   /// Sum of all expenses for [budget]'s category in the current period,
   /// converted to the main currency.
   double budgetSpent(Budget budget, [DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     final periodStart = getCurrentPeriodStart(budget, now);
     final periodEnd = budget.period == 'weekly'
         ? periodStart.add(const Duration(days: 7))
@@ -5493,7 +5497,7 @@ class AppProvider extends ChangeNotifier {
   /// exactly one period. If rollover is disabled, returns 0.0.
   double budgetRollover(Budget budget, [DateTime? referenceDate]) {
     if (!budget.allowRollover) return 0.0;
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     final currentStart = getCurrentPeriodStart(budget, now);
 
     // Brand-new budgets created in the current period must not inherit a
@@ -5540,7 +5544,7 @@ class AppProvider extends ChangeNotifier {
   /// Label of the previous period (e.g. "Aug", "Last Week") for rollover subheaders.
   String previousPeriodName(Budget budget,
       [String? lastWeekLabel, DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     if (budget.period == 'weekly') {
       return lastWeekLabel ?? 'Last Week';
     } else {
@@ -5615,7 +5619,7 @@ class AppProvider extends ChangeNotifier {
 
   /// Computes the daily Safe-to-Spend pacing analysis for [budget].
   BudgetPacingInfo budgetPacing(Budget budget, [DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     final periodStart = getCurrentPeriodStart(budget, now);
     final int totalDays;
     final int elapsedDays;
@@ -5690,7 +5694,7 @@ class AppProvider extends ChangeNotifier {
         nonOverlappingBudgets.where((b) => b.period == 'monthly').toList();
     if (monthlyBudgets.isEmpty) return null;
 
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     final totalDays = DateTime(now.year, now.month + 1, 0).day;
     final elapsedDays = now.day.clamp(1, totalDays);
     final daysRemaining = (totalDays - elapsedDays + 1).clamp(1, totalDays);
@@ -6289,7 +6293,7 @@ class AppProvider extends ChangeNotifier {
 
   /// Number of zero-spend days in [month] up to [referenceDate] (or end of month).
   int zeroSpendDaysCount(DateTime month, [DateTime? referenceDate]) {
-    final now = referenceDate ?? DateTime.now();
+    final now = referenceDate ?? clock.now();
     final totalDaysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final int maxDay;
     if (month.year == now.year && month.month == now.month) {

@@ -2,6 +2,7 @@
 // was, where the money moved, and - for a bill - the people who were in it.
 // Edit sits at the top of the card and is the only way into the form, so
 // tapping a row to look at it can never change it by accident.
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -348,7 +349,7 @@ class _TransactionDetailCard extends StatelessWidget {
                         // handed back untouched rather than deleted and
                         // rebuilt from the nothing this call has to give.
                         await app.updateTransaction(
-                            t.copyWith(date: DateTime.now(), settled: true), t,
+                            t.copyWith(date: clock.now(), settled: true), t,
                             keepCharges: true);
                         if (context.mounted) Navigator.of(context).pop();
                       },
@@ -439,7 +440,7 @@ class _TransactionDetailCard extends StatelessWidget {
                                         accountId: b.accountId,
                                         dueDate: b.dueDate,
                                         createdAt:
-                                            DateTime.now().toIso8601String(),
+                                            clock.now().toIso8601String(),
                                       ))
                                   .toList(),
                         );

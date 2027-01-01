@@ -1,4 +1,5 @@
 // lib/screens/accounts_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
@@ -714,7 +715,7 @@ class _AccountCard extends StatelessWidget {
                     ],
                     if (acc.isCreditLike && acc.dueDay != null) ...[
                       Builder(builder: (context) {
-                        final now = DateTime.now();
+                        final now = clock.now();
                         int maxDays = DateTime(now.year, now.month + 1, 0).day;
                         int safeDay =
                             acc.dueDay! > maxDays ? maxDays : acc.dueDay!;
@@ -792,7 +793,7 @@ class _AccountCard extends StatelessWidget {
     final hide = app.settings.hideBalance;
     final balance =
         acc.type == 'bank' ? app.getBankTotalBalance(acc.id) : acc.balance;
-    final now = DateTime.now();
+    final now = clock.now();
     final start = DateTime(now.year, now.month, 1);
     final end = DateTime(now.year, now.month + 1, 1);
     double sum(String type) => app
@@ -1570,8 +1571,8 @@ class _AccountSheetState extends State<_AccountSheet> {
             onTap: () async {
               final picked = await showDatePicker(
                 context: context,
-                initialDate: _lockUntil ?? DateTime.now(),
-                firstDate: DateTime.now(),
+                initialDate: _lockUntil ?? clock.now(),
+                firstDate: clock.now(),
                 lastDate: DateTime(2140),
               );
               if (picked != null) setState(() => _lockUntil = picked);

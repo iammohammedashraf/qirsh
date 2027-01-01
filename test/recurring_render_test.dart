@@ -3,6 +3,8 @@
 // the year, 1,800.00 for December, and each tab carrying its own count.
 
 import 'package:drift/native.dart';
+
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +19,7 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/test_theme.dart';
 
 
@@ -70,7 +73,7 @@ Future<AppProvider> _seed() async {
   app.categories = [
     AppCategory(id: 'cat_bills', name: 'Bills', type: 'expense', colorValue: 0),
   ];
-  final today = DateTime.now();
+  final today = clock.now();
   final todayOnly = DateTime(today.year, today.month, today.day);
   app.recurring = [
     _plan(
@@ -138,7 +141,7 @@ void main() {
     return app;
   }
 
-  testWidgets('recurring: the figures walk the real due dates', (tester) async {
+  pinnedTestWidgets('recurring: the figures walk the real due dates', (tester) async {
     await loadTestFonts();
     await open(tester, arabic: false);
     // 6,000 (twelve months) + 200.98 (TNT's one payment left) + 3,600
@@ -148,7 +151,7 @@ void main() {
     // payment still inside this month. A literal here was true only until the
     // weekly run stepped over the month's end, so it is counted from the
     // seed's own day instead.
-    final today = DateTime.now();
+    final today = clock.now();
     final lastDay = DateTime(today.year, today.month + 1, 0).day;
     final weeksLeft = ((lastDay - today.day) ~/ 7) + 1;
     final monthFigure = 500 + 900 + 100.0 * weeksLeft;
@@ -161,7 +164,7 @@ void main() {
     await captureFrame(tester, 'recurring-1-figures-en');
   });
 
-  testWidgets('recurring: the same figures in Arabic', (tester) async {
+  pinnedTestWidgets('recurring: the same figures in Arabic', (tester) async {
     await loadTestFonts();
     await open(tester, arabic: true);
     await captureFrame(tester, 'recurring-2-figures-ar');

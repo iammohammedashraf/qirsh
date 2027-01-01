@@ -2,6 +2,7 @@
 // Shared Home/Insights period picker: All Time, Cycle (every N week/month/
 // year from a beginning date), Past Days, or a Date Range. The choice is
 // stored in settings and applies to Home and Insights together.
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -43,7 +44,7 @@ String periodLabel(BuildContext context, AppProvider app) {
         final sameYear = r.from!.year == r.to!.year;
         final fFmt = AppDate(sameYear ? 'd MMM' : 'd MMM yyyy');
         final tFmt = AppDate('d MMM');
-        final today = DateTime.now();
+        final today = clock.now();
         final isToday = r.to!.year == today.year &&
             r.to!.month == today.month &&
             r.to!.day == today.day;
@@ -103,7 +104,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
   }) async {
     final p = await showDatePicker(
       context: context,
-      initialDate: initial ?? DateTime.now(),
+      initialDate: initial ?? clock.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
@@ -212,7 +213,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
           ),
           Builder(builder: (ctx) {
             final val = int.tryParse(_cycleValCtrl.text) ?? 1;
-            final start = _cycleStart ?? DateTime.now();
+            final start = _cycleStart ?? clock.now();
             final probe = AppSettings(
               periodType: 'cycle',
               periodCycleVal: val < 1 ? 1 : val,
@@ -224,7 +225,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
               return const SizedBox.shrink();
             }
             final l10n = AppLocalizations.of(ctx)!;
-            final today = DateTime.now();
+            final today = clock.now();
             final isToday = r.to!.year == today.year &&
                 r.to!.month == today.month &&
                 r.to!.day == today.day;

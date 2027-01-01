@@ -10,6 +10,8 @@
 // figures printed above it rather than trusting any of them on its own.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,7 @@ import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -58,7 +61,7 @@ void main() {
   });
 
   for (final tag in const ['ar', 'en']) {
-    testWidgets('the budgets card reconciles its own figures ($tag)',
+    pinnedTestWidgets('the budgets card reconciles its own figures ($tag)',
         (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2400);
@@ -70,7 +73,7 @@ void main() {
         'settings': jsonEncode({'languageCode': tag}),
       });
       final app = await seedPublishLedger();
-      final now = DateTime.now();
+      final now = clock.now();
       final monthStart = DateTime(now.year, now.month, 1);
       final monthEnd = DateTime(now.year, now.month + 1, 1);
 

@@ -2,6 +2,7 @@
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/recurring_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -59,7 +60,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
   /// Every expense the two sub-filter chips between them draw.
   int get _expenseCount => _subscriptionCount + _installmentCount;
-  DateTime _monthShown = DateTime.now();
+  DateTime _monthShown = clock.now();
 
   // Helper method `_monthly`: handles user action or computes derived UI state.
   void _toggleSelected(String id) {
@@ -138,7 +139,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
         _tabIndex == 0 ? _expenses : (_tabIndex == 1 ? _incomes : _transfers);
     // A paused series is not a commitment right now, so it stays out of the
     // monthly figure; it keeps its row and its date for the day it resumes.
-    final now = DateTime.now();
+    final now = clock.now();
     final month = monthBounds(now);
     final year = yearBounds(now);
     _monthShown = now;
@@ -606,7 +607,7 @@ class _RecurringCardState extends State<_RecurringCard> {
     final catColor = r.isTransfer
         ? cs.primary
         : (cat != null ? Color(cat.colorValue) : cs.primary);
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     final nextDay = DateTime(r.nextDate.year, r.nextDate.month, r.nextDate.day);
     final days = nextDay.difference(today).inDays;
@@ -978,7 +979,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
   String _payType = 'expense';
   String _recurringType = 'subscription';
   String _freqUnit = 'months';
-  DateTime _first = DateTime.now();
+  DateTime _first = clock.now();
   DateTime? _last;
   String? _accountId;
   String? _toAccountId;

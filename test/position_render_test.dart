@@ -3,6 +3,8 @@
 // his own phone showed on 22 Dec: three small purchases and two transfers,
 // each transfer stored as two legs with a fee.
 import 'dart:io';
+
+import 'package:clock/clock.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -21,6 +23,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
+import 'support/pinned_day.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -55,7 +58,7 @@ Future<void> _loadFonts() async {
 /// Today is the 23rd in the frames this was written for, so the commitments
 /// land on the days just ahead and the sheet day is yesterday.
 DateTime get _today {
-  final now = DateTime.now();
+  final now = clock.now();
   return DateTime(now.year, now.month, now.day);
 }
 
@@ -235,7 +238,7 @@ void main() {
 
   for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
       .entries) {
-    testWidgets('Position month grid and day sheet, ${entry.key}',
+    pinnedTestWidgets('Position month grid and day sheet, ${entry.key}',
         (tester) async {
       await _loadFonts();
       tester.view.physicalSize = const Size(1170, 2532);

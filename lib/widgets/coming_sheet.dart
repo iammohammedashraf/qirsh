@@ -4,6 +4,7 @@
 // flat list of their own so they are never buried a level down, and the ones
 // further out open a list of dates, each carrying its own total, and a date
 // opens that day's entries.
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +19,7 @@ import 'transactions/transaction_detail_sheet.dart';
 
 /// Whether [t] is dated after today.
 bool isComingEntry(AppTransaction t) {
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   return DateTime(t.date.year, t.date.month, t.date.day).isAfter(today);
 }
@@ -26,7 +27,7 @@ bool isComingEntry(AppTransaction t) {
 /// Whether [t] is due within 48 hours: the ones that must not be buried.
 bool isDueSoon(AppTransaction t) {
   if (!isComingEntry(t)) return false;
-  return t.date.difference(DateTime.now()).inHours <= 48;
+  return t.date.difference(clock.now()).inHours <= 48;
 }
 
 String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';

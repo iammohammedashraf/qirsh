@@ -12,6 +12,7 @@
 // stays outlined, so the grid answers "what is coming", "what did it cost" and
 // "where am I" without a tap and without a guess.
 // lib/widgets/position/month_grid.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -47,7 +48,7 @@ class _PositionMonthGridState extends State<PositionMonthGrid> {
   @override
   void initState() {
     super.initState();
-    final now = DateTime.now();
+    final now = clock.now();
     _selected = DateTime(now.year, now.month, now.day);
     _month = DateTime(now.year, now.month, 1);
   }
@@ -99,7 +100,7 @@ class _PositionMonthGridState extends State<PositionMonthGrid> {
     final days = DateTime(first.year, first.month + 1, 0).day;
     // The week starts on Saturday here; DateTime.weekday is Mon=1..Sun=7.
     final lead = (first.weekday - 6 + 7) % 7;
-    final now = DateTime.now();
+    final now = clock.now();
     final thisMonth = DateTime(now.year, now.month, 1);
 
     return _GridCard(
@@ -175,7 +176,7 @@ class _PositionMonthGridState extends State<PositionMonthGrid> {
       if (!colors.contains(c)) colors.add(c);
     }
 
-    final now = DateTime.now();
+    final now = clock.now();
     final isToday = _sameDay(date, now);
     final isSelected = _sameDay(date, _selected);
     final heat = heatOf(spent, heaviest);

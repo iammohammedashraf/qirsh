@@ -8,6 +8,8 @@
 // rest of the card does not keep.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,7 @@ import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -41,7 +44,7 @@ void main() {
   });
 
   for (final tag in const ['en', 'ar']) {
-    testWidgets('the card prints the pacing figure, with the bills named ($tag)',
+    pinnedTestWidgets('the card prints the pacing figure, with the bills named ($tag)',
         (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2400);
@@ -53,7 +56,7 @@ void main() {
         'settings': jsonEncode({'languageCode': tag}),
       });
       final app = await seedPublishLedger();
-      final now = DateTime.now();
+      final now = clock.now();
       final monthStart = DateTime(now.year, now.month, 1);
       final monthEnd = DateTime(now.year, now.month + 1, 1);
 

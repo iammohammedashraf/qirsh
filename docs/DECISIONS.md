@@ -1115,3 +1115,29 @@ Wrapped round's release, 1.22.26.0.205: the count measured 40.80 by 69.00 at 48
 points with one glyph box per character and a ratio of exactly 3.69 to the same
 digits at 13 points, and the bundled faces drew ٢ and ٦ the same way at Regular,
 Medium, Bold and ExtraBold.
+
+## D-034 - The app reads one clock, and only tests pin it
+
+**Decided** on 1 January 2027, when main went red on the first day of a month.
+
+**The rule.** The app reads the wall clock through `package:clock`'s `clock.now()`
+wherever a test needs to hold the day still; a test pins the day with `withClock`
+and the pinned date lives in `test/support/pinned_day.dart`, named once. No pin
+exists under `lib/`, and `test/clock_seam_guard_test.dart` fails if one appears.
+
+**Why it was needed.** The shared fixture anchors its rows to "today minus a few
+days". On the 1st of a month those rows fall into the previous month while the
+screens open on the current one, so 23 tests failed across 11 files on a tree
+nobody had changed. Pinning the test alone does not work: the fixture and the app
+each read the clock, and moving one of them only moves the disagreement. One
+clock, read by both, is the fix.
+
+**What it costs.** `clock` is a direct dependency now. It was already resolved in
+the lock file as a transitive of `flutter_test`, BSD-3, so nothing new is
+downloaded and no new tree arrives. In production `clock.now()` is
+`DateTime.now()`: the substitution changes no behaviour, no branch and no period
+logic.
+
+**The test this decision is judged by.** `test/clock_seam_guard_test.dart` for the
+pin staying out of the app, and the twelve files that were red on 1 January, which
+pin the day and pass.

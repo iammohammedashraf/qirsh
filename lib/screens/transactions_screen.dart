@@ -2,6 +2,7 @@
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/transactions_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
@@ -163,7 +164,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   final Set<String> _daysOpenedByHand = {};
 
   bool _dayOpen(String key, DateTime day) {
-    final now = DateTime.now();
+    final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     if (!day.isAfter(today)) return true;
     if (_daysClosedByHand.contains(key)) return false;
@@ -521,7 +522,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       (groups[key] ??= []).add(item);
     }
     // Today first, then the past days newest first. No future day is here.
-    final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
+    final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(clock.now());
     final pastKeys = groups.keys.where((k) => k != todayKey).toList()
       ..sort((a, b) => b.compareTo(a));
     final keys = [
@@ -850,7 +851,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               header: GestureDetector(
                                 key: Key('dayHeader_$key'),
                                 behavior: HitTestBehavior.opaque,
-                                onTap: date.isAfter(DateTime.now())
+                                onTap: date.isAfter(clock.now())
                                     ? () => _toggleDay(key, date)
                                     : null,
                                 child: Padding(
@@ -916,7 +917,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         ),
                                       ],
                                     ),
-                                    if (date.isAfter(DateTime.now()))
+                                    if (date.isAfter(clock.now()))
                                       Icon(
                                         _dayOpen(key, date)
                                             ? Icons.keyboard_arrow_up_rounded
@@ -2258,7 +2259,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   // Both ends are picked together: a period with one end chosen and the other
   // still open is a state the reader would have to reason about.
   Future<void> _pickRange() async {
-    final now = DateTime.now();
+    final now = clock.now();
     final picked = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2000),

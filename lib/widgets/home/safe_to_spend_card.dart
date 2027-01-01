@@ -1,6 +1,7 @@
 // lib/widgets/home/safe_to_spend_card.dart
 // Compact daily safe-to-spend row: budget pacing when a budget exists, or the
 // daily average pace as a prompt to set one. Tap opens Budgets.
+import 'package:clock/clock.dart';
 import '../../utils/numerals.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +24,7 @@ class SafeToSpendCard extends StatelessWidget {
     final currency = app.settings.currency;
     String fmt(double v) => formatAmount(v, currency);
 
-    final now = DateTime.now();
+    final now = clock.now();
     final pacing = app.overallMonthlyBudgetPacing(now);
     final monthStart = DateTime(now.year, now.month, 1);
     final monthExpense = FinancialAggregations.periodTotals(
@@ -179,7 +180,7 @@ class _PacingRow extends StatelessWidget {
               l10n.pacing_afterCommitted(
                 fmt(pacing.committed),
                 AppDate('d MMM').format(DateTime(
-                    DateTime.now().year, DateTime.now().month + 1, 0)),
+                    clock.now().year, clock.now().month + 1, 0)),
               ),
               style: TextStyle(
                 fontSize: 9.5,
