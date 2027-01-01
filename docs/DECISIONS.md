@@ -1233,3 +1233,28 @@ Nothing else moves: the amount, the day and the schedule are the model's.
 the moment and the wording, late and not late, including a loan that has not
 reached its first instalment; and `test/reminder_audit_test.dart`, whose loans
 line now states today rather than next month.
+
+## D-038 - A centre figure and the list behind it are the same month
+
+**Decided** on 1 January 2027, looking at the frame the centre drew before it
+went to him: the block said "4,100 more than last month" for January and the
+ledger it opened was every expense ever recorded, December's included.
+
+**The rule.** A block on the Analysis centre opens the ledger filtered to the
+month on the bar: `initialFrom` is the first instant of that month and
+`initialTo` the last, on top of the side and the account filter the block
+already passed. The figure and its list answer the same question or the block is
+a dead end that looks like an answer.
+
+**What it costs.** Nothing the ledger could not already do - it has taken a
+period since the year and card figures started opening it. The four blocks now
+pass one.
+
+**The test this decision is judged by.** `test/analysis_screen_test.dart`, "a
+centre block opens the ledger on its own month": the pushed ledger's range is one
+whole month, first instant to last, and no wider.
+
+**Audit line.** The figure cards the four blocks replaced left `_income` and
+`savingsRateLabel` in this screen with nothing reading them, which fails the
+analyzer gate. Both went with the cards; the savings rate comes back with the
+rest of the figures being re-homed off the centre, computed where it lands.

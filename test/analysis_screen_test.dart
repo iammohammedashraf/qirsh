@@ -16,6 +16,7 @@ import 'package:expensy/screens/insights_screen.dart';
 import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/screens/statistics_screen.dart';
+import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/screens/wrapped_screen.dart';
 import 'package:expensy/screens/yearly_analysis_screen.dart';
 
@@ -174,6 +175,97 @@ void main() {
     // what they answered is still reachable from the ledgers the blocks open.
     expect(find.text('Savings rate'), findsNothing);
     expect(find.text('Income'), findsNothing);
+  });
+
+  testWidgets('a centre block opens the ledger on its own month',
+      (tester) async {
+    final app = _seededProvider();
+    await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('This month vs last'));
+    await tester.pumpAndSettle();
+
+    // The block's sentence is about the month on the bar, so the list behind it
+    // has to be that month. Opened without a period it led to every expense
+    // ever recorded, December included, which makes the figure and its list
+    // disagree.
+    final ledger =
+        tester.widget<TransactionsScreen>(find.byType(TransactionsScreen));
+    final from = ledger.initialFrom!;
+    final to = ledger.initialTo!;
+    expect(ledger.initialType, 'expense');
+    expect(from.day, 1);
+    expect(from.hour, 0);
+    expect(to.hour, 23);
+    expect(to.minute, 59);
+    // One whole month and no more: the last instant of a month, and the first
+    // instant of the next one after it.
+    expect(DateTime(to.year, to.month, to.day + 1),
+        DateTime(from.year, from.month + 1, 1));
+  });
+
+  testWidgets('the chart lists five categories and opens the rest',
+      (tester) async {
+    // A phone-tall canvas: the chart sits below the four blocks, and a button
+    // that is off-screen cannot be tapped.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    // Seven spending categories, all recorded on the first day of this month so
+    // the fixture cannot land in the future and drop out of the month.
+    final app = AppProvider();
+    final first = DateTime(DateTime.now().year, DateTime.now().month, 1);
+    app.settings.currency = 'EGP';
+    app.accounts = [
+      Account(
+          id: 'acc_cash',
+          name: 'Cash',
+          type: 'cash',
+          balance: 0,
+          currency: 'EGP',
+          colorValue: 0xFF43A047),
+    ];
+    // Through the setter: the provider's own category index is rebuilt there,
+    // and a chart that cannot name a category draws one unnamed row.
+    app.categories = [
+      for (var i = 0; i < 7; i++)
+        AppCategory(
+            id: 'cat_$i',
+            name: 'Category $i',
+            type: 'expense',
+            colorValue: 0xFF102030 + i),
+    ];
+    for (var i = 0; i < 7; i++) {
+      app.transactions.add(AppTransaction(
+        id: 'tx_$i',
+        type: 'expense',
+        amount: 100.0 + i,
+        description: 'Spend $i',
+        accountId: 'acc_cash',
+        categoryId: 'cat_$i',
+        date: first,
+        currency: 'EGP',
+      ));
+    }
+    await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
+    await tester.pumpAndSettle();
+
+    // Collapsed, the chart names five categories; the categories beyond them
+    // are behind one button that says how many, never dropped.
+    final legendRows = find.byType(LinearProgressIndicator);
+    expect(legendRows, findsNWidgets(5));
+    final more = find.textContaining('more categor');
+    expect(more, findsOneWidget);
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(legendRows, findsNWidgets(7));
+    expect(find.textContaining('more categor'), findsNothing);
   });
 
   testWidgets('trends moved to the Past band and still draws what it drew',

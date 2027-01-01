@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../utils/month_review.dart';
+import '../utils/service_localizations.dart';
 import '../widgets/analysis_centre_block.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -163,7 +164,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   ...filterableAccounts.map((a) => Padding(
                         padding: const EdgeInsetsDirectional.only(start: 8),
                         child: _FilterPill(
-                          label: a.name,
+                          // The account's own name in the app's language: an
+                          // Arabic screen prints the Arabic name when the
+                          // account has one, and keeps "CIB" as he typed it.
+                          label: a.nameIn(
+                              ServiceLocalizations.effectiveLanguageCode),
                           color: Color(a.colorValue),
                           selected: _filterAccountId == a.id,
                           onTap: () {
@@ -507,6 +512,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
 
   /// Opens the ledger on the transactions behind a figure.
+  ///
+  /// The block's sentence is about the month on the bar, so the list is too:
+  /// opened from January, "4,100 more than last month" used to lead to every
+  /// expense ever recorded, December included. The figure and the list behind
+  /// it have to be about the same month or the block is a dead end that looks
+  /// like an answer.
   void _openLedger({required String type}) {
     AppHaptics.tap(context, HapticStrength.selection);
     Navigator.push(
@@ -515,6 +526,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         builder: (_) => TransactionsScreen(
           initialType: type,
           initialAccountId: _filterAccountId,
+          initialFrom: DateTime(_month.year, _month.month, 1),
+          initialTo: DateTime(_month.year, _month.month + 1, 0, 23, 59, 59),
         ),
       ),
     );
