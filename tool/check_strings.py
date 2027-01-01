@@ -1,14 +1,23 @@
 """The mechanical check behind a string-only pull request (D-011).
 
-Proves: the ARBs parse; no key added or removed; every placeholder keeps its name, its
-number of uses and its form; every Arabic plural carries Arabic's branches; no repeated
-key; no empty Arabic value where English has text. The generated file matching
-`flutter gen-l10n` is the `preview` check's job, not this one.
+Proves: the ARBs parse; no key added; a removed key is one nothing references; every
+placeholder keeps its name, its number of uses and its form; every Arabic plural carries
+Arabic's branches; no repeated key; no empty Arabic value where English has text. The
+generated file matching `flutter gen-l10n` is the `preview` check's job, not this one.
+
+A removal used to be refused outright, because a translation round that loses a key is
+a screen that stops speaking. That refusal also held back the dead keys - strings no
+source file reads, left behind by screens that were replaced - and a key nothing
+references cannot be lost by removing it. So a removal passes only when this diff
+proves it is dead: every removed key is absent from every source file outside
+`lib/l10n/`. An addition still fails, a placeholder change still fails, and a removal
+of a key a screen still reads fails and names the key.
 
 check_strings.py <base-ref> <head-ref> -> NOT-STRING-ONLY, STRING-ONLY OK, or FAILED.
 """
 
 import json
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -35,6 +44,22 @@ def load(text, path):
         raise ValueError("%s repeats %s" % (path, ", ".join(sorted(set(dupes)))))
     return data
 
+
+
+# The identifiers the app's own source uses. A removed key that appears here is a
+# screen that would stop speaking; one that does not is a string nobody reads.
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+SOURCE_ROOT = "lib"
+SKIP = "/l10n/"
+
+
+def referenced_names():
+    names = set()
+    for path in sorted(Path(SOURCE_ROOT).rglob("*.dart")):
+        if SKIP in "/" + str(path):
+            continue
+        names.update(IDENT.findall(path.read_text(encoding="utf-8", errors="ignore")))
+    return names
 
 def args_of(value):
     counts, forms, i = {}, {}, 0
@@ -82,11 +107,19 @@ def main():
         except Exception as error:
             print("FAILED: %s" % error)
             return 1
-        if set(old) != set(new):
-            print("FAILED: %s keys added %s removed %s"
-                  % (path, sorted(set(new) - set(old))[:5] or "none",
-                     sorted(set(old) - set(new))[:5] or "none"))
+        added = set(new) - set(old)
+        if added:
+            print("FAILED: %s keys added %s" % (path, sorted(added)[:5]))
             return 1
+        removed = {k for k in set(old) - set(new) if not k.startswith("@")}
+        if removed:
+            live = sorted(removed & referenced_names())
+            if live:
+                print("FAILED: %s removed %d key(s) the source still reads: %s"
+                      % (path, len(live), live[:5]))
+                return 1
+            print("REMOVED %d dead key(s) from %s, none referenced by any source file"
+                  % (len(removed), path))
         for key in sorted(old):
             if old[key] == new[key] or key.startswith("@"):
                 continue
