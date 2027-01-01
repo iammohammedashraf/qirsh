@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+bells:
+  en: Bells
+  ar: أجراس
+  opened: 1.22.27.0.206
 wrapped-story:
   en: The Story
   ar: الحكاية
@@ -402,6 +406,18 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.27.0.206] - 2027-01-01 · bells
+
+### Added
+- **Instalment plans have their own reminder family.** A plan is a recurring row, so it rode the subscription switch and the subscription channel: turning subscriptions off silenced plans he was still paying for, and turning them on announced both. A plan has its own channel, its own switch in Settings beside the other five, its own pass at boot, and the shared advance-notice lead instead of a hardcoded two days - and the subscription scheduler refuses a plan outright, so one payment is never announced twice. (#366)
+- **What will actually reach you.** A sheet, reached from the top of the Reminders section in Settings, that lists every kind of reminder with its switch, how many things are waiting behind it and when it next speaks, and every جمعية circle by its own name. It is built from the same items and the same arithmetic each scheduler uses, so a switch that is on while nothing is armed reads as nothing to remind rather than as on - which is the failure this round exists to answer. (#367, #368)
+- **The answer arrives once, on the screen he opens.** The first time this build opens, a card above his own Home layout names the reminders that are off, and settles for good when he taps it or closes it. It draws nothing at all when every family is on. (#370)
+
+### Fixed
+- **The reminders that were never armed.** جمعية circles had a reminder setting and a scheduler and nothing ever called it at boot: a reminder was set once, when a circle was added or edited, and never again, so a circle older than its last edit reminded him of nothing - and the switch started off, which made the silence look deliberate. The circles are armed with the other families at boot and after a restore, a new circle starts with its reminder on, and a circle written before this build is turned on once and can be turned off again in its own sheet. (#365)
+- **A late payment speaks now, in every family that has a date.** جمعية contributions, instalment plans and loans each moved the reminder on to the next period whenever the day had gone by, which reads as though the app had nothing to say about money he still owes. The reminder never lands in the past now: it speaks at the next minute, with its own wording, so a payment he is late on gets a word instead of a silence. A loan that has not yet reached its first instalment is not called late. (#365, #369)
+- **A card in credit is not a bill.** The reminders sheet counts what a family would actually say, so a credit card with a positive balance no longer reads as something waiting to be paid. (#367)
 
 ## [1.22.26.0.205] - 2026-12-31 · wrapped-story
 
@@ -1712,6 +1728,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+bells:
+  en: Bells
+  ar: أجراس
+  opened: 1.22.27.0.206
 plain-date:
   en: Plain Date
   ar: تاريخ صريح
@@ -1967,6 +1987,18 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.27.0.206] - 2027-01-01 · bells
+
+### مضاف
+- **خطط التقسيط لها عائلة تذكير خاصة بها.** الخطة صفّ متكرر، فكانت تركب مفتاح الاشتراكات وقناتها: إيقاف الاشتراكات كان يُسكت خططًا ما زال يدفعها، وتشغيلها كان يُعلن الاثنين. صار للخطة قناتها ومفتاحها في الإعدادات بجانب الخمسة، ومرورها الخاص عند التشغيل، ومهلة التنبيه المسبق المشتركة بدل يومين مكتوبين في الشيفرة - وصارف الاشتراكات يرفض الخطة رفضًا صريحًا، فلا تُعلَن دفعة واحدة مرتين. (#366)
+- **ما سيصل إليك فعلًا.** ورقة، تُفتح من أعلى قسم التذكيرات في الإعدادات، تسرد كل نوع من التذكيرات بمفتاحه، وكم شيئًا ينتظر خلفه، وموعد تذكيره القادم، وكل جمعية باسمها. وهي مبنية من العناصر نفسها والحساب نفسه الذي يقرأه كل صارف، فالمفتاح المفعّل الذي لا شيء مسلَّح خلفه يُقرأ «لا شيء لتذكيرك به» لا «مفعّل» - وهو الخلل الذي وُجدت هذه الجولة لأجله. (#367, #368)
+- **الجواب يصل مرة واحدة، على الشاشة التي يفتحها.** أول مرة يُفتح فيها هذا البناء، تسمّي بطاقة فوق تخطيطه في الرئيسية التذكيرات المتوقفة، وتستقر نهائيًا حين يضغطها أو يغلقها. ولا ترسم شيئًا حين تكون كل العائلات مفعّلة. (#370)
+
+### مصلح
+- **التذكيرات التي لم تُسلَّح قط.** كانت جمعيات لها مفتاح تذكير وصارف، ولا شيء ينادي الصارف عند التشغيل: كان التذكير يُضبط مرة واحدة عند إضافة الجمعية أو تعديلها ولا يعود، فجمعية أقدم من آخر تعديل لها لم تذكّره بشيء - وكان المفتاح يبدأ متوقفًا، فبدا السكوت مقصودًا. صارت الجمعيات تُسلَّح مع بقية العائلات عند التشغيل وبعد الاستعادة، والجمعية الجديدة تبدأ وتذكيرها مفعّل، والجمعية المكتوبة قبل هذا البناء تُشغَّل مرة واحدة ويمكن إيقافها من ورقتها. (#365)
+- **الدفعة المتأخرة تتكلم الآن، في كل عائلة لها تاريخ.** كانت مساهمات الجمعيات وخطط التقسيط والقروض تُنقل كلها إلى الدورة التالية كلما مضى اليوم، وهذا يُقرأ كأن التطبيق لا يقول شيئًا عن مال ما زال مستحقًا عليه. صار التذكير لا يهبط في الماضي: يتكلم في الدقيقة التالية، بكلماته، فتأخذ الدفعة المتأخرة كلمة بدل سكوت. والقرض الذي لم يبلغ أول قسط له لا يُسمّى متأخرًا. (#365, #369)
+- **البطاقة الدائنة ليست فاتورة.** ورقة التذكيرات تعدّ ما ستقوله العائلة فعلًا، فالبطاقة التي رصيدها موجب لم تعد تُقرأ كشيء ينتظر السداد. (#367)
 
 ## [1.22.26.0.205] - 2026-12-31 · wrapped-story
 
