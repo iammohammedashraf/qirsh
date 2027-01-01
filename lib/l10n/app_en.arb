@@ -3780,6 +3780,17 @@
     }
   },
   "centre_tooEarly": "too early to say where the month lands",
+  "centre_showAllCategories": "{count, plural, one{show {countText} more category} other{show {countText} more categories}}",
+  "@centre_showAllCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "centre_monthClosed": "the month is over",
   "centre_noExpense": "nothing spent yet this month",
   "analysis_savingsRate": "Savings rate",
