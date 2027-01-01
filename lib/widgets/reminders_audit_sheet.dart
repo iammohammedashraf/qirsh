@@ -103,7 +103,7 @@ class RemindersAuditSheet extends StatelessWidget {
           return l10n.reminders_auditOnEvent;
         case ReminderArmedState.off:
           return row.itemCount > 0
-              ? l10n.reminders_auditOffWith('${row.itemCount}')
+              ? l10n.reminders_auditOffWith(Numerals.count(row.itemCount))
               : l10n.reminders_auditOff;
       }
     }
