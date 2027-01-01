@@ -54,11 +54,17 @@ SKIP = "/l10n/"
 
 
 def referenced_names():
+    """Every identifier any Dart file in the repository uses, tests included.
+
+    A test that calls `l10n.bank_hours` is a key that is still read: twelve keys
+    looked dead when only `lib/` was scanned.
+    """
     names = set()
-    for path in sorted(Path(SOURCE_ROOT).rglob("*.dart")):
-        if SKIP in "/" + str(path):
-            continue
-        names.update(IDENT.findall(path.read_text(encoding="utf-8", errors="ignore")))
+    for root in ("lib", "test"):
+        for path in sorted(Path(root).rglob("*.dart")):
+            if SKIP in "/" + str(path):
+                continue
+            names.update(IDENT.findall(path.read_text(encoding="utf-8", errors="ignore")))
     return names
 
 def args_of(value):
