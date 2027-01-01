@@ -24,6 +24,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/utils/capture_pairs.dart';
+import 'package:expensy/widgets/gam3ya_sheets.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -422,5 +423,28 @@ void main() {
     expect(shots['walk_home_ar'], isNot(equals(shots['walk_home_en'])),
         reason: 'the Arabic home screen is the English picture: the language '
             'never applied, and a screenshot here would be a lie');
+
+    // The amount a sheet seeds itself with comes from a formatted figure,
+    // which in Arabic carries Arabic-Indic digits. A frame drawn in the test
+    // harness rendered those as empty boxes while a Latin figure drew fine, so
+    // this asks the device the same question: real digits, or boxes.
+    await p.addGam3ya(Gam3ya(
+      id: 'it_gam',
+      name: 'Family circle',
+      monthlyAmount: 2000,
+      durationMonths: 10,
+      startDate: DateTime(2026, 3, 1),
+      monthsPaid: 3,
+      accountId: p.accounts.first.id,
+      currency: 'EGP',
+      memberCount: 10,
+    ));
+    showGam3yaLogSheet(tester.element(find.byType(Scaffold).first),
+        circle: p.gam3yas.last, mode: Gam3yaSheetMode.pay, index: 0);
+    await waitFor(tester, find.byKey(const Key('gam3yaSave')),
+        'the gam3ya log sheet in Arabic');
+    await shot(tester, 'walk_gam3ya_ar');
+    expect(shots['walk_gam3ya_ar'], isNotEmpty,
+        reason: 'the Arabic gam3ya sheet came back empty');
   });
 }
