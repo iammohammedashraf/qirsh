@@ -2753,6 +2753,8 @@
   "reminders_auditOff": "متوقف",
   "reminders_auditOffWith": "متوقف · {count} في الانتظار",
   "reminders_auditCircles": "الجمعيات",
+  "reminders_auditCardBody": "{off} من {total} من التذكيرات متوقفة. اضغط لمعرفة أيها.",
+  "reminders_auditDismiss": "إغلاق",
   "reminders_auditOpen": "ما سيصل إليك",
   "reminders_auditOpenSub": "أي التذكيرات مفعّلة وأيها متوقفة",
   "settings_remindersInstalments": "خطط التقسيط",

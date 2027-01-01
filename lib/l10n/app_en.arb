@@ -4769,6 +4769,18 @@
     }
   },
   "reminders_auditCircles": "Circles",
+  "reminders_auditCardBody": "{off} of {total} reminders are off. Tap to see which.",
+  "@reminders_auditCardBody": {
+    "placeholders": {
+      "off": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_auditDismiss": "Dismiss",
   "reminders_auditOpen": "What will reach you",
   "reminders_auditOpenSub": "Which reminders are on, and which are off",
   "settings_remindersInstalments": "Instalment plans",

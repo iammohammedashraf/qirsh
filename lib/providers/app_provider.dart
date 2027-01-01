@@ -183,6 +183,9 @@ class AppSettings {
   bool   remindersRecurring;
   bool   remindersLended;
   bool   remindersInstalments;
+  /// Whether he has seen the one-time card naming the reminders that are off.
+  /// Per install, like the switches: it answers a moment, not a setting.
+  bool   remindersAuditSeen;
   int    reminderLeadDays;
 
   /// The app lock. These three never enter a backup payload: a four-digit PIN
@@ -253,6 +256,7 @@ class AppSettings {
     this.remindersRecurring = true,
     this.remindersLended = true,
     this.remindersInstalments = true,
+    this.remindersAuditSeen = false,
     this.reminderLeadDays = 2,
     this.appLockEnabled = false,
     this.appLockDelayMinutes = 5,
@@ -297,6 +301,7 @@ class AppSettings {
     'remindersRecurring': remindersRecurring,
     'remindersLended': remindersLended,
     'remindersInstalments': remindersInstalments,
+    'remindersAuditSeen': remindersAuditSeen,
     'reminderLeadDays': reminderLeadDays,
     'textScale': textScale,
     'defaultPeriod': defaultPeriod,
@@ -394,6 +399,7 @@ class AppSettings {
       remindersRecurring: (j['remindersRecurring'] as bool?) ?? true,
       remindersLended: (j['remindersLended'] as bool?) ?? true,
       remindersInstalments: (j['remindersInstalments'] as bool?) ?? true,
+      remindersAuditSeen: (j['remindersAuditSeen'] as bool?) ?? false,
       reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 2,
       textScale: ((j['textScale'] as num?)?.toDouble() ?? 1.0).clamp(0.9, 1.3).toDouble(),
       defaultPeriod: (j['defaultPeriod'] as String?) ?? 'last',
@@ -1183,6 +1189,7 @@ class AppProvider extends ChangeNotifier {
       case 'remindersRecurring': settings.remindersRecurring = value as bool; break;
       case 'remindersLended': settings.remindersLended = value as bool; break;
       case 'remindersInstalments': settings.remindersInstalments = value as bool; break;
+      case 'remindersAuditSeen': settings.remindersAuditSeen = value as bool; break;
       case 'reminderLeadDays': settings.reminderLeadDays = (value as num).toInt().clamp(0, 14).toInt(); break;
       case 'appLockEnabled': settings.appLockEnabled = value as bool; break;
       case 'appLockDelayMinutes': settings.appLockDelayMinutes = (value as num).toInt(); break;
