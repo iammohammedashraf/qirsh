@@ -274,7 +274,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
     // the entry card's shape, not a title floating above a figure.
     final parts = widget.summary.split(' · ');
     final subject = parts.first;
-    final currencyLabel = emberCurrencyLabel(widget.currency, localeName);
+    final code =
+        widget.currency.isEmpty ? app.settings.currency : widget.currency;
+    final currencyLabel = emberCurrencyLabel(code, localeName);
     // The caller hands the figure in the summary line, so the card takes it
     // from there: a fixed amount has no field of its own to read.
     if (!widget.askAmount && _amtCtrl.text.isEmpty) {
@@ -285,8 +287,6 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
     }
     final choice = widget.choice;
     final selected = app.accountById(choice?.accountId ?? '');
-    final code =
-        widget.currency.isEmpty ? app.settings.currency : widget.currency;
 
     Future<void> pickWhen() async {
       final picked = await showEmberDateTimeSheet(context, initial: _at);
@@ -336,17 +336,64 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
               // nothing; the variable case types it in the field below.
               onTapAmount: () {},
               onTapMeta: pickWhen,
-              underAmount: (choice == null || choice.noTx)
+              // Inside the amount card, under the figure: the account it is
+              // paid from, then the charge if there is one. The account was a
+              // pill of its own under the card, which read as a second card.
+              underAmount: choice == null
                   ? null
-                  : EntryFeeChip(
-                      key: const Key('payConfirmFee'),
-                      amountText: _feeText,
-                      currency: currencyLabel,
-                      accent: color,
-                      available: feeDefault.available,
-                      onUnavailable: () => showAppSnackbar(
-                          context, l10n.entry_fee_noSameCurrencyAccount),
-                      onTap: () => _openFeeSheet(context, currencyLabel),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!choice.noTx)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: InkWell(
+                              key: const Key('payConfirmAccountRow'),
+                              onTap: pickAccount,
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 6),
+                                child: Row(children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: Color(selected?.colorValue ??
+                                          0xFF9E9E9E),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      selected?.name ?? '',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right_rounded,
+                                      size: 18),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        if (!choice.noTx)
+                          EntryFeeChip(
+                            key: const Key('payConfirmFee'),
+                            amountText: _feeText,
+                            currency: currencyLabel,
+                            accent: color,
+                            available: feeDefault.available,
+                            onUnavailable: () => showAppSnackbar(context,
+                                l10n.entry_fee_noSameCurrencyAccount),
+                            onTap: () =>
+                                _openFeeSheet(context, currencyLabel),
+                          ),
+                      ],
                     ),
             ),
       rows: [
@@ -356,36 +403,6 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
             label: l10n.payConfirm_date,
             value: emberDateTime(_at, localeName, withWeekday: true),
             onTap: pickWhen,
-          ),
-        if (!widget.skip && choice != null)
-          EmberRow(
-            icon: Icons.account_balance_wallet_rounded,
-            label: choice.noTx
-                ? l10n.payment_noTransactionTitle
-                : l10n.add_transaction_account,
-            value: choice.noTx ? l10n.payment_noTransactionTitle : null,
-            valueWidget: choice.noTx
-                ? null
-                : Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: Color(selected?.colorValue ?? 0xFF9E9E9E),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        selected?.name ?? '',
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15),
-                      ),
-                    ),
-                  ]),
-            onTap: pickAccount,
-            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
           ),
       ],
       extras: [
