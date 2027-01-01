@@ -94,8 +94,8 @@ Future<AppProvider> _seed() async {
     // it. This is the plan from the photographs.
     _plan(
         id: 'r_done',
-        name: 'Mannol Engine Oil',
-        amount: 200.98,
+        name: 'Car Service',
+        amount: 175.50,
         next: DateTime(2027, 2, 1),
         end: DateTime(2027, 1, 1),
         type: 'installment',
@@ -149,7 +149,7 @@ void main() {
       await tester.pumpWidget(_wrap(app, const RecurringScreen()));
       await settle(tester);
 
-      expect(find.text('Mannol Engine Oil'), findsNothing,
+      expect(find.text('Car Service'), findsNothing,
           reason: 'a plan that has paid its last instalment is not active');
       expect(find.text('Installments (2)'), findsOneWidget,
           reason: 'two live instalment plans, not three');
@@ -158,7 +158,7 @@ void main() {
       await tester.tap(find.text('Installments (2)'));
       await settle(tester);
       expect(find.text('Music'), findsOneWidget);
-      expect(find.text('Mannol Engine Oil'), findsNothing);
+      expect(find.text('Car Service'), findsNothing);
       expect(find.text('Pay'), findsWidgets);
     });
   });
