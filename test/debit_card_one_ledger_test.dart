@@ -1,8 +1,8 @@
 // A debit card is the account used at a machine, not a ledger of its own.
 //
-// He logged a gam3ya contribution from inside the CIB debit card: the card
-// went to -8,000.00, the card's own list showed both payments, the CIB account
-// stayed at 11,228.59 with a single transfer, and the card's reconcile row
+// A contribution logged from inside a debit card left the card carrying the
+// debit and the card's own list showing the payment, while the linked account
+// stayed untouched with its own single transfer and the card's reconcile row
 // read "Transactions say Nothing". Three writers were answering the same
 // question differently - the row kept the card, the database debited the card,
 // the session credited the account, and the reconcile looked for rows whose
@@ -48,7 +48,7 @@ void main() {
         colorValue: 0xFF1E88E5));
     await app.addAccount(Account(
         id: 'acc_debit',
-        name: 'CIB Debit Card ***2182',
+        name: 'CIB Debit Card ***0000',
         type: 'debit',
         balance: 0,
         currency: 'EGP',
@@ -59,7 +59,7 @@ void main() {
 
   Gam3ya circle() => Gam3ya(
         id: 'g1',
-        name: '50K Gam3ya',
+        name: 'Circle',
         monthlyAmount: 5000,
         durationMonths: 10,
         startDate: DateTime(2026, 1, 1),
@@ -84,7 +84,7 @@ void main() {
         reason: 'the card keeps no balance of its own');
 
     final tx = app.transactions
-        .firstWhere((t) => t.description.contains('50K Gam3ya'));
+        .firstWhere((t) => t.description.contains('Circle'));
     expect(tx.accountId, 'acc_cib');
     expect(tx.paidViaAccountId, 'acc_debit',
         reason: 'the card is recorded as what paid, not as the ledger');
@@ -136,7 +136,7 @@ void main() {
         accountId: 'acc_cib', date: DateTime(2027, 1, 1), amount: 5000);
 
     final tx = app.transactions
-        .firstWhere((t) => t.description.contains('50K Gam3ya'));
+        .firstWhere((t) => t.description.contains('Circle'));
     expect(ledgerTxMatches(tx, 'expense'), isFalse,
         reason: 'a contribution is not spending');
     expect(ledgerTxMatches(tx, 'dw'), isTrue,
