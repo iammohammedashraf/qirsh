@@ -2104,6 +2104,43 @@ class AppProvider extends ChangeNotifier {
     return accountId;
   }
 
+  /// What the one-ledger repair would do, for the review screen: every debit
+  /// card with rows still filed on it or a stored figure of its own, and what
+  /// its account would read afterwards.
+  Future<List<({Account card, Account account, int txCount, double cardBalance, double accountBalance, double accountAfter})>>
+      debitLedgerRepairPreview() async {
+    final rows = await DBHelper.debitLedgerRows();
+    final out = <({Account card, Account account, int txCount, double cardBalance, double accountBalance, double accountAfter})>[];
+    for (final r in rows) {
+      final card = accountById(r.cardId);
+      final account = accountById(r.accountId);
+      if (card == null || account == null) continue;
+      if (r.txCount == 0 && r.cardBalance == 0) continue;
+      out.add((
+        card: card,
+        account: account,
+        txCount: r.txCount,
+        cardBalance: r.cardBalance,
+        accountBalance: r.accountBalance,
+        accountAfter: r.accountBalance + r.cardBalance,
+      ));
+    }
+    return out;
+  }
+
+  /// Runs the repair the review screen showed, then reloads so every figure on
+  /// screen comes from the same ledger.
+  Future<void> applyDebitLedgerRepair() async {
+    await _serializeMutation(() async {
+      await DBHelper.applyDebitLedgerRepair();
+      accounts = await DBHelper.getAccounts();
+      transactions = await DBHelper.getTransactions();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
   String? getAccountDeletionBlockReason(String id, [AppLocalizations? l10n]) {
     final activeRecurring = recurring
         .where((r) => r.accountId == id || r.toAccountId == id)

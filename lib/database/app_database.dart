@@ -843,6 +843,84 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  /// Rows still filed under a debit card, and the card's own stored figure:
+  /// what the one-ledger repair would move.
+  ///
+  /// The schema migration that first did this ran on an older database; any
+  /// row written since was filed on the card, so the repair has to be
+  /// runnable again - and only when the user accepts it.
+  Future<List<({String cardId, String accountId, int txCount, double cardBalance, double accountBalance})>>
+      debitLedgerRows() async {
+    final cards = await customSelect(
+      "SELECT id, linked_account_id, balance FROM accounts "
+      "WHERE type = 'debit' AND linked_account_id IS NOT NULL AND linked_account_id != ''",
+      readsFrom: {accounts},
+    ).get();
+    final out = <({String cardId, String accountId, int txCount, double cardBalance, double accountBalance})>[];
+    for (final card in cards) {
+      final cardId = card.read<String>('id');
+      final accountId = card.read<String>('linked_account_id');
+      final counted = await customSelect(
+        "SELECT COUNT(*) AS n FROM transactions WHERE account_id = ?",
+        variables: [Variable<String>(cardId)],
+        readsFrom: {transactions},
+      ).getSingle();
+      final parent = await customSelect(
+        "SELECT balance FROM accounts WHERE id = ?",
+        variables: [Variable<String>(accountId)],
+        readsFrom: {accounts},
+      ).getSingleOrNull();
+      out.add((
+        cardId: cardId,
+        accountId: accountId,
+        txCount: counted.read<int>('n'),
+        cardBalance: card.read<double>('balance'),
+        accountBalance: parent?.read<double>('balance') ?? 0.0,
+      ));
+    }
+    return out;
+  }
+
+  /// Moves the rows still filed under a debit card onto the account that holds
+  /// the money, folds the card's stored figure into the account, and leaves the
+  /// card at zero. Recorded as a balance edit so it can be undone.
+  Future<void> applyDebitLedgerRepair() async {
+    await transaction(() async {
+      final cards = await debitLedgerRows();
+      for (final c in cards) {
+        await customUpdate(
+          "UPDATE transactions SET paid_via_account_id = account_id, account_id = ? "
+          "WHERE account_id = ?",
+          variables: [Variable<String>(c.accountId), Variable<String>(c.cardId)],
+          updates: {transactions},
+        );
+        if (c.cardBalance != 0) {
+          await applyManualBalanceDelta(c.accountId, c.cardBalance,
+              source: 'reconcile',
+              note: 'debit card merged into its account');
+          // The card's own figure is cleared directly: every balance write
+          // now resolves a card to its account, which is the whole point of
+          // this repair, so the card cannot be zeroed through that path.
+          final before = await _storedBalance(c.cardId);
+          await customUpdate(
+            "UPDATE accounts SET balance = 0.0 WHERE id = ?",
+            variables: [Variable<String>(c.cardId)],
+            updates: {accounts},
+          );
+          if (before != null) {
+            await _insertBalanceEdit(
+              accountId: c.cardId,
+              oldBalance: before,
+              newBalance: 0,
+              source: 'reconcile',
+              note: 'debit card merged into its account',
+            );
+          }
+        }
+      }
+    });
+  }
+
   /// Every recorded balance change, newest first, optionally for one account.
   /// Puts a recorded edit back exactly as it was. Used by the undo of a
   /// deleted correction: the entry comes back, so the record of it must too.

@@ -9,6 +9,7 @@
 // account resolves to the card.
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -158,6 +159,59 @@ void main() {
     expect(ledgerTxMatches(shop, 'expense'), isTrue);
     expect(ledgerTxMatches(shop, 'dw'), isFalse,
         reason: 'a purchase is not a movement');
+  });
+
+  test('the repair moves the old rows and folds the card figure in', () async {
+    // A row written before this build sits on the card and the card carries
+    // its figure. The repair is what the review screen will offer: the row
+    // moves to the account, the card's figure goes into the account, and the
+    // card is left at zero - with a recorded edit behind it.
+    final app = await seed();
+    const amount = 1234.00;
+    await db.insertTransaction(AppTransaction(
+      id: 'tx_old',
+      type: 'expense',
+      amount: amount,
+      description: 'Old row',
+      accountId: 'acc_debit',
+      categoryId: 'cat_food',
+      date: DateTime(2027, 1, 1),
+      currency: 'EGP',
+    ));
+    // Written straight to the row, the way the old build left it: today's
+    // writer refuses to move a card's own figure at all.
+    await db.customUpdate(
+      'UPDATE accounts SET balance = balance - ? WHERE id = ?',
+      variables: [Variable<double>(amount), const Variable<String>('acc_debit')],
+      updates: {db.accounts},
+    );
+    // The provider reads the stored rows, which is where an old build left it.
+    app.accounts = await db.getAccounts();
+    app.transactions = await db.getTransactions();
+
+    final preview = await app.debitLedgerRepairPreview();
+    expect(preview, hasLength(1));
+    expect(preview.single.txCount, 1);
+    expect(preview.single.cardBalance, closeTo(-amount, 0.001));
+    expect(preview.single.accountAfter,
+        closeTo(preview.single.accountBalance - amount, 0.001));
+
+    await app.applyDebitLedgerRepair();
+
+    final moved = app.transactions.firstWhere((t) => t.id == 'tx_old');
+    expect(moved.accountId, 'acc_cib');
+    expect(moved.paidViaAccountId, 'acc_debit');
+    expect(app.accountById('acc_debit')!.balance, 0,
+        reason: 'the card holds no figure of its own after the repair');
+    expect(app.accountById('acc_cib')!.balance, closeTo(20000 - amount, 0.001),
+        reason: 'the money reached the account it left');
+    expect(await app.debitLedgerRepairPreview(), isEmpty,
+        reason: 'nothing is left to repair');
+
+    final stored = await db.getAccounts();
+    expect(stored.firstWhere((a) => a.id == 'acc_debit').balance, 0);
+    expect(stored.firstWhere((a) => a.id == 'acc_cib').balance,
+        closeTo(20000 - amount, 0.001));
   });
 
   test('a credit card keeps its own balance', () async {
