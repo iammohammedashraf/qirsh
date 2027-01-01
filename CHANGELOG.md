@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+compass:
+  en: Compass
+  ar: بوصلة
+  opened: 1.22.28.0.207
 bells:
   en: Bells
   ar: أجراس
@@ -406,6 +410,23 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.28.0.207] - 2027-01-01 · compass
+
+### Added
+- **The month tab answers four questions, and each answer opens its own list.** This Month vs Last, A Day Costs, Biggest Expense and Heading For replace the four figure cards that used to sit here. Each states one figure with the sentence that makes it mean something, and each opens the rows behind it, filtered to the month on the bar, with the list's own total in its header and a line reconciling that total with the figure that opened it - an average and a projection say how they were made rather than showing a near-miss. The biggest expense is one row, so that block opens the row itself. (#374, #375, #377)
+- **«أرقام أخرى» under the chart.** Income, net and the savings rate left the centre with the cards; they are back as three rows in the block style, each opening its own list with the same label, the same reconciling line and the same Arabic and date treatment. Expenses is not repeated there: it is the first block and the chart, and the whole screen is about it. (#378)
+
+### Changed
+- **The ring names every colour on it.** It drew all eight categories while the legend named five, so three colours had no name under them. Five named slices and one grey «أخرى» that holds the rest now, with the legend's own grey row, and «عرض ٣ فئات أخرى» opens the ring and the legend together. (#376)
+- **The period on a list is a date a person can read.** `d/M/yyyy` came out on an Arabic screen as "26/12/01" - the year first. One shared formatter: the day, the month by name, the year, so a month reads «١ - ٣١ ديسمبر ٢٠٢٦» and a range that crosses months spells both ends. (#376)
+- **The chart's toggle marks the live side.** The selected segment wears the accent the account chips wear; the side that is off is plain with a hairline. (#376)
+- **The account chip above the centre speaks the app's language.** It printed the account's English name on an Arabic screen; an account named in Arabic reads in Arabic now, and one named in Latin letters stays as he typed it. (#375)
+
+### Fixed
+- **A list opened from a block is the block's own month.** "4,100 more than last month" opened every expense ever recorded, December included in a January figure's list. The four blocks pass the month on the bar as their period, and the list states the total of the rows it is showing. (#375)
+- **A savings rate against no income says so in words.** With nothing recorded on the income side the row shows a dash and «لا دخل مسجّل هذا الشهر», and its list says the same; it never prints a percentage of nothing. (#378)
+- **The Arabic centre reads Arabic.** The biggest-expense card, the month header and the four lists printed English categories and English copy inside the Arabic screen; the card takes the category's own Arabic name, and the centre's own sentences are written in Arabic rather than translated. (#375)
 
 ## [1.22.27.0.206] - 2027-01-01 · bells
 
@@ -1990,6 +2011,23 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.28.0.207] - 2027-01-01 · compass
+
+### مضاف
+- **تبويب الشهر يجيب عن أربعة أسئلة، وكل جواب يفتح قائمته.** «هذا الشهر مقابل الشهر الماضي» و«مصروف اليوم» و«أكبر مصروف» و«أين ينتهي الشهر» تحلّ محلّ بطاقات الأرقام الأربع التي كانت هنا. كل واحدة تقول رقمًا واحدًا مع الجملة التي تجعله يعني شيئًا، وتفتح الصفوف خلفه، مصفّاة على الشهر الذي في الشريط، وفي رأس القائمة إجمالي صفوفها وسطر يوفّق بين ذلك الإجمالي والرقم الذي فتحها - فالمتوسط والتنبؤ يقولان كيف صُنعا بدل أن يعرضا رقمًا قريبًا لا يطابق. وأكبر مصروف صفّ واحد، فالبطاقة تفتح الصفّ نفسه. (#374, #375, #377)
+- **«أرقام أخرى» تحت الرسم.** خرج الدخل والصافي ومعدّل التوفير من المركز مع البطاقات؛ وعادت ثلاثة صفوف على هيئة البطاقات، كل واحد يفتح قائمته بالعنوان نفسه وسطر التوفيق نفسه ومعالجة العربية والتاريخ نفسها. والمصروفات لا تتكرّر هناك: هي البطاقة الأولى والرسم، والشاشة كلها عنها. (#378)
+
+### متغير
+- **الحلقة تسمّي كل لون عليها.** كانت ترسم الفئات الثماني بينما يسمّي المفتاح خمسًا، فثلاثة ألوان بلا اسم تحتها. صارت خمس شرائح مسمّاة وشريحة رمادية واحدة «أخرى» تحمل الباقي، مع صفّها الرمادي في المفتاح، و«عرض ٣ فئات أخرى» يفتح الحلقة والمفتاح معًا. (#376)
+- **الفترة على القائمة تاريخ يقرأه إنسان.** كان `d/M/yyyy` يخرج على شاشة عربية «٢٦/١٢/٠١» - السنة أولًا. صار مُنسّق واحد مشترك: اليوم، ثم الشهر باسمه، ثم السنة، فيُقرأ الشهر «١ - ٣١ ديسمبر ٢٠٢٦»، والمدى الذي يعبر شهرين يكتب طرفيه. (#376)
+- **مفتاح الرسم يعلّم الجهة الحيّة.** الشريحة المختارة تلبس لون الحساب الذي تلبسه شرائح الحسابات؛ والجهة المتوقفة عارية بخط رفيع. (#376)
+- **شريحة الحساب فوق المركز تتكلم لغة التطبيق.** كانت تطبع اسم الحساب الإنجليزي على شاشة عربية؛ صار الحساب المسمّى بالعربية يُقرأ بالعربية، والمسمّى بحروف لاتينية يبقى كما كتبه. (#375)
+
+### مصلح
+- **القائمة التي تفتحها بطاقة هي شهر البطاقة نفسها.** كان «٤,١٠٠ أكثر من الشهر الماضي» يفتح كل مصروف سُجّل يومًا، وديسمبر بينها في قائمة رقم يناير. صارت البطاقات الأربع تمرّر الشهر الذي في الشريط كفترتها، والقائمة تقول إجمالي صفوفها. (#375)
+- **معدّل التوفير بلا دخل يقولها بالكلام.** حين لا شيء مسجّل على جهة الدخل يعرض الصفّ شرطة و«لا دخل مسجّل هذا الشهر»، وقائمته تقول الشيء نفسه؛ ولا يطبع نسبة من لا شيء. (#378)
+- **المركز العربي يقرأ عربيًا.** كانت بطاقة أكبر مصروف ورأس الشهر والقوائم الأربع تطبع فئات إنجليزية ونصوصًا إنجليزية داخل الشاشة العربية؛ صارت البطاقة تأخذ اسم الفئة العربي، وجمل المركز نفسها مكتوبة بالعربية لا مترجمة. (#375)
 
 ## [1.22.27.0.206] - 2027-01-01 · bells
 
