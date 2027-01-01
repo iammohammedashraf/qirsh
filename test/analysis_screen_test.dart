@@ -203,6 +203,11 @@ void main() {
     // instant of the next one after it.
     expect(DateTime(to.year, to.month, to.day + 1),
         DateTime(from.year, from.month + 1, 1));
+
+    // And the list says what it is the list of, and how the block's figure was
+    // made, so the two can be read against each other.
+    expect(ledger.contextLabel, isNotNull);
+    expect(ledger.contextNote, isNotNull);
   });
 
   testWidgets('the chart lists five categories and opens the rest',
