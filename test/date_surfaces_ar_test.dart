@@ -16,6 +16,8 @@
 //   the budgets card's due line and day count
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:intl/intl.dart';
 
 import 'package:drift/native.dart';
@@ -38,6 +40,7 @@ import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/ember.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -108,7 +111,7 @@ void main() {
     }
   }
 
-  testWidgets('the ledger names its days in Arabic, in the app numerals',
+  pinnedTestWidgets('the ledger names its days in Arabic, in the app numerals',
       (tester) async {
     await loadTestFonts();
     final app = await seedArabic();
@@ -135,7 +138,7 @@ void main() {
     await captureFrame(tester, 'dates-ledger-ar', onStage: find.text(header));
   });
 
-  testWidgets('Home names its day, its month and its days left in Arabic',
+  pinnedTestWidgets('Home names its day, its month and its days left in Arabic',
       (tester) async {
     await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2400);
@@ -145,7 +148,7 @@ void main() {
     final app = await seedArabic();
     // A monthly budget with a bill still due this month is what makes the
     // budgets card draw both of the lines this test is about.
-    final now = DateTime.now();
+    final now = clock.now();
     await app.addBudget(Budget(
       id: 'b_overall',
       categoryId: '',
@@ -173,7 +176,7 @@ void main() {
     expectArabicDates(tester, 'Home');
     // The day line is the weekday and the date in the app's words, and the
     // days-left figure is in the app's numerals - "٨ أيام", never "8 أيام".
-    final dayLine = emberWeekdayDate(DateTime.now(), 'ar');
+    final dayLine = emberWeekdayDate(clock.now(), 'ar');
     expect(find.text(dayLine), findsWidgets);
     final latinDigitBesideArabic = tester
         .widgetList<Text>(find.byType(Text))
@@ -221,7 +224,7 @@ void main() {
     }
   });
 
-  testWidgets('the certificates name their dates in Arabic', (tester) async {
+  pinnedTestWidgets('the certificates name their dates in Arabic', (tester) async {
     await loadTestFonts();
     final app = await seedArabic();
     await tester.pumpWidget(host(app, const CertificatesScreen()));
@@ -231,7 +234,7 @@ void main() {
     expectArabicDates(tester, 'the certificates');
   });
 
-  testWidgets('an account\'s own list names its days in Arabic too',
+  pinnedTestWidgets('an account\'s own list names its days in Arabic too',
       (tester) async {
     await loadTestFonts();
     final app = await seedArabic();
@@ -252,7 +255,7 @@ void main() {
     await captureFrame(tester, 'dates-account-ar', onStage: find.text(header));
   });
 
-  testWidgets('the position sheet writes its dated rows in Arabic',
+  pinnedTestWidgets('the position sheet writes its dated rows in Arabic',
       (tester) async {
     await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2400);
@@ -288,7 +291,7 @@ void main() {
   // the same l10n key Home uses - fixed on Home, left Latin here, reading
   // "مستحقة قبل ٣١ Dec". The card is named on its own so the next surface that
   // copies this line has a test to fail against.
-  testWidgets('the budgets screen writes its due line in Arabic',
+  pinnedTestWidgets('the budgets screen writes its due line in Arabic',
       (tester) async {
     await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2400);
@@ -296,7 +299,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final app = await seedArabic();
-    final now = DateTime.now();
+    final now = clock.now();
     // A category the ledger really spent in this month. A budget with no
     // category is not a state the app's own form can create, and the card it
     // drew was a picture of that fixture rather than of the app.

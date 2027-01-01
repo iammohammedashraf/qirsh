@@ -3,6 +3,7 @@
 // provider or from the insights engine; this file lays them out and gives each
 // row a door. Nothing here computes money.
 // lib/screens/position_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -267,7 +268,7 @@ class _NextBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final today = DateTime.now();
+    final today = clock.now();
     final start = DateTime(today.year, today.month, today.day);
     final end = start.add(const Duration(days: 30));
     final due = plan.upcoming

@@ -5,6 +5,8 @@
 // beside it stays exactly as it is. Every other day keeps its weekday.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +23,7 @@ import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -61,7 +64,7 @@ void main() {
     ServiceLocalizations.setLanguageCode('en');
   });
 
-  testWidgets('today and yesterday take the word, every other day the weekday',
+  pinnedTestWidgets('today and yesterday take the word, every other day the weekday',
       (tester) async {
     final now = DateTime(2026, 12, 28, 15, 0);
     Widget host(DateTime when) => Directionality(
@@ -88,7 +91,7 @@ void main() {
     expect(find.textContaining('Today'), findsNothing);
   });
 
-  testWidgets('the ledger names today and yesterday, and no other day',
+  pinnedTestWidgets('the ledger names today and yesterday, and no other day',
       (tester) async {
     await loadTestFonts();
     final app = await seedPublishLedger();
@@ -138,7 +141,7 @@ void main() {
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('the ledger day header, in words ($lang)', (tester) async {
+    pinnedTestWidgets('the ledger day header, in words ($lang)', (tester) async {
       await loadTestFonts();
       SharedPreferences.setMockInitialValues({
         'settings': jsonEncode({'languageCode': lang}),

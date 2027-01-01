@@ -8,6 +8,8 @@
 // test was green.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,7 @@ import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transactions/transaction_detail_sheet.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -86,7 +89,7 @@ void main() {
           ),
         );
 
-    testWidgets('the ledger row for a transfer ($tag)', (tester) async {
+    pinnedTestWidgets('the ledger row for a transfer ($tag)', (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 900);
       tester.view.devicePixelRatio = 3.0;
@@ -109,7 +112,7 @@ void main() {
       await captureFrame(tester, 'pair-row-$tag', onStage: pill);
     });
 
-    testWidgets('a frame does not depend on when the language arrived ($tag)',
+    pinnedTestWidgets('a frame does not depend on when the language arrived ($tag)',
         (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 900);
@@ -140,7 +143,7 @@ void main() {
       // proof; the header is cropped from the row frame.
     });
 
-    testWidgets('the delete confirmation for a transfer ($tag)',
+    pinnedTestWidgets('the delete confirmation for a transfer ($tag)',
         (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 1400);
@@ -181,7 +184,7 @@ void main() {
       await captureFrame(tester, 'delete-confirm-$tag', onStage: pill);
     });
 
-    testWidgets('the detail card for a transfer ($tag)', (tester) async {
+    pinnedTestWidgets('the detail card for a transfer ($tag)', (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 1400);
       tester.view.devicePixelRatio = 3.0;

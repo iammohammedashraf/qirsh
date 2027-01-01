@@ -8,6 +8,8 @@
 // on screen.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/split_transaction_sheet.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 
@@ -40,7 +43,7 @@ void main() {
   });
 
   for (final tag in const ['en', 'ar']) {
-    testWidgets('the split sheet as it is ($tag)', (tester) async {
+    pinnedTestWidgets('the split sheet as it is ($tag)', (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2400);
       tester.view.devicePixelRatio = 3.0;
@@ -51,7 +54,7 @@ void main() {
         'settings': jsonEncode({'languageCode': tag}),
       });
       final app = await seedPublishLedger();
-      final now = DateTime.now();
+      final now = clock.now();
       final monthStart = DateTime(now.year, now.month, 1);
       final monthEnd = DateTime(now.year, now.month + 1, 1);
       // The biggest expense this month, split across two real categories: a

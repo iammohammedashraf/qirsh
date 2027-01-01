@@ -3,6 +3,8 @@
 // stands. In the Ember row those are the row's own line and a tag rather than
 // coloured chips, so this checks the same three facts in their new shape.
 import 'package:drift/native.dart';
+
+import 'package:clock/clock.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
@@ -14,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/pinned_day.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,12 +50,12 @@ void main() {
         ),
       );
 
-  testWidgets('lent row names the account, the direction and the state',
+  pinnedTestWidgets('lent row names the account, the direction and the state',
       (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
           id: 'l1', personId: 'p1', amount: 3000, type: 'lent',
-          accountId: 'a1', date: DateTime.now()));
+          accountId: 'a1', date: clock.now()));
     });
     await tester.pumpWidget(host());
     await tester.pump();
@@ -66,7 +69,7 @@ void main() {
     expect(find.text('Unsettled'), findsOneWidget);
   });
 
-  testWidgets('lent row carries its time under the amount', (tester) async {
+  pinnedTestWidgets('lent row carries its time under the amount', (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
           id: 'l3', personId: 'p1', amount: 3000, type: 'lent',
@@ -88,11 +91,11 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('a borrowed, settled row says both', (tester) async {
+  pinnedTestWidgets('a borrowed, settled row says both', (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
           id: 'l2', personId: 'p1', amount: 100, type: 'borrowed',
-          accountId: 'a1', date: DateTime.now(), isSettled: true));
+          accountId: 'a1', date: clock.now(), isSettled: true));
     });
     await tester.pumpWidget(host());
     await tester.pump();

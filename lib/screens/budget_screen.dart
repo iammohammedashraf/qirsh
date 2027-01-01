@@ -2,6 +2,7 @@
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/budget_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
@@ -62,7 +63,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
     // that period, because a header whose bar is a month and whose rows are a
     // week has to say which one it is rather than leave it to be read as the
     // rows added up.
-    final now = DateTime.now();
+    final now = clock.now();
     final monthStart = DateTime(now.year, now.month, 1);
     final monthEnd = DateTime(now.year, now.month + 1, 1);
     double monthlyBudgeted(Budget b) {
@@ -248,8 +249,8 @@ class _BudgetScreenState extends State<BudgetScreen> {
                               AppDate('d MMM',
                                       Localizations.localeOf(context)
                                           .languageCode)
-                                  .format(DateTime(DateTime.now().year,
-                                      DateTime.now().month + 1, 0)),
+                                  .format(DateTime(clock.now().year,
+                                      clock.now().month + 1, 0)),
                             ),
                             style: TextStyle(
                               fontSize: 11,
@@ -757,7 +758,7 @@ class _BudgetSheetState extends State<_BudgetSheet> {
       categoryId: _categoryId!,
       amount: amount,
       period: _period,
-      createdAt: isEdit ? widget.existing!.createdAt : DateTime.now(),
+      createdAt: isEdit ? widget.existing!.createdAt : clock.now(),
       allowRollover: _allowRollover,
     );
 
@@ -791,7 +792,7 @@ class _BudgetSheetState extends State<_BudgetSheet> {
       categoryId: _categoryId!,
       amount: baseAmt,
       period: _period,
-      createdAt: isEdit ? widget.existing!.createdAt : DateTime.now(),
+      createdAt: isEdit ? widget.existing!.createdAt : clock.now(),
       allowRollover: _allowRollover,
     );
     final spent = app.budgetSpent(testBudget);

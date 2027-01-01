@@ -1,5 +1,6 @@
 // lib/screens/lended_person_screen.dart
 import 'dart:ui' as ui;
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../widgets/flash_on_target.dart';
 import '../utils/record_time.dart';
@@ -228,7 +229,7 @@ class _EntryCard extends StatelessWidget {
     final isLent = l.type == 'lent';
     final color = isLent ? kSuccessColor : kDangerColor;
 
-    final now = DateTime.now();
+    final now = clock.now();
     final isOverdue = l.dueDate != null &&
         !l.isSettled &&
         l.dueDate!.isBefore(DateTime(now.year, now.month, now.day));
@@ -450,7 +451,7 @@ class _EntrySheetState extends State<_EntrySheet> {
 
   late String _type = widget.existing?.type ?? widget.initialType;
   String? _accountId;
-  DateTime _date = DateTime.now();
+  DateTime _date = clock.now();
   DateTime? _dueDate;
   bool _reminderEnabled = false;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
@@ -468,7 +469,7 @@ class _EntrySheetState extends State<_EntrySheet> {
   /// the switch would be on with nothing left to fire.
   bool get _reminderTimeAlreadyPassedToday {
     if (_dueDate == null) return false;
-    final now = DateTime.now();
+    final now = clock.now();
     if (_dueDate!.year == now.year &&
         _dueDate!.month == now.month &&
         _dueDate!.day == now.day) {
@@ -630,7 +631,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                 context: context,
                 initialDate: _date,
                 firstDate: DateTime(2000),
-                lastDate: DateTime.now().add(const Duration(days: 366)));
+                lastDate: clock.now().add(const Duration(days: 366)));
             if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
           },
           trailing: EmberPill(
@@ -660,8 +661,8 @@ class _EntrySheetState extends State<_EntrySheet> {
             final p = await showDatePicker(
                 context: context,
                 initialDate:
-                    _dueDate ?? DateTime.now().add(const Duration(days: 30)),
-                firstDate: DateTime.now(),
+                    _dueDate ?? clock.now().add(const Duration(days: 30)),
+                firstDate: clock.now(),
                 lastDate: DateTime(2100));
             if (p != null) setState(() => _dueDate = p);
           },
@@ -866,7 +867,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   final controller =
       TextEditingController(text: Numerals.amount(l.outstanding));
   final noteController = TextEditingController();
-  var date = DateTime.now();
+  var date = clock.now();
   final accounts = app.spendableAccounts;
   String? payAccountId =
       l.accountId ?? (accounts.isNotEmpty ? accounts.first.id : null);
@@ -1074,7 +1075,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                           initialDate: date,
                           firstDate: DateTime(2000),
                           lastDate:
-                              DateTime.now().add(const Duration(days: 3650)),
+                              clock.now().add(const Duration(days: 3650)),
                         );
                         if (picked != null) {
                           setLocal(() => date = keepTimeOfDay(picked, date));

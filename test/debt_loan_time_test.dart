@@ -2,6 +2,8 @@
 // the stored text was already a full timestamp. Old records saved at exactly
 // midnight count as "no time recorded" and show no time.
 import 'package:drift/native.dart';
+
+import 'package:clock/clock.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/l10n/app_localizations.dart';
@@ -15,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/pinned_day.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -90,7 +93,7 @@ void main() {
       expect(stored.startDate, DateTime(2026, 12, 1, 14, 30));
     });
 
-    testWidgets('edit form shows the saved time',
+    pinnedTestWidgets('edit form shows the saved time',
         (tester) async {
       await tester.runAsync(() async {
         await app.addLended(LendedMoney(
@@ -109,7 +112,7 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('an old midnight record offers Add time in the edit form',
+    pinnedTestWidgets('an old midnight record offers Add time in the edit form',
         (tester) async {
       await tester.runAsync(() async {
         await app.addLended(LendedMoney(
@@ -128,7 +131,7 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('an old midnight record shows no time in the ledger',
+    pinnedTestWidgets('an old midnight record shows no time in the ledger',
         (tester) async {
       await tester.runAsync(() async {
         await app.addLended(LendedMoney(
@@ -154,7 +157,7 @@ void main() {
       expect(find.textContaining('12:00 AM'), findsNothing);
     });
 
-    testWidgets('a loan with a start time shows it in the ledger',
+    pinnedTestWidgets('a loan with a start time shows it in the ledger',
         (tester) async {
       await tester.runAsync(() async {
         await app.addLoan(Loan(

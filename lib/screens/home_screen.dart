@@ -3,6 +3,7 @@
 // Gam3ya, Cards and Recurring. Sections live as small widgets in lib/widgets/home/
 // so follow-up tweaks stay one-file changes.
 // lib/screens/home_screen.dart
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -26,7 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _editing = false;
 
   String _greetingText(String userName, AppLocalizations l10n) {
-    final hour = DateTime.now().hour;
+    final hour = clock.now().hour;
     final String greeting;
     if (hour >= 5 && hour < 12) {
       greeting = l10n.home_goodMorning;
@@ -82,8 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           l10n.localeName.startsWith('en')
                               ? AppDate('EEEE, d MMMM', l10n.localeName)
-                                  .format(DateTime.now())
-                              : emberWeekdayDate(DateTime.now(), l10n.localeName),
+                                  .format(clock.now())
+                              : emberWeekdayDate(clock.now(), l10n.localeName),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,

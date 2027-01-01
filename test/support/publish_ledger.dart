@@ -7,6 +7,7 @@
 // function, so a difference between two frames is a difference the app makes,
 // not one the fixtures make.
 import 'package:expensy/models/models.dart';
+import 'package:clock/clock.dart';
 import 'package:expensy/providers/app_provider.dart';
 
 /// The day the fixture is anchored on.
@@ -60,7 +61,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     cardExpiry: '09/29',
   ));
 
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   publishLedgerAnchor = today;
   // Every row carries the category it would really have. One shared category

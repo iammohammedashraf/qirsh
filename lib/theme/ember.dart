@@ -9,6 +9,7 @@
 // screen that has not been rebuilt keeps its old look until its own stage.
 import 'dart:ui' as ui;
 
+import 'package:clock/clock.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
@@ -2855,7 +2856,7 @@ class EmberDayLabel extends StatelessWidget {
   /// Today's and yesterday's word when this day is one of them, else null.
   String? _relativeWord() {
     if (todayWord == null && yesterdayWord == null) return null;
-    final at = now ?? DateTime.now();
+    final at = now ?? clock.now();
     DateTime dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
     final today = dayOf(at);
     final day = dayOf(when);
@@ -2877,7 +2878,7 @@ class EmberDayLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final at = now ?? DateTime.now();
+    final at = now ?? clock.now();
     final parts =
         emberDayParts(when, localeName, leadWord: _relativeWord());
     // One text, so the year sits on the words' own baseline in the words' own

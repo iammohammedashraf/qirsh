@@ -1,13 +1,24 @@
 import 'package:drift/native.dart';
+
+import 'package:clock/clock.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/providers/forecast.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'support/pinned_day.dart';
 
 /// The loans-and-debts audit round. One group per ranked defect, each named
 /// for what it breaks, so a regression says which number went wrong.
+/// A fresh id for every fixture row.
+///
+/// These were the clock's microseconds, which was unique only because the
+/// clock moved. With the clock pinned to one day they collided, and the second
+/// loan silently replaced the first.
+int _idCounter = 0;
+int _nextId() => ++_idCounter;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -81,7 +92,7 @@ void main() {
     String type = 'lent',
   }) async {
     final l = LendedMoney(
-      id: 'ld_${DateTime.now().microsecondsSinceEpoch}',
+      id: 'ld_${_nextId()}',
       personId: 'p1',
       amount: amount,
       type: type,
@@ -98,7 +109,7 @@ void main() {
   Loan liveLoan(String id) => app.loans.firstWhere((x) => x.id == id);
 
   group('item 1 - delete after settle must not credit the account twice', () {
-    test('1a: lend, settle, delete leaves the account where it started',
+    pinnedTest('1a: lend, settle, delete leaves the account where it started',
         () async {
       final l = await lend(accountId: 'a1');
       expect(bal('a1'), closeTo(9000, 0.01));
@@ -121,7 +132,7 @@ void main() {
       spineHolds();
     });
 
-    test('1b: same shape on a borrowed record', () async {
+    pinnedTest('1b: same shape on a borrowed record', () async {
       final l = await lend(accountId: 'a1', amount: 500, type: 'borrowed');
       expect(bal('a1'), closeTo(10500, 0.01));
 
@@ -134,7 +145,7 @@ void main() {
       spineHolds();
     });
 
-    test('1c: partial payment then settle then delete', () async {
+    pinnedTest('1c: partial payment then settle then delete', () async {
       final l = await lend(accountId: 'a1');
       await app.recordLendedPayment(l, 400);
       expect(bal('a1'), closeTo(9400, 0.01));
@@ -148,7 +159,7 @@ void main() {
       spineHolds();
     });
 
-    test('1d: an entry with no account settles without moving anything',
+    pinnedTest('1d: an entry with no account settles without moving anything',
         () async {
       final l = await lend(accountId: null, amount: 700);
       await app.settleLended(l);
@@ -165,7 +176,7 @@ void main() {
   });
 
   group('item 2 - reconcile must not report drift that is not there', () {
-    test('2a: a settled lend leaves the account agreeing with its history',
+    pinnedTest('2a: a settled lend leaves the account agreeing with its history',
         () async {
       final l = await lend(accountId: 'a1');
       await app.settleLended(l);
@@ -181,7 +192,7 @@ void main() {
       spineHolds();
     });
 
-    test('2b: with a partial payment before the settle, and reconcile',
+    pinnedTest('2b: with a partial payment before the settle, and reconcile',
         () async {
       // An account opened at zero, so the reconcile figure is the whole story
       // and the opening balance cannot be confused with drift.
@@ -224,7 +235,7 @@ void main() {
   }) async {
     final s0 = start ?? DateTime(2026, 1, 1);
     final l = Loan(
-      id: 'ln_${DateTime.now().microsecondsSinceEpoch}',
+      id: 'ln_${_nextId()}',
       name: 'Car Loan',
       principal: principal,
       currency: 'EGP',
@@ -248,7 +259,7 @@ void main() {
   }
 
   group('item 3 - a paid or skipped instalment is not billed again', () {
-    test('3a: paying January takes January out of the forecast', () async {
+    pinnedTest('3a: paying January takes January out of the forecast', () async {
       final l = await addLoan();
       expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1)).length, 1);
       final safeBefore =
@@ -268,7 +279,7 @@ void main() {
     });
 
 
-    test('3d: a part payment leaves the shortfall still asked for', () async {
+    pinnedTest('3d: a part payment leaves the shortfall still asked for', () async {
       final l = await addLoan();
       await app.payLoanInstallment(l, amount: 40, date: DateTime(2026, 1, 5));
 
@@ -280,13 +291,13 @@ void main() {
       expect(overdue.single.amount, closeTo(60, 0.01));
     });
 
-    test('3b: skipping January also takes it out', () async {
+    pinnedTest('3b: skipping January also takes it out', () async {
       final l = await addLoan();
       await app.skipLoanInstallment(l, date: DateTime(2026, 1, 3));
       expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1)), isEmpty);
     });
 
-    test('3c: of two loans only the unpaid one appears', () async {
+    pinnedTest('3c: of two loans only the unpaid one appears', () async {
       final paid = await addLoan();
       await addLoan(principal: 600);
       await app.payLoanInstallment(paid, amount: 100, date: DateTime(2026, 1, 5));
@@ -298,7 +309,7 @@ void main() {
   });
 
   group('item 4 - the settled month is the instalment, not the date', () {
-    test('4a: February paid on 25 January settles February', () async {
+    pinnedTest('4a: February paid on 25 January settles February', () async {
       final l = await addLoan();
       await app.payLoanInstallment(l,
           amount: 100, date: DateTime(2026, 1, 25), instalmentIndex: 1);
@@ -315,7 +326,7 @@ void main() {
           reason: 'January was never paid');
     });
 
-    test('4b: January paid on 3 February does not settle February', () async {
+    pinnedTest('4b: January paid on 3 February does not settle February', () async {
       final l = await addLoan();
       await app.payLoanInstallment(l,
           amount: 100, date: DateTime(2026, 2, 3), instalmentIndex: 0);
@@ -329,7 +340,7 @@ void main() {
 
 
   group('item 12 - the add form seeds the instalments already paid', () {
-    test('12s-a: seeded rows are real, dated, accountless and marked', () async {
+    pinnedTest('12s-a: seeded rows are real, dated, accountless and marked', () async {
       final l = await addLoan(alreadyPaid: 3);
       final rows = app.loanPaymentsFor(l.id);
       expect(rows.length, 3);
@@ -347,13 +358,13 @@ void main() {
           reason: 'three paid means the loan is current, not behind');
     });
 
-    test('12s-b: seeding every instalment closes the loan at zero', () async {
+    pinnedTest('12s-b: seeding every instalment closes the loan at zero', () async {
       final l = await addLoan(principal: 400, months: 4, alreadyPaid: 4);
       expect(liveLoan(l.id).isSettled, isTrue);
       expect(app.loanRemaining(liveLoan(l.id)), closeTo(0, 0.01));
     });
 
-    test('12s-c: a count above the term is clamped, not over-seeded', () async {
+    pinnedTest('12s-c: a count above the term is clamped, not over-seeded', () async {
       final l = await addLoan(principal: 400, months: 4, alreadyPaid: 99);
       expect(app.loanPaymentsFor(l.id).length, 4);
     });
@@ -363,9 +374,9 @@ void main() {
 
 
   group('round 2 blockers - the walk, the edit, and the module figures', () {
-    test('b1: a mid-month loan asks the right instalment after the first',
+    pinnedTest('b1: a mid-month loan asks the right instalment after the first',
         () async {
-      final now = DateTime.now();
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       final l = await addLoan(
         principal: 1200,
@@ -386,7 +397,7 @@ void main() {
           reason: 'February is 100, not the first instalment for ever');
     });
 
-    test('b2: editing a payment keeps its month and who wrote it', () async {
+    pinnedTest('b2: editing a payment keeps its month and who wrote it', () async {
       final l = await addLoan(alreadyPaid: 2);
       final seeded = app.loanPaymentsFor(l.id).first;
       expect(seeded.origin, 'seeded');
@@ -402,12 +413,12 @@ void main() {
       expect(after.amount, closeTo(90, 0.01));
     });
 
-    test('b4: the module figures convert, and late is the late part only',
+    pinnedTest('b4: the module figures convert, and late is the late part only',
         () async {
       // A person owed 1,000 due ten days ago and 2,000 due in a month.
       final p = LendedPerson(id: 'p2', name: 'Ali', colorValue: 0xFF112233);
       await app.addLendedPerson(p);
-      final now = DateTime.now();
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       await app.addLended(LendedMoney(
         id: 'ld_late',
@@ -434,7 +445,7 @@ void main() {
   });
 
   group('item 13b - the term holds exactly its own instalments', () {
-    test('a twelve-month loan bills twelve times and never a thirteenth',
+    pinnedTest('a twelve-month loan bills twelve times and never a thirteenth',
         () async {
       final l = await addLoan(principal: 1200, months: 12);
       expect(l.durationMonths, 12);
@@ -461,8 +472,8 @@ void main() {
   });
 
   group('item 13 - an instalment cannot fall due before the loan existed', () {
-    test('13a: a loan added today with the default day is not behind', () async {
-      final now = DateTime.now();
+    pinnedTest('13a: a loan added today with the default day is not behind', () async {
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       final l = await addLoan(day: 1, start: today);
       expect(l.firstInstalmentMonth.isAfter(DateTime(today.year, today.month)),
@@ -472,8 +483,8 @@ void main() {
           reason: 'a loan saved today must not greet him as behind');
     });
 
-    test('13b: a due day still to come this month is due this month', () async {
-      final now = DateTime.now();
+    pinnedTest('13b: a due day still to come this month is due this month', () async {
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       // A due day still to come this month. The old clamp chose 28 whenever
       // tomorrow was past it, which on the 29th, 30th or 31st is a day that
@@ -487,7 +498,7 @@ void main() {
       expect(app.overdueLoanInstalments(today: today), isEmpty);
     });
 
-    test('13c: a loan that began months ago is behind by the right months',
+    pinnedTest('13c: a loan that began months ago is behind by the right months',
         () async {
       // Started 15 March with a due day of 1: March's own 1st had gone by, so
       // the schedule starts in April. Read on 15 June, April's 1st, May's and
@@ -508,7 +519,7 @@ void main() {
   });
 
   group('item 4b - an overdue instalment is reserved in the plan', () {
-    test('4a: the plan carries a line dated today for what is late', () async {
+    pinnedTest('4a: the plan carries a line dated today for what is late', () async {
       final l = await addLoan();
       final today = DateTime(2026, 1, 15);
       final items = expandMonth(
@@ -522,7 +533,7 @@ void main() {
       expect(todayLines.single.label, liveLoan(l.id).name);
     });
 
-    test('4b: nothing overdue means no line today', () async {
+    pinnedTest('4b: nothing overdue means no line today', () async {
       await addLoan();
       final today = DateTime(2026, 1, 5);
       final items = expandMonth(
@@ -534,7 +545,7 @@ void main() {
   });
 
   group('item 5 - one instalment, one figure, on every surface', () {
-    test('5a: upfront interest prices the first instalment, not an even split',
+    pinnedTest('5a: upfront interest prices the first instalment, not an even split',
         () async {
       final l = await addLoan(
           principal: 12000, fixedInterest: 2400, timing: 'upfront');
@@ -560,7 +571,7 @@ void main() {
       expect(liveLoan(l.id).paymentForMonth(0), closeTo(3400, 0.01));
     });
 
-    test('5b: deferred interest puts it on the last instalment', () async {
+    pinnedTest('5b: deferred interest puts it on the last instalment', () async {
       final l = await addLoan(
           principal: 12000, fixedInterest: 2400, timing: 'deferred');
       final jan = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1));
@@ -574,29 +585,29 @@ void main() {
 
 
   group('item 9 - next due must be a date the loan actually has', () {
-    test('9a: the 31st in February is the 28th', () async {
+    pinnedTest('9a: the 31st in February is the 28th', () async {
       final l = await addLoan(day: 31);
       expect(app.loanNextDue(l, today: DateTime(2026, 2, 1)), DateTime(2026, 2, 28));
     });
 
-    test('9b: the 31st in March is the 31st', () async {
+    pinnedTest('9b: the 31st in March is the 31st', () async {
       final l = await addLoan(day: 31);
       expect(app.loanNextDue(l, today: DateTime(2026, 3, 1)), DateTime(2026, 3, 31));
     });
 
-    test('9c: a paid month moves to the next unpaid one', () async {
+    pinnedTest('9c: a paid month moves to the next unpaid one', () async {
       final l = await addLoan();
       await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
       expect(app.loanNextDue(liveLoan(l.id), today: DateTime(2026, 1, 11)),
           DateTime(2026, 2, 10));
     });
 
-    test('9d: past the end date there is no date', () async {
+    pinnedTest('9d: past the end date there is no date', () async {
       final l = await addLoan(principal: 400, months: 4);
       expect(app.loanNextDue(l, today: DateTime(2026, 6, 1)), isNull);
     });
 
-    test('9e: a settled loan has no next due', () async {
+    pinnedTest('9e: a settled loan has no next due', () async {
       final l = await addLoan();
       await app.updateLoan(liveLoan(l.id).copyWith(isSettled: true));
       expect(app.loanNextDue(liveLoan(l.id), today: DateTime(2026, 1, 1)), isNull);
@@ -605,8 +616,8 @@ void main() {
 
 
   group('item 10 - one figure and one date, describing one instalment', () {
-    test('10a: the pair names the earliest unsettled instalment', () async {
-      final now = DateTime.now();
+    pinnedTest('10a: the pair names the earliest unsettled instalment', () async {
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       final l = await addLoan(
         principal: 1200,
@@ -628,7 +639,7 @@ void main() {
 
   group('item 11 - no loan may end its schedule with a balance nothing asks for',
       () {
-    test('11a: skipping the last instalment closes the loan at zero', () async {
+    pinnedTest('11a: skipping the last instalment closes the loan at zero', () async {
       final l = await addLoan(principal: 400, months: 4);
       await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
       await app.payLoanInstallment(liveLoan(l.id),
@@ -648,7 +659,7 @@ void main() {
     });
 
 
-    test('11c: the last skip moves the term, and the card reads the moved term',
+    pinnedTest('11c: the last skip moves the term, and the card reads the moved term',
         () async {
       final l = await addLoan(principal: 400, months: 4);
       expect(liveLoan(l.id).endDate, DateTime(2026, 5, 1));
@@ -671,7 +682,7 @@ void main() {
           reason: 'the carry-over is late once its day has passed');
     });
 
-    test('11b: skipping an early instalment leaves the rest still asking',
+    pinnedTest('11b: skipping an early instalment leaves the rest still asking',
         () async {
       final l = await addLoan(principal: 400, months: 4);
       await app.skipLoanInstallment(l, date: DateTime(2026, 1, 10));
@@ -685,7 +696,7 @@ void main() {
   });
 
   group('item 12 - a missed instalment is visible', () {
-    test('12a: due on the 10th, read on the 15th, reports the instalment',
+    pinnedTest('12a: due on the 10th, read on the 15th, reports the instalment',
         () async {
       final l = await addLoan(principal: 1200, months: 12);
       final overdue =
@@ -697,20 +708,20 @@ void main() {
           closeTo(100, 0.01));
     });
 
-    test('12b: on the 9th it is not overdue', () async {
+    pinnedTest('12b: on the 9th it is not overdue', () async {
       await addLoan();
       expect(app.overdueLoanInstalments(today: DateTime(2026, 1, 9)), isEmpty);
       expect(app.overdueLoansTotal(today: DateTime(2026, 1, 9)), 0);
     });
 
-    test('12c: a skipped instalment is never overdue', () async {
+    pinnedTest('12c: a skipped instalment is never overdue', () async {
       final l = await addLoan();
       await app.skipLoanInstallment(l, date: DateTime(2026, 1, 3));
       expect(app.overdueLoanInstalments(today: DateTime(2026, 1, 15)), isEmpty,
           reason: 'skipping moves the date, it does not leave a debt');
     });
 
-    test('12d: a fully paid loan reports nothing overdue', () async {
+    pinnedTest('12d: a fully paid loan reports nothing overdue', () async {
       final l = await addLoan(principal: 200, months: 2);
       await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
       await app.payLoanInstallment(liveLoan(l.id),
@@ -719,7 +730,7 @@ void main() {
       expect(app.overdueLoanInstalments(today: DateTime(2026, 6, 1)), isEmpty);
     });
 
-    test('12e: two months behind reports both, each at its own amount',
+    pinnedTest('12e: two months behind reports both, each at its own amount',
         () async {
       final l = await addLoan(principal: 1200, months: 12);
       final overdue =
@@ -732,7 +743,7 @@ void main() {
   });
 
   group('item 7 - deleting a person must leave every account as it was', () {
-    test('7a: payment history is reversed, not only the entry account',
+    pinnedTest('7a: payment history is reversed, not only the entry account',
         () async {
       final first = await lend(accountId: 'a1', amount: 1000);
       await app.recordLendedPayment(first, 300, accountId: 'a2');
@@ -753,7 +764,7 @@ void main() {
   });
 
   group('item 10 - undo after deleting a person restores the history', () {
-    test('10a: the payments come back, so a later delete still balances',
+    pinnedTest('10a: the payments come back, so a later delete still balances',
         () async {
       final l = await lend(accountId: 'a1');
       await app.recordLendedPayment(l, 300, accountId: 'a2');
