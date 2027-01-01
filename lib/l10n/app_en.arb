@@ -267,7 +267,6 @@
   "accountsOverview_include": "Count this account again",
   "accountsOverview_exclude": "Leave this account out of the total",
   "accounts_setAside": "Set aside",
-  "accounts_setAsideHint": "Kept apart from what you can spend now, still yours",
   "accounts_refreshExchangeRates": "Refresh exchange rates",
   "accounts_noAccounts": "No accounts",
   "accounts_tapPlusToAddYourFirst": "Tap + to add your first account",
@@ -284,9 +283,7 @@
   "accounts_balance": "Balance",
   "accounts_income": "Income",
   "accounts_movedThisMonth": "Moved this month",
-  "accounts_noMovementThisMonth": "Nothing moved in this account this month",
   "accounts_expense": "Expense",
-  "accounts_txs": "Txs",
   "accounts_value": "Value",
   "accounts_karat": "Karat",
   "accounts_pure": "{percentage} pure",
@@ -321,14 +318,6 @@
   "accounts_savingsTargetOptional": "Savings target (optional)",
   "accounts_savingsYieldOptional": "Annual yield (optional)",
   "accounts_savingsLockUntilOptional": "Locked until (optional)",
-  "accounts_savingsLockedUntil": "Locked until {date}",
-  "@accounts_savingsLockedUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "accounts_currentlyOwedOptional": "Currently owed (optional)",
   "accounts_creditCard": "Credit Card",
   "accounts_eWallet": "E-Wallet",
@@ -341,7 +330,6 @@
   "accounts_initialBalance": "Initial Balance",
   "accounts_wontCountTowardYourHome": "Won't count toward your home screen total",
   "accounts_saveChanges": "Save Changes",
-  "accounts_addAccountBtn": "Add Account",
   "accounts_fetchingGoldPrice": "Fetching gold price…",
   "accounts_goldPriceUnavailable": "Gold price unavailable — check your connection",
   "lended_person_owesYou": "{name} owes you",
@@ -543,10 +531,8 @@
   "backup_restoreFailedCorrupted": "Restore failed: the file may be corrupted or not a Qirsh backup.",
   "budget_noBudgetsYet": "No budgets yet",
   "budget_tapToAddBudget": "Tap + to set a spending limit per category",
-  "budget_budgeted": "Budgeted",
   "budget_budgetedPerMonth": "Budgeted per month",
   "budget_leftToSpend": "Left to Spend",
-  "budget_spent": "Spent",
   "budget_spentThisMonth": "Spent this month",
   "budget_overLimit": "Over limit",
   "budget_unknown": "Unknown",
@@ -563,21 +549,13 @@
   "budget_percentUsed": "{percent} used",
   "budget_editBudget": "Edit Budget",
   "budget_setBudget": "Add New Budget",
-  "budget_budgetAmount": "Budget amount",
   "budget_previewFor": "Preview for \"{catName}\"",
   "budget_spentAmount": "Spent: {amount}",
   "budget_ofAmount": "of {amount}",
   "budget_saveChanges": "Save Changes",
   "budget_budget": "Budget",
   "budget_rollover": "Rollover (Envelope)",
-  "budget_rolloverDesc": "Carry forward unused surplus or deficits to the next period",
   "budget_rolloverBadge": "Rollover",
-  "budget_base": "Base: {amount}",
-  "@budget_base": {
-    "placeholders": {
-      "amount": {}
-    }
-  },
   "budget_rolloverFrom": "Rollover ({period}): {amount}",
   "@budget_rolloverFrom": {
     "placeholders": {
@@ -646,44 +624,6 @@
   "pacing_dailyAvgPace": "Daily Pace",
   "pacing_perDay": "{amount} / day",
   "@pacing_perDay": {
-    "placeholders": {
-      "amount": {}
-    }
-  },
-  "calendar_title": "Financial Calendar",
-  "calendar_subtitle": "Daily spending heatmap & due dates",
-  "calendar_zeroSpendDays": "{count, plural, =1{1 Zero-Spend Day} other{{countText} Zero-Spend Days}}",
-  "@calendar_zeroSpendDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "calendar_zeroSpendDayTitle": "Zero-Spend Day!",
-  "calendar_zeroSpendDayDesc": "Great job maintaining financial discipline with no expenses today.",
-  "calendar_billsDue": "Bills & Subscriptions Due",
-  "calendar_loansDue": "Loan Payments Due",
-  "calendar_forwardBills": "Bills & subscriptions",
-  "calendar_forwardLoans": "Loan payments",
-  "calendar_forwardCards": "Card statements",
-  "@calendar_forwardCards": {
-    "description": "Card statements due in the next 30 days, on the calendar."
-  },
-  "calendar_lendedDue": "Expected Repayments",
-  "calendar_dayTransactions": "Transactions ({count})",
-  "@calendar_dayTransactions": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "calendar_noActivity": "No transactions or obligations on this date",
-  "calendar_today": "Today",
-  "calendar_averageDaily": "Daily avg: {amount}",
-  "@calendar_averageDaily": {
     "placeholders": {
       "amount": {}
     }
@@ -1072,19 +1012,9 @@
   "accounts_totalBalance": "Total Balance",
   "accounts_excluded": "Excluded",
   "accounts_goldPriceNotYetLoade": "Gold price not yet loaded. Wait a moment and try again.",
-  "accounts_accountType": "Account Type",
   "accounts_currency": "Currency",
   "accounts_goldPurityKarat": "Gold Purity (Karat)",
-  "accounts_weight": "Weight",
   "accounts_excludeFromTotalBala": "Exclude from Total Balance",
-  "accounts_dontLinkToCard": "Don't link to Card",
-  "@accounts_dontLinkToCard": {
-    "description": "Toggle to prevent bank account from linking with a card and restore manual balance and exclude toggle"
-  },
-  "accounts_dontLinkToCardDesc": "Manage this account's balance manually and prevent cards from linking to it",
-  "@accounts_dontLinkToCardDesc": {
-    "description": "Subtitle describing the Don't link to Card toggle"
-  },
   "accounts_color": "Color",
   "accounts_liveGoldValue": "Live Gold Value",
   "accounts_enterWeightAboveToSe": "Enter weight above to see value",
@@ -1282,33 +1212,7 @@
   "backup_importFromGreenStash": "Import from GreenStash (.json)",
   "backup_automaticBackup": "Automatic Backup",
   "backup_dailyAutoBackup": "Daily Auto Backup",
-  "backup_runsDailyAt": "Runs daily at {time}",
-  "@backup_runsDailyAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "backup_lastBackup": "Last backup: {time}",
-  "@backup_lastBackup": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "backup_savingTo": "Saving to: {path}",
-  "@backup_savingTo": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
-  "backup_changeTime": "Change Time",
   "backup_changeFolder": "Change Folder",
-  "budget_budgetsAndGoals": "Budgets & Goals",
   "onboarding_restoreGreenStash": "Restore from GreenStash (.json)",
   "savings_goalNotFound": "Goal not found",
   "savings_savedSoFar": "Saved so far",
@@ -1499,14 +1403,11 @@
     }
   },
   "accounts_linkedAccountOptional": "Linked Bank Account",
-  "accounts_excludeCardBalance": "Exclude card balance from account balance",
-  "accounts_excludeCardBalanceDesc": "This card's balance will not be added to its linked bank account.",
   "accounts_cardHolderHeader": "CARD HOLDER",
   "accounts_expHeader": "EXP",
   "accounts_notifyOnDueDate": "You'll be notified on the due date",
   "accounts_notifyWhenDue": "Get notified when payment is due",
   "accounts_remind2DaysBeforeDesc": "Get an advance heads-up 2 days before due date",
-  "accounts_targetSaved": "Target / Saved",
   "transactions_selectedCount": "{count, plural, =1{{countText} selected} other{{countText} selected}}",
   "@transactions_selectedCount": {
     "placeholders": {
@@ -1990,27 +1891,12 @@
   "transactions_loanPayment": "Loan Payment",
   "transactions_goalContribution": "Goal Contribution",
   "transactions_goalWithdrawal": "Goal Withdrawal",
-  "calendar_repayment": "Repayment",
-  "calendar_transfersDue": "Recurring Transfers Due",
-  "accounts_subtitleCount": "{count, plural, =1{1 account} other{{countText} accounts}}",
-  "@accounts_subtitleCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "accounts_tabAccounts": "Accounts",
   "accounts_tabCards": "Cards",
   "accounts_addCardBtn": "Add Card",
-  "accounts_addNewCardBtn": "Add New Card",
   "accounts_editCard": "Edit Card",
   "accounts_cardNameHint": "Card Name (e.g. Visa Platinum)",
   "accounts_debitCard": "Debit Card",
-  "accounts_prepaidCard": "Prepaid Card",
   "accounts_pinToWidget": "Pin to Widget",
   "accounts_unpinFromWidget": "Unpin from Widget",
   "accounts_maxPinnedWarning": "You cannot pin more than {count, plural, =1{1 account} other{{countText} accounts}}",
@@ -2125,7 +2011,6 @@
     }
   },
   "add_transaction_selectAccountOrCard": "Please select an account or card.",
-  "add_transaction_balanced": "Balanced",
   "add_transaction_similarExists": "{count, plural, =1{A similar transaction already exists:} other{{countText} similar transactions already exist:}}",
   "@add_transaction_similarExists": {
     "placeholders": {
@@ -2133,17 +2018,6 @@
         "type": "int"
       },
       "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "budget_goalsCountSubtitle": "{budgets} budgets · {goals} goals",
-  "@budget_goalsCountSubtitle": {
-    "placeholders": {
-      "budgets": {
-        "type": "String"
-      },
-      "goals": {
         "type": "String"
       }
     }
@@ -3273,9 +3147,6 @@
   "card_instalmentInterestLabel": "Interest",
   "card_instalmentInterestNone": "+ Interest",
   "card_instalmentAdvanceFeeLabel": "Advance fees",
-  "card_instalmentExtraFeeWhere": "Charged today from an account",
-  "card_instalmentAdvanceFeeWhere": "Paid today with the down payment",
-  "card_instalmentInterestPct": "Interest / admin fee (optional)",
   "card_instalmentDownPayment": "Down payment (optional)",
   "card_instalmentDownPaymentDesc": "{name} (down payment)",
   "@card_instalmentDownPaymentDesc": {
@@ -3332,7 +3203,6 @@
       }
     }
   },
-  "cardDetail_dueDate": "Due date",
   "cardDetail_recentTransactions": "Recent transactions",
   "cardDetail_noTransactions": "No transactions on this card yet.",
   "card_instalmentsNone": "No instalment plans on this card yet.",
@@ -3352,14 +3222,6 @@
       }
     }
   },
-  "card_instalmentMonthly": "{amount} / month",
-  "@card_instalmentMonthly": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "card_instalmentTotal": "Total amount",
   "card_instalmentMonths": "Months",
   "card_instalmentFirst": "First payment {date}",
@@ -3371,14 +3233,6 @@
     }
   },
   "card_instalmentStatementCycle": "Bill on statement day",
-  "card_instalmentStatementCycleSub": "Each instalment posts on day {day} of the month, this card's statement day.",
-  "@card_instalmentStatementCycleSub": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "card_instalmentCategory": "Category",
   "card_instalmentPerMonth": "{amount} per month",
   "@card_instalmentPerMonth": {
@@ -3431,11 +3285,7 @@
     }
   },
   "lended_overdueIOwe": "Overdue, you owe",
-  "add_transaction_hideKeypad": "Hide keypad",
-  "add_transaction_feeChargedTo": "Fee charged to",
-  "add_transaction_feeOtherAccount": "Other account",
   "cat_sys_transfer_fee": "Extra fees",
-  "add_transaction_repeatThis": "Repeat this payment",
   "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{countText} payments in total}}",
   "@add_transaction_repeatCount": {
     "placeholders": {
@@ -3461,17 +3311,11 @@
   },
   "add_transaction_selectCategory": "Select Category",
   "add_transaction_selectSubcategory": "Select Subcategory",
-  "add_transaction_subDefault": "Default",
-  "add_transaction_subUpcoming": "Upcoming",
-  "add_transaction_subRepetitive": "Repetitive",
   "add_transaction_upcomingHint": "Scheduled for the picked date. Nothing is logged yet.",
   "add_transaction_splitAccounts": "Split across accounts",
-  "add_transaction_splitAccountsAdd": "Add account",
-  "add_transaction_extraFeeOptional": "Extra fee (optional)",
   "add_transaction_feePaidFrom": "Fee paid from",
   "add_transaction_sameAccount": "Same account",
   "add_transaction_otherAccount": "Other account",
-  "add_transaction_time": "Time",
   "add_transaction_accountSplitNeedTwo": "Pick at least two accounts",
   "add_transaction_accountSplitUnique": "Each account can be used once",
   "more_sectionMoney": "Money",
@@ -3591,8 +3435,6 @@
   "transactions_bulkEdit": "Edit",
   "transactions_bulkMove": "Move to a category",
   "transactions_bulkMoveOneKind": "A move takes rows of one kind: expenses or incomes, not both.",
-  "bulkEdit_chooseField": "Change one thing for all selected",
-  "bulkEdit_date": "Date",
   "bulkEdit_category": "Category",
   "bulkEdit_amount": "Amount",
   "bulkEdit_account": "Account",
@@ -3620,7 +3462,6 @@
       }
     }
   },
-  "bulkEdit_noEligible": "None of the selected transactions can change this",
   "bulkEdit_tapToChoose": "Tap to choose",
   "bulkEdit_pickFields": "Turn on what you want to change. The rest stays as it is.",
   "bulkEdit_dateTime": "Date & time",
@@ -3668,7 +3509,6 @@
   "accountDetail_linkedAccount": "Linked account",
   "accountDetail_empty": "No transactions in this period",
   "accounts_linkedCard": "Linked card",
-  "accounts_linkedCardSub": "Add a debit or credit card linked to this bank",
   "payConfirm_payTitle": "Confirm payment",
   "payConfirm_amount": "Amount",
   "payConfirm_amountReceived": "Amount received",
@@ -3712,14 +3552,12 @@
   "picker_balancePrefix": "Balance",
   "gam3ya_editPayoutTitle": "Edit payout log",
   "gam3ya_markUnreceived": "Mark unreceived (undo)",
-  "accountDetail_net": "Net",
   "accountDetail_netThisPeriod": "Net this period",
   "accountDetail_beforeThat": "Before that",
   "accountDetail_dayMovement": "Movement",
   "@accountDetail_dayMovement": {
     "description": "Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included."
   },
-  "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_otherMovements": "Other movements",
   "accountDetail_filterAll": "All",
@@ -3731,7 +3569,6 @@
   "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed",
   "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth",
   "analysis_title": "Analysis",
-  "analysis_subtitle": "This month, year, Wrapped",
   "analysis_tabMonth": "This month",
   "analysis_tabTrends": "Trends",
   "analysis_tabYear": "Year by year",
@@ -3930,17 +3767,6 @@
       }
     }
   },
-  "card_instalmentsHeaderSub": "{plans} plans · {amount} this month",
-  "@card_instalmentsHeaderSub": {
-    "placeholders": {
-      "plans": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "gam3ya_monthsLeft": "{count, plural, =1{1 month left} other{{countText} months left}}",
   "@gam3ya_monthsLeft": {
     "placeholders": {
@@ -4046,10 +3872,6 @@
   "accounts_cardsBalanceCounted": "{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}",
   "@accounts_cardsBalanceCounted": {
     "description": "Cards tab hero when no card carries credit"
-  },
-  "accounts_cardsBalanceOne": "one card, its balance",
-  "@accounts_cardsBalanceOne": {
-    "description": "Cards tab balance hero when a single card is counted"
   },
   "accounts_cardsBalanceExcluded": "{count, plural, =1{1 card} other{{countText} cards}}, {names} left out",
   "@accounts_cardsBalanceExcluded": {
@@ -4276,21 +4098,9 @@
   "version_stateLatest": "Latest version",
   "version_stateUpdate": "Update available",
   "version_stateOutdated": "Outdated",
-  "accounts_cardsOwed": "Card balances",
-  "@accounts_cardsOwed": {
-    "description": "Cards tab hero"
-  },
-  "accounts_cardsOwedSub": "What you owe across your cards, excluding the cards you left out of totals",
-  "@accounts_cardsOwedSub": {
-    "description": "Cards tab hero"
-  },
   "accounts_owedLabel": "Owed",
   "@accounts_owedLabel": {
     "description": "What a credit card owes on its face"
-  },
-  "calendar_noSpendPill": "No-spend",
-  "@calendar_noSpendPill": {
-    "description": "Pill label for days with no spending"
   },
   "settings_trash": "Trash",
   "@settings_trash": {
@@ -4630,7 +4440,6 @@
   "bill_owed": "Owes me",
   "bill_loan": "I owe them",
   "bill_paidInto": "Paid into",
-  "bill_chooseAccount": "Choose account",
   "bill_yourShare": "Your share",
   "bill_remove": "Remove",
   "bill_shares": "Who was in this bill",
@@ -4660,18 +4469,6 @@
   "picker_pm": "PM",
   "picker_done": "Done",
   "split_summaryPrefix": "Split",
-  "card_instalmentsThisMonth": "This month, with pending instalments",
-  "@card_instalmentsThisMonth": {
-    "description": "The instalment plans block's month pager caption."
-  },
-  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
-  "@card_instalmentsNextMonthPaid": {
-    "description": "The instalment plans block's month pager caption."
-  },
-  "card_instalmentsPastMonth": "Past month",
-  "@card_instalmentsPastMonth": {
-    "description": "The instalment plans block's month pager caption."
-  },
   "card_instalmentsUpcomingMonth": "Upcoming month",
   "@card_instalmentsUpcomingMonth": {
     "description": "The instalment plans block's month pager caption."
@@ -4793,10 +4590,6 @@
         "type": "String"
       }
     }
-  },
-  "calendar_forwardDue": "Due in the next 30 days",
-  "@calendar_forwardDue": {
-    "description": "What the next 30 days already owe, on the calendar."
   },
   "payment_groupCashBank": "Cash & Bank",
   "payment_groupEwallets": "E-wallets",
@@ -5368,14 +5161,6 @@
   "bank_scanNothingNew": "No new message from these senders.",
   "bank_reviewTitle": "Review",
   "bank_reviewShowDecided": "Show decided messages",
-  "bank_reviewPending": "Waiting for your decision: {count}",
-  "@bank_reviewPending": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "bank_reviewNonePending": "Nothing is waiting for a decision",
   "bank_reviewRule": "Accepting writes the entry the message describes. Rejecting writes nothing, and keeps the message out of the next scan.",
   "bank_reviewEmpty": "No message is waiting. Read the messages from the previous screen.",
@@ -5519,8 +5304,6 @@
   "bank_editSave": "Save",
   "bank_editNotePending": "The message stays in review with these values until you accept it.",
   "bank_editNoteAccepted": "Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.",
-  "bank_labSwitch": "Bank reader",
-  "bank_labSwitchSub": "Read the bank's messages and review what the app understood before anything is written",
   "bank_pairExact": "One transfer, found by its two messages",
   "bank_pairProbable": "Probably one transfer, with a fee",
   "bank_pairConfirm": "This is one transfer",
