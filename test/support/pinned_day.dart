@@ -13,7 +13,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final DateTime kPinnedToday = DateTime(2026, 12, 20);
+final DateTime kPinnedToday = DateTime(2026, 12, 20, 9);
 
 /// Runs [body] with the clock fixed at [kPinnedToday].
 Future<T> withPinnedDay<T>(Future<T> Function() body) =>

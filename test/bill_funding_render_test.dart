@@ -6,6 +6,8 @@
 // actually opened.
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,7 @@ import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/capture.dart';
+import 'support/pinned_day.dart';
 import 'support/test_theme.dart';
 
 
@@ -87,7 +90,7 @@ Future<AppProvider> _seedBill() async {
       currency: 'EGP',
       colorValue: 0xFF43A047));
 
-  final now = DateTime.now();
+  final now = clock.now();
   final today = DateTime(now.year, now.month, now.day);
   final bills = _catNamed(app, 'bills');
   final salary = _catNamed(app, 'income', type: 'income');
@@ -147,7 +150,7 @@ void main() {
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('Bill funding ($lang)', (tester) async {
+    pinnedTestWidgets('Bill funding ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -297,7 +300,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('Detail card ($lang)', (tester) async {
+    pinnedTestWidgets('Detail card ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -336,7 +339,7 @@ void main() {
       await captureFrame(tester, 'detail-entry-$lang');
     });
 
-    testWidgets('Bill detail card ($lang)', (tester) async {
+    pinnedTestWidgets('Bill detail card ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -378,7 +381,7 @@ void main() {
           reason: 'the editor waits for Edit');
     });
 
-    testWidgets('Edit chips ($lang)', (tester) async {
+    pinnedTestWidgets('Edit chips ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -424,7 +427,7 @@ void main() {
       await captureFrame(tester, 'edit-rows-$lang');
     });
 
-    testWidgets('The repeat rule opens from an edited entry ($lang)',
+    pinnedTestWidgets('The repeat rule opens from an edited entry ($lang)',
         (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
@@ -452,7 +455,7 @@ void main() {
       });
 
       // An entry that came from a rule, so the mark has a rule to open.
-      final today = DateTime.now();
+      final today = clock.now();
       await app.addRecurring(RecurringPayment(
         id: 'rep_net',
         name: 'Internet',
@@ -495,7 +498,7 @@ void main() {
       expect(find.byKey(const Key('repeatSheetSwitch')), findsOneWidget);
     });
 
-    testWidgets('Upcoming rows ($lang)', (tester) async {
+    pinnedTestWidgets('Upcoming rows ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -521,7 +524,7 @@ void main() {
         Numerals.setLanguageCode('en');
       });
 
-      final now = DateTime.now();
+      final now = clock.now();
       final today = DateTime(now.year, now.month, now.day);
       // The salary entry sits nine days out, so its day row is a moving key.
       // Built from the fixture, never typed as a date: a literal here only
@@ -632,7 +635,7 @@ void main() {
           reason: 'the second drag down closes the popup');
     });
 
-    testWidgets('Date and time in one sheet ($lang)', (tester) async {
+    pinnedTestWidgets('Date and time in one sheet ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -720,7 +723,7 @@ void main() {
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 
-    testWidgets('Pickers ($lang)', (tester) async {
+    pinnedTestWidgets('Pickers ($lang)', (tester) async {
       await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
