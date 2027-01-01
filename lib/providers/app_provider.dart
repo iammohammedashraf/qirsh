@@ -5139,7 +5139,7 @@ class AppProvider extends ChangeNotifier {
       final paid = l.paidAmount + applied;
       final cleared = l.amount - paid <= 0.005;
       final payment = LendedPayment(
-        id: 'lp_${DateTime.now().microsecondsSinceEpoch}',
+        id: newId(),
         lendedId: l.id,
         amount: applied,
         date: date ?? DateTime.now(),
@@ -5189,7 +5189,7 @@ class AppProvider extends ChangeNotifier {
       }
       if (excess > 0.005) {
         await addLended(LendedMoney(
-          id: 'ld_flip_${DateTime.now().microsecondsSinceEpoch}',
+          id: newId(),
           personId: l.personId,
           amount: excess,
           type: l.type == 'lent' ? 'borrowed' : 'lent',
