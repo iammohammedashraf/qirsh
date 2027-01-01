@@ -4739,6 +4739,30 @@
   "settings_remindersRecurringSub": "When a recurring payment is due",
   "settings_remindersLended": "Money lent and borrowed",
   "settings_remindersLendedSub": "When a repayment is due",
+  "reminders_auditTitle": "What Qirsh will remind you about",
+  "reminders_auditSubtitle": "Each kind of reminder, and when it next speaks.",
+  "reminders_auditNext": "Next {when}",
+  "@reminders_auditNext": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_auditNothing": "On, with nothing to remind you about",
+  "reminders_auditOnEvent": "On, whenever a limit is crossed",
+  "reminders_auditOff": "Off",
+  "reminders_auditOffWith": "Off · {count} waiting",
+  "@reminders_auditOffWith": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders_auditCircles": "Circles",
+  "reminders_auditOpen": "What will reach you",
+  "reminders_auditOpenSub": "Which reminders are on, and which are off",
   "settings_remindersInstalments": "Instalment plans",
   "settings_remindersInstalmentsSub": "When an instalment payment is due",
   "settings_reminderLead": "Remind me",
