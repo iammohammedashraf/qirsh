@@ -11,6 +11,7 @@
 import '../models/models.dart';
 import '../services/date_scheduling.dart';
 import 'gam3ya_reminder_plan.dart';
+import 'loan_reminder_plan.dart';
 import 'instalment_reminder_plan.dart';
 
 /// Whether a family will speak, and why not when it will not.
@@ -180,10 +181,9 @@ ReminderAudit buildReminderAudit(ReminderAuditInput input) {
   // Loans: an unsettled loan with its switch on.
   final loanMoments = <DateTime>[];
   for (final l in input.loanList) {
-    if (!l.reminderEnabled || l.isSettled) continue;
-    final (h, m) = _hourMinute(l.reminderTime);
-    loanMoments.add(nextMonthlyMoment(
-        dueDay: l.reminderDay, daysBefore: 0, hour: h, minute: m, now: now));
+    final plan = loanReminderPlan(l, now);
+    if (plan == null) continue;
+    loanMoments.add(plan.dueMoment);
   }
 
   // Certificates: an unsettled certificate's next payout.

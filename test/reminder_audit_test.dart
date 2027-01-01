@@ -130,9 +130,9 @@ void main() {
     final armed = buildReminderAudit(
         ReminderAuditInput(now: now, leadDays: 2, loanList: [loan()]));
     expect(family(armed, 'loans').state, ReminderArmedState.armed);
-    // The loan scheduler moves to the next month once the day has gone by;
-    // the audit states that rather than inventing a different answer.
-    expect(family(armed, 'loans').nextAt, DateTime(2026, 4, 5, 9));
+    // The payment day has gone by, so the reminder speaks now rather than
+    // next month - the audit states what the scheduler will do.
+    expect(family(armed, 'loans').nextAt, DateTime(2026, 3, 10, 11, 1));
 
     final settled = buildReminderAudit(ReminderAuditInput(
         now: now, leadDays: 2, loanList: [loan(settled: true)]));

@@ -3,6 +3,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
 import '../utils/service_localizations.dart';
+import 'package:clock/clock.dart';
+import '../utils/loan_reminder_plan.dart';
 import 'date_scheduling.dart';
 import 'reminder_switches.dart';
 
@@ -73,7 +75,7 @@ class LoanReminderService {
     );
   }
 
-  Future<void> scheduleReminder(Loan l) async {
+  Future<void> scheduleReminder(Loan l, {DateTime? now}) async {
     if (!ReminderSwitches.loans) {
       await cancelReminder(l.id);
       return;
@@ -82,28 +84,24 @@ class LoanReminderService {
     await _ensureInit();
     if (!_initialized || !(await hasPermission())) return;
 
-    final parts = l.reminderTime.split(':');
-    final hour = int.tryParse(parts[0]) ?? 9;
-    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
-
-    final tzDate = nextMonthlyReminderTzDate(
-      dueDay: l.reminderDay,
-      daysBefore: 0,
-      hour: hour,
-      minute: minute,
+    // The moment comes from the planner, which never lands in the past: a
+    // payment whose day has gone by speaks now and says it is late, instead of
+    // slipping a whole month as though the app had nothing to say.
+    final plan = loanReminderPlan(l, now ?? clock.now());
+    if (plan == null) return;
+    final tzDate = toUtcTz(plan.dueMoment);
+    final loc = ServiceLocalizations.current;
+    await _plugin.zonedSchedule(
+      id: _notifId(l.id),
+      title: loc.notif_loanPaymentDueTitle,
+      body: plan.overdue
+          ? loc.notif_loanPaymentOverdueBody(l.name)
+          : loc.notif_loanPaymentDueBody(l.name),
+      scheduledDate: tzDate,
+      notificationDetails: _buildDetails(),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      payload: l.id,
     );
-    if (tzDate != null) {
-      final loc = ServiceLocalizations.current;
-      await _plugin.zonedSchedule(
-        id: _notifId(l.id),
-        title: loc.notif_loanPaymentDueTitle,
-        body: loc.notif_loanPaymentDueBody(l.name),
-        scheduledDate: tzDate,
-        notificationDetails: _buildDetails(),
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        payload: l.id,
-      );
-    }
   }
 
   Future<void> cancelReminder(String loanId) async {
