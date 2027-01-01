@@ -1155,6 +1155,30 @@
       "count": {}
     }
   },
+  "debitLedger_title": "One ledger",
+  "debitLedger_intro": "A debit card is the account used at a machine, not a ledger of its own. These rows and figures move onto the account, and nothing moves until you accept.",
+  "debitLedger_rows": "{count} rows move to {account}",
+  "@debitLedger_rows": {
+    "placeholders": {
+      "count": {},
+      "account": {}
+    }
+  },
+  "debitLedger_cardFigure": "The card reads {figure} on its own",
+  "@debitLedger_cardFigure": {
+    "placeholders": {
+      "figure": {}
+    }
+  },
+  "debitLedger_accountAfter": "The account goes from {before} to {after}",
+  "@debitLedger_accountAfter": {
+    "placeholders": {
+      "before": {},
+      "after": {}
+    }
+  },
+  "debitLedger_apply": "Move them",
+  "debitLedger_nothing": "Nothing to move.",
   "recurring_recurringType": "Recurring Type",
   "recurring_subscription": "Subscription",
   "recurring_installment": "Installment",
