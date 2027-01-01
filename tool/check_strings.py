@@ -127,7 +127,12 @@ def main():
             print("REMOVED %d dead key(s) from %s, none referenced by any source file"
                   % (len(removed), path))
         for key in sorted(old):
-            if old[key] == new[key] or key.startswith("@"):
+            # A key this diff removed is not in `new` to compare: the removal
+            # was judged above, and reading it here raised a KeyError on the
+            # first batch that actually removed something.
+            if key.startswith("@") or key not in new:
+                continue
+            if old[key] == new[key]:
                 continue
             was, now = args_of(old[key]), args_of(new[key])
             if was[0] != now[0]:
