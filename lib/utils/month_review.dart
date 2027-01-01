@@ -59,6 +59,18 @@ class MonthReview {
 
   /// Nothing was recorded this month.
   bool get isEmpty => thisMonth.count == 0;
+
+  /// The month has run its course, so its figure is a fact rather than a pace.
+  bool get monthIsOver => elapsedDays == daysInMonth;
+
+  /// The fewest days a pace may be drawn from. One day of spending multiplied
+  /// by a month is not a forecast, it is that day repeated - and a block that
+  /// shouts 77,500 from a single day is the one thing on the screen nobody
+  /// would believe.
+  static const int minPaceDays = 3;
+
+  /// Whether a pace means anything yet.
+  bool get paceIsMeaningful => projectionIsPace && elapsedDays >= minPaceDays;
 }
 
 /// The review for [month] (any day inside it) from [transactions], as of [now].

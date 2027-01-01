@@ -3736,6 +3736,52 @@
   "analysis_tabTrends": "Trends",
   "analysis_tabYear": "Year by year",
   "analysis_tabWrapped": "Wrapped",
+  "centre_vsLast": "This month vs last",
+  "centre_lessThanLast": "{amount} less than last month",
+  "@centre_lessThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_moreThanLast": "{amount} more than last month",
+  "@centre_moreThanLast": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_noLastMonth": "nothing recorded last month",
+  "centre_daily": "A day costs",
+  "centre_overDays": "{count, plural, one{over {countText} day} other{over {countText} days}}",
+  "@centre_overDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_biggest": "Biggest expense",
+  "centre_heading": "Heading for",
+  "centre_atThisPace": "{count, plural, one{at this pace, over {countText} day} other{at this pace, over {countText} days}}",
+  "@centre_atThisPace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_tooEarly": "too early to say where the month lands",
+  "centre_monthClosed": "the month is over",
+  "centre_noExpense": "nothing spent yet this month",
   "analysis_savingsRate": "Savings rate",
   "analysis_empty": "Nothing to analyse yet",
   "analysis_emptySub": "Record one transaction and this screen fills in on its own",
