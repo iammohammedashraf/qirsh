@@ -3840,6 +3840,14 @@
       }
     }
   },
+  "centre_list_closed": "the month closed at {total}",
+  "@centre_list_closed": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_total": "Total {amount}",
   "@transactions_total": {
     "placeholders": {

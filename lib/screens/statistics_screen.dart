@@ -345,8 +345,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 onTap: () => _openLedger(
                   type: 'expense',
                   label: monthLabel,
+                  // A finished month has no forecast to reconcile, so the
+                  // note gives the sum, the days and the day it came to -
+                  // which is the figure the block shows.
                   note: review.monthIsOver
-                      ? l10n.centre_monthClosed
+                      ? l10n.centre_list_closed(spent)
                       : (review.paceIsMeaningful
                           ? l10n.centre_list_heading(
                               spent,

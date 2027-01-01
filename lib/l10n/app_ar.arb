@@ -2285,6 +2285,7 @@
   "centre_list_vsLast": "{total} هذا الشهر، و{last} الشهر الماضي",
   "centre_list_daily": "{total} {over}، أي {avg} في اليوم",
   "centre_list_heading": "{total} حتى اليوم، و{projected} {pace}",
+  "centre_list_closed": "انتهى الشهر على {total}",
   "transactions_total": "الإجمالي {amount}",
   "analysis_savingsRate": "نسبة التوفير",
   "analysis_empty": "لا يوجد ما نحلله بعد",
