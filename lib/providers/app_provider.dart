@@ -10117,6 +10117,13 @@ class AppProvider extends ChangeNotifier {
   ///
   /// Comparing the amount alone flagged every payment that happened to cost
   /// the same, which is what made the warning easy to ignore.
+  ///
+  /// The category is part of what the payment is. It was not compared, so a
+  /// 50.00 EGP Fast Food entry met a 50.00 EGP Transportation one on the same
+  /// day - same amount, same account, and an empty description that counted as
+  /// agreement with anything - and he was asked whether he meant to save a
+  /// duplicate of a different payment (his ruling, 23 December: never match
+  /// different things that only share an amount).
   List<AppTransaction> findPossibleDuplicates(AppTransaction tx, {String? excludeId}) {
     if (tx.isTransfer || tx.isInvestment) return const [];
     final currency = txCurrency(tx);
@@ -10132,6 +10139,16 @@ class AppProvider extends ChangeNotifier {
       if ((t.paidViaAccountId ?? t.accountId) != instrument) return false;
       if (txCurrency(t) != currency) return false;
       if ((t.amount - tx.amount).abs() >= 0.005) return false;
+      // Two entries in different categories are two different payments,
+      // whatever they cost. Where either side has no category the words decide,
+      // which is the older rule and still the right one for an entry that was
+      // never filed.
+      final otherCat = t.categoryId;
+      if (tx.categoryId.isNotEmpty &&
+          otherCat.isNotEmpty &&
+          tx.categoryId != otherCat) {
+        return false;
+      }
       final tDay = DateTime(t.date.year, t.date.month, t.date.day);
       if (tDay.difference(day).inDays.abs() > 2) return false;
       return _sameWords(words, _dupeWords(t.description));

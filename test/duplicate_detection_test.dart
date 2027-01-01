@@ -83,6 +83,71 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
+  group('two different payments are not a duplicate', () {
+    test('the same amount and day in another category', () {
+      // His report on 1 Jan: 50.00 EGP, Cash, Fast Food at 1:00 PM met a
+      // 50.00 EGP, Cash, Transportation › Work Transportation at 9:00 AM -
+      // same amount, same day, nothing else in common - and the app asked
+      // whether he meant to save a duplicate of it.
+      app.transactions = [
+        entry(
+          id: 't1',
+          amount: 50,
+          description: '',
+          categoryId: 'cat_transport',
+          accountId: 'acc_wallet',
+          date: DateTime(2027, 1, 1, 9),
+        ),
+      ];
+      expect(
+          app.findPossibleDuplicates(entry(
+            id: 't2',
+            amount: 50,
+            description: '',
+            categoryId: 'cat_food',
+            accountId: 'acc_wallet',
+            date: DateTime(2027, 1, 1, 13),
+          )),
+          isEmpty);
+    });
+
+    test('the same category and day with words that do not agree', () {
+      app.transactions = [
+        entry(id: 't1', amount: 50, description: 'بنزين', date: DateTime(2027, 1, 1, 9)),
+      ];
+      expect(
+          app.findPossibleDuplicates(entry(
+              id: 't2',
+              amount: 50,
+              description: 'غدا',
+              date: DateTime(2027, 1, 1, 13))),
+          isEmpty);
+    });
+
+    test('the same amount in a different account', () {
+      app.transactions = [entry(id: 't1', amount: 50)];
+      expect(
+          app.findPossibleDuplicates(
+              entry(id: 't2', amount: 50, accountId: 'acc_wallet')),
+          isEmpty);
+    });
+  });
+
+  group('an entry with no words is still caught in its own category', () {
+    test('the same payment, both sides empty, same category', () {
+      app.transactions = [
+        entry(id: 't1', amount: 50, description: '', categoryId: 'cat_food'),
+      ];
+      expect(
+          app.findPossibleDuplicates(entry(
+              id: 't2',
+              amount: 50,
+              description: '',
+              categoryId: 'cat_food')),
+          hasLength(1));
+    });
+  });
+
   group('the same payment entered twice is caught', () {
     test('the identical entry on the same day', () {
       final existing = entry(id: 't1');
