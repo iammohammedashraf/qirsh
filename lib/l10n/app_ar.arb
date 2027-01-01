@@ -549,6 +549,7 @@
   "debitLedger_accountAfter": "الحساب من {before} إلى {after}",
   "debitLedger_apply": "انقلهم",
   "debitLedger_nothing": "مفيش حاجة تتنقل.",
+  "debitLedger_failed": "مقدرتش أقرا الدفتر. مفيش حاجة اتغيرت.",
   "recurring_recurringType": "نوع التكرار",
   "recurring_subscription": "اشتراك",
   "recurring_installment": "قسط",

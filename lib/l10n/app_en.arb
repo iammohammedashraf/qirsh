@@ -1179,6 +1179,7 @@
   },
   "debitLedger_apply": "Move them",
   "debitLedger_nothing": "Nothing to move.",
+  "debitLedger_failed": "Could not read the ledger. Nothing was changed.",
   "recurring_recurringType": "Recurring Type",
   "recurring_subscription": "Subscription",
   "recurring_installment": "Installment",

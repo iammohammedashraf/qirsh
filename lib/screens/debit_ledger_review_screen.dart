@@ -69,6 +69,16 @@ class _DebitLedgerReviewScreenState extends State<DebitLedgerReviewScreen> {
         future: _preview,
         builder: (context, snap) {
           final rows = snap.data;
+          if (snap.hasError) {
+            // A preview that cannot be read writes nothing: saying so is
+            // better than a spinner that never stops.
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.debitLedger_failed, textAlign: TextAlign.center),
+              ),
+            );
+          }
           if (rows == null) {
             return const Center(child: CircularProgressIndicator());
           }
