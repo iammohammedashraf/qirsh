@@ -14,10 +14,9 @@ import '../utils/snackbar.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import 'app_numeric_keypad.dart';
+import 'ember_date_sheet.dart';
 import 'entry_card.dart';
 import 'entry_fee_sheet.dart';
-import 'payment_sheets.dart';
-import 'shared_widgets.dart';
 
 enum Gam3yaSheetMode { pay, payout, editPayout, edit }
 
@@ -198,6 +197,27 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     }
   }
 
+  Future<void> _pickWhen() async {
+    final picked = await showEmberDateTimeSheet(context, initial: _at);
+    if (picked != null && mounted) setState(() => _at = picked);
+  }
+
+  Future<void> _pickAccount() async {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showEmberAccountSheet(
+      context,
+      accounts: _isPayout
+          ? app.spendableAccounts.where((a) => !a.isPaylater).toList()
+          : app.spendableAccounts,
+      selectedId: _accountId,
+      title: _isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
+      splitFormat: (v) => formatAmount(v, app.settings.currency),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _accountId = picked.id);
+  }
+
   Future<void> _save() async {
     final app = context.read<AppProvider>();
     final nav = Navigator.of(context);
@@ -278,23 +298,42 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
               key: const Key('gam3yaAmount'),
               controller: _amountCtrl,
               currencyLabel: emberCurrencyLabel(currency, localeName),
-              eyebrow: l10n.gam3ya_amount,
+              // The circle's own name sits over the figure, inside the card;
+              // it was printed under the card in dim grey, where it read as a
+              // caption for the screen rather than as what is being paid.
+              eyebrow: widget.circle.name,
+              meta: emberDateTime(_at, localeName, withWeekday: true),
               accent: Ember.accent,
               onTapAmount: () => setState(() {
                 _amountTarget = null;
                 _showKeypad = true;
               }),
+              onTapMeta: _pickWhen,
+              underAmount: (_isPayout && !(_noTx && !_isEditPayout))
+                  ? Builder(builder: (ctx) {
+                      final feeDefault = feeAccountDefault(
+                        accounts: app.spendableAccounts,
+                        currencyCode: currency,
+                        sameAccountCurrency: app
+                            .accountById(
+                                app.balanceAccountIdFor(_accountId ?? ''))
+                            ?.currency,
+                      );
+                      return EntryFeeChip(
+                        key: const Key('gam3yaPayoutFee'),
+                        amountText: _feeText,
+                        currency: currency,
+                        accent: Ember.accent,
+                        available: feeDefault.available,
+                        onUnavailable: () => showAppSnackbar(
+                            ctx, l10n.entry_fee_noSameCurrencyAccount),
+                        onTap: _openFeeSheet,
+                      );
+                    })
+                  : null,
             )
           : null,
       underHero: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Text(
-            widget.circle.name,
-            style: const TextStyle(
-                fontSize: 12, fontWeight: FontWeight.w600, color: Ember.muted),
-          ),
-        ),
         if (_isEdit)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -318,14 +357,13 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       ],
       rows: [
         if (showMoney)
-          PaymentAccountSelector(
-            accounts: app.spendableAccounts,
-            excludePaylater: _isPayout,
-            selectedId: _accountId,
-            noTransaction: _noTx && !_isEditPayout,
+          EmberRow(
+            key: const Key('gam3yaAccountRow'),
+            icon: Icons.account_balance_wallet_rounded,
             label: _isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
-            onAccount: (id) => setState(() => _accountId = id),
-            onNoTransaction: (v) => setState(() => _noTx = v),
+            value: app.accountById(_accountId ?? '')?.name,
+            onTap: _pickAccount,
+            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
           ),
         if (showMoney)
           EntryTextRow(
@@ -340,33 +378,6 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
           ),
       ],
       extras: [
-        DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
-        // The fee sits under the account, because that is where it is charged.
-        // A payout marked received with no transaction has no account to
-        // charge, so it has no fee line either.
-        if (_isPayout && !(_noTx && !_isEditPayout))
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Builder(builder: (ctx) {
-              final feeDefault = feeAccountDefault(
-                accounts: app.spendableAccounts,
-                currencyCode: currency,
-                sameAccountCurrency:
-                    app.accountById(app.balanceAccountIdFor(_accountId ?? ''))
-                        ?.currency,
-              );
-              return EntryFeeChip(
-                key: const Key('gam3yaPayoutFee'),
-                amountText: _feeText,
-                currency: currency,
-                accent: Ember.accent,
-                available: feeDefault.available,
-                onUnavailable: () =>
-                    showAppSnackbar(ctx, l10n.entry_fee_noSameCurrencyAccount),
-                onTap: _openFeeSheet,
-              );
-            }),
-          ),
         if (_isPayout && !_isEditPayout) ...[
           const SizedBox(height: 10),
           OutlinedButton(
