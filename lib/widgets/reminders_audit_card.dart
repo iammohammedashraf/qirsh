@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../theme/ember.dart';
+import '../utils/numerals.dart';
 import '../utils/reminder_audit.dart';
 import 'reminders_audit_sheet.dart';
 import 'motion.dart';
@@ -75,7 +76,8 @@ class RemindersAuditCard extends StatelessWidget {
                               fontSize: 14, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 3),
                       Text(
-                        l10n.reminders_auditCardBody('${off.length}', '$total'),
+                        l10n.reminders_auditCardBody(
+                            Numerals.count(off.length), Numerals.count(total)),
                         style: TextStyle(
                             fontSize: 12, color: cs.onSurfaceVariant),
                       ),
