@@ -10144,7 +10144,9 @@ class AppProvider extends ChangeNotifier {
       // which is the older rule and still the right one for an entry that was
       // never filed.
       final otherCat = t.categoryId;
-      if (tx.categoryId != null && otherCat != null && tx.categoryId != otherCat) {
+      if (tx.categoryId.isNotEmpty &&
+          otherCat.isNotEmpty &&
+          tx.categoryId != otherCat) {
         return false;
       }
       final tDay = DateTime(t.date.year, t.date.month, t.date.day);
