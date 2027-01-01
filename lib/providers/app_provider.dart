@@ -102,6 +102,18 @@ class LoanOverpaymentException implements Exception {
   String toString() => 'LoanOverpaymentException: $message';
 }
 
+/// A payment aimed at a plan that has already paid its last instalment.
+///
+/// The refusal lives here, at the write, because hiding a row is not the same
+/// as closing the door: the confirm-payment sheet, a bulk pay, an auto-pay and
+/// any future caller all pass through this one method, and none of them may
+/// record a payment against a plan with nothing left to settle.
+class FinishedPlanException implements Exception {
+  const FinishedPlanException();
+  @override
+  String toString() => 'FinishedPlanException: plan has no instalments left';
+}
+
 class RatesUnavailableException implements Exception {
   final String? _message;
   const RatesUnavailableException([String? message]) : _message = message;
@@ -4558,6 +4570,9 @@ class AppProvider extends ChangeNotifier {
       bool noTransaction = false,
       double feeAmount = 0,
       String? feeAccountId}) async {
+    // A finished plan owes nothing, so there is no instalment to settle and no
+    // row to write. Refused before anything is touched.
+    if (r0.isInstallmentEnded) throw const FinishedPlanException();
     // A payment that posts nothing has no account to charge a fee to, and a
     // fee accepted there would be a fee that silently vanished.
     if (noTransaction && feeAmount > 0) {

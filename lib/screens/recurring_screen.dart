@@ -86,6 +86,9 @@ class _RecurringScreenState extends State<RecurringScreen> {
     var done = 0;
     for (final r in items) {
       if (app.isRecurringPaused(r.id)) continue;
+      // A finished plan is not paid again; it is counted as neither paid nor
+      // skipped, because there was nothing to pay.
+      if (r.isInstallmentEnded) continue;
       await app.markRecurringPaid(r);
       done++;
     }

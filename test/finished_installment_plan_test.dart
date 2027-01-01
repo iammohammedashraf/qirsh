@@ -163,6 +163,20 @@ void main() {
     });
   });
 
+  test('the payment itself is refused, not just the row that offered it', () async {
+    // Hiding the row leaves every other route open: the confirm-payment sheet,
+    // a bulk pay, auto-pay. The write is where the door is closed.
+    final app = await _seed();
+    final finished = app.recurring.last;
+    final before = app.transactions.length;
+    await expectLater(
+        app.markRecurringPaid(finished), throwsA(isA<FinishedPlanException>()));
+    expect(app.transactions.length, before,
+        reason: 'nothing posted against a finished plan');
+    expect(app.recurring.last.paidPayments, 3,
+        reason: 'no fourth instalment was recorded');
+  });
+
   testWidgets('its own page says it is done instead of counting days',
       (tester) async {
     await loadTestFonts();
