@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../utils/month_review.dart';
+import '../utils/service_localizations.dart';
 import '../widgets/analysis_centre_block.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -28,6 +29,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
   String? _filterAccountId; // null = all accounts
   bool _bySubcategory = false;
+
+  /// The chart under the four blocks shows its five largest rows until he asks
+  /// for the rest: the centre answers with numbers, and the chart is the one
+  /// thing there that answers "where did it go" - five rows answer that, and
+  /// the rest is one tap away rather than a wall of small slices.
+  bool _showAllCategories = false;
   bool? _cachedBySubcategory;
 
   List<AppTransaction>? _cachedTxs;
@@ -157,7 +164,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   ...filterableAccounts.map((a) => Padding(
                         padding: const EdgeInsetsDirectional.only(start: 8),
                         child: _FilterPill(
-                          label: a.name,
+                          // The account's own name in the app's language: an
+                          // Arabic screen prints the Arabic name when the
+                          // account has one, and keeps "CIB" as he typed it.
+                          label: a.nameIn(
+                              ServiceLocalizations.effectiveLanguageCode),
                           color: Color(a.colorValue),
                           selected: _filterAccountId == a.id,
                           onTap: () {
@@ -250,9 +261,15 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     : l10n.centre_moreThanLast(fmt(change)));
 
             final biggest = review.biggestExpense;
+            // The category's own name in the app's language, the same call the
+            // chart below uses: an Arabic screen must not print an English
+            // category because the card took a different path to the name.
+            final biggestCat = biggest == null
+                ? null
+                : app.categoryById(biggest.categoryId);
             final biggestName = biggest == null
                 ? l10n.centre_noExpense
-                : '${app.categoryById(biggest.categoryId)?.name ?? biggest.description}'
+                : '${biggestCat == null ? biggest.description : app.localizedCategoryName(biggestCat, l10n)}'
                     ' · ${AppDate('d MMM').format(biggest.date)}';
 
             return Column(children: [
@@ -389,7 +406,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         const SizedBox(height: 10),
 
                         // Legend with category-matched color bars
-                        ...entries.asMap().entries.map((e) {
+                        ...entries.take(_showAllCategories ? entries.length : 5).toList().asMap().entries.map((e) {
                           final color = chartColors[e.key];
                           final pct = _expense > 0
                               ? (e.value.value / _expense * 100)
@@ -458,6 +475,23 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           ),
                           );
                         }),
+                        if (!_showAllCategories && entries.length > 5)
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: TextButton(
+                              onPressed: () {
+                                AppHaptics.tap(
+                                    context, HapticStrength.selection);
+                                setState(() => _showAllCategories = true);
+                              },
+                              child: Text(
+                                l10n.centre_showAllCategories(
+                                    entries.length - 5,
+                                    Numerals.count(entries.length - 5)),
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                          ),
                       ]),
                 ),
               );
@@ -478,6 +512,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
 
   /// Opens the ledger on the transactions behind a figure.
+  ///
+  /// The block's sentence is about the month on the bar, so the list is too:
+  /// opened from January, "4,100 more than last month" used to lead to every
+  /// expense ever recorded, December included. The figure and the list behind
+  /// it have to be about the same month or the block is a dead end that looks
+  /// like an answer.
   void _openLedger({required String type}) {
     AppHaptics.tap(context, HapticStrength.selection);
     Navigator.push(
@@ -486,6 +526,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         builder: (_) => TransactionsScreen(
           initialType: type,
           initialAccountId: _filterAccountId,
+          initialFrom: DateTime(_month.year, _month.month, 1),
+          initialTo: DateTime(_month.year, _month.month + 1, 0, 23, 59, 59),
         ),
       ),
     );
