@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+precision:
+  en: Precision
+  ar: دقّة
+  opened: 1.22.28.1.208
 compass:
   en: Compass
   ar: بوصلة
@@ -410,6 +414,11 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.28.1.208] - 2027-01-01 · precision
+
+### Fixed
+- **Two payments in different categories are not a duplicate.** He entered 50.00 EGP, Cash, Fast Food at 1:00 PM and the app asked whether he meant to save a duplicate of 50.00 EGP, Cash, Transportation, Work Transportation at 9:00 AM: the same amount, the same day, and nothing else in common. The check compared the type, the account, the instrument, the currency, the amount and a two-day window, and then a words test that treats an empty description as agreement with anything - the category was never compared, so an entry he had not described met any different payment that happened to cost the same. Two entries filed in different categories are two different payments now whatever they cost; where either side has no category the words still decide, so a genuine double-save is still caught. (#380)
 
 ## [1.22.28.0.207] - 2027-01-01 · compass
 
@@ -2011,6 +2020,11 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.28.1.208] - 2027-01-01 · precision
+
+### مصلح
+- **دفعتان في فئتين مختلفتين ليستا تكرارًا.** سجّل ٥٠.٠٠ ج.م، نقدًا، وجبات سريعة الساعة ١:٠٠ م، فسأله التطبيق إن كان يقصد حفظ تكرار لـ ٥٠.٠٠ ج.م، نقدًا، مواصلات › مواصلات العمل الساعة ٩:٠٠ ص: المبلغ نفسه واليوم نفسه، ولا شيء آخر مشترك. كان الفحص يقارن النوع والحساب والأداة والعملة والمبلغ ونافذة يومين، ثم فحص كلمات يعتبر الوصف الفارغ موافقة على أي شيء - ولم تكن الفئة تُقارن أصلًا، فسجّل بلا وصف قابل أي دفعة مختلفة صادف أنها بنفس المبلغ. صارت دفعتان في فئتين مختلفتين دفعتين مختلفتين مهما كلّفتا؛ وحين لا فئة لأحد الطرفين تحكم الكلمات كما كان، فالسجلة المكرّرة الحقيقية ما زالت تُلتقط. (#380)
 
 ## [1.22.28.0.207] - 2027-01-01 · compass
 
