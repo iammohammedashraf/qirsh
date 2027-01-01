@@ -2832,6 +2832,14 @@
       }
     }
   },
+  "notif_loanPaymentOverdueBody": "{name} installment is still owed.",
+  "@notif_loanPaymentOverdueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notif_autoBackupFailedTitle": "Auto Backup Failed",
   "notif_autoBackupFailedBody": "Qirsh was unable to create your scheduled backup: {error}",
   "@notif_autoBackupFailedBody": {

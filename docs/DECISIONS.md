@@ -1207,3 +1207,29 @@ subscription scheduler and the boot pass arming it; and
 `test/settings_fields_test.dart` for the family switch round-tripping with the
 other five.
 >>>>>>> 184211f6 (An instalment plan has its own reminder family (#366))
+
+## D-037 - A late payment speaks now, in every family that has a date
+
+**Decided** on 1 January 2027, when the audit built for the reminders sheet
+showed a loan reading "next 5 April" while its March payment was unpaid.
+
+**The rule.** A reminder for a payment whose day has gone by is scheduled for the
+next minute, not for the next period, and says it is late. جمعية follows it
+(D-035), instalment plans follow it (D-036), and loans follow it now: the loan
+scheduler plans from `loanReminderPlan`, which never lands in the past.
+
+**Why it was needed.** The monthly arithmetic every scheduler used advanced to
+the next month whenever the target moment was already behind - correct for a
+recurring bill that resets, wrong for a payment he still owes, because the
+notification then says nothing at all about the one thing that is late. A loan
+entered before its first instalment must not read as behind: the model's
+`firstInstalmentMonth` already answers that, and the plan respects it.
+
+**What it costs.** A loan whose payment day has passed now speaks once, today,
+with its own wording ("still owed"), instead of staying quiet until next month.
+Nothing else moves: the amount, the day and the schedule are the model's.
+
+**The test this decision is judged by.** `test/loan_reminder_plan_test.dart` for
+the moment and the wording, late and not late, including a loan that has not
+reached its first instalment; and `test/reminder_audit_test.dart`, whose loans
+line now states today rather than next month.

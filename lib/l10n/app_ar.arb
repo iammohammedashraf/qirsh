@@ -1548,6 +1548,7 @@
   "notif_instalmentDueSoonBody": "قسط {name} بمبلغ {amount} مستحق قريبًا.",
   "notif_loanPaymentDueTitle": "🏦 قسط قرض مستحق",
   "notif_loanPaymentDueBody": "قسط {name} مستحق اليوم.",
+  "notif_loanPaymentOverdueBody": "قسط {name} ما زال مستحقًا عليك.",
   "notif_autoBackupFailedTitle": "فشل النسخ الاحتياطي التلقائي",
   "notif_autoBackupFailedBody": "تعذر على قرش إنشاء النسخة الاحتياطية المجدولة: {error}",
   "notif_recurringTransferBody": "تحويل بمبلغ {amount} مستحق",
