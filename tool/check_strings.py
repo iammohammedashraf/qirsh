@@ -54,11 +54,17 @@ SKIP = "/l10n/"
 
 
 def referenced_names():
+    """Every identifier any Dart file in the repository uses, tests included.
+
+    A test that calls `l10n.bank_hours` is a key that is still read: twelve keys
+    looked dead when only `lib/` was scanned.
+    """
     names = set()
-    for path in sorted(Path(SOURCE_ROOT).rglob("*.dart")):
-        if SKIP in "/" + str(path):
-            continue
-        names.update(IDENT.findall(path.read_text(encoding="utf-8", errors="ignore")))
+    for root in ("lib", "test"):
+        for path in sorted(Path(root).rglob("*.dart")):
+            if SKIP in "/" + str(path):
+                continue
+            names.update(IDENT.findall(path.read_text(encoding="utf-8", errors="ignore")))
     return names
 
 def args_of(value):
@@ -120,8 +126,14 @@ def main():
                 return 1
             print("REMOVED %d dead key(s) from %s, none referenced by any source file"
                   % (len(removed), path))
+            changed += len(removed)
         for key in sorted(old):
-            if old[key] == new[key] or key.startswith("@"):
+            # A key this diff removed is not in `new` to compare: the removal
+            # was judged above, and reading it here raised a KeyError on the
+            # first batch that actually removed something.
+            if key.startswith("@") or key not in new:
+                continue
+            if old[key] == new[key]:
                 continue
             was, now = args_of(old[key]), args_of(new[key])
             if was[0] != now[0]:
