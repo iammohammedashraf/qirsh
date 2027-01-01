@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/utils/numerals.dart';
+
+import 'support/frame_locale.dart';
 
 void main() {
   setUpAll(() async {
@@ -15,14 +16,11 @@ void main() {
     await initializeDateFormatting('en');
   });
 
-  setUp(() {
-    Numerals.setLanguageCode('ar');
-    Numerals.setArabicIndic(true);
-  });
-  tearDown(() {
-    Numerals.setLanguageCode('en');
-    Numerals.setArabicIndic(false);
-  });
+  // One helper sets the language and the digits together, the way the app does
+  // at launch: the date formatter reads the language, and a harness that set
+  // only the digits drew Arabic digits around an English month.
+  setUp(() => useFrameLocale('ar'));
+  tearDown(clearFrameLocale);
 
   test('one month is named once, the day first', () {
     expect(periodLabel(DateTime(2026, 12, 1), DateTime(2026, 12, 31)),
@@ -41,8 +39,7 @@ void main() {
   });
 
   test('English keeps the same order, in Latin letters', () {
-    Numerals.setLanguageCode('en');
-    Numerals.setArabicIndic(false);
+    useFrameLocale('en');
     expect(periodLabel(DateTime(2026, 12, 1), DateTime(2026, 12, 31)),
         '1 - 31 Dec 2026');
   });
