@@ -1040,16 +1040,37 @@ class AppDatabase extends _$AppDatabase {
     await transaction(() async {
       await insertTransaction(t);
       if (balanceDelta != 0) {
+        // A debit card is a view of its account, so the money moves on the
+        // account even if a caller hands in the card. Resolving it here as
+        // well as at the call site means no future path can debit a card into
+        // a balance its account never sees.
+        final balanceAccountId = await _ledgerAccountFor(t.accountId);
         await customUpdate(
           "UPDATE accounts SET balance = balance + ? WHERE id = ? AND type != 'gold'",
           variables: [
             Variable<double>(balanceDelta),
-            Variable<String>(t.accountId),
+            Variable<String>(balanceAccountId),
           ],
           updates: {accounts},
         );
       }
     });
+  }
+
+  /// The account that holds the money behind [accountId]: a debit card's
+  /// linked account, or the account itself.
+  Future<String> _ledgerAccountFor(String accountId) async {
+    final rows = await customSelect(
+      "SELECT type, linked_account_id FROM accounts WHERE id = ?",
+      variables: [Variable<String>(accountId)],
+      readsFrom: {accounts},
+    ).get();
+    if (rows.isEmpty) return accountId;
+    final row = rows.first;
+    final type = row.read<String>('type');
+    final linked = row.readNullable<String>('linked_account_id');
+    if (type == 'debit' && linked != null && linked.isNotEmpty) return linked;
+    return accountId;
   }
 
   Future<void> updateTransaction(AppTransaction t) async =>
