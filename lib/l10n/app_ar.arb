@@ -1548,6 +1548,8 @@
   "notif_recurringTransferBody": "تحويل بمبلغ {amount} مستحق",
   "notif_recurringIncomeBody": "دخل بمبلغ {amount} مستحق",
   "notif_recurringExpenseBody": "دفعة بمبلغ {amount} مستحقة",
+  "notif_gam3yaDueBody": "مساهمة الجمعية بمبلغ {amount} مستحقة",
+  "notif_gam3yaOverdueBody": "مساهمة الجمعية بمبلغ {amount} ما زالت مستحقة عليك",
   "notif_creditBillDueTodayBody": "فاتورة {name} مستحقة اليوم.",
   "notif_creditBillDueSoonBody": "فاتورة {name} مستحقة خلال يومين.",
   "notif_lendedLentDueBody": "مبلغ {amount} الذي أقرضته لـ {name} مستحق اليوم",

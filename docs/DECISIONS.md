@@ -1141,3 +1141,34 @@ logic.
 **The test this decision is judged by.** `test/clock_seam_guard_test.dart` for the
 pin staying out of the app, and the twelve files that were red on 1 January, which
 pin the day and pass.
+
+## D-035 - A جمعية contribution reminds him, and a late one still speaks
+
+**Decided** on 1 January 2027, when the notification map found جمعية outside
+every path the other reminder families take.
+
+**The rule.** A circle's reminder switch starts on, and the boot pass arms the
+circles with the other families. A contribution already past its due date is not
+skipped to the next period: the reminder speaks at the next minute, with its own
+wording, so a period he still owes gets a word rather than a silence.
+
+**Why it was needed.** The scheduler existed and nothing armed it. A reminder was
+set once, when a circle was added or edited, and never again - so a circle that
+had been sitting in the app since before its last edit reminded him of nothing,
+whatever its switch said. The switch also started off, which made the silence
+look deliberate. The second half is the quieter fault: with no overdue branch the
+next undecided period's due date is a date in the past, and a schedule set for a
+past moment either fires at once with no explanation or never fires at all. A
+contribution he is late on is the one worth telling him about.
+
+**What it costs.** A circle written before the default changed still carries 0,
+which the app cannot tell apart from a switch he turned off, so the v55 migration
+turns it on once - and the edit sheet turns it back off. Circles added from now on
+start on. Nothing else moves: the due date, the amount and the period maths are
+unchanged.
+
+**The test this decision is judged by.** `test/gam3ya_reminder_plan_test.dart`
+for the moment a reminder is set for, late and not late, each case handing the
+planner its own "now"; `test/gam3ya_reminder_wiring_test.dart` for the boot pass
+still arming the circles; and `test/upgrade_v55_test.dart` for the one-time flip
+leaving a circle's own figures alone.

@@ -546,7 +546,9 @@ class Gam3yas extends Table {
   IntColumn get memberCount => integer().named('member_count').withDefault(const Constant(0))();
   RealColumn get adminFee => real().named('admin_fee').nullable()();
   TextColumn get frequency => text().named('frequency').withDefault(const Constant('monthly'))();
-  IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(0))();
+  /// On by default: see [Gam3ya.reminderEnabled]. A row written before
+  /// the default changed is turned on once by the v55 migration.
+  IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(1))();
   IntColumn get reminderDay => integer().named('reminder_day').withDefault(const Constant(1))();
   TextColumn get reminderTime => text().named('reminder_time').withDefault(const Constant('09:00'))();
   IntColumn get autoPay => integer().named('auto_pay').withDefault(const Constant(0))();

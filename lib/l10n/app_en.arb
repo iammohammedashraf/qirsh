@@ -2830,6 +2830,22 @@
       }
     }
   },
+  "notif_gam3yaDueBody": "Your {amount} circle contribution is due",
+  "@notif_gam3yaDueBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_gam3yaOverdueBody": "Your {amount} circle contribution is still owed",
+  "@notif_gam3yaOverdueBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "notif_creditBillDueTodayBody": "Your {name} bill is due today.",
   "@notif_creditBillDueTodayBody": {
     "placeholders": {

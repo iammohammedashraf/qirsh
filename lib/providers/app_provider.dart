@@ -36,6 +36,7 @@ import '../l10n/app_localizations.dart';
 import '../services/home_widget_service.dart';
 import '../services/credit_reminder_service.dart';
 import '../utils/nav_tabs.dart';
+import '../utils/gam3ya_reminder_plan.dart';
 import '../services/loan_reminder_service.dart';
 import '../services/certificate_reminder_service.dart';
 import '../services/backup_builder.dart';
@@ -790,6 +791,16 @@ class AppProvider extends ChangeNotifier {
       // them on every boot so they keep firing month after month.
       await CreditReminderService().rescheduleAll(accounts);
       await _loanNotif.rescheduleAllLoans(loans);
+      // جمعية circles were never armed at boot: the reminder was only ever
+      // scheduled when a circle was added or edited, so a circle that had been
+      // sitting there since before that edit reminded him of nothing. Armed
+      // here with the rest, one period per circle.
+      await _notif.rescheduleAllGam3ya(
+        gam3yas,
+        settings.currency,
+        decidedIndicesOf: _gam3yaDecidedIndices,
+        now: clock.now(),
+      );
     } catch (_) {}
     updateHomeWidgets();
     await refreshAutoBackupState();
@@ -1266,6 +1277,12 @@ class AppProvider extends ChangeNotifier {
       await _loanNotif.rescheduleAllLoans(loans);
       await CreditReminderService().rescheduleAll(accounts);
       await CertificateReminderService().rescheduleAllCertificates(certificates);
+      await _notif.rescheduleAllGam3ya(
+        gam3yas,
+        settings.currency,
+        decidedIndicesOf: _gam3yaDecidedIndices,
+        now: clock.now(),
+      );
     } catch (_) {}
   }
 
@@ -6397,12 +6414,17 @@ class AppProvider extends ChangeNotifier {
     try {
       await _notif.cancelReminder(g.id);
       if (!g.reminderEnabled) return;
-      final next = gam3yaNextDueDate(g);
-      if (next != null) {
-        await _notif.scheduleGam3yaReminder(g, next, settings.currency);
+      final plan = gam3yaReminderPlan(g, _gam3yaDecidedIndices(g), clock.now());
+      if (plan != null) {
+        await _notif.scheduleGam3yaReminder(g, plan, settings.currency);
       }
     } catch (_) {}
   }
+
+  /// Periods already settled for [g]: a recorded payment or an explicit skip.
+  /// A pre-tracking period is settled by [Gam3ya.monthsPaid] instead.
+  Set<int> _gam3yaDecidedIndices(Gam3ya g) =>
+      {for (final p in gam3yaPaymentsFor(g.id)) p.monthIndex};
 
   Future<void> deleteGam3ya(String id) async {
     await _serializeMutation(() async {
@@ -8545,6 +8567,12 @@ class AppProvider extends ChangeNotifier {
         await CreditReminderService().rescheduleAll(accounts);
         await CertificateReminderService()
             .rescheduleAllCertificates(certificates);
+        await _notif.rescheduleAllGam3ya(
+          gam3yas,
+          settings.currency,
+          decidedIndicesOf: _gam3yaDecidedIndices,
+          now: clock.now(),
+        );
       } catch (_) {}
 
       return (data['_originalVersion'] as int?) ??
@@ -8671,6 +8699,14 @@ class AppProvider extends ChangeNotifier {
         if (selectedGroups.contains('certificates')) {
           await CertificateReminderService()
               .rescheduleAllCertificates(certificates);
+        }
+        if (selectedGroups.contains('gam3ya')) {
+          await _notif.rescheduleAllGam3ya(
+            gam3yas,
+            settings.currency,
+            decidedIndicesOf: _gam3yaDecidedIndices,
+            now: clock.now(),
+          );
         }
       } catch (_) {}
     });
