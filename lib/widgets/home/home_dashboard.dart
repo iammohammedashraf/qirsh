@@ -30,6 +30,7 @@ import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
 import '../../utils/numerals.dart';
+import '../reminders_audit_card.dart';
 
 enum HomeSize { s, m, l }
 
@@ -776,6 +777,17 @@ class HomeDashboard extends StatelessWidget {
     final rows = <Widget>[];
     var i = 0;
     var anim = 0;
+    // The one-time answer, above his own layout: it draws nothing once every
+    // reminder is on, or once he has seen it.
+    if (!app.settings.remindersAuditSeen) {
+      rows.add(FadeSlideIn(
+        index: anim++,
+        child: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: RemindersAuditCard(),
+        ),
+      ));
+    }
     while (i < layout.length) {
       final e = layout[i];
       final spec = _specOf(e.id)!;
