@@ -24,6 +24,31 @@ DateTime nextSpeakMoment(DateTime due, int hour, int minute, DateTime now) {
   return dueMoment.isAfter(earliest) ? dueMoment : earliest;
 }
 
+/// The next monthly moment at [hour]:[minute], [daysBefore] days ahead of
+/// [dueDay], from [now] - the same arithmetic [nextMonthlyReminderTzDate] does,
+/// returned as a plain local [DateTime] so an audit can state it.
+DateTime nextMonthlyMoment({
+  required int dueDay,
+  required int daysBefore,
+  required int hour,
+  required int minute,
+  required DateTime now,
+}) {
+  var year = now.year;
+  var month = now.month;
+  while (true) {
+    final day = clampedMonthlyDate(year, month, dueDay)
+        .subtract(Duration(days: daysBefore));
+    final moment = DateTime(day.year, day.month, day.day, hour, minute);
+    if (!moment.isBefore(now)) return moment;
+    month++;
+    if (month > 12) {
+      month = 1;
+      year++;
+    }
+  }
+}
+
 /// The local wall-clock moment as the UTC instant the plugin schedules on.
 tz.TZDateTime toUtcTz(DateTime local) {
   final utc = local.subtract(local.timeZoneOffset);
