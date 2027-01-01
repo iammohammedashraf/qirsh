@@ -10,7 +10,6 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
-import '../widgets/analysis_figure.dart';
 import '../utils/month_review.dart';
 import '../widgets/analysis_centre_block.dart';
 import '../widgets/shared_widgets.dart';
@@ -38,7 +37,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   String? _cachedFilterAccountId;
 
   List<AppTransaction> _mTxs = [];
-  double _income = 0;
   double _expense = 0;
   Map<String, double> _expBycat = {};
   Map<String, String> _expBycatId = {};
@@ -79,7 +77,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       resolveCurrency: app.txCurrency,
       convert: app.convertToMain,
     );
-    _income = mTotals.income;
     _expense = mTotals.expense;
 
 
@@ -479,12 +476,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  /// Share of the month's income that was not spent. Nothing is shown when no
-  /// income was recorded, because a rate against zero would be invented.
-  String _savingsRateLabel() {
-    if (_income <= 0) return '—';
-    return Numerals.percent(((_income - _expense) / _income * 100), decimals: 0);
-  }
 
   /// Opens the ledger on the transactions behind a figure.
   void _openLedger({required String type}) {
