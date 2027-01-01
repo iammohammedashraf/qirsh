@@ -6484,6 +6484,13 @@ class AppProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// The same settled periods, for the reminders audit.
+  Set<int> gam3yaDecidedIndicesFor(Gam3ya g) => _gam3yaDecidedIndices(g);
+
+  /// The moment the reminders audit states its dates from - one clock, the
+  /// same one the schedulers read.
+  DateTime get nowForReminders => clock.now();
+
   /// Periods already settled for [g]: a recorded payment or an explicit skip.
   /// A pre-tracking period is settled by [Gam3ya.monthsPaid] instead.
   Set<int> _gam3yaDecidedIndices(Gam3ya g) =>

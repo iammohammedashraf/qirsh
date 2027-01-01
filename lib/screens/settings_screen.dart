@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/app_provider.dart';
 import '../utils/notification_permissions.dart';
 import '../theme/app_theme.dart';
+import '../widgets/reminders_audit_sheet.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/version_indicator.dart';
 import 'theming_screen.dart';
@@ -876,6 +877,29 @@ class _SettingsBodyState extends State<SettingsBody> {
               ),
               // ── Reminders ─────────────────────────────────────────
               SectionHeader(title: l10n.settings_reminders),
+              // What will actually reach him, above the switches that decide
+              // it: a switch that is on while nothing arms it was the failure
+              // this round exists to answer.
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: PressLift(
+                    listenOnly: true,
+                    borderRadius: BorderRadius.circular(14),
+                    shadowBlur: 10,
+                    child: ListTile(
+                      key: const Key('openRemindersAudit'),
+                      leading: Icon(Icons.notifications_none_rounded,
+                          color: cs.primary),
+                      title: Text(l10n.reminders_auditOpen,
+                          style: const TextStyle(fontSize: 14)),
+                      subtitle: Text(l10n.reminders_auditOpenSub,
+                          style: const TextStyle(fontSize: 12)),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showRemindersAuditSheet(context),
+                    )),
+              ),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
