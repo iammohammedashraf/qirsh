@@ -171,10 +171,13 @@ void main() {
     expect(find.text('Biggest expense'), findsOneWidget);
     expect(find.text('Heading for'), findsOneWidget);
 
-    // The four figure cards that used to sit here are gone from the centre;
-    // what they answered is still reachable from the ledgers the blocks open.
-    expect(find.text('Savings rate'), findsNothing);
-    expect(find.text('Income'), findsNothing);
+    // The four figure cards that used to sit here are not the centre any more.
+    // Income and the savings rate are still on the tab, under the chart, with
+    // their own lists; expenses is the subject of the whole screen and is not
+    // repeated there.
+    expect(find.text('Savings rate'), findsOneWidget);
+    expect(find.text('Income'), findsOneWidget);
+    expect(find.text('Expenses'), findsNothing);
   });
 
   testWidgets('a centre block opens the ledger on its own month',
@@ -273,6 +276,45 @@ void main() {
     expect(legendRows, findsNWidgets(7));
     expect(find.text('Other'), findsNothing);
     expect(find.textContaining('more categor'), findsNothing);
+  });
+
+  testWidgets('the figures the centre does not carry are still on the tab',
+      (tester) async {
+    final app = _seededProvider();
+    await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
+    await tester.pumpAndSettle();
+
+    // Income, net and the savings rate left the centre when the four blocks
+    // took it. They are not deleted: they sit under the chart with their own
+    // lists. Expenses is not repeated here - the screen is about it.
+    await tester.scrollUntilVisible(find.text('More figures'), 240,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('More figures'), findsOneWidget);
+    expect(find.text('Income'), findsOneWidget);
+    expect(find.text('Net'), findsOneWidget);
+    expect(find.text('Savings rate'), findsOneWidget);
+  });
+
+  testWidgets('a savings rate with no income says so in words', (tester) async {
+    final app = _seededProvider(withTransactions: false);
+    app.transactions.add(AppTransaction(
+      id: 'tx_only_expense',
+      type: 'expense',
+      amount: 400,
+      description: 'Fuel',
+      accountId: 'acc_cash',
+      categoryId: 'cat_food',
+      date: DateTime(DateTime.now().year, DateTime.now().month, 1),
+      currency: 'EGP',
+    ));
+    await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Savings rate'), 240,
+        scrollable: find.byType(Scrollable).first);
+    // A rate against nothing is not a rate: no percentage, a sentence.
+    expect(find.text('no income recorded this month'), findsOneWidget);
+    expect(find.text('—'), findsWidgets);
   });
 
   testWidgets('trends moved to the Past band and still draws what it drew',

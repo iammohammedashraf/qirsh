@@ -512,7 +512,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       AppLocalizations l10n, AppProvider app, List<_TxItem> items) {
     final count =
         l10n.transactions_entriesCount(items.length, Numerals.count(items.length));
-    if (widget.contextNote == null) return count;
+    if (widget.contextLabel == null) return count;
     var total = 0.0;
     for (final item in items) {
       final t = item.tx;

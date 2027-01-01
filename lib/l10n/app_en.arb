@@ -3840,6 +3840,35 @@
       }
     }
   },
+  "centre_moreFigures": "More figures",
+  "centre_noIncome": "no income recorded this month",
+  "centre_list_monthIncome": "{month} income",
+  "@centre_list_monthIncome": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_list_monthNet": "{month} net",
+  "@centre_list_monthNet": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_savedOf": "{saved} of {income}",
+  "@centre_savedOf": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      }
+    }
+  },
   "centre_list_closed": "the month closed at {total}",
   "@centre_list_closed": {
     "placeholders": {

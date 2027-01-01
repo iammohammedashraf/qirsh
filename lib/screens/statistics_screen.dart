@@ -650,6 +650,84 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ),
               );
             }),
+          // ── The figures the centre does not carry ─────────────────────
+          // Income, net and the savings rate were cards here before the four
+          // blocks took the centre. They are not deleted and not folded into
+          // the blocks: they sit under the chart, quieter, each still opening
+          // the rows behind it. Expenses is not repeated here - the whole
+          // screen is about it, and a fifth figure saying the same number is
+          // padding.
+          if (_mTxs.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Builder(builder: (context) {
+              final review = monthReview(
+                transactions: app.transactions,
+                month: _month,
+                now: clock.now(),
+                accountId: _filterAccountId,
+                convert: (amount, currency) => app.convertToMain(amount, currency),
+                resolveCurrency: (t) => t.currency,
+              );
+              final monthName = AppDate('MMMM yyyy').format(_month);
+              final income = review.thisMonth.income;
+              final expense = review.thisMonth.expense;
+              final net = income - expense;
+              final incomeCount = _mTxs.where((t) => t.type == 'income').length;
+              // A rate against nothing is not a rate. With no income recorded
+              // the row says so in words instead of dividing by zero and
+              // printing a percentage of nothing.
+              final rateText =
+                  income > 0 ? Numerals.percent(net / income * 100, decimals: 0) : '—';
+              return Column(children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(l10n.centre_moreFigures,
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(height: 8),
+                AnalysisCentreBlock(
+                  label: l10n.statistics_income,
+                  value: fmt(income),
+                  meaning: l10n.transactions_entriesCount(
+                      incomeCount, Numerals.count(incomeCount)),
+                  color: kSuccessColor,
+                  onTap: () => _openLedger(
+                    type: 'income',
+                    label: l10n.centre_list_monthIncome(monthName),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AnalysisCentreBlock(
+                  label: l10n.statistics_net,
+                  value: fmt(net),
+                  meaning: '${fmt(income)} − ${fmt(expense)}',
+                  color: net >= 0 ? kSuccessColor : kDangerColor,
+                  onTap: () => _openLedger(
+                    type: 'all',
+                    label: l10n.centre_list_monthNet(monthName),
+                    note: '${fmt(income)} − ${fmt(expense)}',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                AnalysisCentreBlock(
+                  label: l10n.analysis_savingsRate,
+                  value: rateText,
+                  meaning: income > 0
+                      ? l10n.centre_savedOf(fmt(net), fmt(income))
+                      : l10n.centre_noIncome,
+                  color: kWarningColor,
+                  onTap: () => _openLedger(
+                    type: 'all',
+                    label: l10n.analysis_savingsRate,
+                    note: income > 0
+                        ? l10n.centre_savedOf(fmt(net), fmt(income))
+                        : l10n.centre_noIncome,
+                  ),
+                ),
+              ]);
+            }),
+          ],
           const SizedBox(height: 40),
         ]),
       );
