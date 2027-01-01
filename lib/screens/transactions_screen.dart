@@ -71,13 +71,27 @@ class TransactionsScreen extends StatefulWidget {
   /// be null, and the range then runs to the end of the list in that direction.
   final DateTime? initialFrom;
   final DateTime? initialTo;
+
+  /// What this list is the list of, when it was opened from a figure on
+  /// another screen: "December 2026 expenses", "Biggest expense". A list that
+  /// arrives from a block says which block it belongs to.
+  final String? contextLabel;
+
+  /// How this list's own total relates to the figure that opened it. A block
+  /// states a sum, an average or a projection; the list states the rows. Where
+  /// the two cannot be the same number, this line says how the figure was
+  /// made, so a list can never quietly show a near-miss of the block above it.
+  final String? contextNote;
+
   const TransactionsScreen(
       {super.key,
       this.initialAccountId,
       this.initialCategoryId,
       this.initialType,
       this.initialFrom,
-      this.initialTo});
+      this.initialTo,
+      this.contextLabel,
+      this.contextNote});
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
@@ -489,6 +503,28 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return allItems;
   }
 
+  /// The header's second line: how many rows, and - when the list came from a
+  /// figure on another screen - the total of the rows it is showing, so the
+  /// figure and its list can be read against each other. The total is the size
+  /// of the money the rows move: a block states spending as a positive figure,
+  /// so the list states its sum the same way.
+  String _headerSubtitle(
+      AppLocalizations l10n, AppProvider app, List<_TxItem> items) {
+    final count =
+        l10n.transactions_entriesCount(items.length, Numerals.count(items.length));
+    if (widget.contextNote == null) return count;
+    var total = 0.0;
+    for (final item in items) {
+      final t = item.tx;
+      if (t == null) continue;
+      if (t.type != 'income' && t.type != 'expense') continue;
+      final amount = app.convertToMain(t.amount.abs(), t.currency);
+      total += t.type == 'income' ? amount : -amount;
+    }
+    return '$count · '
+        '${l10n.transactions_total(formatAmount(total.abs(), app.settings.currency))}';
+  }
+
   // Helper method `_clearSelection`: handles user action or computes derived UI state.
   void _clearSelection() {
     if (_selectedIds.isNotEmpty) {
@@ -610,8 +646,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               )
             else
               FintechHeader(
-                title: l10n.transactions_transactions,
-                subtitle: l10n.transactions_entriesCount(allItems.length, Numerals.count(allItems.length)),
+                title: widget.contextLabel ?? l10n.transactions_transactions,
+                subtitle: _headerSubtitle(l10n, app, allItems),
                 actions: [
                   Badge(
                     isLabelVisible: _activeFilterCount > 0,
@@ -682,6 +718,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     }),
                   ),
                 ]),
+              ),
+
+            // ── How this list answers the figure that opened it ─────────
+            if (widget.contextNote != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(
+                  widget.contextNote!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
               ),
 
             // ── Modern Search Bar ───────────────────────────────────────

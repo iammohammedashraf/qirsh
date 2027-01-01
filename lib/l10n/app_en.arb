@@ -3793,6 +3793,61 @@
   },
   "centre_monthClosed": "the month is over",
   "centre_noExpense": "nothing spent yet this month",
+  "centre_list_monthExpenses": "{month} expenses",
+  "@centre_list_monthExpenses": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_list_vsLast": "{total} this month, {last} last month",
+  "@centre_list_vsLast": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_list_daily": "{total} {over}, {avg} a day",
+  "@centre_list_daily": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "centre_list_heading": "{total} so far, {projected} {pace}",
+  "@centre_list_heading": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "projected": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_total": "Total {amount}",
+  "@transactions_total": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "analysis_savingsRate": "Savings rate",
   "analysis_empty": "Nothing to analyse yet",
   "analysis_emptySub": "Record one transaction and this screen fills in on its own",

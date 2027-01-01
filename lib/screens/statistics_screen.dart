@@ -11,6 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
 import '../utils/month_review.dart';
+import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../utils/service_localizations.dart';
 import '../widgets/analysis_centre_block.dart';
 import '../widgets/shared_widgets.dart';
@@ -272,13 +273,27 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 : '${biggestCat == null ? biggest.description : app.localizedCategoryName(biggestCat, l10n)}'
                     ' · ${AppDate('d MMM').format(biggest.date)}';
 
+            // Each block opens the list behind its own figure, and the list
+            // says how that figure was made: a sum is the rows' own total, an
+            // average or a projection is derived from it and says so. A list
+            // that showed a near-miss of the block above it would be worse
+            // than no list at all.
+            final monthName = AppDate('MMMM yyyy').format(_month);
+            final monthLabel = l10n.centre_list_monthExpenses(monthName);
+            final spent = fmt(review.thisMonth.expense);
+
             return Column(children: [
               AnalysisCentreBlock(
                 label: l10n.centre_vsLast,
-                value: fmt(review.thisMonth.expense),
+                value: spent,
                 meaning: changeText,
                 color: change <= 0 ? kSuccessColor : kDangerColor,
-                onTap: () => _openLedger(type: 'expense'),
+                onTap: () => _openLedger(
+                  type: 'expense',
+                  label: monthLabel,
+                  note: l10n.centre_list_vsLast(
+                      spent, fmt(review.lastMonth.expense)),
+                ),
               ),
               const SizedBox(height: 8),
               AnalysisCentreBlock(
@@ -287,7 +302,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 meaning: l10n.centre_overDays(review.elapsedDays,
                     Numerals.count(review.elapsedDays)),
                 color: kWarningColor,
-                onTap: () => _openLedger(type: 'expense'),
+                onTap: () => _openLedger(
+                  type: 'expense',
+                  label: monthLabel,
+                  note: l10n.centre_list_daily(
+                    spent,
+                    l10n.centre_overDays(review.elapsedDays,
+                        Numerals.count(review.elapsedDays)),
+                    fmt(review.dailyAverage),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
               AnalysisCentreBlock(
@@ -295,7 +319,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 value: fmt(biggest?.amount.abs() ?? 0),
                 meaning: biggestName,
                 color: kDangerColor,
-                onTap: () => _openLedger(type: 'expense'),
+                // The biggest expense is one row, so the block opens that row
+                // rather than a list it would have to be searched in.
+                onTap: biggest == null
+                    ? () => _openLedger(type: 'expense', label: monthLabel)
+                    : () {
+                        AppHaptics.tap(context, HapticStrength.selection);
+                        showTransactionDetailSheet(context, transaction: biggest);
+                      },
               ),
               const SizedBox(height: 8),
               AnalysisCentreBlock(
@@ -311,7 +342,21 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                             Numerals.count(review.daysInMonth))
                         : l10n.centre_tooEarly),
                 color: kAssetsColor,
-                onTap: () => _openLedger(type: 'expense'),
+                onTap: () => _openLedger(
+                  type: 'expense',
+                  label: monthLabel,
+                  note: review.monthIsOver
+                      ? l10n.centre_monthClosed
+                      : (review.paceIsMeaningful
+                          ? l10n.centre_list_heading(
+                              spent,
+                              fmt(review.projectedExpense),
+                              l10n.centre_atThisPace(
+                                  review.daysInMonth,
+                                  Numerals.count(review.daysInMonth)),
+                            )
+                          : l10n.centre_tooEarly),
+                ),
               ),
             ]);
           }),
@@ -624,7 +669,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   /// expense ever recorded, December included. The figure and the list behind
   /// it have to be about the same month or the block is a dead end that looks
   /// like an answer.
-  void _openLedger({required String type}) {
+  void _openLedger({
+    required String type,
+    String? label,
+    String? note,
+    String? categoryId,
+    DateTime? from,
+    DateTime? to,
+  }) {
     AppHaptics.tap(context, HapticStrength.selection);
     Navigator.push(
       context,
@@ -632,8 +684,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         builder: (_) => TransactionsScreen(
           initialType: type,
           initialAccountId: _filterAccountId,
-          initialFrom: DateTime(_month.year, _month.month, 1),
-          initialTo: DateTime(_month.year, _month.month + 1, 0, 23, 59, 59),
+          initialCategoryId: categoryId,
+          initialFrom: from ?? DateTime(_month.year, _month.month, 1),
+          initialTo: to ?? DateTime(_month.year, _month.month + 1, 0, 23, 59, 59),
+          contextLabel: label,
+          contextNote: note,
         ),
       ),
     );
