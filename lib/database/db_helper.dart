@@ -441,6 +441,14 @@ class DBHelper {
   static Future<void> applyBalanceDelta(String accountId, double delta) =>
       AppDatabase.instance.applyBalanceDelta(accountId, delta);
 
+  /// Rows still filed under a debit card, and the card's stored figure.
+  static Future<List<({String cardId, String accountId, int txCount, double cardBalance, double accountBalance})>>
+      debitLedgerRows() => AppDatabase.instance.debitLedgerRows();
+
+  /// Moves those rows onto the account and folds the card's figure in.
+  static Future<void> applyDebitLedgerRepair() =>
+      AppDatabase.instance.applyDebitLedgerRepair();
+
   static Future<void> applyTransactionEdit({
     required AppTransaction updated,
     required String oldAccountId,
