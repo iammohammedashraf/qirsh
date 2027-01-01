@@ -415,6 +415,16 @@ clerk: 1.22.8.0.150
 -->
 
 
+## [1.22.28.2.209] - 2027-01-02 · one-ledger
+
+### Added
+- **The one-ledger repair shows its numbers before it moves anything.** A card that still carries rows or a figure of its own gets a row above the accounts list; it opens a screen that states how many rows would move and to which account, what the card reads on its own, and what the account becomes - and writes nothing until you accept. Every change it makes is recorded as a balance edit, so it can be undone. (#390, #391)
+
+### Fixed
+- **A plan that has paid its last instalment stops asking to be paid.** It kept a row with Pay, Skip and Pause on it, counted in the Installments tab, and its own page counted a day fewer than the list - the list cut both ends to their dates and the page subtracted the clock, so at 11:33 pm a plan due in 31 days read 30. The screen now honours the same finished-plan test the rest of the app already used, and the payment itself is refused at the write: no route can record a payment against a plan with nothing left to settle. (#387)
+- **A debit card and its account are one ledger.** Logging a contribution from inside the card debited the card and left the account untouched, because the row kept the card while the balance was patched in memory and the database debited the card itself. The row now posts to the account with the card recorded as what paid, the database resolves the account behind a card for every caller, the card shows the account's balance, and its reconcile row counts the rows its own list shows instead of saying "Nothing" while it plainly holds payments. Credit cards are untouched. (#388)
+- **A movement is not spending.** The chips asked the row's own type while the figures asked the kind of movement, so a circle's contribution sat under Expense while the figure above it counted it as money moved. Income and Expense now leave out everything the totals already treat as a movement - transfers, contributions and payouts, loan movements, corrections - and Money in/out holds exactly those. A purchase still reads as spending. (#388)
+
 ## [1.22.28.1.208] - 2027-01-01 · precision
 
 ### Fixed
@@ -2020,6 +2030,16 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.28.2.209] - 2027-01-02 · one-ledger
+
+### مضاف
+- **إصلاح الدفتر الواحد يعرض أرقامه قبل أن يحرّك شيئًا.** الكارت الذي ما زال يحمل حركات أو رقمًا خاصًّا به يظهر له صفّ فوق قائمة الحسابات، يفتح شاشة تقول كم حركة ستنتقل وإلى أي حساب، وما يقوله الكارت لوحده، وماذا يصير الحساب - ولا تكتب شيئًا حتى توافق. وكل تغيير تسجّله يُكتب كتعديل رصيد، فيمكن التراجع عنه. (#390, #391)
+
+### مصلح
+- **الخطة التي سدّدت آخر قسط لم تعد تطلب دفعة.** كانت تبقى بصفّ فيه «ادفع» و«تخطّي» و«إيقاف»، وتُحسب في تبويب الأقساط، وصفحتها تعدّ يومًا أقل من القائمة - القائمة كانت تقتطع الطرفين إلى تاريخيهما والصفحة تطرح الساعة، فالساعة ١١:٣٣ مساءً خطة مستحقة بعد ٣١ يومًا تُقرأ ٣٠. الشاشة صارت تحترم فحص «الخطة المنتهية» نفسه الذي يستخدمه باقي التطبيق، والدفع نفسه مرفوض عند الكتابة: لا طريق يسجّل دفعة على خطة لم يبقَ لها ما يُسدَّد. (#387)
+- **كارت الديبيت وحسابه دفتر واحد.** تسجيل دفعة جمعية من داخل الكارت كان يخصم من الكارت ويترك الحساب كما هو، لأن الحركة بقيت على الكارت والرصيد عُدّل في الذاكرة بينما قاعدة البيانات خصمت من الكارت نفسه. صارت الحركة تُسجَّل على الحساب والكارت يُسجَّل كوسيلة الدفع، وقاعدة البيانات تحلّ الحساب الذي وراء أي كارت لكل مستدعٍ، والكارت يعرض رصيد الحساب، وسطر المطابقة فيه يعدّ الحركات التي تعرضها قائمته بدل أن يقول «لا شيء» وهو يحمل دفعات. وكرت الائتمان كما هو. (#388)
+- **الحركة ليست مصروفًا.** كانت الشرائح تسأل نوع الصفّ بينما الأرقام تسأل نوع الحركة، فدفعة الجمعية تقف تحت «مصروف» والرقم فوقها يعدّها مالًا تحرّك. صار «دخل» و«مصروف» يستثنيان كل ما تعتبره الإجماليات حركة - التحويلات، ودفعات الجمعيات وقبضها، وحركات السلف، والتصحيحات - و«داخل / خارج» يحملها وحدها. والشراء ما زال مصروفًا. (#388)
 
 ## [1.22.28.1.208] - 2027-01-01 · precision
 
