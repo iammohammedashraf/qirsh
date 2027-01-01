@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/utils/account_ledger.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -120,6 +121,43 @@ void main() {
     expect(rp.txCount, greaterThan(0),
         reason: 'a card that plainly holds a payment must not say Nothing');
     expect(rp.computed, -5000);
+  });
+
+  test('a gam3ya contribution reads as a movement, not as spending',
+      () async {
+    // He filed the two contributions under Financial Obligations and they read
+    // as spending under the Expense chip. A contribution is his money held by
+    // the circle and coming back: it is a movement, and the chip has to agree
+    // with the figure above it, which already counted it as money moved.
+    final app = await seed();
+    final g = circle();
+    await app.addGam3ya(g);
+    await app.markGam3yaMonthPaid(g, 0,
+        accountId: 'acc_cib', date: DateTime(2027, 1, 1), amount: 5000);
+
+    final tx = app.transactions
+        .firstWhere((t) => t.description.contains('50K Gam3ya'));
+    expect(ledgerTxMatches(tx, 'expense'), isFalse,
+        reason: 'a contribution is not spending');
+    expect(ledgerTxMatches(tx, 'dw'), isTrue,
+        reason: 'it is money moved out of the account');
+    expect(ledgerTxMatches(tx, 'all'), isTrue);
+
+    // A real purchase still reads as spending.
+    await app.addTransaction(AppTransaction(
+      id: 'tx_shop',
+      type: 'expense',
+      amount: 180,
+      description: 'Online Shopping',
+      accountId: 'acc_cib',
+      categoryId: 'cat_shopping',
+      date: DateTime(2027, 1, 1),
+      currency: 'EGP',
+    ));
+    final shop = app.transactions.firstWhere((t) => t.id == 'tx_shop');
+    expect(ledgerTxMatches(shop, 'expense'), isTrue);
+    expect(ledgerTxMatches(shop, 'dw'), isFalse,
+        reason: 'a purchase is not a movement');
   });
 
   test('a credit card keeps its own balance', () async {

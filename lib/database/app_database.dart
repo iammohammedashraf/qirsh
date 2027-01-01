@@ -1109,11 +1109,14 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> applyBalanceDelta(String accountId, double delta) async {
     if (delta == 0) return;
+    // Same rule as a posted transaction: the money moves on the account
+    // behind a debit card, never on the card.
+    final ledgerId = await _ledgerAccountFor(accountId);
     await customUpdate(
       "UPDATE accounts SET balance = balance + ? WHERE id = ? AND type != 'gold'",
       variables: [
         Variable<double>(delta),
-        Variable<String>(accountId),
+        Variable<String>(ledgerId),
       ],
       updates: {accounts},
     );

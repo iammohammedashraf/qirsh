@@ -58,10 +58,21 @@ class LedgerRow {
 /// both the account page and the merged list answer with the same words.
 bool ledgerTxMatches(AppTransaction t, String filter) {
   switch (filter) {
+    // Income and Expense are what the money bought and what it earned. A row
+    // that is a movement - a transfer, a gam3ya contribution, a loan landing,
+    // a correction - is neither, however it was filed: its own type said
+    // "expense" because that is what the sheet that wrote it picked, and the
+    // gam3ya contributions he logged from his card read as spending under the
+    // Expense chip while the figure above counted them as money moved. Each
+    // row lands in exactly one of the four chips.
     case 'income':
-      return t.type == 'income' && !t.isTransfer;
+      return t.type == 'income' &&
+          !t.isTransfer &&
+          !FinancialAggregations.isExcludedFromTotals(t);
     case 'expense':
-      return t.type == 'expense' && !t.isTransfer;
+      return t.type == 'expense' &&
+          !t.isTransfer &&
+          !FinancialAggregations.isExcludedFromTotals(t);
     case 'dw':
       // The chip and the period's figure carry one name, so they carry one
       // set, and the figure counts every row that moved the balance without
