@@ -2788,6 +2788,41 @@
       }
     }
   },
+  "notif_instalmentDueTitle": "🧾 Instalment Due",
+  "notif_instalmentOverdueBody": "{name} instalment of {amount} is still owed.",
+  "@notif_instalmentOverdueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_instalmentDueBody": "{name} instalment of {amount} is due today.",
+  "@notif_instalmentDueBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_instalmentDueSoonTitle": "🧾 Instalment Due Soon",
+  "notif_instalmentDueSoonBody": "{name} instalment of {amount} is due soon.",
+  "@notif_instalmentDueSoonBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "notif_loanPaymentDueTitle": "🏦 Loan Payment Due",
   "notif_loanPaymentDueBody": "{name} installment is due today.",
   "@notif_loanPaymentDueBody": {
@@ -4704,6 +4739,8 @@
   "settings_remindersRecurringSub": "When a recurring payment is due",
   "settings_remindersLended": "Money lent and borrowed",
   "settings_remindersLendedSub": "When a repayment is due",
+  "settings_remindersInstalments": "Instalment plans",
+  "settings_remindersInstalmentsSub": "When an instalment payment is due",
   "settings_reminderLead": "Remind me",
   "settings_reminderLeadDays": "{count, plural, =1{1 day before} other{{countText} days before}}",
   "@settings_reminderLeadDays": {

@@ -11,6 +11,25 @@ DateTime clampedMonthlyDate(int year, int month, int day) {
   return DateTime(year, month, safeDay);
 }
 
+/// The moment a one-off reminder for [due] at [hour]:[minute] should be set
+/// for, given [now].
+///
+/// Never in the past: a date that has already gone by speaks at the next
+/// minute, so a payment he is late on still gets a word rather than a schedule
+/// the platform cannot place.
+DateTime nextSpeakMoment(DateTime due, int hour, int minute, DateTime now) {
+  final dueMoment = DateTime(due.year, due.month, due.day, hour, minute);
+  final earliest = DateTime(now.year, now.month, now.day, now.hour, now.minute)
+      .add(const Duration(minutes: 1));
+  return dueMoment.isAfter(earliest) ? dueMoment : earliest;
+}
+
+/// The local wall-clock moment as the UTC instant the plugin schedules on.
+tz.TZDateTime toUtcTz(DateTime local) {
+  final utc = local.subtract(local.timeZoneOffset);
+  return tz.TZDateTime.utc(utc.year, utc.month, utc.day, utc.hour, utc.minute);
+}
+
 /// Computes the next future [tz.TZDateTime] instance in UTC for a monthly
 /// reminder occurring [daysBefore] the [dueDay] of the month at [hour]:[minute].
 tz.TZDateTime? nextMonthlyReminderTzDate({

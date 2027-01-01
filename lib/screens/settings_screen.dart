@@ -921,6 +921,14 @@ class _SettingsBodyState extends State<SettingsBody> {
                       value: s.remindersLended,
                       cs: cs),
                   const Divider(height: 1, indent: 56),
+                  _familyRow(
+                      settingKey: 'remindersInstalments',
+                      label: l10n.settings_remindersInstalments,
+                      sub: l10n.settings_remindersInstalmentsSub,
+                      icon: Icons.receipt_long_outlined,
+                      value: s.remindersInstalments,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
                   // How far ahead the notice fires, for every family that has
                   // a date: one number, because five would be five questions
                   // for one answer.

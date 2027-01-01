@@ -39,6 +39,7 @@ import '../utils/nav_tabs.dart';
 import '../utils/gam3ya_reminder_plan.dart';
 import '../services/loan_reminder_service.dart';
 import '../services/certificate_reminder_service.dart';
+import '../services/instalment_reminder_service.dart';
 import '../services/backup_builder.dart';
 import '../services/backup_encryption_service.dart';
 import '../services/auto_backup_service.dart';
@@ -181,6 +182,7 @@ class AppSettings {
   bool   remindersCertificates;
   bool   remindersRecurring;
   bool   remindersLended;
+  bool   remindersInstalments;
   int    reminderLeadDays;
 
   /// The app lock. These three never enter a backup payload: a four-digit PIN
@@ -250,6 +252,7 @@ class AppSettings {
     this.remindersCertificates = true,
     this.remindersRecurring = true,
     this.remindersLended = true,
+    this.remindersInstalments = true,
     this.reminderLeadDays = 2,
     this.appLockEnabled = false,
     this.appLockDelayMinutes = 5,
@@ -293,6 +296,7 @@ class AppSettings {
     'remindersCertificates': remindersCertificates,
     'remindersRecurring': remindersRecurring,
     'remindersLended': remindersLended,
+    'remindersInstalments': remindersInstalments,
     'reminderLeadDays': reminderLeadDays,
     'textScale': textScale,
     'defaultPeriod': defaultPeriod,
@@ -389,6 +393,7 @@ class AppSettings {
       remindersCertificates: (j['remindersCertificates'] as bool?) ?? true,
       remindersRecurring: (j['remindersRecurring'] as bool?) ?? true,
       remindersLended: (j['remindersLended'] as bool?) ?? true,
+      remindersInstalments: (j['remindersInstalments'] as bool?) ?? true,
       reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 2,
       textScale: ((j['textScale'] as num?)?.toDouble() ?? 1.0).clamp(0.9, 1.3).toDouble(),
       defaultPeriod: (j['defaultPeriod'] as String?) ?? 'last',
@@ -583,6 +588,7 @@ class AppProvider extends ChangeNotifier {
   final _erService = ExchangeRateService();
   final _notif       = NotificationService();
   final _lendedNotif = LendedNotificationService();
+  final _instalmentNotif = InstalmentReminderService();
   final _budgetNotif = BudgetNotificationService();
   final _dailyNotif  = DailyReminderService();
   final _loanNotif   = LoanReminderService();
@@ -800,6 +806,14 @@ class AppProvider extends ChangeNotifier {
         settings.currency,
         decidedIndicesOf: _gam3yaDecidedIndices,
         now: clock.now(),
+      );
+      // Instalment plans have their own family; armed here with the rest, so a
+      // plan he entered before this family existed still speaks.
+      await _instalmentNotif.rescheduleAllPlans(
+        instalmentPlans,
+        leadDays: settings.reminderLeadDays,
+        now: clock.now(),
+        mainCurrency: settings.currency,
       );
     } catch (_) {}
     updateHomeWidgets();
@@ -1133,6 +1147,7 @@ class AppProvider extends ChangeNotifier {
       certificates: settings.remindersCertificates,
       recurring: settings.remindersRecurring,
       lended: settings.remindersLended,
+      instalments: settings.remindersInstalments,
     );
 
     switch (key) {
@@ -1167,6 +1182,7 @@ class AppProvider extends ChangeNotifier {
       case 'remindersCertificates': settings.remindersCertificates = value as bool; break;
       case 'remindersRecurring': settings.remindersRecurring = value as bool; break;
       case 'remindersLended': settings.remindersLended = value as bool; break;
+      case 'remindersInstalments': settings.remindersInstalments = value as bool; break;
       case 'reminderLeadDays': settings.reminderLeadDays = (value as num).toInt().clamp(0, 14).toInt(); break;
       case 'appLockEnabled': settings.appLockEnabled = value as bool; break;
       case 'appLockDelayMinutes': settings.appLockDelayMinutes = (value as num).toInt(); break;
@@ -1246,7 +1262,8 @@ class AppProvider extends ChangeNotifier {
         oldReminders.loans != settings.remindersLoans ||
         oldReminders.certificates != settings.remindersCertificates ||
         oldReminders.recurring != settings.remindersRecurring ||
-        oldReminders.lended != settings.remindersLended) {
+        oldReminders.lended != settings.remindersLended ||
+        oldReminders.instalments != settings.remindersInstalments) {
       await _rescheduleReminders();
     }
   }
@@ -1262,13 +1279,14 @@ class AppProvider extends ChangeNotifier {
       certificates: s.remindersCertificates,
       recurring: s.remindersRecurring,
       lended: s.remindersLended,
+      instalments: s.remindersInstalments,
     );
   }
 
   Future<void> _rescheduleReminders() async {
     _applyReminderSwitches();
     try {
-      await _notif.rescheduleAll(recurring, settings.currency);
+      await _rescheduleRecurringReminders();
       await _lendedNotif.rescheduleAllLended(
         lended,
         settings.currency,
@@ -4407,6 +4425,49 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Recurring ─────────────────────────────────────────────────────────
+  /// The rows that are instalment plans rather than subscriptions. A plan has
+  /// its own reminder family, so it is kept out of the subscription scheduler.
+  List<RecurringPayment> get instalmentPlans =>
+      recurring.where((r) => r.isInstallment).toList();
+
+  /// Arm whichever scheduler owns [r]. A plan is armed by its own family and
+  /// nowhere else, so the same payment is never announced twice.
+  Future<void> _armRecurringReminder(RecurringPayment r,
+      {String? currency}) async {
+    if (r.isInstallment) {
+      await _instalmentNotif.schedulePlan(
+        r,
+        leadDays: settings.reminderLeadDays,
+        now: clock.now(),
+        mainCurrency: currency ?? settings.currency,
+      );
+      return;
+    }
+    await _notif.scheduleReminder(r, currency ?? settings.currency);
+  }
+
+  /// Cancel [id]'s reminder wherever it could have been armed. The two
+  /// schedulers use separate id partitions, so cancelling an id one of them
+  /// never set is a no-op.
+  Future<void> _cancelRecurringReminders(String id) async {
+    await _notif.cancelReminder(id);
+    await _instalmentNotif.cancelPlan(id);
+  }
+
+  /// Re-arm every recurring row: subscriptions in one pass, plans in theirs.
+  Future<void> _rescheduleRecurringReminders() async {
+    await _notif.rescheduleAll(
+      recurring.where((r) => !r.isInstallment).toList(),
+      settings.currency,
+    );
+    await _instalmentNotif.rescheduleAllPlans(
+      instalmentPlans,
+      leadDays: settings.reminderLeadDays,
+      now: clock.now(),
+      mainCurrency: settings.currency,
+    );
+  }
+
   Future<void> addRecurring(RecurringPayment r) async {
     await _serializeMutation(() async {
       await DBHelper.insertRecurring(r);
@@ -4414,7 +4475,7 @@ class AppProvider extends ChangeNotifier {
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
-        await _notif.scheduleReminder(r, settings.currency);
+        await _armRecurringReminder(r);
       }
       if (r.autoPayEnabled) {
         await checkAndProcessAutoPay();
@@ -4424,13 +4485,13 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> updateRecurring(RecurringPayment r) async {
     await _serializeMutation(() async {
-      await _notif.cancelReminder(r.id);
+      await _cancelRecurringReminders(r.id);
       await DBHelper.updateRecurring(r);
       await logActivity('edited', 'recurring', r.id, r.name);
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
-        await _notif.scheduleReminder(r, settings.currency);
+        await _armRecurringReminder(r);
       }
       if (r.autoPayEnabled) {
         await checkAndProcessAutoPay();
@@ -4470,7 +4531,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> deleteRecurring(String id) async {
     await _serializeMutation(() async {
-      await _notif.cancelReminder(id);
+      await _cancelRecurringReminders(id);
       await DBHelper.deleteRecurring(id);
       await logActivity('deleted', 'recurring', id,
           recurring.firstWhereOrNull((x) => x.id == id)?.name ?? '');
@@ -4561,8 +4622,8 @@ class AppProvider extends ChangeNotifier {
         recurring = nextRec;
       }
       notifyListeners();
-      await _notif.cancelReminder(r0.id);
-      await _notif.scheduleReminder(updated, settings.currency);
+      await _cancelRecurringReminders(r0.id);
+      await _armRecurringReminder(updated);
     });
   }
 
@@ -4586,8 +4647,8 @@ class AppProvider extends ChangeNotifier {
         recurring = nextRec;
       }
       notifyListeners();
-      await _notif.cancelReminder(r.id);
-      await _notif.scheduleReminder(updated, settings.currency);
+      await _cancelRecurringReminders(r.id);
+      await _armRecurringReminder(updated);
     });
   }
 
@@ -4626,10 +4687,12 @@ class AppProvider extends ChangeNotifier {
           final updatedRec = recurring.where((r) => r.id == id).firstOrNull;
           if (updatedRec != null && updatedRec.reminderEnabled) {
             try {
-              await _notif.cancelReminder(updatedRec.id);
-              await _notif.scheduleReminder(
+              await _cancelRecurringReminders(updatedRec.id);
+              await _armRecurringReminder(
                 updatedRec,
-                accountById(updatedRec.accountId)?.currency ?? settings.currency,
+                currency:
+                    accountById(updatedRec.accountId)?.currency ??
+                        settings.currency,
               );
             } catch (_) {}
           }
@@ -4760,8 +4823,8 @@ class AppProvider extends ChangeNotifier {
       await _refreshSkippedCounts();
       notifyListeners();
       try {
-        await _notif.cancelReminder(r.id);
-        await _notif.scheduleReminder(updated, settings.currency);
+        await _cancelRecurringReminders(r.id);
+        await _armRecurringReminder(updated);
       } catch (_) {}
     });
   }
@@ -8557,7 +8620,7 @@ class AppProvider extends ChangeNotifier {
         await _executeRecordNetWorthSnapshot();
       }
       try {
-        await _notif.rescheduleAll(recurring, settings.currency);
+        await _rescheduleRecurringReminders();
         await _lendedNotif.rescheduleAllLended(
           lended,
           settings.currency,
@@ -8681,7 +8744,7 @@ class AppProvider extends ChangeNotifier {
 
       try {
         if (selectedGroups.contains('recurring')) {
-          await _notif.rescheduleAll(recurring, settings.currency);
+          await _rescheduleRecurringReminders();
         }
         if (selectedGroups.contains('lent_money')) {
           await _lendedNotif.rescheduleAllLended(

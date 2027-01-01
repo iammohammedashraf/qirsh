@@ -20,6 +20,7 @@ void main() {
     expect(back.remindersCertificates, isTrue);
     expect(back.remindersRecurring, isTrue);
     expect(back.remindersLended, isTrue);
+    expect(back.remindersInstalments, isTrue);
     expect(back.reminderLeadDays, 7);
     expect(back.textScale, closeTo(1.2, 1e-9));
     expect(back.defaultPeriod, 'thisMonth');
@@ -62,6 +63,7 @@ void main() {
     expect(ReminderSwitches.certificates, isTrue);
     expect(ReminderSwitches.recurring, isTrue);
     expect(ReminderSwitches.lended, isTrue);
+    expect(ReminderSwitches.instalments, isTrue);
 
     ReminderSwitches.apply(
       cards: false,
@@ -69,13 +71,16 @@ void main() {
       certificates: false,
       recurring: true,
       lended: false,
+      instalments: false,
     );
     expect(ReminderSwitches.cards, isFalse);
     expect(ReminderSwitches.loans, isTrue);
     expect(ReminderSwitches.certificates, isFalse);
     expect(ReminderSwitches.recurring, isTrue);
     expect(ReminderSwitches.lended, isFalse);
+    expect(ReminderSwitches.instalments, isFalse);
     ReminderSwitches.reset();
+    expect(ReminderSwitches.instalments, isTrue);
   });
 
   test('the text scale is clamped on the way in', () {

@@ -116,6 +116,9 @@ class NotificationService {
       await cancelReminder(r.id);
       return;
     }
+    // An instalment plan has its own family and its own scheduler; this one
+    // must not announce it as well.
+    if (r.isInstallment) return;
     if (!r.reminderEnabled) return;
     await _ensureInit();
 
@@ -266,6 +269,7 @@ class NotificationService {
         await cancelReminder(r.id);
       }
       for (final r in payments.where((p) => p.reminderEnabled)) {
+        if (r.isInstallment) continue;
         await scheduleReminder(r, mainCurrency);
       }
     } catch (e) {

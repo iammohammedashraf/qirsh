@@ -16,6 +16,7 @@ class ReminderSwitches {
   static bool certificates = true;
   static bool recurring = true;
   static bool lended = true;
+  static bool instalments = true;
 
   static void apply({
     required bool cards,
@@ -23,12 +24,14 @@ class ReminderSwitches {
     required bool certificates,
     required bool recurring,
     required bool lended,
+    required bool instalments,
   }) {
     ReminderSwitches.cards = cards;
     ReminderSwitches.loans = loans;
     ReminderSwitches.certificates = certificates;
     ReminderSwitches.recurring = recurring;
     ReminderSwitches.lended = lended;
+    ReminderSwitches.instalments = instalments;
   }
 
   /// Back to every family on, which is the shipped default.
@@ -38,5 +41,6 @@ class ReminderSwitches {
         certificates: true,
         recurring: true,
         lended: true,
+        instalments: true,
       );
 }
