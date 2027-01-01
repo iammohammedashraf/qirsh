@@ -2278,7 +2278,12 @@ class AppProvider extends ChangeNotifier {
         }
         continue;
       }
-      if (balanceAccountIdFor(t.accountId) != acc.id) continue;
+      // The card's own list shows every row that touched it, so the figure
+      // that says what its transactions come to has to count the same rows.
+      // It read only the rows whose account resolves to the card, which is
+      // why a card plainly holding payments reported "Transactions say
+      // Nothing".
+      if (!txTouchesAccount(t, acc.id)) continue;
       sum += _txDelta(t);
       n++;
     }
@@ -2787,6 +2792,27 @@ class AppProvider extends ChangeNotifier {
         ? (t.isCorrectionDeposit ? 1.0 : -1.0)
         : (t.type == 'income' ? 1.0 : -1.0);
     return (reverse ? -sign : sign) * amount;
+  }
+
+  /// Posts [t] to the ledger: the row lands on the account that holds the
+  /// money, and the card it was paid with is recorded as the instrument.
+  ///
+  /// This is the convention `addTransaction` follows. The gam3ya paths did
+  /// not: they kept the card as the row's account while patching the parent's
+  /// balance in memory, so the database debited the card, the session credited
+  /// the account, and a restart brought the card's figure back without the
+  /// money ever reaching the account.
+  Future<void> _postToLedger(AppTransaction t, double delta) async {
+    final balId = balanceAccountIdFor(t.accountId);
+    final posted = balId != t.accountId
+        ? t.copyWith(
+            accountId: balId,
+            paidViaAccountId: t.paidViaAccountId ?? t.accountId,
+          )
+        : t;
+    await DBHelper.applyTransactionWithBalance(posted, delta);
+    _patchAccountBalance(balId, delta);
+    _insertTransactionInMemory(posted);
   }
 
   void _patchAccountBalance(String accountId, double delta) {
@@ -6727,9 +6753,7 @@ class AppProvider extends ChangeNotifier {
         note: notes,
       );
       final delta = _txDelta(tx, requireRates: true);
-      await DBHelper.applyTransactionWithBalance(tx, delta);
-      _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
-      _insertTransactionInMemory(tx);
+      await _postToLedger(tx, delta);
       // The charge the bank took on the way in: a row inside the payout, in
       // the extra-fees category, debited from the account it was given. The
       // payout still reads as the money that arrived; the fee is what it cost.
@@ -6739,10 +6763,7 @@ class AppProvider extends ChangeNotifier {
           feeAmount: feeAmount,
           feeAccountId: feeAccountId ?? tx.accountId,
         );
-        final feeBalId = balanceAccountIdFor(feeTx.accountId);
-        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
-        _patchAccountBalance(feeBalId, -feeAmount);
-        _insertTransactionInMemory(feeTx);
+        await _postToLedger(feeTx, -feeAmount);
       }
       // Link the payout transaction to its circle (monthIndex -1 = payout).
       await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
@@ -6837,9 +6858,7 @@ class AppProvider extends ChangeNotifier {
         note: notes,
       );
       final delta = _txDelta(tx, requireRates: true);
-      await DBHelper.applyTransactionWithBalance(tx, delta);
-      _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
-      _insertTransactionInMemory(tx);
+      await _postToLedger(tx, delta);
 
       await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
         id: newId(),

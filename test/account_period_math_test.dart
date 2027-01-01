@@ -45,10 +45,13 @@ void main() {
         description: id,
         accountId: accountId,
         // A plain entry is not a transfer: only the rows that carry a group
-        // are, which is what the filter test needs to tell apart.
+        // are, which is what the filter test needs to tell apart. A plain
+        // income row is a salary, not a deposit: a deposit is a neutral
+        // movement and belongs to the money-in/out chip, so using it as the
+        // stand-in for ordinary income made the two chips overlap.
         categoryId: categoryId ??
             (type == 'income'
-                ? 'sys_deposit'
+                ? 'cat_salary'
                 : (group != null ? 'sys_transfer' : 'cat_food')),
         date: date,
         transferGroupId: group,

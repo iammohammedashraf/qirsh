@@ -140,8 +140,9 @@ class CardDetailScreen extends StatelessWidget {
                 ]),
                 const Spacer(),
                 EmberMoney(
-                
-                  fmt(acc.balance),
+                  // The card's figure is the account's figure: a debit card is
+                  // the account used at a machine, not a ledger of its own.
+                  fmt(app.getEffectiveBalance(acc)),
                 size: 26,
                 weight: FontWeight.w800,
                 color: Colors.white,
