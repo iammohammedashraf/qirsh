@@ -296,6 +296,10 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       hero: showMoney
           ? EntryAmountHero(
               key: const Key('gam3yaAmount'),
+              // The figure itself answers the tap that raises the keypad: the
+              // hero now holds the account line too, and tapping the hero
+              // could land on that instead.
+              amountKey: const Key('gam3yaAmountTap'),
               controller: _amountCtrl,
               currencyLabel: emberCurrencyLabel(currency, localeName),
               // The circle's own name sits over the figure, inside the card;
@@ -309,8 +313,49 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 _showKeypad = true;
               }),
               onTapMeta: _pickWhen,
-              underAmount: (_isPayout && !(_noTx && !_isEditPayout))
-                  ? Builder(builder: (ctx) {
+              underAmount: (!(_noTx && !_isEditPayout))
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The account is a line inside the amount card, the
+                        // same as the confirm-payment sheet: two sheets that
+                        // disagree about where the account lives is one
+                        // design too many.
+                        if (app.accountById(_accountId ?? '') != null)
+                          InkWell(
+                            key: const Key('gam3yaAccountRow'),
+                            onTap: _pickAccount,
+                            borderRadius: BorderRadius.circular(10),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 4, bottom: 2),
+                              child: Row(children: [
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: Color(app
+                                        .accountById(_accountId ?? '')!
+                                        .colorValue),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    app.accountById(_accountId ?? '')!.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right_rounded,
+                                    size: 18),
+                              ]),
+                            ),
+                          ),
+                        Builder(builder: (ctx) {
                       final feeDefault = feeAccountDefault(
                         accounts: app.spendableAccounts,
                         currencyCode: currency,
@@ -329,7 +374,9 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                             ctx, l10n.entry_fee_noSameCurrencyAccount),
                         onTap: _openFeeSheet,
                       );
-                    })
+                    }),
+                      ],
+                    )
                   : null,
             )
           : null,
@@ -356,15 +403,6 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
           ),
       ],
       rows: [
-        if (showMoney)
-          EmberRow(
-            key: const Key('gam3yaAccountRow'),
-            icon: Icons.account_balance_wallet_rounded,
-            label: _isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
-            value: app.accountById(_accountId ?? '')?.name,
-            onTap: _pickAccount,
-            trailing: const Icon(Icons.chevron_right_rounded, size: 20),
-          ),
         if (showMoney)
           EntryTextRow(
             rowKey: const Key('gam3yaNote'),
