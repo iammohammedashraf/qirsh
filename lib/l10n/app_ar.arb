@@ -144,7 +144,6 @@
   "lended_person_allSettledUp": "سُددت بالكامل",
   "lended_person_noRecordsYet": "لا توجد سجلات بعد",
   "lended_person_tapPlusToLog": "انقر على + لتسجيل الأموال التي أقرضتها أو اقترضتها",
-  "lended_person_name": "الاسم",
   "lended_person_folderOptional": "مجلد (اختياري، مثل: بيت العائلة)",
   "lended_person_notesOptional": "ملاحظات (اختياري)",
   "lended_person_lent": "أقرضت",
@@ -156,8 +155,6 @@
   "lended_person_remindMeAtPrompt": "ذكرني في",
   "lended_person_editRecord": "تعديل السجل",
   "lended_person_addRecord": "إضافة سجل",
-  "lended_person_amount": "المبلغ",
-  "lended_person_dueColon": "الاستحقاق: {date}",
   "lended_person_dateColon": "التاريخ: {date}",
   "lended_settle_title": "تسوية كاملة؟",
   "lended_settle_remaining": "المتبقي: {amount}",
@@ -214,7 +211,6 @@
   "categories_childrenBecomeOwn": "التصنيفات الفرعية تصبح تصنيفات مستقلة، وتبقى معاملاتها عليها.",
   "categories_deleteHasChildren": "{count, plural, =1{«{name}» فيه تصنيف فرعي واحد. {childrenNote}} other{«{name}» فيه {countText} تصنيفات فرعية. {childrenNote}}}",
   "common_cancel": "إلغاء",
-  "common_move": "انقل واحذف",
   "categories_systemCannotDelete": "هذه من فئات التطبيق الأساسية ولا يمكن حذفها",
   "picker_next": "التالي",
   "backup_integrityTitle": "سلامة البيانات",
@@ -350,15 +346,11 @@
   "insights_noDataYet": "لا توجد بيانات بعد",
   "compare_nothingToCompare": "لا شيء للمقارنة",
   "insights_addSomeTransactions": "أضف بعض المعاملات لرؤية الرؤى",
-  "insights_thisMonthVsLastMonth": "هذا الشهر مقابل الشهر الماضي",
   "insights_dailyAverage": "المتوسط اليومي",
   "insights_perDayBasedOn": "يوميًا · استنادًا إلى {count, plural, one{يوم واحد} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} في هذه الفترة",
   "insights_incomeVsExpenses": "الدخل مقابل المصروفات",
   "insights_incomeAmount": "الدخل {amount}",
   "insights_expensesAmount": "المصروفات {amount}",
-  "insights_percentSaved": "تم توفير {percent} هذا الشهر",
-  "insights_topSpendingCategories": "أعلى فئات الإنفاق",
-  "insights_percentOfTotal": "{percent} من الإجمالي",
   "insights_biggestExpenseThisMonth": "أكبر مصروف في الفترة",
   "insights_categoryTrends": "اتجاهات الفئات (مقابل الشهر الماضي)",
   "insights_12MonthTrend": "اتجاه الـ ١٢ شهرًا",
@@ -423,11 +415,8 @@
   "more_sectionTools": "الأدوات المالية",
   "more_sectionAnalytics": "التحليلات والرؤى",
   "more_sectionPreferences": "التفضيلات والبيانات",
-  "home_greeting": "مرحباً، {name} 👋",
-  "home_there": "بك",
   "home_income": "الدخل",
   "home_expenses": "المصروفات",
-  "home_net": "الصافي",
   "home_editHint": "اسحب لإعادة الترتيب. اختر الحجم أو احذف الأداة.",
   "home_addWidget": "إضافة أداة",
   "home_addWidgetTitle": "إضافة أداة",
@@ -528,10 +517,7 @@
   "assets_value": "القيمة",
   "assets_notesOptional": "ملاحظات (اختياري)",
   "assets_saveChanges": "حفظ التغييرات",
-  "currency_converter_loadingRates": "جاري تحميل أسعار الصرف...",
   "currency_converter_ratesUnavailable": "أسعار الصرف غير متوفرة. اتصل بالإنترنت للمزامنة.",
-  "currency_converter_rateAgeJustNow": "الآن",
-  "currency_converter_commonConversions": "التحويلات الشائعة من {fromCurrency}",
   "transfer_fromAcc": "من ({currency})",
   "transfer_toAcc": "إلى ({currency})",
   "transfer_exchangeRatesNotLoaded": "لم يتم تحميل أسعار الصرف — سيتم تحويل المبلغ كما هو",
@@ -541,7 +527,6 @@
   "export_to": "إلى",
   "export_txCount": "{count, plural, =1{معاملة واحدة في النطاق} other{{countText} معاملات في النطاق}}",
   "export_saved": "تم الحفظ: {path}",
-  "export_complete": "اكتمل التصدير",
   "export_exporting": "جاري التصدير...",
   "export_exportAsExcel": "تصدير كـ Excel",
   "shared_widgets_deleteConfirm": "هل تريد حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
@@ -607,9 +592,6 @@
   "categories_autoBasedOnName": "تلقائي (بناءً على الاسم)",
   "categories_expenseCategories": "فئات المصروفات",
   "categories_incomeCategories": "فئات الدخل",
-  "currency_converter_currencyConverter": "محول العملات",
-  "currency_converter_amount": "المبلغ",
-  "currency_converter_convertedTo": "تم التحويل إلى",
   "export_exportTransactions": "تصدير المعاملات",
   "export_dateRange": "نطاق التاريخ",
   "export_formatExcelXlsx": "التنسيق: Excel (.xlsx)",
@@ -628,30 +610,13 @@
   "export_pdfShare": "مشاركة التقرير",
   "export_pdfPrint": "طباعة / معاينة",
   "export_pdfGeneratedBy": "تم الإنشاء بواسطة قرش • خاص وبدون إنترنت",
-  "home_totalBalance": "إجمالي الرصيد",
-  "home_accounts": "الحسابات",
-  "home_recentTransactions": "أحدث المعاملات",
-  "home_noTransactionsYet": "لا توجد معاملات بعد",
   "home_add": "إضافة",
   "home_goodMorning": "صباح الخير",
   "home_goodAfternoon": "مساء الخير",
   "home_goodEvening": "مساء الخير",
-  "home_transferAction": "تحويل",
-  "home_converterAction": "محول",
-  "home_insightsAction": "تحليلات",
-  "home_calendarAction": "التقويم",
-  "home_forecastAction": "التوقعات",
-  "home_manage": "إدارة",
   "home_seeAll": "عرض الكل",
-  "home_addAccount": "إضافة حساب",
-  "home_cards": "البطاقات",
-  "home_addCard": "إضافة بطاقة",
-  "home_monthlyOverview": "نظرة شهرية عامة",
-  "home_savingsRate": "معدل الادخار",
   "insights_insights": "الرؤى",
   "lended_person_deletePerson": "حذف الشخص",
-  "lended_person_editPerson": "تعديل الشخص",
-  "lended_person_color": "اللون",
   "lended_person_saveChanges": "حفظ التغييرات",
   "lended_person_settled": "تمت التسوية",
   "lended_person_settle": "تسوية",
@@ -784,7 +749,6 @@
   "loans_noPayments": "لم يتم تسجيل أي دفعات بعد",
   "loans_outstandingDebt": "الديون المستحقة",
   "loans_monthlyObligation": "الالتزام الشهري",
-  "insights_loans": "القروض",
   "backup_loans": "القروض",
   "backup_loanPayments": "دفعات القروض",
   "more_yearlyAnalysis": "التحليل السنوي",
@@ -908,16 +872,10 @@
   "netWorth_recordSnapshot": "تسجيل لقطة",
   "netWorth_snapshotRecorded": "تم تسجيل اللقطة",
   "savings_noContributionsYet": "لا توجد مساهمات حتى الآن",
-  "creditCard_closesStatementBillingCycle": "إغلاق دورة الفوترة الحالية للكشف",
-  "creditCard_clearsTotalDebt": "سداد إجمالي مديونية البطاقة بالكامل",
-  "creditCard_requiredMinPayment": "الحد الأدنى المطلوب للسداد",
-  "creditCard_specifyCustomAmount": "تحديد مبلغ سداد مخصص",
   "common_itemDeleted": "تم حذف \"{name}\"",
   "common_accountDeleted": "تم حذف الحساب",
   "common_cardDeleted": "تم حذف البطاقة",
-  "common_transactionDeleted": "تم حذف المعاملة",
   "common_recordDeleted": "تم حذف السجل",
-  "common_paymentDeleted": "تم حذف الدفعة",
   "loans_skippedInstallment": "تم تخطي قسط القرض",
   "loans_loggedPayment": "تم تسجيل دفعة بقيمة {amount}",
   "loans_notificationsPermissionRequired": "إذن الإشعارات مطلوب",
@@ -951,7 +909,6 @@
   "certificates_addCertificate": "إضافة شهادة",
   "certificates_editCertificate": "تعديل الشهادة",
   "certificates_noCertificates": "لا توجد شهادات حتى الآن",
-  "certificates_noCertificatesDesc": "تتبع الشهادات والودائع ذات العائد المرتفع والأرباح التلقائية.",
   "certificates_details": "التفاصيل",
   "certificates_perAnnum": "سنوياً",
   "certificates_active": "نشطة",
@@ -989,8 +946,6 @@
   "categories_addSubcategory": "إضافة فئة فرعية",
   "categories_parentCategory": "الفئة الرئيسية",
   "categories_noneRoot": "بدون (فئة رئيسية)",
-  "categories_loadDefaults": "تحميل الفئات الفرعية الافتراضية",
-  "categories_defaultsAlreadyLoaded": "الفئات الفرعية الافتراضية محملة بالفعل",
   "statistics_byCategory": "حسب الفئة",
   "statistics_bySubcategory": "حسب الفئة الفرعية",
   "backup_importFromTrackWallet": "الاستيراد من TrackWallet (.csv)",
@@ -1012,7 +967,6 @@
   "certificates_noCertificatesSub": "اضغط على + لتتبع الشهادات البنكية والودائع الثابتة",
   "common_undo": "تراجع",
   "common_close": "إغلاق",
-  "common_required": "مطلوب",
   "common_invalid": "غير صالح",
   "common_none": "لا شيء",
   "common_on": "مفعّل",
@@ -1197,7 +1151,6 @@
   "savings_newGoal": "هدف ادخار جديد",
   "savings_editGoal": "تعديل هدف الادخار",
   "certificates_activePrincipal": "رأس المال النشط",
-  "certificates_activeCount": "الشهادات النشطة",
   "certificates_linkedBank": "مرتبط بـ: {name}",
   "certificates_yieldSummary": "العائد: {amount} ({type})",
   "certificates_maturesOn": "تاريخ الاستحقاق: {date}",
@@ -1230,8 +1183,6 @@
   },
   "insights_forecastDisclaimer": "التوقع مبني على الإنفاق الحالي، ولا يشمل الفواتير المتكررة القادمة.",
   "insights_forecastAccuracy": "بناءً على أول {count, plural, one{يوم} two{يومين} few{{countText} أيام} many{{countText} يومًا} other{{countText} يوم}} — تتحسن الدقة مع تقدم الفترة.",
-  "insights_projAmount": "المتوقع: {amount}",
-  "insights_projOfBudget": " ({percent} من الميزانية)",
   "insights_outstanding": "المتبقي",
   "insights_monthlyObligation": "الالتزام الشهري",
   "loans_principal": "أصل القرض",
@@ -1389,7 +1340,6 @@
   "backup_entityAssetsValuables": "الأصول والممتلكات",
   "backup_entityWishlistGoals": "قائمة الأمنيات وأهداف الادخار",
   "common_perDay": "/ يوم",
-  "common_splitCaps": "مقسم",
   "budget_deletedCategory": "تم حذف {name}",
   "loans_paymentDeleted": "تم حذف الدفعة",
   "loans_editPayment": "تعديل الدفعة",
@@ -1716,7 +1666,6 @@
   },
   "gam3ya_potReceived": "استلمت المبلغ",
   "gam3ya_title": "الجمعيات",
-  "gam3ya_subtitle": "جمعيات الادخار الدوارة",
   "gam3ya_empty": "لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.",
   "gam3ya_add": "جمعية جديدة",
   "gam3ya_edit": "تعديل الجمعية",
@@ -1729,27 +1678,8 @@
   "gam3ya_turnHint": "الشهر الذي تستلم فيه المبلغ، محسوبًا من أول شهر.",
   "gam3ya_remaining": "المتبقي",
   "gam3ya_payout": "المبلغ المستلم",
-  "gam3ya_dueSoon": "القسط القادم {date}",
-  "@gam3ya_dueSoon": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "gam3ya_finished": "تم دفع كل الأقساط",
   "gam3ya_payoutReadyToLog": "المبلغ مستحق",
-  "gam3ya_payoutReady": "مبلغك {amount} مستحق منذ {date}.",
-  "@gam3ya_payoutReady": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "gam3ya_payoutReceived": "تم استلام المبلغ.",
   "gam3ya_markReceived": "تم الاستلام",
   "gam3ya_ofPaid": "{paid} من {count, plural, one{شهر واحد} two{شهرين} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}} مدفوعة",
@@ -1773,38 +1703,16 @@
   "savings_monthlyTargetOptional": "هدف التوفير الشهري",
   "savings_monthlyTargetHint": "اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.",
   "gam3ya_noAccount": "لا يوجد حساب مرتبط",
-  "gam3ya_payoutLine": "المبلغ {amount} في {date}",
-  "@gam3ya_payoutLine": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "nav_debts": "الديون",
   "nav_customizeTabs": "تخصيص التبويبات",
   "nav_customizeTabsSubtitle": "أعد ترتيب التبويبات وثبّت الوحدات الأكثر استخداماً.",
   "nav_tabShown": "ظاهر",
   "nav_tabHidden": "مخفي",
   "nav_resetTabs": "إعادة الضبط الافتراضي",
-  "home_customizeSections": "تخصيص الرئيسية",
-  "home_customizeSectionsSubtitle": "أعد ترتيب أقسام الصفحة الرئيسية أو أخفِ ما لا تستخدمه.",
-  "homeSection_quickActions": "إجراءات سريعة",
-  "homeSection_cashFlow": "التدفق النقدي الشهري",
-  "homeSection_safeToSpend": "المتاح للإنفاق",
-  "homeSection_cards": "البطاقات",
-  "homeSection_presets": "إضافات جاهزة",
-  "homeSection_recentTx": "المعاملات الأخيرة",
   "gam3ya_periods": "المساهمات",
   "gam3ya_periodPaidBaseline": "مدفوع (قبل التتبع)",
   "gam3ya_periodPaidOn": "مدفوع في {date}",
   "gam3ya_markPaid": "تسجيل الدفع",
-  "gam3ya_unpay": "إزالة الدفعة",
-  "gam3ya_unpayConfirm": "إزالة هذه الدفعة؟ سيتم حذف المعاملة المرتبطة واستعادة رصيد الحساب.",
-  "gam3ya_chooseAccount": "الدفع من حساب",
   "gam3ya_members": "الأعضاء",
   "gam3ya_adminFeeShort": "رسوم إدارية",
   "gam3ya_adminFee": "إجمالي الرسوم",
@@ -2013,45 +1921,11 @@
   "period_today": "اليوم",
   "period_every": "كل",
   "home_netWorth": "صافي الثروة",
-  "home_transactionsCount": "{count, plural, =1{معاملة واحدة} =2{معاملتان} few{{countText} معاملات} other{{countText} معاملة}}",
-  "@home_transactionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "home_debtsLoans": "الديون والقروض",
-  "card_noEndDate": "بدون تاريخ انتهاء",
   "home_owedToYou": "ناس عليهم لك",
   "home_youOwe": "أنت مدين لأشخاص",
   "home_activeCount": "{count, plural, =1{واحدة نشطة} other{{countText} نشطة}}",
   "@home_activeCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "home_circlesCount": "{count, plural, =1{جمعية واحدة} other{{countText} جمعيات}}",
-  "@home_circlesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "home_cardsCount": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
-  "@home_cardsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -2141,14 +2015,12 @@
   "gam3ya_logPayoutTitle": "تسجيل القبض",
   "gam3ya_editPeriodTitle": "تعديل القسط",
   "gam3ya_skip": "تخطي",
-  "gam3ya_skipped": "تم التخطي",
   "gam3ya_amount": "المبلغ",
   "gam3ya_account": "الحساب",
   "gam3ya_payoutTo": "استلام في",
   "gam3ya_note": "ملاحظة",
   "gam3ya_markAsPaid": "تحديد كمدفوع",
   "gam3ya_periodSkipped": "تم التخطي {date}",
-  "gam3ya_perMonthActive": "في الشهر",
   "gam3ya_totalAmount": "المبلغ الإجمالي",
   "gam3ya_endDate": "تاريخ الانتهاء",
   "add_transaction_deposit": "إيداع (ليس دخلاً)",
@@ -2211,7 +2083,6 @@
   "gam3ya_filterPaid": "مكتمل",
   "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
-  "gam3ya_payoutOn": "تُقبض في {date}",
   "gam3ya_monthsLeft": "{count, plural, one{متبقي شهر واحد} two{متبقي شهران} few{متبقي {countText} أشهر} many{متبقي {countText} شهرًا} other{متبقي {countText} شهر}}",
   "@gam3ya_monthsLeft": {
     "placeholders": {
@@ -2421,11 +2292,9 @@
   "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا لا تُحسب في المستحق حتى تستأنفها",
   "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{countText} ميزانيات}}",
   "more_goalsSub": "{count, plural, =1{هدف واحد} other{{countText} أهداف}}",
-  "home_netChanged": "{amount} في هذه الفترة",
   "home_netChangedToday": "{amount} اليوم",
   "home_netChangedSince": "{amount} منذ {date}",
   "home_netChangedAllTime": "{amount} منذ البداية",
-  "home_netUnchanged": "لا تغيير في صافي الثروة في هذه الفترة",
   "home_netUnchangedToday": "لا تغيير في صافي الثروة اليوم",
   "home_netUnchangedSince": "لا تغيير في صافي الثروة منذ {date}",
   "home_netUnchangedAllTime": "لا تغيير في صافي الثروة منذ البداية",
@@ -2439,12 +2308,7 @@
   "balanceChanges_range": "{from} → {to}",
   "card_reconcileRecorded": "التعديلات اليدوية المسجلة: {amount} ({count})",
   "backup_balanceChanges": "تغييرات الرصيد",
-  "entry_pill_split": "تقسيم",
-  "entry_pill_splitAccounts": "تقسيم الحساب",
-  "entry_pill_upcoming": "قادم",
   "entry_pill_repeat": "متكرر",
-  "entry_review": "الملخص",
-  "entry_reviewFlags": "خيارات",
   "add_transaction_date": "التاريخ",
   "entry_row_extraFee": "رسوم إضافية",
   "entry_fee_noSameCurrencyAccount": "لا يوجد حساب بعملة هذه الحركة، لذلك لا مكان لخصم الرسوم. أضف حسابًا بهذه العملة لتخصم رسومًا.",
@@ -2527,7 +2391,6 @@
   "picker_pm": "م",
   "picker_done": "تم",
   "split_summaryPrefix": "مقسوم",
-  "card_instalmentsUpcomingMonth": "شهر قادم",
   "card_instalmentsDueInMonth": "المستحق في {month}",
   "card_instalmentsNoneInMonth": "لا أقساط مستحقة في {month}.",
   "debt_due": "مستحق",
