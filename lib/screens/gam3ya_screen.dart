@@ -738,7 +738,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     );
     _frequency = e?.frequency ?? 'monthly';
     _accountId = e?.accountId;
-    _reminder = e?.reminderEnabled ?? false;
+    _reminder = e?.reminderEnabled ?? true;
     _autoPay = e?.autoPay ?? false;
     _payoutReceived = e?.payoutReceived ?? false;
   }

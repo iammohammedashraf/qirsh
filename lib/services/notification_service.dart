@@ -16,6 +16,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
+import '../utils/gam3ya_reminder_plan.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
 import 'reminder_switches.dart';
@@ -182,18 +183,21 @@ class NotificationService {
     }
   }
 
-  /// Gam3ya contribution reminder: one notification on the next due date.
+  /// جمعية contribution reminder: one notification for the next period he
+  /// still owes, at the moment [plan] worked out.
+  ///
+  /// The moment is never in the past, so a contribution that is already late
+  /// still speaks today - with the overdue wording - instead of waiting a
+  /// whole period and looking as though the app skipped it.
   Future<void> scheduleGam3yaReminder(
     Gam3ya g,
-    DateTime nextDue,
+    Gam3yaReminderPlan plan,
     String mainCurrency,
   ) async {
     if (!g.reminderEnabled) return;
     await _ensureInit();
-    final parts = g.reminderTime.split(':');
-    final hour = int.tryParse(parts[0]) ?? 9;
-    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
-    final tzDate = _toUtcTZDate(nextDue, hour, minute);
+    final tzDate =
+        _toUtcTZDate(plan.speakAt, plan.speakAt.hour, plan.speakAt.minute);
     if (tzDate == null) return;
     final loc = ServiceLocalizations.current;
     final amount = formatAmount(g.monthlyAmount, mainCurrency);
@@ -201,7 +205,9 @@ class NotificationService {
       await _plugin.zonedSchedule(
         id: _notifId(g.id),
         title: '\u{1F4B8} ${g.name}',
-        body: loc.notif_recurringExpenseBody(amount),
+        body: plan.overdue
+            ? loc.notif_gam3yaOverdueBody(amount)
+            : loc.notif_gam3yaDueBody(amount),
         scheduledDate: tzDate,
         notificationDetails: _buildDetails(),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -209,6 +215,31 @@ class NotificationService {
       );
     } catch (e) {
       debugPrint('Notification scheduleGam3yaReminder warning: $e');
+    }
+  }
+
+  /// Cancel every circle's reminder, then arm the ones whose switch is on.
+  /// Used at boot and after a restore, so a circle added before the app armed
+  /// gam3ya at boot still gets its reminder.
+  Future<void> rescheduleAllGam3ya(
+    List<Gam3ya> circles,
+    String mainCurrency, {
+    required Set<int> Function(Gam3ya) decidedIndicesOf,
+    required DateTime now,
+  }) async {
+    try {
+      await _ensureInit();
+      for (final g in circles) {
+        await cancelReminder(g.id);
+      }
+      for (final g in circles) {
+        if (!g.reminderEnabled) continue;
+        final plan = gam3yaReminderPlan(g, decidedIndicesOf(g), now);
+        if (plan == null) continue;
+        await scheduleGam3yaReminder(g, plan, mainCurrency);
+      }
+    } catch (e) {
+      debugPrint('Notification rescheduleAllGam3ya warning: $e');
     }
   }
 

@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 49 is the bank reader's schema, already on main; this branch is 50's
   // successor, so it takes 51.
-  static const int currentSchemaVersion = 54;
+  static const int currentSchemaVersion = 55;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -226,6 +226,25 @@ class AppDatabase extends _$AppDatabase {
           // before 32 creates the table above with every current column.
           if (from < 39 && from >= 32) {
             await m.addColumn(gam3yas, gam3yas.turnMonthSet);
+          }
+          if (from < 55) {
+            // جمعية reminders ship on: a contribution he owes is what a
+            // reminder is for, and until now a circle never armed one at boot
+            // whatever its switch said. A row written before this default
+            // changed still carries 0, which the app cannot tell apart from a
+            // switch he turned off, so it is turned on once here - the edit
+            // sheet turns it back off. The table is checked first for the same
+            // reason the columns above are: an upgrade test can build a
+            // partial schema that has no gam3yas table at all.
+            final tables = (await customSelect(
+                        "SELECT name FROM sqlite_master WHERE type = 'table'")
+                    .get())
+                .map((r) => r.read<String>('name'))
+                .toSet();
+            if (tables.contains('gam3yas')) {
+              await customStatement(
+                  'UPDATE gam3yas SET reminder_enabled = 1');
+            }
           }
           if (from < 40) {
             await m.createTable(balanceEdits);

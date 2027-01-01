@@ -2481,7 +2481,10 @@ class Gam3ya {
     this.memberCount = 0,
     this.adminFee,
     this.frequency = 'monthly',
-    this.reminderEnabled = false,
+    // On unless he turns it off: a contribution he owes is exactly what a
+    // reminder is for, so the circle starts reminding him rather than
+    // waiting to be switched on.
+    this.reminderEnabled = true,
     this.reminderDay = 1,
     this.reminderTime = '09:00',
     this.autoPay = false,
