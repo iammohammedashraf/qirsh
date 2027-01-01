@@ -605,6 +605,15 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
 /// keeps the date/time confirmation. Returns true when a payment was made.
 Future<bool> payRecurringWithConfirm(
     BuildContext context, AppProvider app, RecurringPayment r) async {
+  // A plan that has paid its last instalment has nothing to confirm: asking
+  // for an account and a Pay button would offer a payment that cannot settle
+  // anything. It is refused before the sheet opens, and the provider refuses
+  // it again at the write for every other route.
+  if (r.isInstallmentEnded) {
+    showAppSnackbar(
+        context, AppLocalizations.of(context)!.recurring_allInstallmentsCompleted);
+    return false;
+  }
   final cur = app.accountById(r.accountId)?.currency ?? app.settings.currency;
   final summary = '${r.name} · ${formatAmount(r.amount, cur)}';
   DateTime? at;
@@ -648,6 +657,12 @@ Future<bool> payRecurringWithConfirm(
     return false;
   } on FeeCurrencyMismatchException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
+  } on FinishedPlanException {
+    if (context.mounted) {
+      showAppSnackbar(context,
+          AppLocalizations.of(context)!.recurring_allInstallmentsCompleted);
+    }
     return false;
   }
 }

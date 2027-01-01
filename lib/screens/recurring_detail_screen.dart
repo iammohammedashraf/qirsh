@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/shared_widgets.dart';
+import '../utils/calendar_days.dart';
 import '../utils/snackbar.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
@@ -73,8 +74,11 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
         ? (app.paidProgressFor(r) / total).clamp(0.0, 1.0)
         : null;
 
-    final days = r.nextDate.difference(DateTime.now()).inDays;
-    final overdue = days < 0;
+    // Same count as the list, from the same helper: a finished plan is not
+    // counting down to anything, so it shows its finished state instead.
+    final finished = r.isInstallmentEnded;
+    final days = calendarDaysUntil(r.nextDate);
+    final overdue = !finished && days < 0;
 
     final upcoming = r.upcomingPaymentDates;
 
@@ -260,7 +264,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           ),
                         ),
                         child: Text(
-                          overdue
+                          finished
+                              ? l10n.recurring_allInstallmentsCompleted
+                                  .toUpperCase()
+                              : overdue
                               ? l10n.recurring_overdue.toUpperCase()
                               : (days == 0
                                   ? l10n.recurring_dueToday.toUpperCase()
@@ -703,7 +710,7 @@ class _UpcomingRow extends StatelessWidget {
         ? l10n.recurring_installmentOf(Numerals.count(installmentNum), Numerals.count(total))
         : '#$installmentNum';
 
-    final days = dueDate.difference(DateTime.now()).inDays;
+    final days = calendarDaysUntil(dueDate);
     final overdue = days < 0;
 
     // Render Container layout container.
