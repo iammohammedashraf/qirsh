@@ -22,6 +22,7 @@ import 'card_detail_screen.dart';
 import '../utils/notification_permissions.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
+import 'debit_ledger_review_screen.dart';
 import '../utils/numerals.dart';
 
 /// Formats [v] for display, honoring the hide-balance privacy switch.
@@ -401,15 +402,21 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           key: const ValueKey('accounts_list'),
                           padding: EdgeInsets.fromLTRB(14, 4, 14,
                               NavMetrics.scrollBottomPadding(context)),
-                          itemCount: regularAccounts.length,
-                          itemBuilder: (_, i) => FadeSlideIn(
-                              index: i,
-                              child: _AccountCard(
-                                acc: regularAccounts[i],
-                                debitCards:
-                                    debitUnderAccount[regularAccounts[i].id] ??
+                          // The one-ledger repair sits above the accounts: it
+                          // only appears when there is something to move, and
+                          // it writes nothing until he accepts.
+                          itemCount: regularAccounts.length + 1,
+                          itemBuilder: (_, i) => i == 0
+                              ? const DebitLedgerBanner()
+                              : FadeSlideIn(
+                                  index: i - 1,
+                                  child: _AccountCard(
+                                    acc: regularAccounts[i - 1],
+                                    debitCards: debitUnderAccount[
+                                            regularAccounts[i - 1].id] ??
                                         const [],
-                              )),
+                                  ),
+                                ),
                         ))
                   : (cardAccounts.isEmpty
                       ? EmptyState(
@@ -3652,6 +3659,78 @@ class _GoldRatesUnavailableBanner extends StatelessWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// The row that offers the one-ledger repair, shown only when the preview has
+/// something in it. It is a door, not an action: the screen behind it shows the
+/// numbers and does the writing.
+class DebitLedgerBanner extends StatefulWidget {
+  const DebitLedgerBanner({super.key});
+
+  @override
+  State<DebitLedgerBanner> createState() => _DebitLedgerBannerState();
+}
+
+class _DebitLedgerBannerState extends State<DebitLedgerBanner> {
+  late Future<int> _pending;
+
+  @override
+  void initState() {
+    super.initState();
+    _pending = context
+        .read<AppProvider>()
+        .debitLedgerRepairPreview()
+        .then((rows) => rows.length);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return FutureBuilder<int>(
+      future: _pending,
+      builder: (context, snap) {
+        final count = snap.data ?? 0;
+        if (count == 0) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: InkWell(
+            key: const Key('debitLedgerBanner'),
+            borderRadius: BorderRadius.circular(16),
+            onTap: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const DebitLedgerReviewScreen()));
+              if (!context.mounted) return;
+              setState(() {
+                _pending = context
+                    .read<AppProvider>()
+                    .debitLedgerRepairPreview()
+                    .then((rows) => rows.length);
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Ember.surface,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.rule_rounded, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l10n.debitLedger_title,
+                        style: const TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w700)),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, size: 20),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
