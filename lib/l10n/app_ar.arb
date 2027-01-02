@@ -2826,5 +2826,7 @@
   "bank_statementEditHint": "اضغط لكتابة مبلغ الكشف",
   "wrapped_noTopCategory": "لم تُسجَّل أي مصروفات هذا الشهر.",
   "wrapped_noZeroSpendDay": "لم يُسجَّل أي يوم بدون إنفاق.",
-  "changelog_note": "ملاحظة"
+  "changelog_note": "ملاحظة",
+  "entry_row_deposit": "إيداع",
+  "entry_row_withdraw": "سحب"
 }

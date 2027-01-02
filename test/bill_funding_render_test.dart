@@ -808,8 +808,9 @@ void main() {
       await settle(tester);
 
       // The account sheet carries the same two ways through it.
-      await tester.tap(
-          find.byIcon(Icons.account_balance_wallet_outlined).first);
+      // The account sits inside the amount card now, so it is found by its
+      // own key rather than by the row's icon.
+      await tester.tap(find.byKey(const Key('entryAccountInline')));
       await settle(tester);
       expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget);
       await tester.tap(find.byKey(const Key('pickerModeMultiple')));

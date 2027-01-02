@@ -351,6 +351,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     super.dispose();
   }
 
+  /// Deposit and withdrawal are movements of their own on the switch, not an
+  /// expense or an income with a quiet category.
+  ///
+  /// The record they write is the one the money model already understands: an
+  /// income carrying the deposit category, an expense carrying the withdrawal
+  /// category, both of which [AppTransaction.isNeutralFlow] keeps out of income
+  /// and spending while the balance moves by the full amount. What was missing
+  /// was the choice: he had to pick Income and then find a category for money
+  /// that is not income.
+  void _setNeutralType(bool deposit) {
+    setState(() {
+      _type = deposit ? 'income' : 'expense';
+      _categoryId = deposit ? 'sys_deposit' : 'sys_withdraw';
+      _submitted = false;
+      if (_isSplit) {
+        _isSplit = false;
+        _activeAmountController = _amtCtrl;
+      }
+    });
+  }
+
+  /// Which segment of the type switch the form is on.
+  int get _segmentIndex {
+    if (_isTransferMode) return 2;
+    if (_categoryId == 'sys_deposit') return 3;
+    if (_categoryId == 'sys_withdraw') return 4;
+    return _type == 'income' ? 1 : 0;
+  }
+
   void _setType(String t) {
     setState(() {
       _type = t;
@@ -1005,6 +1034,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
 
     final rows = <Widget>[];
+    // The account is not a row in the list: it sits inside the amount card,
+    // the way the confirm-payment sheet draws it, so every entry form puts it
+    // in the same place. It is built here because the list builder is where
+    // its picker already lives.
+    Widget? accountRow;
     if (_isTransferMode) {
       rows.add(EmberRow(
         icon: Icons.north_east_rounded,
@@ -1039,13 +1073,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       // the same question on a transfer that it asks on a payment - which
       // account pays it.
     } else {
-      rows.add(EmberRow(
-        icon: Icons.account_balance_wallet_outlined,
-        label: l10n.add_transaction_account,
-        value: _isAccSplit
-            ? l10n.add_transaction_splitAccounts
-            : (acc?.name ?? ''),
-        accent: accent,
+      accountRow = InkWell(
+        key: const Key('entryAccountInline'),
+        borderRadius: BorderRadius.circular(10),
         onTap: _isAccSplit ? null : () async {
           final picked = await showEmberAccountSheet(
             context,
@@ -1097,7 +1127,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           }
           _onAccountSelected(picked.id);
         },
-      ));
+        child: Row(
+          children: [
+            // The account as the confirm-payment sheet draws it: a dot, the
+            // name, a chevron. It sits inside the amount card, not in the row
+            // list below, so every entry form puts it in the same place.
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _isAccSplit
+                    ? l10n.add_transaction_splitAccounts
+                    : (acc?.name ?? l10n.add_transaction_account),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Ember.text),
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded,
+                size: 18, color: Ember.muted),
+          ],
+        ),
+      );
       rows.add(EmberRow(
         icon: Icons.sell_outlined,
         label: l10n.add_transaction_category,
@@ -1234,7 +1292,15 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   _isRepetitive ? accent : Ember.faint.withValues(alpha: 0.7)),
           onPressed: _openRepeatSheet,
         ),
-        underAmount: _feeChip(l10n, accent, app),
+        // The account inside the card, then the fee chip: the confirm-payment
+        // sheet's order, and now every entry form's.
+        underAmount: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (accountRow != null) accountRow,
+            _feeChip(l10n, accent, app),
+          ],
+        ),
         onTapCurrency: () async {
           final currentCurrency = _currency.isNotEmpty ? _currency : accCurrency;
           final picked =
@@ -1256,16 +1322,42 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         },
       ),
       underHero: [
-        EmberSegmented(
-          index: _isTransferMode ? 2 : (_type == 'income' ? 1 : 0),
-          segments: [
-            EmberSegment(l10n.add_transaction_expense, Ember.accent),
-            EmberSegment(l10n.add_transaction_income, Ember.income),
-            if (!isEdit)
-              EmberSegment(l10n.transfer_transfer, Ember.transfer),
+        // Five types on one row is five labels wrapped onto two lines each -
+        // "Expens / e" - so the switch is two rows: what the entry is (spend,
+        // earn, move) and the two movements that are neither. Nothing is
+        // highlighted in the row above while a movement is picked, and the
+        // other way round.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EmberSegmented(
+              index: _segmentIndex <= 2 ? _segmentIndex : -1,
+              segments: [
+                EmberSegment(l10n.add_transaction_expense, Ember.accent),
+                EmberSegment(l10n.add_transaction_income, Ember.income),
+                if (!isEdit)
+                  EmberSegment(l10n.transfer_transfer, Ember.transfer),
+              ],
+              onChanged: (i) {
+                if (i == 2) {
+                  _setType('transfer');
+                } else {
+                  _setType(i == 1 ? 'income' : 'expense');
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+            EmberSegmented(
+              index: _categoryId == 'sys_deposit'
+                  ? 0
+                  : (_categoryId == 'sys_withdraw' ? 1 : -1),
+              segments: [
+                EmberSegment(l10n.entry_row_deposit, Ember.income),
+                EmberSegment(l10n.entry_row_withdraw, Ember.accent),
+              ],
+              onChanged: (i) => _setNeutralType(i == 0),
+            ),
           ],
-          onChanged: (i) =>
-              _setType(const ['expense', 'income', 'transfer'][i]),
         ),
       ],
       rows: rows,
