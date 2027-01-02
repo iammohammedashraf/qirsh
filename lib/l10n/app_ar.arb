@@ -901,17 +901,6 @@
   },
   "upcoming_pay": "ادفع",
   "upcoming_deposit": "استلم",
-  "bill_peopleCount": "{count, plural, one{شخص واحد} two{شخصان} few{{countText} أشخاص} many{{countText} شخصًا} other{{countText} شخص}}",
-  "@bill_peopleCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "acct_groupCash": "كاش",
   "acct_groupBanks": "بنوك",
   "acct_groupSavings": "مدخرات",
@@ -982,7 +971,6 @@
   "transactions_debtsSection": "ديون وسلف",
   "transactions_instalmentsFilter": "الأقساط",
   "transactions_clearSelection": "مسح التحديد",
-  "transactions_deleteTransfer": "حذف التحويل",
   "transactions_certTitle": "معاملة شهادة ادخار",
   "transactions_certBody": "هذه المعاملة مرتبطة بشهادة ادخار أو وديعة. لإبقاء السجلات متزامنة، قم بإدارتها من شاشة الشهادات.",
   "transactions_viewCertificate": "عرض الشهادة",
@@ -2717,17 +2705,6 @@
   },
   "bank_clearTitle": "حذف الرسائل التي حسمتها",
   "bank_clearSub": "يحذف الرسائل التي حسمتها، المقبولة أو المرفوضة. أما المعاملات التي كتبتها فتبقى.",
-  "bank_cleared": "حُذفت {count, plural, one{رسالة واحدة} two{رسالتان} few{{countText} رسائل} many{{countText} رسالة} other{{countText} رسالة}}.",
-  "@bank_cleared": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_unitMonthOne": "شهر",
   "bank_unitMonthFew": "أشهر",
   "bank_unitMonthMany": "شهرًا",
