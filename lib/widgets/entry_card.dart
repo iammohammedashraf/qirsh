@@ -59,6 +59,10 @@ class EntryCard extends StatefulWidget {
   /// action, so the amount and the keys are never on different screens.
   final Widget? keypad;
 
+  /// Draws the rows flat, with hairlines and no card of their own, for a sheet
+  /// whose amount card already carries the chrome.
+  final bool flatRows;
+
   final String saveLabel;
   final VoidCallback? onSave;
 
@@ -85,6 +89,7 @@ class EntryCard extends StatefulWidget {
     this.rows = const <Widget>[],
     this.extras = const <Widget>[],
     this.keypad,
+    this.flatRows = false,
     required this.saveLabel,
     this.onSave,
     this.saveKey,
@@ -200,7 +205,7 @@ class _EntryCardState extends State<EntryCard> {
         ],
         if (widget.rows.isNotEmpty) ...[
           const SizedBox(height: 14),
-          EmberGroup(children: widget.rows),
+          EmberGroup(children: widget.rows, flat: widget.flatRows),
         ],
         if (widget.extras.isNotEmpty) ...[
           const SizedBox(height: 14),
