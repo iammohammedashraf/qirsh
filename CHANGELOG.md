@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+his-figure:
+  en: His Figure
+  ar: رقمه
+  opened: 1.22.29.1.211
 sheets:
   en: Two Sheets
   ar: الورقتان
@@ -418,6 +422,24 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.29.1.211] - 2027-01-02 · his-figure
+
+### Added
+- **The reconcile takes the balance he types.** It compared the stored balance with the sum of the card's transactions and set the balance to that sum, so it could never settle: a transaction moves the stored balance and the sum by the same amount, and the correction it wrote moved them together again. It opens on the stored balance now, typed on the keypad with the difference it is about to write under it, and one apply writes one correction for that difference and sets the balance to his figure. The transactions' sum stays on the card as information, under the figure, and the correction counts in it. (#403)
+- **A balance correction carries the pair it moved between.** The before and after of a hand edit is a row on the correction's own card, read from the balance edit it wrote. (#410)
+- **Deposit and withdrawal are movements of their own on the entry form.** Money moved into or out of an account without being earned or spent no longer has to be entered as an income or an expense with a category that says it is neither: the type switch carries them as their own two choices, and what they write is the record the money model already keeps out of income and spending. (#412)
+
+### Fixed
+- **A digit typed into an amount goes into its figure.** The keypad appended every digit to the end of the text, which on a prefilled amount is the fraction: 100.00 plus a 9 became 100.009, four digits became 100.0099999, and the only way to change the figure was to erase all of it. A plain amount takes the digit into its integer part now, backspace backs out of the integer part, and the fraction keeps two digits. (#408)
+- **A debit card and its account are one ledger, without a screen to accept it.** The repair that moves rows still filed under a card onto the account, and folds the card's own figure in, waited behind a review screen, so a phone that never opened it kept the two ledgers apart. It runs on the first open that finds anything to move, writes one line in the activity log saying how many rows moved and what was folded in, and never runs twice. Nothing is deleted, and a balance correction moves with the rest and stays. (#408)
+- **The balance on Edit Account opens its keypad, and the figure is one number.** The figure and the card's figure open the keypad on a tap, the thousands separator is there, and the decimals keep the figure's own ink instead of being drawn at a third of it. (#400)
+- **An instalment is money moved, not spending.** A payment against an instalment plan was deducted from the period's expense as well as from the account, so the same money was counted twice: once as money out and once as spending. A row whose plan is an instalment plan is now left out of the totals the way a transfer is. (#401)
+- **A balance moved by hand is a Balance Correction row, and nothing else.** The Hand edits block beside the list drew the same change a second way, with its own label and its own old-to-new line, and read as another kind of thing outside the transactions. It is gone from the account page and from the card page; the correction is the record, openable and editable in the list. (#408)
+- **A transaction can be deleted from inside the card.** A long press on a row on the card offers edit and delete, and the delete goes through the same undo the ledger uses. (#403)
+- **The entry form ends with its rows.** The grey summary line between the last row and the keypad repeated what the rows above it already said and took the height of a card; it is gone. (#404)
+- **The account sits inside the amount card on the entry form, and the log sheet's rows are rows.** The account was a row under the type switch while the confirm-payment sheet drew it inside the amount card; it is inside the card on both now. On the circle's Log payment sheet the Note row wore the amount card's own border and fill, so it read as a second card; the rows under the card are drawn flat. (#412, #413)
+- **A prefilled figure carries its thousands separator.** The keypad grouped what he typed, so a prefilled amount was the one figure on the sheet reading 5000.00. (#412)
 
 ## [1.22.29.0.210] - 2027-01-02 · sheets
 
