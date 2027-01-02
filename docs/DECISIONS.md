@@ -1286,3 +1286,18 @@ goes red, and this decision makes the gate say so instead of the person.
 it: this head is two files and the reviewer reads both, so it passes; the next head that carries
 a file the reviewer skips fails with that file named, which is the first thing to check after it
 lands.
+
+## D-031 - A missing review run says so, and it is not a failure
+
+**Ruled** by the main agent, 2 January 2027: when no run names the head, the gate says "no PR
+Agent run names this head" rather than publishing `failure`, because at the reviewer's quota
+wall that state is ordinary and reads as a finding against the change.
+
+**The mechanism.** GitHub's commit status has four states - error, failure, pending, success -
+so the distinction is carried by `error` for "no review ran" and by `failure` for a review that
+ran and found something, was clipped, or left a finding undispositioned. The verdict text names
+the case either way; the state now agrees with the text instead of contradicting it.
+
+**What it costs.** Nothing that was blocking still blocks: a head with no review is not
+mergeable, because `review/pr-agent` is required and `error` is not success. What changes is
+that a person reading the pull request is told the truth about why.

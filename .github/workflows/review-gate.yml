@@ -69,7 +69,11 @@ name: Review gate
 # What publishes pending, failure or nothing:
 #   - a review on this head is still running        -> pending (the merge is held meanwhile)
 #   - the run on this head failed                   -> failure
-#   - no run names this head at all                 -> failure
+#   - no run names this head at all                 -> error, and the verdict says exactly
+#                                                      that: "no PR Agent run names this head".
+#                                                      It is not a finding and not a failed
+#                                                      review, and at the reviewer's quota wall
+#                                                      the difference is the whole message.
 #   - a finding on this head has no disposition     -> failure, with its ids in the description
 #   - the head moved while this ran                 -> nothing is published; the new head gets
 #                                                      its own run from the reviewer's trigger
@@ -421,11 +425,17 @@ jobs:
                   state, target = "IN-PROGRESS", "pending"
                   detail = "the reviewer is still reading this head"
               elif runs:
-                  state, target = "FAILED", "failure"
+                  # A run exists and none of them reviewed. That is not the same statement as
+                  # a finding, and it must not read like one: `error`, not `failure`, with the
+                  # conclusions that produced it in the description.
+                  state, target = "NO-REVIEW-RUN", "error"
                   detail = "no review ran on this head (run conclusions: %s)" % ", ".join(
                       sorted({str(r.get("conclusion")) for r in runs}))
               else:
-                  state, target = "NOT-RUN", "failure"
+                  # Ruled 2 Jan 2027: a missing run says what it is. At the reviewer's quota
+                  # wall this is the ordinary state of a head, and calling it a failure made
+                  # it read as a finding against the change.
+                  state, target = "NO-REVIEW-RUN", "error"
                   detail = "no PR Agent run names this head"
           else:
               open_findings = []
