@@ -1258,3 +1258,46 @@ whole month, first instant to last, and no wider.
 `savingsRateLabel` in this screen with nothing reading them, which fails the
 analyzer gate. Both went with the cards; the savings rate comes back with the
 rest of the figures being re-homed off the centre, computed where it lands.
+
+## D-030 - A file the reviewer did not read is not a reviewed file
+
+**Ruled** by the main agent, 2 January 2027, after the review gate passed PR #420 with the note
+"the review read the diff except `test/frames_analysis_ar_test.dart`". His words: a review that
+skipped a file has not reviewed the change, so the gate fails on any skipped file rather than
+passing with a note; if the reviewer's budget cannot cover a file, the answer is a smaller pull
+request, not a green light with a footnote.
+
+**What changes.** D-026 let a clipped review with no findings merge on a recorded
+PARTIAL-REVIEW. It no longer does. The gate now fails the head in both cases that leave a file
+unread: the reviewer excluded the file and said so in its footer (`FILES-SKIPPED`), or the
+budget clipped its patch (`PARTIAL-REVIEW`, now a failure). The verdict names the files.
+
+**What stays.** D-026's arithmetic - the diff's token size, the model ceiling, the effective
+budget and the share read - is still printed in the verdict and the job summary, because the
+number is what tells a person how much to split. Its five conditions still hold; they are no
+longer sufficient on their own. A finding on the head still blocks until it is answered, and
+D-018 still stands for findings.
+
+**What it costs.** More pull requests, and each of them smaller. The reviewer's ceiling is not
+raised: it is the reason a round has to be split before it opens rather than after the gate
+goes red, and this decision makes the gate say so instead of the person.
+
+**The test this decision is judged by.** The gate's own run on the pull request that carries
+it: this head is two files and the reviewer reads both, so it passes; the next head that carries
+a file the reviewer skips fails with that file named, which is the first thing to check after it
+lands.
+
+## D-031 - A missing review run says so, and it is not a failure
+
+**Ruled** by the main agent, 2 January 2027: when no run names the head, the gate says "no PR
+Agent run names this head" rather than publishing `failure`, because at the reviewer's quota
+wall that state is ordinary and reads as a finding against the change.
+
+**The mechanism.** GitHub's commit status has four states - error, failure, pending, success -
+so the distinction is carried by `error` for "no review ran" and by `failure` for a review that
+ran and found something, was clipped, or left a finding undispositioned. The verdict text names
+the case either way; the state now agrees with the text instead of contradicting it.
+
+**What it costs.** Nothing that was blocking still blocks: a head with no review is not
+mergeable, because `review/pr-agent` is required and `error` is not success. What changes is
+that a person reading the pull request is told the truth about why.

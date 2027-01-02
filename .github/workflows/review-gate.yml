@@ -28,6 +28,16 @@ name: Review gate
 #     cannot read it: Arabic costs about 1.6 tokens a character against Dart and a copy head
 #     is many small hunks, so it clips and every copy change would be red. D-011.
 #
+# What publishes success on a partial read: nothing does any more.
+#
+# Ruled by the main agent on 2 January 2027, superseding D-026's pass: a file the reviewer did
+# not read is not a reviewed file, so a head carrying one stays red - whether the reviewer
+# excluded the file outright or the budget clipped its patch. The answer to a diff the
+# reviewer's budget cannot cover is a smaller pull request, not a green light with a footnote.
+# D-026's arithmetic is still printed, its label still appears in the verdict and the summary,
+# and its five conditions still have to hold; what it no longer does is turn a partial read
+# into a pass. The older rule, for the record:
+#
 # What publishes success on a partial read (D-026, approved by Mohamed on 27 December 2026,
 # «انا موافق باقتراحك الخاص بالمراجعة»): a head whose only defect is coverage - the review ran,
 # read part of the diff, and posted ZERO findings - publishes `review/pr-agent` as success, and
@@ -59,7 +69,11 @@ name: Review gate
 # What publishes pending, failure or nothing:
 #   - a review on this head is still running        -> pending (the merge is held meanwhile)
 #   - the run on this head failed                   -> failure
-#   - no run names this head at all                 -> failure
+#   - no run names this head at all                 -> error, and the verdict says exactly
+#                                                      that: "no PR Agent run names this head".
+#                                                      It is not a finding and not a failed
+#                                                      review, and at the reviewer's quota wall
+#                                                      the difference is the whole message.
 #   - a finding on this head has no disposition     -> failure, with its ids in the description
 #   - the head moved while this ran                 -> nothing is published; the new head gets
 #                                                      its own run from the reviewer's trigger
@@ -411,11 +425,17 @@ jobs:
                   state, target = "IN-PROGRESS", "pending"
                   detail = "the reviewer is still reading this head"
               elif runs:
-                  state, target = "FAILED", "failure"
+                  # A run exists and none of them reviewed. That is not the same statement as
+                  # a finding, and it must not read like one: `error`, not `failure`, with the
+                  # conclusions that produced it in the description.
+                  state, target = "NO-REVIEW-RUN", "error"
                   detail = "no review ran on this head (run conclusions: %s)" % ", ".join(
                       sorted({str(r.get("conclusion")) for r in runs}))
               else:
-                  state, target = "NOT-RUN", "failure"
+                  # Ruled 2 Jan 2027: a missing run says what it is. At the reviewer's quota
+                  # wall this is the ordinary state of a head, and calling it a failure made
+                  # it read as a finding against the change.
+                  state, target = "NO-REVIEW-RUN", "error"
                   detail = "no PR Agent run names this head"
           else:
               open_findings = []
@@ -469,9 +489,11 @@ jobs:
                   # required check red, because a review that found something is a real review
                   # and the head has to answer it.
                   if not findings and budget:
-                      state, target = "PARTIAL-REVIEW", "success"
-                      detail = ("partial read: %s read, nothing found; merge rests on preview, "
-                                "generated code and the suite" % arithmetic)
+                      # D-026 let this merge labelled. From 2 Jan 2027 it does not: a clipped
+                      # file was not read, so the head is split rather than merged.
+                      state, target = "PARTIAL-REVIEW", "failure"
+                      detail = ("partial read: %s read and %d file(s) clipped; split the pull "
+                                "request so every file is read" % (arithmetic, clipped_files))
                   elif not findings:
                       # Clipped, nothing found, but the log printed no token arithmetic: the
                       # label D-026 requires cannot be written, so the head stays red.
@@ -508,14 +530,21 @@ jobs:
                       "",
                   ] + ["  - `%s`" % name for name in clipped_names] + [
                       "",
-                      "D-026: a partial read with no finding may merge on this record; the "
-                      "required check says so in its own description, and this status stays "
-                      "red so the partial read is never mistaken for a whole one.",
+                      "From 2 January 2027 a partial read does not merge, whatever it found: "
+                      "a file the reviewer did not read is not a reviewed file. Split the pull "
+                      "request so every file is read.",
                   ]
                   path = os.environ.get("GITHUB_STEP_SUMMARY")
                   if path:
                       with open(path, "a", encoding="utf-8") as summary_file:
                           summary_file.write("\n".join(summary) + "\n")
+              elif excluded:
+                  # Ruled 2 Jan 2027: a file the reviewer says it did not read is not a
+                  # reviewed file. The verdict names them, and the head stays red until the
+                  # pull request is small enough for the reviewer to read all of it.
+                  state, target = "FILES-SKIPPED", "failure"
+                  detail = ("the review did not read %s; split the pull request so every "
+                            "file is read" % ", ".join(excluded[:4]))
               elif open_findings:
                   state, target = "FINDINGS-OPEN", "failure"
                   detail = "%d finding(s) on this head carry no disposition: %s" % (
