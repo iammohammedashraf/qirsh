@@ -2682,39 +2682,6 @@
   "bank_gapSub": "مال يخرج من حساب ويصل إلى حساب آخر بالمبلغ نفسه داخل هذا الفارق يُعدّ تحويلًا واحدًا.",
   "bank_scanWindowTitle": "إلى أي مدى تعود القراءة الأولى",
   "bank_scanWindowSub": "القراءة الأولى قائمة تحتاج إلى مراجعة، فلا تبدأ من أول التاريخ.",
-  "bank_months": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
-  "@bank_months": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_minutes": "{count, plural, one{دقيقة واحدة} two{دقيقتان} few{{countText} دقائق} many{{countText} دقيقة} other{{countText} دقيقة}}",
-  "@bank_minutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_hours": "{count, plural, one{ساعة واحدة} two{ساعتان} few{{countText} ساعات} many{{countText} ساعة} other{{countText} ساعة}}",
-  "@bank_hours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_clearTitle": "حذف الرسائل التي حسمتها",
   "bank_clearSub": "يحذف الرسائل التي حسمتها، المقبولة أو المرفوضة. أما المعاملات التي كتبتها فتبقى.",
   "bank_cleared": "حُذفت {count, plural, one{رسالة واحدة} two{رسالتان} few{{countText} رسائل} many{{countText} رسالة} other{{countText} رسالة}}.",

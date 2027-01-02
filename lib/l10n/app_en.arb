@@ -4723,39 +4723,6 @@
   "bank_gapSub": "Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.",
   "bank_scanWindowTitle": "How far back the first read goes",
   "bank_scanWindowSub": "A first read is a list you have to get through, so it does not start at the beginning of time.",
-  "bank_months": "{count, plural, =1{1 month} other{{countText} months}}",
-  "@bank_months": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_minutes": "{count, plural, =1{1 minute} other{{countText} minutes}}",
-  "@bank_minutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_hours": "{count, plural, =1{1 hour} other{{countText} hours}}",
-  "@bank_hours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_clearTitle": "Clear the messages I have decided about",
   "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
   "bank_cleared": "Removed {count, plural, =1{1 message} other{{countText} messages}}.",
