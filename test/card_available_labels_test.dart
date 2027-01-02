@@ -50,10 +50,10 @@ void main() {
     app.recurring = [
       RecurringPayment(
         id: 'p1',
-        name: 'TNT H7 Mirror',
+        name: 'Wall Mirror',
         accountId: 'cc',
         categoryId: 'c1',
-        amount: 200.98,
+        amount: 175.50,
         freqVal: 1,
         freqUnit: 'months',
         startDate: DateTime(2026, 11, 1),
@@ -65,10 +65,10 @@ void main() {
     ];
 
     final committed = app.cardCommitment('cc').stillToBeBilled;
-    expect(committed, closeTo(200.98, 0.01));
+    expect(committed, closeTo(175.50, 0.01));
     expect(app.getPickerDisplayBalance(card),
         closeTo(card.availableCredit! - committed, 0.01),
         reason: 'the picker asks what is left, not what the limit is');
-    expect(app.getPickerDisplayBalance(card), closeTo(4799.02, 0.01));
+    expect(app.getPickerDisplayBalance(card), closeTo(4824.50, 0.01));
   });
 }

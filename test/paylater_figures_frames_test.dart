@@ -56,7 +56,7 @@ Future<AppProvider> _seed() async {
   ));
   await app.addRecurring(RecurringPayment(
     id: 'plan_1',
-    name: 'TNT H7 Mirror',
+    name: 'Wall Mirror',
     accountId: 'acc_fawry',
     categoryId: 'cat_vehicle',
     amount: 1000,

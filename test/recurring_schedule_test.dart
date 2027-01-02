@@ -75,7 +75,7 @@ void main() {
   test('an instalment contributes only the payments it has left', () {
     final tnt = plan(
       id: 'tnt',
-      amount: 200.98,
+      amount: 175.50,
       next: DateTime(2027, 1, 1),
       end: DateTime(2027, 1, 1),
       type: 'installment',
@@ -102,7 +102,7 @@ void main() {
       plan(id: 'sub', amount: 500, next: DateTime(2026, 12, 1)),
       plan(
           id: 'tnt',
-          amount: 200.98,
+          amount: 175.50,
           next: DateTime(2027, 1, 1),
           end: DateTime(2027, 1, 1),
           type: 'installment',
@@ -126,7 +126,7 @@ void main() {
         scheduledTotal(plans, year.from, year.to, amountOf: amountOf);
     final monthTotal =
         scheduledTotal(plans, month.from, month.to, amountOf: amountOf);
-    expect(yearTotal, closeTo(6000 + 200.98 + 3600 + 5200, 0.01));
+    expect(yearTotal, closeTo(6000 + 175.50 + 3600 + 5200, 0.01));
     expect(monthTotal, closeTo(500 + 900 + 400, 0.01));
   });
 

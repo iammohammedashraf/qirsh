@@ -27,7 +27,7 @@ import 'support/test_theme.dart';
 
 
 /// A paylater card with nothing posted and two plans still running: the next
-/// payment is the January one at 200.98, and 1,149.55 is still to be billed.
+/// payment is the January one at 175.50, and 1,149.55 is still to be billed.
 Future<AppProvider> _seed() async {
   final app = AppProvider();
   await app.load();
@@ -57,10 +57,10 @@ Future<AppProvider> _seed() async {
   final now = clock.now();
   await app.addRecurring(RecurringPayment(
     id: 'rec_1',
-    name: 'TNT H7 Mirror',
+    name: 'Wall Mirror',
     accountId: 'acc_fawry',
     categoryId: app.categories.first.id,
-    amount: 200.98,
+    amount: 175.50,
     paymentType: 'expense',
     freqVal: 1,
     freqUnit: 'months',
@@ -157,9 +157,9 @@ void main() {
       await settle(tester);
 
       // The figures the card's own screen shows now reach this one.
-      expect(app.cardCommitment('acc_fawry').stillToBeBilled, closeTo(1423.88, 0.01));
-      expect(app.cardCommitment('acc_fawry').nextAmount, closeTo(200.98, 0.01));
-      expect(app.totalCardsCommitted, closeTo(1423.88, 0.01));
+      expect(app.cardCommitment('acc_fawry').stillToBeBilled, closeTo(1321.96, 0.01));
+      expect(app.cardCommitment('acc_fawry').nextAmount, closeTo(175.50, 0.01));
+      expect(app.totalCardsCommitted, closeTo(1321.96, 0.01));
 
       // Nothing has been billed, so the posted figure stays zero - but the
       // screen must not claim he is caught up.
@@ -176,7 +176,7 @@ void main() {
       expect(find.byKey(const Key('cardsAvailableAfterLine')), findsNothing);
       final fawry = app.accounts.firstWhere((a) => a.id == 'acc_fawry');
       expect(app.cardAvailable(fawry),
-          closeTo((fawry.creditLimit ?? 0) - 1423.88, 0.01));
+          closeTo((fawry.creditLimit ?? 0) - 1321.96, 0.01));
 
       await captureFrame(tester,
           lang == 'en' ? 'cards-commitment' : 'cards-commitment-$lang');
