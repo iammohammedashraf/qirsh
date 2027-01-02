@@ -19,6 +19,7 @@ import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/gam3ya_sheets.dart';
 
 import 'support/capture.dart';
+import 'support/frame_locale.dart';
 import 'support/test_theme.dart';
 
 Future<AppProvider> _seed() async {
@@ -65,7 +66,7 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: testTheme(surface: TestSurface.dark, amoled: true),
+          theme: testTheme(appFont: 'default'),
           home: home,
         ),
       ),
@@ -88,9 +89,13 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Gam3ya log sheet on the card ($lang)', (tester) async {
+      // The language goes in before the fonts are loaded: a font set picked
+      // for English draws Arabic-Indic digits as empty boxes, which reads as
+      // a broken app when it is a broken harness.
+      useFrameLocale(lang);
+      addTearDown(clearFrameLocale);
       await loadTestFonts();
       final app = await _seed();
-      Numerals.setStyle(null);
       Numerals.setLanguageCode(lang);
       ServiceLocalizations.setLanguageCode(lang);
       addTearDown(() => Numerals.setLanguageCode('en'));
@@ -126,7 +131,7 @@ void main() {
           onStage: find.byKey(const Key('gam3yaSave')));
 
       // The tallest state: the card's own keypad under the rows.
-      await tester.tap(find.byKey(const Key('gam3yaAmount')));
+      await tester.tap(find.byKey(const Key('gam3yaAmountTap')));
       await settle(tester);
       expect(find.byKey(const Key('gam3yaSave')), findsOneWidget,
           reason: 'the action stays pinned with the pad up');
