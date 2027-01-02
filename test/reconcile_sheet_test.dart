@@ -78,8 +78,11 @@ void main() {
     // The field opens on the stored balance, not on the transactions' sum.
     final stored = app.accountById('debitz')!.balance;
     expect(find.byKey(const Key('reconcileHero')), findsOneWidget);
-    expect(find.textContaining(stored.toStringAsFixed(0).replaceAll('-', '')),
-        findsWidgets);
+    // It opens on the stored balance, so there is nothing to write yet: the
+    // figure on the card is already the figure it would write.
+    final opening = tester.widget<Text>(find.byKey(const Key('reconcileDifference')));
+    expect(opening.data, 'Matches its transactions',
+        reason: 'the sheet did not open on the stored balance');
 
     // The transactions are still on the card, as information.
     expect(find.byKey(const Key('reconcileComputed')), findsOneWidget);
