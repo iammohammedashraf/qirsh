@@ -528,13 +528,6 @@
     }
   },
   "wrapped_title": "Qirsh Wrapped",
-  "wrapped_bannerTitle": "Your {month} Wrapped is ready!",
-  "@wrapped_bannerTitle": {
-    "placeholders": {
-      "month": {}
-    }
-  },
-  "wrapped_bannerSub": "Tap to explore your monthly financial story",
   "wrapped_theBigPicture": "In, Out, and What Stayed",
   "wrapped_howMoneyMoved": "Your money in {month}",
   "@wrapped_howMoneyMoved": {
@@ -584,17 +577,6 @@
   "wrapped_nothingWentOutTitle": "Nothing Went Out",
   "wrapped_noSplurge": "No expense was recorded this month",
   "wrapped_heroHabitTitle": "Zero-Spend Days",
-  "wrapped_zeroSpendAchieved": "{count, plural, =1{1 Zero-Spend Day} other{{countText} Zero-Spend Days}}",
-  "@wrapped_zeroSpendAchieved": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "wrapped_heroHabitDesc": "{count, plural, =1{You had 1 day with no expenses.} other{You had {countText} days with no expenses.}}",
   "@wrapped_heroHabitDesc": {
     "placeholders": {
@@ -646,11 +628,9 @@
   "statistics_allAccounts": "All accounts",
   "statistics_income": "Income",
   "statistics_expenses": "Expenses",
-  "statistics_expense": "Expense",
   "statistics_net": "Net",
   "statistics_6MonthOverviewAccount": "6-Month Overview · {accountName}",
   "statistics_6MonthOverview": "6-Month Overview",
-  "statistics_percentOfBudget": "{percent} of budget",
   "add_transaction_editTransaction": "Edit Transaction",
   "add_transaction_addTransaction": "Enter Transaction",
   "add_transaction_amount": "Amount",
@@ -812,7 +792,6 @@
       }
     }
   },
-  "wishlist_viewGoal": "View Savings Goal",
   "savings_linkedWishlist": "Linked to Wishlist: {item}",
   "@savings_linkedWishlist": {
     "placeholders": {
@@ -857,11 +836,7 @@
   "assets_notesOptional": "Notes (optional)",
   "assets_saveChanges": "Save Changes",
   "currency_converter_ratesUnavailable": "Exchange rates unavailable. Connect to the internet and sync.",
-  "transfer_fromAcc": "From ({currency})",
-  "transfer_toAcc": "To ({currency})",
   "transfer_exchangeRatesNotLoaded": "Exchange rates not loaded — amount will be transferred as-is",
-  "transfer_amount": "Amount",
-  "transfer_noteOptional": "Note (optional)",
   "export_from": "From",
   "export_to": "To",
   "export_txCount": "{count, plural, =1{1 transaction in range} other{{countText} transactions in range}}",
@@ -1158,9 +1133,6 @@
   "loans_deletePayment": "Delete Payment",
   "loans_confirmDeletePayment": "Are you sure you want to delete this payment record?",
   "split_transactions_title": "Split Categories",
-  "split_transactions_removeSplit": "Remove Split",
-  "split_transactions_remaining": "Remaining",
-  "split_transactions_fillRemaining": "Fill Remaining",
   "split_transactions_breakdown": "Split Breakdown",
   "split_transactions_mismatchError": "Split amounts must equal the total amount.",
   "netWorth_title": "Net Worth",
@@ -1244,10 +1216,8 @@
       }
     }
   },
-  "transactions_changeCategory": "Change Category",
   "transactions_deleteSelected": "Delete Selected",
   "transactions_advancedFilters": "Advanced Filters",
-  "transactions_clearAll": "Clear All",
   "transactions_amountRange": "Amount Range",
   "transactions_minAmount": "Min Amount",
   "transactions_maxAmount": "Max Amount",
@@ -1437,7 +1407,6 @@
   "common_invalid": "Invalid",
   "common_none": "None",
   "common_on": "On",
-  "upcoming_sectionTitle": "Upcoming",
   "chip_split": "Split",
   "coming_moreCount": "{count, plural, =1{1 more} other{{countText} more}}",
   "@coming_moreCount": {
@@ -1475,7 +1444,6 @@
     }
   },
   "upcoming_pay": "Pay",
-  "upcoming_edit": "Edit",
   "upcoming_deposit": "Deposit",
   "acct_groupCash": "Cash",
   "acct_groupBanks": "Banks",
@@ -1608,19 +1576,7 @@
       }
     }
   },
-  "transactions_dayEntries": "{count, plural, =1{1 entry} other{{countText} entries}}",
-  "@transactions_dayEntries": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "split_total": "Total",
-  "transactions_splitBadge": "Split",
   "transactions_splitParts": "{count, plural, =1{1 part} other{{countText} parts}}",
   "@transactions_splitParts": {
     "placeholders": {
@@ -1643,7 +1599,6 @@
       }
     }
   },
-  "transactions_repeatsBadge": "Repeats",
   "transactions_feeTag": "Fee {amount}",
   "@transactions_feeTag": {
     "placeholders": {
@@ -1652,27 +1607,11 @@
       }
     }
   },
-  "transactions_transferRoute": "{from} to {to}",
-  "@transactions_transferRoute": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "transactions_loanReceived": "Loan received",
-  "transactions_certificateTag": "Certificate",
   "transactions_debtsSection": "Debts & lending",
-  "transactions_moreFilters": "More filters",
   "transactions_instalmentsFilter": "Instalments",
   "transactions_clearSelection": "Clear selection",
-  "transactions_transferTitle": "Transfer Transaction",
-  "transactions_transferBody": "This transaction is part of an account transfer. Individual legs cannot be modified directly to preserve balance integrity. Would you like to delete this transfer?",
   "transactions_deleteTransfer": "Delete Transfer",
-  "transactions_transferDeleted": "Transfer deleted",
   "transactions_certTitle": "Certificate Transaction",
   "transactions_certBody": "This transaction is linked to a time deposit / certificate. To keep principal and yield ledgers in sync, manage it from the Certificates screen.",
   "transactions_viewCertificate": "View Certificate",
@@ -1974,8 +1913,6 @@
   "wrapped_overspendLabel": "Overspend",
   "wrapped_topCategoryLabel": "Top Category",
   "wrapped_zeroSpendDaysLabel": "Zero-Spend Days",
-  "wrapped_footerTag": "★ Private & Offline Financial Mastery ★",
-  "yearly_noDataBadge": "No Data",
   "analysis_noData": "No Data",
   "analysis_noDataSub": "Add a transaction and this month fills in.",
   "export_formatHeader": "EXPORT FORMAT",
@@ -2823,7 +2760,6 @@
   "cardDetail_reconcileStored": "Stored {amount}",
   "cardDetail_reconcileComputed": "Transactions say {amount}",
   "cardDetail_reconcileTarget": "The balance it should be",
-  "cardDetail_reconcileBodyStored": "Stored balance: {amount}",
   "cardDetail_reconcileBodyFrom": "From {count, plural, =1{1 transaction} other{{countText} transactions}}",
   "@cardDetail_reconcileBodyFrom": {
     "placeholders": {
@@ -2942,18 +2878,6 @@
   "cat_sys_transfer_fee": "Extra fees",
   "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{countText} payments in total}}",
   "@add_transaction_repeatCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "transactions_changeDate": "Change date",
-  "transactions_dateChangedCount": "{count, plural, =1{Moved 1 item to the new date} other{Moved {countText} items to the new date}}",
-  "@transactions_dateChangedCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -3158,8 +3082,6 @@
   },
   "gam3ya_totalAmount": "Total amount",
   "gam3ya_endDate": "End date",
-  "add_transaction_deposit": "Deposit (not income)",
-  "add_transaction_withdraw": "Withdraw (not spending)",
   "gam3ya_editPayoutTitle": "Edit payout log",
   "gam3ya_markUnreceived": "Mark unreceived (undo)",
   "accountDetail_netThisPeriod": "Net this period",
@@ -3488,10 +3410,6 @@
         "type": "String"
       }
     }
-  },
-  "update_markTooltip": "A newer build is ready",
-  "@update_markTooltip": {
-    "description": "In-app updater"
   },
   "update_markLabel": "Update",
   "@update_markLabel": {
@@ -3924,39 +3842,9 @@
     }
   },
   "balanceChanges_title": "Balance changes",
-  "balanceChanges_handEditsTitle": "Hand edits",
-  "balanceChanges_notSpending": "Not spending",
-  "balanceChanges_sourceEdit": "Edited by hand",
-  "balanceChanges_sourceReconcile": "Reconciled with transactions",
-  "balanceChanges_sourceGold": "Gold repriced",
-  "balanceChanges_range": "{from} → {to}",
-  "@balanceChanges_range": {
-    "description": "One recorded balance change: what it was and what it became",
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "to": {
-        "type": "String"
-      }
-    }
-  },
   "entry_row_balanceChange": "Balance before and after",
-  "card_reconcileRecorded": "Recorded manual changes: {amount} ({count})",
-  "@card_reconcileRecorded": {
-    "description": "In the reconcile dialog: how much of the gap is recorded hand-made balance changes",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "backup_balanceChanges": "Balance changes",
   "entry_pill_repeat": "Repeat",
-  "add_transaction_date": "Date",
   "entry_row_extraFee": "Extra fee",
   "entry_fee_noSameCurrencyAccount": "None of your accounts is in this entry's currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.",
   "entry_fee_currencyMismatch": "The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.",
@@ -3978,7 +3866,6 @@
       }
     }
   },
-  "transactions_showResults": "Show results",
   "transactions_noFilters": "No filters on",
   "theming_title": "Theming",
   "theming_page": "Screen ground",
