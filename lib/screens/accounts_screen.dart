@@ -14,6 +14,7 @@ import '../theme/ember.dart';
 import 'position_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/app_numeric_keypad.dart';
 import '../widgets/entry_card.dart';
 import '../theme/glass.dart';
 import '../widgets/fintech_components.dart';
@@ -1157,6 +1158,11 @@ class _AccountSheetState extends State<_AccountSheet> {
 
   bool _submitted = false;
 
+  /// The figure types on the card's own keypad, and the pad starts
+  /// closed: the form opens on the rows, and tapping the figure is what
+  /// brings the keys up. Tapping it again puts them away.
+  bool _showKeypad = false;
+
   bool get isEdit => widget.existing != null;
   bool get isGold => _type == 'gold';
 
@@ -1451,13 +1457,14 @@ class _AccountSheetState extends State<_AccountSheet> {
       hero: isGold
           ? EntryAmountHero(
               controller: _gramsCtrl,
+              amountKey: const Key('accountGramsTap'),
               currencyLabel: l10n.accounts_weightInGrams,
               eyebrow: '$_goldKarat ${l10n.accounts_goldPurityKarat}',
               meta: preview == null
                   ? null
                   : formatAmount(preview, app.settings.currency),
               accent: const Color(0xFFC9A227),
-              onTapAmount: () => setState(() {}),
+              onTapAmount: () => setState(() => _showKeypad = !_showKeypad),
               onTapCurrency: () async {
                 final picked =
                     await showCurrencyPicker(context, current: _currency);
@@ -1471,10 +1478,11 @@ class _AccountSheetState extends State<_AccountSheet> {
             )
           : EntryAmountHero(
               controller: _balCtrl,
+              amountKey: const Key('accountBalanceTap'),
               currencyLabel: emberCurrencyLabel(_currency, localeName),
               eyebrow: balanceLabel,
               accent: colour,
-              onTapAmount: () => setState(() {}),
+              onTapAmount: () => setState(() => _showKeypad = !_showKeypad),
               onTapCurrency: () async {
                 final picked =
                     await showCurrencyPicker(context, current: _currency);
@@ -1797,6 +1805,13 @@ class _AccountSheetState extends State<_AccountSheet> {
           const SizedBox(height: 14),
         ],
       ],
+      keypad: _showKeypad
+          ? AppNumericKeypad(
+              ember: true,
+              controller: _balCtrl,
+              onChanged: (_) => setState(() => _submitted = false),
+            )
+          : null,
       saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
       saveKey: const Key('accountSave'),
       onSave: () {
@@ -1840,6 +1855,10 @@ class _CardSheetState extends State<_CardSheet> {
   bool _creditReminderEnabled = false;
   bool _creditEarlyReminderEnabled = false;
   TimeOfDay _creditReminderTime = const TimeOfDay(hour: 9, minute: 0);
+
+  /// The figure types on the card's own keypad; tapping it brings the
+  /// keys up, and tapping it again puts them away.
+  bool _showKeypad = false;
 
   bool _submitted = false;
 
@@ -2061,11 +2080,12 @@ class _CardSheetState extends State<_CardSheet> {
           ? null
           : EntryAmountHero(
               controller: _balCtrl,
+              amountKey: const Key('cardBalanceTap'),
               currencyLabel: emberCurrencyLabel(_currency, localeName),
               eyebrow: balanceLabel,
               helperText: isCredit ? l10n.accounts_cardDebtHint : null,
               accent: Color(_color),
-              onTapAmount: () => setState(() {}),
+              onTapAmount: () => setState(() => _showKeypad = !_showKeypad),
               onTapCurrency: () async {
                 final picked =
                     await showCurrencyPicker(context, current: _currency);
@@ -2316,6 +2336,13 @@ class _CardSheetState extends State<_CardSheet> {
           ),
         ),
       ],
+      keypad: _showKeypad
+          ? AppNumericKeypad(
+              ember: true,
+              controller: _balCtrl,
+              onChanged: (_) => setState(() => _submitted = false),
+            )
+          : null,
       saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
       saveKey: const Key('cardSave'),
       onSave: () {

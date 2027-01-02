@@ -3151,7 +3151,6 @@ class EmberAmountDisplay extends StatelessWidget {
       height: 1.0,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final hero = variant == EmberMoneyVariant.hero;
     final fractionStyle = TextStyle(
       // In Arabic-Indic numerals the zero is a dot, and a dot at a third of the
       // figure's ink is no dot at all on a black card: the figure then reads as
@@ -3162,13 +3161,13 @@ class EmberAmountDisplay extends StatelessWidget {
           : Numerals.arabicIndic
               ? wholeColor
               : Ember.faint.withValues(alpha: 0.75),
-      // Only a hero headline splits its figure. Anywhere else the amount is
-      // one size and one weight, so the decimals sit with the rest of it.
-      // In Arabic-Indic numerals a shrunken ".00" reads as an ellipsis, so
-      // there the hero fraction keeps its size and only the weight carries it.
-      fontSize: hero && !Numerals.arabicIndic
-          ? figureSize * 0.52
-          : figureSize,
+      // The decimals sit on the figure's own line, at the figure's own size,
+      // and only their ink is quieter. A shrunken run aligned to a bold
+      // figure's baseline reads as if it had dropped below the line, which is
+      // exactly how he described it. In Arabic-Indic numerals the zero is a
+      // dot and a dot at a third of the ink is no dot at all, so there the
+      // decimals also keep the whole figure's ink.
+      fontSize: figureSize,
       fontWeight: FontWeight.w800,
       height: 1.0,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -3178,7 +3177,7 @@ class EmberAmountDisplay extends StatelessWidget {
       child: Directionality(
         textDirection: ui.TextDirection.ltr,
         child: Text(
-          whole.isEmpty ? Numerals.digits('0') : Numerals.digits(whole),
+          Numerals.digits(_groupThousands(whole.isEmpty ? '0' : whole)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: wholeStyle,
@@ -3263,6 +3262,26 @@ class EmberAmountDisplay extends StatelessWidget {
   }
 }
 
+
+/// The integer part with a separator every three digits.
+///
+/// A figure drawn straight from what was stored reads as a wall of digits:
+/// 19228.59 instead of 19,228.59. Only a run of digits is grouped, so an
+/// expression the entry screen is in the middle of typing ("800 + 50") is
+/// shown exactly as typed. The separator is the ordinary comma in both
+/// numeral sets, the one [Numerals] writes.
+String _groupThousands(String digits) {
+  if (digits.isEmpty) return digits;
+  final negative = digits.startsWith('-');
+  final body = negative ? digits.substring(1) : digits;
+  if (!RegExp(r'^[0-9]+$').hasMatch(body)) return digits;
+  final out = StringBuffer();
+  for (var i = 0; i < body.length; i++) {
+    if (i > 0 && (body.length - i) % 3 == 0) out.write(',');
+    out.write(body[i]);
+  }
+  return negative ? '-$out' : out.toString();
+}
 
 /// The unit itself is the target: tapping the word opens the currency
 /// picker. It carries no arrow, and the padding gives it a hit area tall
