@@ -1452,17 +1452,6 @@
   "acct_groupCards": "Cards",
   "acct_groupPaylater": "Pay later",
   "acct_groupGold": "Gold",
-  "bill_peopleCount": "{count, plural, =1{1 person} other{{countText} people}}",
-  "@bill_peopleCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "common_enabledAt": "Enabled ({time})",
   "@common_enabledAt": {
     "placeholders": {
@@ -1611,7 +1600,6 @@
   "transactions_debtsSection": "Debts & lending",
   "transactions_instalmentsFilter": "Instalments",
   "transactions_clearSelection": "Clear selection",
-  "transactions_deleteTransfer": "Delete Transfer",
   "transactions_certTitle": "Certificate Transaction",
   "transactions_certBody": "This transaction is linked to a time deposit / certificate. To keep principal and yield ledgers in sync, manage it from the Certificates screen.",
   "transactions_viewCertificate": "View Certificate",
@@ -4758,17 +4746,6 @@
   },
   "bank_clearTitle": "Clear the messages I have decided about",
   "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
-  "bank_cleared": "Removed {count, plural, =1{1 message} other{{countText} messages}}.",
-  "@bank_cleared": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_unitMonthOne": "month",
   "bank_unitMonthFew": "months",
   "bank_unitMonthMany": "months",
