@@ -428,7 +428,7 @@ clerk: 1.22.8.0.150
 ### Fixed
 - **A fraction he starts takes his digits.** The rule that sends a typed digit into the integer part of a prefilled figure was catching every digit, so once a point was on the screen no fraction could be typed at all: 100.50 came out as 10,050.00. A fraction he has just started - the text ends on the point, or the fraction is one digit in - takes the digit up to its two places, and a full fraction still sends it into the figure. (#415)
 - **The reconcile sheet speaks MSA.** Its target line, the line that says what the apply will write, and the note under them were written in Egyptian colloquial; they are MSA now, and the sheet keeps the app's own words for a card with nothing recorded. (#415)
-- **The correction's pair reads whole.** The before-and-after row wrote both figures with their currency unit and an arrow between them, which at a phone's width cut the old figure to "5,0...". The row writes the two figures and the unit once, at the end, in the unit the rest of the screen uses. (#415)
+- **The correction's pair is written once, and the row is still too narrow for it.** The before-and-after row used to write each figure with its own currency unit and an arrow between them; it writes the two figures and the unit once now, at the end. At a phone's width that row is still narrower than the pair needs, and this build draws the old figure cut to "...5,000.0". The row's width is fixed in the next build. (#415)
 
 ## [1.22.29.1.211] - 2027-01-02 · his-figure
 
@@ -2086,7 +2086,7 @@ alloy: 1.22.6.0.146
 ### مصلح
 - **الكسر الذي يبدأه يأخذ أرقامه.** القاعدة التي ترسل الرقم المكتوب إلى صحيح الرقم المتعبّى كانت تلتقط كل رقم، فبعد أن تظهر النقطة لا يمكن كتابة كسر إطلاقاً: 100.50 كانت تصير 10,050.00. الكسر الذي بدأه للتو - والنص ينتهي عند النقطة، أو الكسر فيه رقم واحد - يأخذ الرقم حتى خانتيه، والكسر المكتمل يظل يرسل الرقم إلى الصحيح. (#415)
 - **ورقة المطابقة تتكلم بالفصحى.** سطر الرصيد الذي ينبغي أن يكون، والسطر الذي يقول ما سيكتبه التطبيق، والملاحظة تحتهما، كانت مكتوبة بالعامية المصرية؛ وصارت بالفصحى، وتظل الورقة تستعمل كلمات التطبيق نفسها للكارت الذي لم يُسجَّل عليه شيء. (#415)
-- **رقم التصحيح يُقرأ كاملاً.** سطر قبل وبعد كان يكتب الرقمين مع وحدة العملة وسهم بينهما، فكان الرقم القديم يُقطع عند عرض الهاتف إلى "5,0...". السطر يكتب الرقمين والوحدة مرة واحدة في آخره، بالوحدة التي تستعملها بقية الشاشة. (#415)
+- **رقم التصحيح يُكتب مرة واحدة، والسطر ما زال أضيق من أن يحمله.** سطر قبل وبعد كان يكتب كل رقم بوحدته وسهماً بينهما؛ وصار يكتب الرقمين والوحدة مرة واحدة في آخره. وعند عرض الهاتف يظل السطر أضيق من أن يظهره كاملاً، وهذا البناء يرسم الرقم القديم مقطوعاً إلى "...5,000.0". ويُصلح عرض السطر في البناء التالي. (#415)
 
 ## [1.22.29.1.211] - 2027-01-02 · his-figure
 
