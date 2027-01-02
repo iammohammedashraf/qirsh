@@ -50,6 +50,55 @@ const List<String> kEgyptian = <String>[
   'يعني',
 ];
 
+/// The Egyptian in [lines] between the two indexes, as "entry: «word»".
+///
+/// Comment blocks are skipped: a round's own short name in Arabic is not copy,
+/// and holding it to the record's voice would fail on «مش ائتمان» from a round
+/// that shipped a year ago.
+List<String> scan(List<String> lines, int from, int to) {
+  final offenders = <String>[];
+  var entry = '(before the first entry)';
+  var inComment = false;
+  for (var i = from; i < to; i++) {
+    final line = lines[i];
+    final open = line.indexOf('<!--');
+    final close = line.indexOf('-->');
+    if (open >= 0 && (close < 0 || close < open)) {
+      inComment = true;
+      continue;
+    }
+    if (inComment) {
+      if (close >= 0) inComment = false;
+      continue;
+    }
+    if (line.startsWith('## [')) {
+      entry = line.replaceFirst('## [', '').split(']').first;
+      continue;
+    }
+    // Diacritics are stripped before the comparison: «يُضبط» and «يضبط» are
+    // the same word, and a guard that misses one spelling is no guard.
+    final tokens = line
+        .replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '')
+        .split(RegExp(r'[^\u0621-\u064A]+'))
+        .where((t) => t.isNotEmpty);
+    for (final t in tokens) {
+      if (kEgyptian.contains(t)) {
+        offenders.add('$entry: «$t»');
+        break;
+      }
+    }
+  }
+  return offenders;
+}
+
+/// Where an entry's heading is in the Arabic half, and where its body ends.
+int headingOf(List<String> lines, String version, {required int after}) {
+  for (var i = after; i < lines.length; i++) {
+    if (lines[i].startsWith('## [$version]')) return i;
+  }
+  return -1;
+}
+
 void main() {
   test('the record writes MSA in its Arabic half, from the watermark up', () {
     final lines = File('CHANGELOG.md').readAsLinesSync();
@@ -67,48 +116,33 @@ void main() {
       }
     }
     expect(watermarkAt, greaterThan(-1),
-        reason: 'the Arabic half has no entry for $kFirstMsaEntry, which is the '
+        reason:
+            'the Arabic half has no entry for $kFirstMsaEntry, which is the '
             'first one written in MSA; the watermark moved or the entry did');
 
-    final offenders = <String>[];
-    var entry = '(before the first entry)';
-    // The works table and the other comment blocks above the entries are the
-    // archive's, not a new entry's: a round's own short name in Arabic is not
-    // copy, and holding it to the record's voice would fail on «مش ائتمان»
-    // from a round that shipped a year ago.
-    var inComment = false;
-    for (var i = arStart; i < watermarkAt; i++) {
-      final line = lines[i];
-      final open = line.indexOf('<!--');
-      final close = line.indexOf('-->');
-      if (open >= 0 && (close < 0 || close < open)) {
-        inComment = true;
-        continue;
-      }
-      if (inComment) {
-        if (close >= 0) inComment = false;
-        continue;
-      }
-      if (line.startsWith('## [')) {
-        entry = line.replaceFirst('## [', '').split(']').first;
-        continue;
-      }
-      // Diacritics are stripped before the comparison: «يُضبط» and «يضبط» are
-      // the same word, and a guard that misses one spelling is no guard.
-      final tokens = line
-          .replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '')
-          .split(RegExp(r'[^\u0621-\u064A]+'))
-          .where((t) => t.isNotEmpty);
-      for (final t in tokens) {
-        if (kEgyptian.contains(t)) {
-          offenders.add('$entry: «$t»');
-          break;
-        }
-      }
-    }
+    final offenders = scan(lines, arStart, watermarkAt);
 
     expect(offenders, isEmpty,
         reason: 'the Arabic half of the record is MSA from $kFirstMsaEntry up. '
             'These lines carry Egyptian:\n${offenders.join('\n')}');
+  });
+
+  test('the marker list still recognises the Egyptian it was built from', () {
+    // A guard is only worth its gate if the words it looks for are the words
+    // that were actually written. 1.22.29.1.211's Arabic half is real Egyptian
+    // that shipped, so the list has to bite on it; if a later tidy-up empties
+    // the list, this fails instead of every entry passing for no reason.
+    final lines = File('CHANGELOG.md').readAsLinesSync();
+    final arStart = lines.indexWhere((l) => l.trim() == '<!-- ar -->');
+    final at = headingOf(lines, '1.22.29.1.211', after: arStart);
+    expect(at, greaterThan(-1), reason: 'the Arabic half has no 211 entry');
+    final next = headingOf(lines, '1.22.29.0.210', after: at);
+    expect(next, greaterThan(at), reason: 'the Arabic half has no 210 entry');
+
+    final offenders = scan(lines, at, next);
+    expect(offenders, isNotEmpty,
+        reason:
+            'the 211 entry is Egyptian, so the marker list must flag it; an '
+            'empty result means the guard no longer reads what it is given');
   });
 }
