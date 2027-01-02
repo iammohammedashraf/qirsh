@@ -188,7 +188,12 @@ TransactionRowData transactionRowData(
         ? Ember.muted
         : (t.isCorrection
             ? Ember.muted
-            : (t.isInvestment ? Ember.transfer : null)),
+            // Money moved rather than spent: a gam3ya contribution, a payout,
+            // a loan instalment, a bill share. It is not an expense, so it
+            // does not wear the expense colour.
+            : (t.isInvestment || app.isMovedMoney(t)
+                ? Ember.transfer
+                : null)),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,

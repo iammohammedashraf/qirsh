@@ -3946,6 +3946,7 @@
     "description": "The debt page and its payment sheet."
   },
   "debt_movedMoney": "Moved money",
+  "tx_movedMoney": "Moved money",
   "@debt_movedMoney": {
     "description": "The debt page and its payment sheet."
   },

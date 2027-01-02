@@ -2199,6 +2199,7 @@
   "debt_due": "مستحق",
   "debt_payment": "دفعة",
   "debt_movedMoney": "حرّك رصيدًا",
+  "tx_movedMoney": "حركة أموال",
   "debt_noTransaction": "بدون حركة",
   "debt_allWith": "كل الديون مع {name}",
   "card_instalmentsDueLabel": "المستحق هذا الشهر",

@@ -126,7 +126,11 @@ class _TransactionDetailCard extends StatelessWidget {
                                 ? Ember.muted
                                 : (t.isTransfer
                                     ? Ember.transfer
-                                    : (isIncome ? Ember.income : Ember.text)),
+                                    : (isIncome
+                                        ? Ember.income
+                                        : (app.isMovedMoney(t)
+                                            ? Ember.transfer
+                                            : Ember.text))),
                             fontSize: 22,
                             fontWeight: FontWeight.w800),
                       ),

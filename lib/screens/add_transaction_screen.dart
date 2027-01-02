@@ -372,11 +372,24 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     });
   }
 
+  /// Money that moves between places without being income or spending - a
+  /// gam3ya contribution, a gam3ya payout, a loan instalment, a bill share, a
+  /// balance correction. The form says what the row really is rather than
+  /// calling it the expense it is not.
+  bool get _movedMoney {
+    final e = widget.existing;
+    if (e == null) return false;
+    return context.read<AppProvider>().isMovedMoney(e);
+  }
+
   /// Which segment of the type switch the form is on.
   int get _segmentIndex {
     if (_isTransferMode) return 2;
     if (_categoryId == 'sys_deposit') return 3;
     if (_categoryId == 'sys_withdraw') return 4;
+    // A moved-money row belongs to none of the segments: showing Expense
+    // selected said the row was spending, which is the defect.
+    if (_movedMoney) return -1;
     return _type == 'income' ? 1 : 0;
   }
 
@@ -923,15 +936,17 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     final cat = app.categoryById(_categoryId ?? '');
     final localeName = Localizations.localeOf(context).languageCode;
-    final Color accent = _isTransferMode
+    final Color accent = (_isTransferMode || _movedMoney)
         ? Ember.transfer
         : (_type == 'income' ? Ember.income : Ember.accent);
     final Color catColor = cat != null ? Color(cat.colorValue) : accent;
-    final String typeLabel = _isTransferMode
-        ? l10n.transfer_transfer
-        : (_type == 'income'
-            ? l10n.add_transaction_income
-            : l10n.add_transaction_expense);
+    final String typeLabel = _movedMoney
+        ? l10n.tx_movedMoney
+        : (_isTransferMode
+            ? l10n.transfer_transfer
+            : (_type == 'income'
+                ? l10n.add_transaction_income
+                : l10n.add_transaction_expense));
     final String categoryLabel = _isSplit
         ? l10n.split_transactions_title
         : (cat != null
