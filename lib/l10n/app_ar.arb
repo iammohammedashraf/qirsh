@@ -1838,6 +1838,7 @@
   "debts_lent": "مُقرَض",
   "gam3ya_logPaymentTitle": "تسجيل دفعة",
   "gam3ya_logPayoutTitle": "تسجيل القبض",
+  "gam3ya_receivedOnly": "تسجيل القبض دون حركة",
   "gam3ya_editPeriodTitle": "تعديل القسط",
   "gam3ya_skip": "تخطي",
   "gam3ya_account": "الحساب",

@@ -332,39 +332,6 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                         // same as the confirm-payment sheet: two sheets that
                         // disagree about where the account lives is one
                         // design too many.
-                        if (app.accountById(_accountId ?? '') != null)
-                          InkWell(
-                            key: const Key('gam3yaAccountRow'),
-                            onTap: _pickAccount,
-                            borderRadius: BorderRadius.circular(10),
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 4, bottom: 2),
-                              child: Row(children: [
-                                Container(
-                                  width: 10,
-                                  height: 10,
-                                  decoration: BoxDecoration(
-                                    color: Color(app
-                                        .accountById(_accountId ?? '')!
-                                        .colorValue),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    app.accountById(_accountId ?? '')!.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                ),
-                                const Icon(Icons.chevron_right_rounded,
-                                    size: 18),
-                              ]),
-                            ),
-                          ),
                         Builder(builder: (ctx) {
                       final feeDefault = feeAccountDefault(
                         accounts: app.spendableAccounts,
@@ -413,16 +380,41 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
           ),
       ],
       rows: [
-        if (showMoney)
-          EntryTextRow(
-            rowKey: const Key('gam3yaNote'),
-            icon: Icons.notes_rounded,
-            label: l10n.gam3ya_note,
-            controller: _noteCtrl,
-            hint: l10n.gam3ya_note,
-            maxLines: 2,
+        // The account is a row of this sheet, not a line inside the amount
+        // card: his ruling, and the same place every entry form puts it now.
+        // The card keeps the figure, the fee chip and the date line.
+        if (!(_noTx && !_isEditPayout) &&
+            app.accountById(_accountId ?? '') != null)
+          EmberRow(
+            key: const Key('gam3yaAccountRow'),
+            icon: Icons.account_balance_wallet_outlined,
+            label: _isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
+            value: app.accountById(_accountId ?? '')!.name,
             accent: Ember.accent,
-            onChanged: (_) => setState(() {}),
+            onTap: _pickAccount,
+          ),
+        // The note is a row of this sheet, dressed like the entry screen's
+        // note row: a label, what it holds, and a hairline between it and the
+        // next row. It used to be a bordered text field of its own, which made
+        // the sheet read as three stacked boxes instead of one form.
+        if (showMoney)
+          EmberRow(
+            key: const Key('gam3yaNote'),
+            icon: Icons.sticky_note_2_outlined,
+            label: l10n.gam3ya_note,
+            value: _noteCtrl.text.trim().isEmpty
+                ? null
+                : _noteCtrl.text.trim().replaceAll('\n', ' '),
+            accent: Ember.accent,
+            onTap: () async {
+              final v = await showEmberTextSheet(
+                context,
+                title: l10n.gam3ya_note,
+                initial: _noteCtrl.text,
+                maxLines: 2,
+              );
+              if (v != null && mounted) setState(() => _noteCtrl.text = v);
+            },
           ),
       ],
       extras: [
@@ -438,7 +430,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
               await app.markGam3yaPayoutReceivedOnly(widget.circle);
               if (mounted) nav.pop();
             },
-            child: const Text('Mark received only (no transaction)'),
+            child: Text(l10n.gam3ya_receivedOnly),
           ),
         ],
         if (_isEditPayout) ...[

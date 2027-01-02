@@ -3066,6 +3066,7 @@
   "debts_lent": "Lent",
   "gam3ya_logPaymentTitle": "Log payment",
   "gam3ya_logPayoutTitle": "Log payout",
+  "gam3ya_receivedOnly": "Mark received only (no transaction)",
   "gam3ya_editPeriodTitle": "Edit contribution",
   "gam3ya_skip": "Skip",
   "gam3ya_account": "Account",
