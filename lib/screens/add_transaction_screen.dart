@@ -351,6 +351,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     super.dispose();
   }
 
+  /// Deposit and withdrawal are movements of their own on the switch, not an
+  /// expense or an income with a quiet category.
+  ///
+  /// The record they write is the one the money model already understands: an
+  /// income carrying the deposit category, an expense carrying the withdrawal
+  /// category, both of which [AppTransaction.isNeutralFlow] keeps out of income
+  /// and spending while the balance moves by the full amount. What was missing
+  /// was the choice: he had to pick Income and then find a category for money
+  /// that is not income.
+  void _setNeutralType(bool deposit) {
+    setState(() {
+      _type = deposit ? 'income' : 'expense';
+      _categoryId = deposit ? 'sys_deposit' : 'sys_withdraw';
+      _submitted = false;
+      if (_isSplit) {
+        _isSplit = false;
+        _activeAmountController = _amtCtrl;
+      }
+    });
+  }
+
+  /// Which segment of the type switch the form is on.
+  int get _segmentIndex {
+    if (_isTransferMode) return 2;
+    if (_categoryId == 'sys_deposit') return 3;
+    if (_categoryId == 'sys_withdraw') return 4;
+    return _type == 'income' ? 1 : 0;
+  }
+
   void _setType(String t) {
     setState(() {
       _type = t;
@@ -1256,16 +1285,42 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         },
       ),
       underHero: [
-        EmberSegmented(
-          index: _isTransferMode ? 2 : (_type == 'income' ? 1 : 0),
-          segments: [
-            EmberSegment(l10n.add_transaction_expense, Ember.accent),
-            EmberSegment(l10n.add_transaction_income, Ember.income),
-            if (!isEdit)
-              EmberSegment(l10n.transfer_transfer, Ember.transfer),
+        // Five types on one row is five labels wrapped onto two lines each -
+        // "Expens / e" - so the switch is two rows: what the entry is (spend,
+        // earn, move) and the two movements that are neither. Nothing is
+        // highlighted in the row above while a movement is picked, and the
+        // other way round.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EmberSegmented(
+              index: _segmentIndex <= 2 ? _segmentIndex : -1,
+              segments: [
+                EmberSegment(l10n.add_transaction_expense, Ember.accent),
+                EmberSegment(l10n.add_transaction_income, Ember.income),
+                if (!isEdit)
+                  EmberSegment(l10n.transfer_transfer, Ember.transfer),
+              ],
+              onChanged: (i) {
+                if (i == 2) {
+                  _setType('transfer');
+                } else {
+                  _setType(i == 1 ? 'income' : 'expense');
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+            EmberSegmented(
+              index: _categoryId == 'sys_deposit'
+                  ? 0
+                  : (_categoryId == 'sys_withdraw' ? 1 : -1),
+              segments: [
+                EmberSegment(l10n.entry_row_deposit, Ember.income),
+                EmberSegment(l10n.entry_row_withdraw, Ember.accent),
+              ],
+              onChanged: (i) => _setNeutralType(i == 0),
+            ),
           ],
-          onChanged: (i) =>
-              _setType(const ['expense', 'income', 'transfer'][i]),
         ),
       ],
       rows: rows,
