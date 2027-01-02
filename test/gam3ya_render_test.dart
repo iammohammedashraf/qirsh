@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -152,9 +151,11 @@ void main() {
     await settle(tester);
     await tester.tap(markPaid);
     await settle(tester);
-    final preset =
-        tester.widget<DateTimeFields>(find.byType(DateTimeFields)).value;
-    expect(DateUtils.dateOnly(preset), firstOpen);
+    // The sheet carries its date on the amount card's faded line now, not in
+    // a pair of date and time cards of its own. The behaviour is unchanged:
+    // it opens on the open period, not on today.
+    final hero = tester.widget<EntryAmountHero>(find.byType(EntryAmountHero));
+    expect(hero.meta, contains(AppDate('d MMMM yyyy').format(firstOpen)));
     // Do not submit the shortcut. The recorded payment is still August.
     expect((await db.getGam3yaPayments()).single.monthIndex, 5);
   });
