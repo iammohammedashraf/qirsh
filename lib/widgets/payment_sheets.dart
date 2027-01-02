@@ -346,42 +346,6 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (!choice.noTx)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: InkWell(
-                              key: const Key('payConfirmAccountRow'),
-                              onTap: pickAccount,
-                              borderRadius: BorderRadius.circular(10),
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 6),
-                                child: Row(children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: Color(selected?.colorValue ??
-                                          0xFF9E9E9E),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      selected?.name ?? '',
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                  const Icon(Icons.chevron_right_rounded,
-                                      size: 18),
-                                ]),
-                              ),
-                            ),
-                          ),
-                        if (!choice.noTx)
                           EntryFeeChip(
                             key: const Key('payConfirmFee'),
                             amountText: _feeText,
@@ -397,6 +361,18 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                     ),
             ),
       rows: [
+        // The account is a row of this sheet, not a line inside the amount
+        // card: his ruling, and where every entry form puts it now. The card
+        // keeps the figure, the fee chip and the date line.
+        if (!widget.skip && choice != null && !choice.noTx)
+          EmberRow(
+            key: const Key('payConfirmAccountRow'),
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.payConfirm_account,
+            value: selected?.name ?? '',
+            accent: color,
+            onTap: pickAccount,
+          ),
         if (widget.skip)
           EmberRow(
             icon: Icons.event_rounded,

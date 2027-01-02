@@ -1827,6 +1827,7 @@
   "payConfirm_confirmDeposit": "تأكيد الإيداع",
   "payConfirm_skipTitle": "تأكيد التخطي",
   "payConfirm_date": "التاريخ",
+  "payConfirm_account": "الحساب",
   "payConfirm_time": "الوقت",
   "payConfirm_skipNote": "الدفعة المتخطاة تحرّك الجدول ولا تُحسب كمدفوعة.",
   "payEdit_title": "تعديل الدفعة",
