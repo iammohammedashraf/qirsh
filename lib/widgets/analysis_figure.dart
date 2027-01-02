@@ -16,6 +16,12 @@ class AnalysisFigure extends StatelessWidget {
   /// The figure itself, already formatted and in the app's numeral set.
   final String value;
 
+  /// The currency, written in the app's language - «جنيه مصري» in Arabic, the
+  /// code in English. A tile a third of the screen wide has no room for the
+  /// unit beside the figure, and writing it into the figure is what cut the
+  /// year's totals to "...11,525.00 E". The unit gets its own line.
+  final String? unit;
+
   /// The colour that carries the meaning, the way every card in the app does.
   final Color color;
 
@@ -27,6 +33,7 @@ class AnalysisFigure extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.unit,
     required this.color,
     required this.onTap,
   });
@@ -54,11 +61,25 @@ class AnalysisFigure extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 11, color: color, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+            // A figure is never cut: it shrinks to the width it has. An
+            // ellipsized total is a wrong number, not a narrow one.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(value,
+                  maxLines: 1,
+                  style: TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+            ),
+            if (unit != null)
+              Text(unit!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 10,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: color.withValues(alpha: 0.8))),
           ],
         ),
       ),
