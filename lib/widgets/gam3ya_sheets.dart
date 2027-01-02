@@ -79,7 +79,11 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       _at = r.date;
       _paid = true;
       _accountId = r.accountId ?? g.accountId;
-      _amountCtrl = TextEditingController(text: r.amount.toStringAsFixed(2));
+      // Grouped like every other figure on the screen: the keypad groups what
+      // he types, so a prefilled 5,000.00 that read 5000.00 was the one number
+      // on the sheet without its separator.
+      _amountCtrl = TextEditingController(
+          text: groupThousandsText(r.amount.toStringAsFixed(2)));
       _noteCtrl = TextEditingController(text: r.notes);
     } else if (r != null) {
       _at = r.date;
@@ -87,13 +91,15 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       _noTx = !r.isSkipped && r.transactionId == null;
       _accountId = r.accountId ?? g.accountId;
       _amountCtrl = TextEditingController(
-          text: (r.isSkipped ? g.monthlyAmount : r.amount).toStringAsFixed(2));
+          text: groupThousandsText(
+              (r.isSkipped ? g.monthlyAmount : r.amount).toStringAsFixed(2)));
       _noteCtrl = TextEditingController(text: r.isSkipped ? '' : r.notes);
     } else if (_isPayout) {
       _at = now;
       _paid = true;
       _accountId = g.accountId;
-      _amountCtrl = TextEditingController(text: g.payoutAmount.toStringAsFixed(2));
+      _amountCtrl = TextEditingController(
+          text: groupThousandsText(g.payoutAmount.toStringAsFixed(2)));
       _noteCtrl = TextEditingController();
     } else {
       // Pre-filled with the period's own due date, current time of day.
