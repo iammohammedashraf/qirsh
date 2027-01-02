@@ -2822,6 +2822,7 @@
   "cardDetail_reconcileMatches": "Matches its transactions",
   "cardDetail_reconcileStored": "Stored {amount}",
   "cardDetail_reconcileComputed": "Transactions say {amount}",
+  "cardDetail_reconcileTarget": "The balance it should be",
   "cardDetail_reconcileBodyStored": "Stored balance: {amount}",
   "cardDetail_reconcileBodyFrom": "From {count, plural, =1{1 transaction} other{{countText} transactions}}",
   "@cardDetail_reconcileBodyFrom": {
@@ -2835,7 +2836,7 @@
     }
   },
   "cardDetail_reconcileBodyChange": "Change: {amount}",
-  "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
+  "cardDetail_reconcileNote": "The balance is set to the figure you type, and the difference is written down as a balance correction you can open or delete later. The transactions themselves are not changed.",
   "cardDetail_reconcileWillSet": "Reconcile will set the balance to {amount} and record the difference.",
   "@cardDetail_reconcileWillSet": {
     "placeholders": {

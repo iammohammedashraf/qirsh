@@ -3,6 +3,9 @@
 // credit summary, billing cycle info, active instalment plans and recent
 // transactions, with edit access. Opened by tapping a card on the Cards tab.
 import 'package:flutter/material.dart';
+import '../widgets/reconcile_sheet.dart';
+import '../widgets/entry_card.dart';
+import '../utils/snackbar.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 
@@ -457,51 +460,14 @@ class CardDetailScreen extends StatelessWidget {
                     onTap: !off
                         ? null
                         : () async {
-                            final delta = rp.computed - rp.current;
-                            final ok = await showDialog<bool>(
-                              context: ctx,
-                              builder: (d) => AlertDialog(
-                                title: Text(l10n.cardDetail_reconcile),
-                                // One line per fact, each built from its own
-                                // message: a sentence stitched from English
-                                // words and Arabic figures reads as one run of
-                                // nonsense on an Arabic screen.
-                                content: Text([
-                                  l10n.cardDetail_reconcileBodyStored(
-                                      fmt(rp.current)),
-                                  '${l10n.cardDetail_reconcileBodyFrom(rp.txCount, Numerals.count(rp.txCount))}'
-                                  '  ·  '
-                                  '${l10n.cardDetail_reconcileComputed(fmt(rp.computed))}',
-                                  l10n.cardDetail_reconcileBodyChange(
-                                      signedAmount(delta.abs(), currency,
-                                          delta >= 0 ? '+' : '-')),
-                                  // What the tap actually does, in the same
-                                  // shape whatever the numbers are: set the
-                                  // balance to what the ledger says, and write
-                                  // the difference down.
-                                  l10n.cardDetail_reconcileWillSet(
-                                      fmt(rp.computed)),
-                                  l10n.card_reconcileRecorded(
-                                      fmt(app.recordedManualEditsTotal(acc.id)),
-                                      Numerals.count(
-                                          app.recordedManualEditsCount(acc.id))),
-                                ].join('\n') +
-                                    '\n\n' +
-                                    l10n.cardDetail_reconcileNote),
-                                actions: [
-                                  TextButton(
-                                      onPressed: () => Navigator.pop(d, false),
-                                      child: Text(l10n.shared_widgets_cancel)),
-                                  FilledButton(
-                                      key: const Key('reconcileApply'),
-                                      onPressed: () => Navigator.pop(d, true),
-                                      child:
-                                          Text(l10n.cardDetail_reconcileApply)),
-                                ],
-                              ),
-                            );
-                            if (ok == true) {
-                              await app.reconcileAccountBalance(acc.id);
+                            // The sheet takes his figure: it opens on the
+                            // stored balance, and one apply writes one
+                            // correction for the difference and sets the
+                            // balance to what he typed.
+                            final target =
+                                await showReconcileSheet(ctx, acc);
+                            if (target != null) {
+                              await app.reconcileToBalance(acc.id, target);
                             }
                           },
                   ));
@@ -598,12 +564,41 @@ class CardDetailScreen extends StatelessWidget {
                     builder: (_) => AddTransactionScreen(existing: t),
                   ),
                 ),
-                onLongPress: () => Navigator.push(
-                  context,
-                  glassSheetRoute(
-                    builder: (_) => AddTransactionScreen(existing: t),
-                  ),
-                ),
+                // The card's own rows carry their own actions: open the
+                // entry to change it, or delete it here. Deleting from inside
+                // the card was the one thing this list could not do - it sent
+                // him to the ledger and back - and a purchase he entered by
+                // mistake on the card is exactly what he wants to remove
+                // while looking at the card.
+                onLongPress: () async {
+                  final picked = await showEmberOptionSheet<String>(
+                    context,
+                    title: t.description.isEmpty
+                        ? l10n.cardDetail_recentTransactions
+                        : t.description,
+                    options: [
+                      (l10n.detail_edit, 'edit'),
+                      (l10n.common_delete, 'delete'),
+                    ],
+                  );
+                  if (!context.mounted) return;
+                  if (picked == 'edit') {
+                    await Navigator.push(
+                      context,
+                      glassSheetRoute(
+                        builder: (_) => AddTransactionScreen(existing: t),
+                      ),
+                    );
+                  } else if (picked == 'delete') {
+                    final undo = await app.deleteTransactionWithUndo(t.id);
+                    if (!context.mounted) return;
+                    showAppSnackbar(
+                      context,
+                      l10n.transactions_deletedCount(1, Numerals.count(1)),
+                      onUndo: undo,
+                    );
+                  }
+                },
               ),
         ]),
       ),

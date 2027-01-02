@@ -2466,6 +2466,37 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Sets the stored balance to the figure he typed, and writes the difference
+  /// down as one correction.
+  ///
+  /// The target is his number, not the sum of the transactions: the reconcile
+  /// exists for the case where the balance on the phone is not the balance he
+  /// has, and the sum is what the ledger comes to, shown beside it as
+  /// information. Chasing the sum is what made the dialog write a correction,
+  /// count that correction in the figure it was comparing against, and offer
+  /// the same change again - three applies in his recording, none of them
+  /// settling.
+  ///
+  /// One apply: one correction for the difference, the stored balance at his
+  /// figure, and nothing left to change.
+  Future<void> reconcileToBalance(String accountId, double target) async {
+    final acc = accountById(accountId);
+    if (acc == null) return;
+    final delta = target - acc.balance;
+    if (delta.abs() < 0.005) return;
+    await _serializeMutation(() async {
+      final correctionId = const Uuid().v4();
+      await DBHelper.applyManualBalanceDelta(accountId, delta,
+          source: 'reconcile', transactionId: correctionId);
+      await _postBalanceCorrection(accountId, delta, id: correctionId);
+      _patchAccountBalance(accountId, delta);
+      balanceEdits = await DBHelper.getBalanceEdits();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
   /// The statement's own figure, the app's own count, and the distance between
   /// them, as plain numbers.
   ///
