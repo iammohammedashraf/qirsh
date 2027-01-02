@@ -2317,6 +2317,7 @@ class AppProvider extends ChangeNotifier {
     for (final t in transactions) {
       final accSplits = getAccountSplits(t.id);
       if (accSplits.isNotEmpty) {
+        if (t.isCorrection) continue;
         for (final sp in accSplits) {
           if (balanceAccountIdFor(sp.accountId) == acc.id) {
             sum += _splitDelta(t, sp);
@@ -2331,6 +2332,12 @@ class AppProvider extends ChangeNotifier {
       // why a card plainly holding payments reported "Transactions say
       // Nothing".
       if (!txTouchesAccount(t, acc.id)) continue;
+      // A correction is the account's own figure being set to what the
+      // reconcile said it should be, and the stored balance already carries
+      // it. Counting it in this sum made every apply change the figure the
+      // dialog compares against, so it could never agree and he kept pressing
+      // it: three applies, three corrections, and a card face that never moved.
+      if (t.isCorrection) continue;
       sum += _txDelta(t);
       n++;
     }

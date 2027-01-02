@@ -37,4 +37,55 @@ void main() {
     expect(row.isCorrectionDeposit, isTrue);
     await db.close();
   });
+
+  test('the second apply finds nothing to change: a correction is not in the sum',
+      () async {
+    // His card, his loop: each apply wrote a correction, the correction went
+    // into the "transactions say" figure, and the next dialog therefore asked
+    // for another change. Three applies, three corrections, a card face that
+    // never moved.
+    SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    final app = AppProvider();
+    await app.addAccount(Account(
+        id: 'debitx',
+        name: 'Debit',
+        type: 'debit',
+        balance: -100,
+        colorValue: 0xFF1E88E5,
+        currency: 'EGP'));
+    await app.addTransaction(AppTransaction(
+        id: 'tx_a',
+        type: 'expense',
+        amount: 30,
+        description: 'A',
+        accountId: 'debitx',
+        categoryId: 'cw_food_grocery',
+        date: DateTime(2026, 12, 20),
+        currency: 'EGP'));
+
+    final first = app.accountReconcilePreview(app.accountById('debitx')!);
+    expect(first.computed, closeTo(-30, 0.01));
+    // addTransaction moved the stored balance too: -100, then -30 for the row.
+    expect(first.current, closeTo(-130, 0.01));
+
+    await app.reconcileAccountBalance('debitx');
+    expect(app.accountById('debitx')!.balance, closeTo(-30, 0.01),
+        reason: 'the stored balance was not set to what the transactions say');
+
+    final second = app.accountReconcilePreview(app.accountById('debitx')!);
+    expect(second.computed, closeTo(first.computed, 0.01),
+        reason: 'the correction it just wrote went into the sum, so the figure '
+            'it is compared against moved with it');
+    expect(second.current - second.computed, closeTo(0, 0.01),
+        reason: 'the dialog would still offer a change, so it never converges');
+
+    // And applying again changes nothing at all: no second correction row.
+    final rowsBefore = app.transactions.length;
+    await app.reconcileAccountBalance('debitx');
+    expect(app.transactions.length, rowsBefore,
+        reason: 'a second apply wrote another correction');
+    await db.close();
+  });
 }
