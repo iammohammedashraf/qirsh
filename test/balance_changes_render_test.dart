@@ -229,8 +229,10 @@ void main() {
     await settle(tester);
     tester.takeException();
 
-    // The two hand-made changes on this card add up to -350.
-    expect(find.textContaining('Recorded manual changes:'), findsOneWidget);
-    expect(find.textContaining(moneyFigure(-350)), findsOneWidget);
+    // The reconcile opens on the stored balance, and the figure it writes is
+    // the difference to the number he types - not the sum of the ledger.
+    expect(find.byKey(const Key('reconcileHero')), findsOneWidget);
+    expect(find.byKey(const Key('reconcileDifference')), findsOneWidget);
+    expect(find.byKey(const Key('reconcileComputed')), findsOneWidget);
   });
 }
