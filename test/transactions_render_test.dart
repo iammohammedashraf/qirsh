@@ -434,8 +434,6 @@ void main() {
 
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await settle(tester);
-      final l10n = AppLocalizations.of(
-          tester.element(find.byType(TransactionsScreen)))!;
       // Opened the way a person opens it: by tapping the transfer row, which
       // the restored ledger titles with its type and names the two accounts in
       // the tab under it.
@@ -459,8 +457,6 @@ void main() {
       // One in the card, one on the ledger row behind it.
       expect(find.byType(AccountBlendPill), findsNWidgets(2));
       expect(find.text(formatAmount(10, 'EGP')), findsWidgets);
-      // The old dialog's only action is gone from the build.
-      expect(find.text(l10n.transactions_deleteTransfer), findsNothing);
 
       await captureFrame(
           tester,

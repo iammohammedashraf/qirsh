@@ -577,17 +577,6 @@
   "wrapped_nothingWentOutTitle": "Nothing Went Out",
   "wrapped_noSplurge": "No expense was recorded this month",
   "wrapped_heroHabitTitle": "Zero-Spend Days",
-  "wrapped_heroHabitDesc": "{count, plural, =1{You had 1 day with no expenses.} other{You had {countText} days with no expenses.}}",
-  "@wrapped_heroHabitDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "wrapped_receiptTitle": "Monthly Statement",
   "wrapped_obscureToggle": "Hide amounts for sharing",
   "wrapped_showToggle": "Show amounts",
@@ -613,7 +602,6 @@
   "insights_expensesAmount": "Expenses {amount}",
   "insights_biggestExpenseThisMonth": "Biggest Expense in Period",
   "insights_categoryTrends": "Category Trends (vs Last Month)",
-  "insights_12MonthTrend": "12-Month Trend",
   "insights_incomeLabel": "Income",
   "insights_expensesLabel": "Expenses",
   "categories_expenseLabel": "Expense",
@@ -629,8 +617,6 @@
   "statistics_income": "Income",
   "statistics_expenses": "Expenses",
   "statistics_net": "Net",
-  "statistics_6MonthOverviewAccount": "6-Month Overview · {accountName}",
-  "statistics_6MonthOverview": "6-Month Overview",
   "add_transaction_editTransaction": "Edit Transaction",
   "add_transaction_addTransaction": "Enter Transaction",
   "add_transaction_amount": "Amount",
@@ -1452,17 +1438,6 @@
   "acct_groupCards": "Cards",
   "acct_groupPaylater": "Pay later",
   "acct_groupGold": "Gold",
-  "bill_peopleCount": "{count, plural, =1{1 person} other{{countText} people}}",
-  "@bill_peopleCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "common_enabledAt": "Enabled ({time})",
   "@common_enabledAt": {
     "placeholders": {
@@ -1611,7 +1586,6 @@
   "transactions_debtsSection": "Debts & lending",
   "transactions_instalmentsFilter": "Instalments",
   "transactions_clearSelection": "Clear selection",
-  "transactions_deleteTransfer": "Delete Transfer",
   "transactions_certTitle": "Certificate Transaction",
   "transactions_certBody": "This transaction is linked to a time deposit / certificate. To keep principal and yield ledgers in sync, manage it from the Certificates screen.",
   "transactions_viewCertificate": "View Certificate",
@@ -3290,17 +3264,6 @@
       }
     }
   },
-  "gam3ya_monthsLeft": "{count, plural, =1{1 month left} other{{countText} months left}}",
-  "@gam3ya_monthsLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "gam3ya_monthsCount": "{count, plural, one{{countText} month} other{{countText} months}}",
   "@gam3ya_monthsCount": {
     "placeholders": {
@@ -4216,7 +4179,6 @@
   },
   "settings_textSize": "Text size",
   "settings_textSizeSub": "The size of figures and text in the app",
-  "settings_textSizePreview": "12,345.67 EGP",
   "settings_defaultPeriod": "Default period",
   "settings_defaultPeriodSub": "The period the app opens on",
   "settings_backupState": "Auto backup",
@@ -4723,52 +4685,8 @@
   "bank_gapSub": "Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.",
   "bank_scanWindowTitle": "How far back the first read goes",
   "bank_scanWindowSub": "A first read is a list you have to get through, so it does not start at the beginning of time.",
-  "bank_months": "{count, plural, =1{1 month} other{{countText} months}}",
-  "@bank_months": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_minutes": "{count, plural, =1{1 minute} other{{countText} minutes}}",
-  "@bank_minutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "bank_hours": "{count, plural, =1{1 hour} other{{countText} hours}}",
-  "@bank_hours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_clearTitle": "Clear the messages I have decided about",
   "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
-  "bank_cleared": "Removed {count, plural, =1{1 message} other{{countText} messages}}.",
-  "@bank_cleared": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "bank_unitMonthOne": "month",
   "bank_unitMonthFew": "months",
   "bank_unitMonthMany": "months",
