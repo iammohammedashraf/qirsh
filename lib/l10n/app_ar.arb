@@ -2165,6 +2165,7 @@
   "balanceChanges_sourceReconcile": "تسوية مع الحركات",
   "balanceChanges_sourceGold": "إعادة تقييم الذهب",
   "balanceChanges_range": "{from} → {to}",
+  "entry_row_balanceChange": "الرصيد قبل وبعد",
   "card_reconcileRecorded": "التعديلات اليدوية المسجلة: {amount} ({count})",
   "backup_balanceChanges": "تغييرات الرصيد",
   "entry_pill_repeat": "متكرر",
