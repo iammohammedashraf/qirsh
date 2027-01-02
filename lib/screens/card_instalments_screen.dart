@@ -9,8 +9,10 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/card_instalments_section.dart';
 import '../theme/ember.dart';
+import '../theme/ember_motion.dart';
 import '../theme/app_theme.dart';
 import 'accounts_screen.dart';
+import 'recurring_detail_screen.dart';
 import '../utils/numerals.dart';
 
 class CardInstalmentsScreen extends StatefulWidget {
@@ -62,6 +64,18 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
     // Paylater accounts have instalments too (CardDetailScreen shows the
     // section for all credit-like accounts).
     final cards = app.accounts.where((a) => a.isCreditLike).toList();
+    // Plans whose last payment is behind him. They are filtered out of every
+    // running list, so without a place of their own they simply vanish - his
+    // question "where did the finished instalments go" was the defect.
+    final finished = <RecurringPayment>[
+      for (final card in cards)
+        ...app.recurring.where((r) =>
+            r.accountId == card.id &&
+            r.recurringType == 'installment' &&
+            r.paymentType == 'expense' &&
+            r.isInstallmentEnded),
+    ]..sort((a, b) => (b.endDate ?? b.nextDate)
+        .compareTo(a.endDate ?? a.nextDate));
 
     final now = DateTime.now();
     final curMonth = DateTime(now.year, now.month);
@@ -214,36 +228,143 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                        itemCount: cards.length,
+                        itemCount: cards.length + (finished.isEmpty ? 0 : 1),
                         separatorBuilder: (_, __) => const SizedBox(height: 12),
-                        itemBuilder: (_, i) => FadeSlideIn(
-                          index: i,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                    start: 4, bottom: 6),
-                                child: Text(
-                                  cards[i].name,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.onSurface.withValues(alpha: 0.65),
+                        itemBuilder: (_, i) {
+                          if (i >= cards.length) {
+                            return FadeSlideIn(
+                              index: i,
+                              child: _FinishedPlans(
+                                plans: finished,
+                                app: app,
+                                fmt: fmt,
+                                titleColor:
+                                    cs.onSurface.withValues(alpha: 0.65),
+                              ),
+                            );
+                          }
+                          return FadeSlideIn(
+                            index: i,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                      start: 4, bottom: 6),
+                                  child: Text(
+                                    cards[i].name,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.onSurface.withValues(alpha: 0.65),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              CardInstalmentsSection(
-                                  card: cards[i], month: month),
-                            ],
-                          ),
-                        ),
+                                CardInstalmentsSection(
+                                    card: cards[i], month: month),
+                              ],
+                            ),
+                          );
+                        },
                       ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The plans that are done, in one block at the end of the screen.
+///
+/// A finished plan is filtered out of everything that lists what is running,
+/// so this is the one place it still exists: its name, what it cost in all,
+/// and the month its last payment landed.
+class _FinishedPlans extends StatelessWidget {
+  const _FinishedPlans({
+    required this.plans,
+    required this.app,
+    required this.fmt,
+    required this.titleColor,
+  });
+
+  final List<RecurringPayment> plans;
+  final AppProvider app;
+  final String Function(double) fmt;
+  final Color titleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      key: const Key('instFinished'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+          child: Text(
+            l10n.card_instalmentsFinished,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: titleColor,
+            ),
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
+          decoration: BoxDecoration(
+            color: Ember.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Ember.lineStrong),
+          ),
+          child: Column(
+            children: [
+              for (final plan in plans)
+                InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => Navigator.push(
+                    context,
+                    EmberMotion.page((_) => RecurringDetailScreen(
+                          recurring: plan,
+                          fmt: fmt,
+                        )),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          plan.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          l10n.card_instalmentsFinishedLine(
+                            fmt(plan.totalAmount),
+                            AppDate('MMMM yyyy')
+                                .format(plan.endDate ?? plan.nextDate),
+                          ),
+                          style: const TextStyle(
+                              fontSize: 11, color: Ember.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

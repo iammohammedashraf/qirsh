@@ -21,9 +21,34 @@ import '../utils/instalment_math.dart';
 import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 
+/// The instalment [plan] owes and has not paid, when it fell due before today.
+///
+/// A missed or restored instalment keeps its own date: it is overdue, not
+/// re-dated into the month he happens to be looking at. This is the date that
+/// goes back under what is due, so a plan whose next payment slipped into an
+/// earlier month is not hidden behind a month he would have to swipe back to.
+DateTime? overdueInstalment(RecurringPayment plan, DateTime today) {
+  if (plan.isInstallmentEnded) return null;
+  final due = DateTime(plan.nextDate.year, plan.nextDate.month, plan.nextDate.day);
+  final t0 = DateTime(today.year, today.month, today.day);
+  return due.isBefore(t0) ? due : null;
+}
+
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
-List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m) {
+///
+/// The month he is living in also carries an instalment that fell due in an
+/// earlier month and is still unpaid: it is due now, and leaving it out is how
+/// a payment he deleted came back to nothing.
+List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m,
+    {DateTime? now}) {
+  final today = now ?? DateTime.now();
   final out = <DateTime>[];
+  final overdue = overdueInstalment(plan, today);
+  if (overdue != null &&
+      m.year == today.year &&
+      m.month == today.month) {
+    out.add(overdue);
+  }
   var d = plan.nextDate;
   final end = plan.endDate;
   for (var i = 0; i < 240; i++) {
@@ -383,11 +408,23 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                                 fontSize: 11, color: Ember.muted),
                           ),
                           const Spacer(),
+                          // A date behind today reads as what it is. The row
+                          // still carries the day it fell due, not today.
                           Text(
-                            l10n.transactions_due(
-                                AppDate('d MMM').format(entry.value.first)),
-                            style: const TextStyle(
-                                fontSize: 11, color: Ember.muted),
+                            entry.value.first.isBefore(
+                                    DateTime(now.year, now.month, now.day))
+                                ? l10n.card_instalmentOverdue(
+                                    AppDate('d MMM')
+                                        .format(entry.value.first))
+                                : l10n.transactions_due(
+                                    AppDate('d MMM')
+                                        .format(entry.value.first)),
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: entry.value.first.isBefore(DateTime(
+                                        now.year, now.month, now.day))
+                                    ? Ember.danger
+                                    : Ember.muted),
                           ),
                         ]),
                       ],

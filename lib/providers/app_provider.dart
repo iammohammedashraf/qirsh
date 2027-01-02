@@ -798,6 +798,11 @@ class AppProvider extends ChangeNotifier {
     try {
       await repairSplitTransferLegs();
     } catch (_) {}
+    // An instalment whose payment he deleted used to stay recorded as paid,
+    // because deleting the transaction never told the plan.
+    try {
+      await repairWronglyClosedInstalments();
+    } catch (_) {}
     // One ledger per card, applied by the app itself on the first open that
     // finds rows still filed under a debit card. He asked for the repair to
     // run without a screen to approve it: the card and its account are one
@@ -3984,7 +3989,10 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> deleteTransaction(String id) async {
+  /// Deletes a transaction. When it is the payment of a recurring plan, the
+  /// plan's cycle goes back with it - see [restoreRecurring].
+  Future<void> deleteTransaction(String id,
+      {bool restoreRecurring = true}) async {
     await _serializeMutation(() async {
       final t = transactions.where((x) => x.id == id).firstOrNull;
       if (t != null) {
@@ -4120,6 +4128,14 @@ class AppProvider extends ChangeNotifier {
       splits = splits.where((s) => s.transactionId != id).toList();
       _splitsByTxId.remove(id);
       transactions = transactions.where((tx) => tx.id != id).toList();
+      // A payment that is deleted puts its cycle back: the plan's own history
+      // entry goes with the transaction, the paid count drops by one, and the
+      // next date is rebuilt from the start. Without this a plan whose last
+      // payment he deleted still believed it was settled, and stayed hidden.
+      final planId = t?.recurringId;
+      if (restoreRecurring && planId != null && planId.isNotEmpty) {
+        await _restoreRecurringCycle(planId, t!.date);
+      }
       // A hand edit's record row named this entry, so the row went with it in
       // the same transaction: drop it here too rather than leave the page
       // listing an edit whose entry is gone.
@@ -4710,6 +4726,92 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Puts back the instalments that were settled only on paper.
+  ///
+  /// Deleting a payment used to delete the transaction and nothing else: the
+  /// plan kept the cycle recorded as paid, so a plan whose last payment was
+  /// deleted still believed it was finished and stayed out of every list.
+  /// This reconciles the two - a 'paid' cycle with no payment behind it is not
+  /// paid - and it is safe to run at every start, because once the two agree
+  /// there is nothing to find.
+  ///
+  /// It only looks at instalment plans that actually post payments: a plan
+  /// whose cycles never wrote a transaction has nothing to reconcile against
+  /// and is left exactly as it is. A plan whose history agrees with its
+  /// payments is never touched.
+  Future<void> repairWronglyClosedInstalments() async {
+    var reopened = 0;
+    for (final plan in recurring.toList()) {
+      if (!plan.isInstallment || plan.isTransfer) continue;
+      if (plan.endDate == null) continue;
+      final entries = await getHistoryFor(plan.id);
+      final paidEntries =
+          entries.where((e) => e.action == 'paid').toList(growable: false);
+      if (paidEntries.isEmpty) continue;
+      // Counted, not dated: a payment records the day it was made and the
+      // cycle keeps the day it fell due, and somebody catching up on three
+      // missed instalments in one evening would look like three missing
+      // payments if the two dates were compared. The plan knows how many
+      // cycles it paid and the ledger knows how many payments it wrote; the
+      // difference is what was deleted, and the newest cycles are the ones
+      // that lost their money.
+      final posted = transactions
+          .where((t) => t.recurringId == plan.id)
+          .length;
+      // A plan whose cycles never wrote a payment has nothing to reconcile
+      // against, so it is not this repair's business.
+      if (posted == 0 || posted >= paidEntries.length) continue;
+      final missing = paidEntries.length - posted;
+      final sorted = List<RecurringHistoryEntry>.from(paidEntries)
+        ..sort((a, b) => a.date.compareTo(b.date));
+      final orphaned = sorted.sublist(sorted.length - missing);
+      for (final e in orphaned) {
+        await DBHelper.deleteRecurringHistoryEntry(e.id);
+      }
+      _historyCache.remove(plan.id);
+      final left = await getHistoryFor(plan.id);
+      final newPaid = left.length;
+      var next = plan.startDate;
+      for (var i = 0; i < newPaid; i++) {
+        next = plan.advanceDateFrom(next);
+      }
+      // The record he can read: which cycles came back, in the plan's own
+      // notes, in the voice the rest of the app speaks.
+      // Written without intl: this runs at start-up, before the date locale is
+      // loaded, and a repair that throws here would leave the plan broken.
+      String written(DateTime d) =>
+          '${Numerals.count(d.day)} ${AppDate.monthNameAr(d.month)} '
+          '${Numerals.count(d.year)}';
+      final dates = orphaned.map((e) => written(e.date));
+      final record = StringBuffer(plan.notes.trim());
+      if (record.isNotEmpty) record.write('\n');
+      record.write('أُعيد فتح الخطة: عادت ${Numerals.count(orphaned.length)} '
+          'دفعة إلى المستحق — ${dates.join('، ')}.');
+      final updated = plan.copyWith(
+        nextDate: next,
+        paidPayments: newPaid,
+        notes: record.toString(),
+      );
+      await DBHelper.updateRecurring(updated);
+      final idx = recurring.indexWhere((x) => x.id == plan.id);
+      if (idx != -1) {
+        final nextList = List<RecurringPayment>.from(recurring);
+        nextList[idx] = updated;
+        recurring = nextList;
+      }
+      reopened++;
+      try {
+        await _cancelRecurringReminders(plan.id);
+        await _armRecurringReminder(updated);
+      } catch (_) {}
+    }
+    if (reopened > 0) {
+      recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+      await _refreshSkippedCounts();
+      notifyListeners();
+    }
+  }
+
   Future<void> markRecurringPaid(RecurringPayment r0,
       {DateTime? occurrenceDate,
       DateTime? paidAt,
@@ -4969,6 +5071,50 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Puts one cycle of [planId] back: the history entry recorded for [when]
+  /// is dropped, the paid count falls by one, and the next date is rebuilt
+  /// from the plan's start.
+  ///
+  /// Nothing happens when the plan has no entry for that day - a transaction
+  /// that never recorded a cycle (an old payment, or one written before the
+  /// plan kept history) must not decrement a count it never incremented.
+  Future<void> _restoreRecurringCycle(String planId, DateTime when) async {
+    final r = recurring.where((x) => x.id == planId).firstOrNull;
+    if (r == null) return;
+    _historyCache.remove(planId);
+    final entries = await getHistoryFor(planId);
+    // The cycle is the one nearest the payment, not the one on the same day:
+    // a payment records the day it was actually made, while the cycle keeps
+    // the day it fell due, and the two are rarely the same.
+    RecurringHistoryEntry? target;
+    Duration? bestGap;
+    for (final e in entries) {
+      if (e.action != 'paid') continue;
+      final gap = e.date.difference(when).abs();
+      if (bestGap == null || gap < bestGap) {
+        target = e;
+        bestGap = gap;
+      }
+    }
+    if (target == null) return;
+    await DBHelper.deleteRecurringHistoryEntry(target.id);
+    final newPaid = (r.paidPayments - 1).clamp(0, r.paidPayments);
+    var next = r.startDate;
+    for (var i = 0; i < newPaid; i++) {
+      next = r.advanceDateFrom(next);
+    }
+    final updated = r.copyWith(nextDate: next, paidPayments: newPaid);
+    await DBHelper.updateRecurring(updated);
+    recurring = await DBHelper.getRecurring();
+    _historyCache.remove(planId);
+    recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+    await _refreshSkippedCounts();
+    try {
+      await _cancelRecurringReminders(planId);
+      await _armRecurringReminder(updated);
+    } catch (_) {}
+  }
+
   /// Deletes a history entry and puts that cycle back under Upcoming.
   Future<void> deleteRecurringHistoryEntry(RecurringHistoryEntry e,
       {bool removeTransaction = true}) async {
@@ -4977,7 +5123,9 @@ class AppProvider extends ChangeNotifier {
       if (r == null) return;
       if (e.action == 'paid' && removeTransaction) {
         final t = _findRecurringTx(r, e);
-        if (t != null) await deleteTransaction(t.id);
+        // The restore below is this path's own work; the transaction delete
+        // must not do it a second time.
+        if (t != null) await deleteTransaction(t.id, restoreRecurring: false);
       }
       await DBHelper.deleteRecurringHistoryEntry(e.id);
       final newPaid = (r.paidPayments - 1).clamp(0, r.paidPayments);

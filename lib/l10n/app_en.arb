@@ -3929,6 +3929,31 @@
       }
     }
   },
+  "card_instalmentOverdue": "Overdue · {date}",
+  "@card_instalmentOverdue": {
+    "description": "An instalment that fell due before today and is still unpaid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentsFinished": "Finished",
+  "@card_instalmentsFinished": {
+    "description": "The heading over plans whose last payment is behind him."
+  },
+  "card_instalmentsFinishedLine": "{amount} · last payment {month}",
+  "@card_instalmentsFinishedLine": {
+    "description": "One finished plan: what it cost in all, and the month its last payment landed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
   "@card_instalmentsNoneInMonth": {
     "placeholders": {
