@@ -115,6 +115,36 @@ class FinancialAggregations {
                 false));
   }
 
+  /// What moved in and out of the accounts over a period, and what is left of
+  /// it: the same set the account ledger's "money in/out" chip sums, so the
+  /// card and the chip cannot give two answers to one question.
+  ///
+  /// A transfer appears on both sides and cancels, a withdrawal is out without
+  /// being spending, and spending is counted separately because it is out too
+  /// but is not the same thing.
+  static ({double inMoney, double outMoney, double net}) movementTotals(
+    Iterable<AppTransaction> transactions, {
+    DateTime? start,
+    DateTime? end,
+    double Function(double amount, String currency)? convert,
+  }) {
+    var into = 0.0;
+    var out = 0.0;
+    for (final t in transactions) {
+      if (start != null && t.date.isBefore(start)) continue;
+      if (end != null && !t.date.isBefore(end)) continue;
+      if (t.isCorrection) continue;
+      if (!isExcludedFromTotals(t)) continue;
+      final amount = convert == null ? t.amount : convert(t.amount, t.currency);
+      if (t.type == 'income') {
+        into += amount;
+      } else {
+        out += amount;
+      }
+    }
+    return (inMoney: into, outMoney: out, net: into - out);
+  }
+
   /// Calculates total income and expense within a date range [start, end),
   /// optionally filtered by [accountId] and converted to main currency via [convert].
   static PeriodTotals periodTotals(

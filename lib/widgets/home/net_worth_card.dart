@@ -14,6 +14,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
 import 'select_period_sheet.dart';
+import '../../screens/transactions_screen.dart' hide periodLabel;
 import '../../utils/numerals.dart';
 
 /// The line under the figure, naming the window it measured: a single day is
@@ -183,6 +184,42 @@ class NetWorthCard extends StatelessWidget {
                 ),
               ),
             ),
+          // What moved the figure, as rows rather than one line: money in,
+          // money out, and what is left of them, with spending beside them
+          // instead of folded into "out" - a withdrawal, a transfer and an
+          // instalment are out without being spending.
+          Builder(builder: (context) {
+            final movement = FinancialAggregations.movementTotals(
+              app.transactions,
+              start: range.from,
+              end: end,
+              convert: app.convertToMain,
+            );
+            Widget row(String label, double value, Color color, {VoidCallback? onTap}) =>
+                _OverviewRow(
+                  label: label,
+                  value: hideBalance ? '• • •' : fmt(value.abs()),
+                  color: color,
+                  up: value > 0,
+                  flat: value.abs() < 0.005,
+                  onTap: onTap,
+                );
+            return Column(
+              children: [
+                const SizedBox(height: 10),
+                Container(height: 1, color: Ember.line),
+                row(l10n.home_moneyIn, movement.inMoney, Ember.income,
+                    onTap: () => _openPeriod(context, app, 'income')),
+                row(l10n.home_moneyOut, -movement.outMoney, Ember.accent,
+                    onTap: () => _openPeriod(context, app, 'expense')),
+                row(l10n.home_netMovement, movement.net,
+                    movement.net >= 0 ? Ember.income : Ember.accent,
+                    onTap: () => _openPeriod(context, app, 'all')),
+                row(l10n.home_spending, -totals.expense, Ember.accent,
+                    onTap: () => _openPeriod(context, app, 'expense')),
+              ],
+            );
+          }),
           const SizedBox(height: 4),
           // One line: what moved the number, or that nothing did. The card
           // answers one question; income, expenses and the count of
@@ -229,4 +266,76 @@ class NetWorthCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One movement row on the card: what it is, what it came to, and which way it
+/// went. The arrow and the colour are the row's own, so a figure that fell
+/// reads as a fall without a sign to decode.
+class _OverviewRow extends StatelessWidget {
+  const _OverviewRow({
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.up,
+    required this.flat,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final bool up;
+  final bool flat;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                  fontSize: 12.5, fontWeight: FontWeight.w600, color: Ember.muted),
+            ),
+          ),
+          if (!flat)
+            Icon(up ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                size: 13, color: color),
+          if (!flat) const SizedBox(width: 4),
+          Text(
+            value,
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w800, color: color),
+          ),
+          if (onTap != null)
+            const Padding(
+              padding: EdgeInsetsDirectional.only(start: 4),
+              child: Icon(Icons.chevron_left_rounded, size: 15, color: Ember.faint),
+            ),
+        ],
+      ),
+    );
+    if (onTap == null) return row;
+    return InkWell(borderRadius: BorderRadius.circular(8), onTap: onTap, child: row);
+  }
+}
+
+/// The rows behind one figure, over the period the card is showing.
+void _openPeriod(BuildContext context, AppProvider app, String filter) {
+  AppHaptics.tap(context, HapticStrength.light);
+  final range = app.periodRange;
+  Navigator.push(
+    context,
+    ExpensyRoute(
+      builder: (_) => TransactionsScreen(
+        initialType: filter,
+        initialFrom: range.from,
+        initialTo: range.to,
+        contextLabel: periodLabel(context, app),
+      ),
+    ),
+  );
 }
