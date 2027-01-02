@@ -71,6 +71,18 @@ void main() {
         reason: 'a third decimal digit is a keystroke the figure cannot show');
   });
 
+  testWidgets('a fraction he starts takes his digits, up to two',
+      (tester) async {
+    final c = TextEditingController(text: '');
+    addTearDown(c.dispose);
+    await pump(tester, c);
+    for (final k in ['1', '0', '0', '.', '5', '0']) {
+      await tapKey(tester, k);
+    }
+    expect(c.text, '100.50',
+        reason: 'the fraction could not be typed at all');
+  });
+
   testWidgets('an empty field still types a plain figure', (tester) async {
     final c = TextEditingController(text: '');
     addTearDown(c.dispose);
