@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+sheets:
+  en: Two Sheets
+  ar: الورقتان
+  opened: 1.22.29.0.210
 precision:
   en: Precision
   ar: دقّة
@@ -414,6 +418,15 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.29.0.210] - 2027-01-02 · sheets
+
+### Added
+- **The confirm-payment sheet is one card, the same card the entry screen draws.** It was a title over an amount with a wide empty band above them, two bordered Date and Time cards of its own, a wall of account chips that wrapped with one chip left over, and the extra-fee chip stranded above the buttons. It is one card now, built from the component the transaction screen already uses: the plan's name over the figure, the date and time as the faded line inside the card that opens the picker, the extra-fee chip under the amount inside that card, the account as a single row that opens the account picker, and the action pinned at the foot. The figure carries its currency - «جنيه مصري» on the decimals' line in Arabic, EGP after it in English - and in Arabic the figure ends on the card's right edge, the mirror of the English line. (#392)
+- **The gam3ya log sheet is the same card.** The circle's name as the eyebrow, the amount with its currency, the date and time inside the card, the account as one row inside the amount card, and the extra-fee chip in a window that records money. (#393)
+
+### Fixed
+- **An Arabic-Indic figure ends where the card does.** The figure drew its decimals at a third of its own ink, and an Arabic-Indic zero is a dot, so on a black card the last two characters disappeared and the amount read as if it stopped well short of the card's edge while the name above it ended on it. The Arabic-Indic decimals carry the whole figure's ink now; Latin keeps its quiet zeros. (#393)
 
 ## [1.22.28.2.209] - 2027-01-02 · one-ledger
 
@@ -1771,6 +1784,10 @@ clerk: 1.22.8.0.150
 <!-- migrated: legacy-notes -->
 
 <!-- works
+sheets:
+  en: Two Sheets
+  ar: الورقتان
+  opened: 1.22.29.0.210
 bells:
   en: Bells
   ar: أجراس
@@ -2030,6 +2047,15 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.29.0.210] - 2027-01-02 · sheets
+
+### مضاف
+- **ورقة تأكيد الدفع بقت كارت واحد، نفس الكارت اللي شاشة الإدخال بترسمه.** كانت عنوان فوق مبلغ وبينهم شريط فاضي عريض، وكارتين ليهم برواز للتاريخ والوقت، وجدار شرائح حسابات بيلف ويفضل آخر شريحة لوحدها، وشريحة الرسوم الإضافية مرمية فوق الأزرار. بقت كارت واحد مبني من نفس المكوّن اللي شاشة المعاملة بتستعمله: اسم الخطة فوق الرقم، والتاريخ والوقت سطر باهت جوه الكارت بيفتح المنتقي، وشريحة الرسوم الإضافية تحت المبلغ جوه الكارت، والحساب سطر واحد بيفتح منتقي الحسابات، والفعل مثبّت في القاع. والرقم بيحمل عملته - «جنيه مصري» على سطر الكسور بالعربي، وEGP بعده بالإنجليزي - وبالعربي الرقم بينتهي على حرف الكارت، مرآة السطر الإنجليزي. (#392)
+- **ورقة تسجيل دفعة الجمعية هي الكارت نفسه.** اسم الجمعية كعنوان صغير، والمبلغ بعملته، والتاريخ والوقت جوه الكارت، والحساب سطر واحد جوه كارت المبلغ، وشريحة الرسوم الإضافية في نافذة بتسجّل فلوس. (#393)
+
+### مصلح
+- **الرقم بالأرقام العربية بينتهي عند حرف الكارت.** كان بيرسم كسوره بتلت حبر الرقم، والصفر العربي نقطة، فعلى كارت أسود كان آخر حرفين بيختفوا والمبلغ يتقرأ كأنه واقف قبل حرف الكارت بمسافة والاسم فوقه واقف على الحرف. كسور الأرقام العربية بقت تحمل حبر الرقم كله، واللاتيني بيفضل بكسوره الهادية. (#393)
 
 ## [1.22.28.2.209] - 2027-01-02 · one-ledger
 
