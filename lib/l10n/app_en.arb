@@ -3941,6 +3941,7 @@
       }
     }
   },
+  "entry_row_balanceChange": "Balance before and after",
   "card_reconcileRecorded": "Recorded manual changes: {amount} ({count})",
   "@card_reconcileRecorded": {
     "description": "In the reconcile dialog: how much of the gap is recorded hand-made balance changes",
