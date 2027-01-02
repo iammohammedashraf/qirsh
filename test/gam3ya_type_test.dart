@@ -16,10 +16,10 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/l10n/app_localizations_ar.dart';
 import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/theme/ember.dart';
 
 import 'support/capture.dart';
 import 'support/frame_locale.dart';
@@ -81,6 +81,35 @@ Widget _app(AppProvider app, Widget child, String lang) => RepaintBoundary(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('an instalment plan row is moved money, and the totals agree', () async {
+    final app = await _seed('ar');
+    final now = DateTime.now();
+    await app.addRecurring(RecurringPayment(
+      id: 'plan_phone',
+      name: 'iPhone 17',
+      accountId: 'acc_bank',
+      categoryId: 'cw_fin_taqseet',
+      amount: 1000,
+      freqVal: 1,
+      freqUnit: 'months',
+      startDate: DateTime(now.year, now.month - 1, 5),
+      nextDate: DateTime(now.year, now.month, 5),
+      endDate: DateTime(now.year, now.month + 3, 5),
+      recurringType: 'installment',
+    ));
+    await app.load();
+    await app.markRecurringPaid(
+        app.recurring.firstWhere((r) => r.id == 'plan_phone'));
+    final row = app.transactions.firstWhere((t) => t.recurringId == 'plan_phone');
+    expect(app.isMovedMoney(row), isTrue,
+        reason: 'the plan settles a purchase already made');
+    // The totals already treated it that way; the row's dress now agrees.
+    final totals = FinancialAggregations.periodTotals(app.transactions,
+        convert: (a, c) => a);
+    expect(totals.expense, 0,
+        reason: 'the instalment is not spending of this period');
+  });
 
   test('the payment is moved money, not an expense', () async {
     final app = await _seed('ar');

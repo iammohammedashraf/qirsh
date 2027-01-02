@@ -508,7 +508,14 @@ class AppProvider extends ChangeNotifier {
   bool isMovedMoney(AppTransaction t) =>
       t.isNeutralFlow ||
       t.isCorrection ||
-      gam3yaLinkedTransactionIds.contains(t.id);
+      gam3yaLinkedTransactionIds.contains(t.id) ||
+      // An instalment plan's row settles a purchase already made, so it moves
+      // money rather than spending it - and the totals already say so: the
+      // aggregation has excluded these rows since the instalment ruling. Only
+      // the row's dress was still saying Expense. The plan ids are what tell it
+      // apart from a subscription, whose row is spending.
+      (t.recurringId != null &&
+          recurring.any((r) => r.id == t.recurringId && r.isInstallment));
 
   Set<String> get gam3yaLinkedTransactionIds => {
         for (final p in gam3yaPayments)
