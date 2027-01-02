@@ -77,8 +77,11 @@ void main() {
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
       // A heavy day early in the month and a light one today: the two cells
-      // have to differ, or the colour is not carrying an amount at all.
-      final heavy = DateTime(now.year, now.month, 2, 12);
+      // have to differ, or the colour is not carrying an amount at all. The
+      // heavy day is never today - a fixed 2nd made the two readings the same
+      // cell on the 2nd of any month, and the comparison below compared a
+      // pixel with itself.
+      final heavy = DateTime(now.year, now.month, today.day == 1 ? 2 : 1, 12);
       final light = today.add(const Duration(hours: 10));
 
       await app.addTransaction(AppTransaction(
