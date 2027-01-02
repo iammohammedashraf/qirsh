@@ -3055,6 +3055,7 @@
   "payConfirm_confirmDeposit": "Confirm deposit",
   "payConfirm_skipTitle": "Confirm skip",
   "payConfirm_date": "Date",
+  "payConfirm_account": "Account",
   "payConfirm_time": "Time",
   "payConfirm_skipNote": "A skipped payment moves the schedule on but does not count as paid.",
   "payEdit_title": "Edit payment",
