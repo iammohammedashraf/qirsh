@@ -299,6 +299,10 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final currency = _circleCurrency(app);
     return EntryCard(
       title: title,
+      // The amount card above already carries the border and the fill, so the
+      // rows under it are drawn flat: a Note row wearing the same chrome read
+      // as a second card, not as the next line of this one.
+      flatRows: true,
       hero: showMoney
           ? EntryAmountHero(
               key: const Key('gam3yaAmount'),

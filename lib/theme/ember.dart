@@ -779,7 +779,17 @@ class EmberHero extends StatelessWidget {
 /// card's edge, so the group reads as one block.
 class EmberGroup extends StatelessWidget {
   final List<Widget> children;
-  const EmberGroup({super.key, required this.children});
+
+  /// Draws the rows with their hairlines and no card of their own.
+  ///
+  /// A sheet whose amount card already carries the border and the fill reads
+  /// as two cards when its rows wear the same chrome: the row under the amount
+  /// reads as a second block rather than the next line of the same sheet. Flat,
+  /// it belongs to the card above it, the way the confirm-payment sheet's row
+  /// belongs to its card.
+  final bool flat;
+
+  const EmberGroup({super.key, required this.children, this.flat = false});
 
   @override
   Widget build(BuildContext context) {
@@ -792,6 +802,9 @@ class EmberGroup extends StatelessWidget {
         ));
       }
       rows.add(children[i]);
+    }
+    if (flat) {
+      return Column(children: rows);
     }
     return Container(
       width: double.infinity,
