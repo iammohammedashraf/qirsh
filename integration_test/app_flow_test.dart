@@ -24,7 +24,9 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/utils/capture_pairs.dart';
+import 'package:expensy/widgets/gam3ya_sheets.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
+import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -422,5 +424,75 @@ void main() {
     expect(shots['walk_home_ar'], isNot(equals(shots['walk_home_en'])),
         reason: 'the Arabic home screen is the English picture: the language '
             'never applied, and a screenshot here would be a lie');
+  });
+
+  // The Pay path, on the device, in Arabic: both sheets as a person sees them,
+  // then a payment made from one of them through the ledger that is now one.
+  //
+  // The card is a debit card whose ledger is the bank account, so the proof is
+  // not "something was written": it is that the account paid and the card's own
+  // figure did not move. That is the defect #388 fixed, and a screenshot cannot
+  // show it, so the numbers are read off the provider.
+  testWidgets('both sheets in Arabic, and a payment that lands on the account',
+      (tester) async {
+    final p = await boot(tester);
+    p.updateSetting('languageCode', 'ar');
+    await p.addAccount(Account(
+        id: 'pay_bank',
+        name: 'Pay Bank',
+        type: 'bank',
+        balance: 5000,
+        colorValue: 0xFF2A9D8F));
+    await p.addAccount(Account(
+        id: 'pay_card',
+        name: 'Pay Card',
+        type: 'debit',
+        balance: 0,
+        colorValue: 0xFF1E88E5,
+        linkedAccountId: 'pay_bank'));
+    final circle = Gam3ya(
+        id: 'pay_circle',
+        name: 'Pay Circle',
+        monthlyAmount: 200,
+        durationMonths: 10,
+        startDate: DateTime.now(),
+        accountId: 'pay_card');
+    await p.addGam3ya(circle);
+    await waitFor(tester, find.byType(NetWorthCard), 'the home screen again');
+
+    final ctx = tester.element(find.byType(NetWorthCard));
+
+    // 1. The confirm-payment sheet, in Arabic, on the card.
+    showPaymentConfirmSheet(ctx,
+        skip: false,
+        summary: 'Pay Circle · 200.00 EGP',
+        initial: DateTime.now(),
+        choice: PayChoice('pay_card'));
+    await waitFor(tester, find.byKey(const Key('payConfirmBtn')),
+        'the confirm-payment sheet in Arabic');
+    await shot(tester, 'walk_pay_confirm_ar');
+    Navigator.of(tester.element(find.byKey(const Key('payConfirmBtn')))).pop();
+    await waitFor(tester, find.byType(NetWorthCard),
+        'the home screen after closing the confirm sheet');
+
+    // 2. The gam3ya log sheet, in Arabic, and a payment made from it.
+    final bankBefore = p.accountById('pay_bank')!.balance;
+    final cardBefore = p.accountById('pay_card')!.balance;
+    showGam3yaLogSheet(tester.element(find.byType(NetWorthCard)),
+        circle: circle, mode: Gam3yaSheetMode.pay, index: 0);
+    await waitFor(tester, find.byKey(const Key('gam3yaSave')),
+        'the gam3ya log sheet in Arabic');
+    await shot(tester, 'walk_gam3ya_ar');
+    await tester.tap(find.byKey(const Key('gam3yaSave')));
+    await waitFor(tester, find.byType(NetWorthCard),
+        'the home screen after the gam3ya payment');
+
+    // 3. The ledger: the account paid, the card did not.
+    expect(p.accountById('pay_bank')!.balance, bankBefore - 200,
+        reason: 'the payment did not land on the account the card draws on');
+    expect(p.accountById('pay_card')!.balance, cardBefore,
+        reason: 'the payment moved the card\'s own figure instead of the '
+            'account\'s: the card and its account are two ledgers again');
+    await shot(tester, 'walk_after_pay_ar');
   });
 }
