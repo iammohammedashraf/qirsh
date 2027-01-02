@@ -73,6 +73,17 @@ void main() {
         ),
       );
 
+
+  // A screen with a text field starts timers (a blinking cursor, the amount
+  // box's own tick), and a test that ends with one pending fails the whole
+  // suite on "!timersPending" - which is a fact about the harness, not about
+  // the screen. Take the widget off stage and let the timers it owns be
+  // disposed before the test ends.
+  Future<void> unmount(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+  }
+
   testWidgets('the entry form, deposit and withdraw under the switch',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -85,6 +96,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await captureFrame(tester, '211-ar-entry-deposit-withdraw');
+    await unmount(tester);
   });
 
   testWidgets('the reconcile sheet, on his figure', (tester) async {
@@ -110,6 +122,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await captureFrame(tester, '211-ar-reconcile-sheet');
+    await unmount(tester);
   });
 
   testWidgets('a correction card, with the pair it moved between',
@@ -129,6 +142,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await captureFrame(tester, '211-ar-correction-pair');
+    await unmount(tester);
   });
 
   testWidgets('a digit typed into an amount lands in its figure',
@@ -152,5 +166,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await captureFrame(tester, '211-ar-keypad-integer-edit');
+    await unmount(tester);
   });
 }
