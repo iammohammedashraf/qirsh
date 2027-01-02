@@ -16,7 +16,6 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import 'account_detail_screen.dart';
-import '../widgets/balance_changes_section.dart';
 import '../widgets/card_instalments_section.dart';
 import 'accounts_screen.dart';
 import 'add_transaction_screen.dart';
@@ -482,13 +481,6 @@ class CardDetailScreen extends StatelessWidget {
             CardInstalmentsSection(card: acc),
             const SizedBox(height: 16),
           ],
-
-          // ── Balances moved by hand ───────────────────────────────────
-          BalanceChangesSection(
-            accountId: acc.id,
-            currency: currency,
-            hideAmount: app.settings.hideBalance,
-          ),
 
           // ── Recent transactions ──────────────────────────────────────
           Row(children: [

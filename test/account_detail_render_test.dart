@@ -101,6 +101,12 @@ void main() {
       expect(chipRect.left, greaterThanOrEqualTo(0));
       expect(chipRect.right, lessThanOrEqualTo(390));
       expect(deposits.hitTestable(), findsOneWidget);
+      // The second frame is the page with the deposit filter on, not the same
+      // page scrolled: the block that used to sit above the list is gone, so
+      // scrolling to the chips no longer moves anything, and a frame that says
+      // it shows the filters has to show them doing something.
+      await tester.tap(deposits);
+      await settle(tester);
       await captureFrame(tester, 'account-detail-filters-${entry.key}');
     });
   }
