@@ -394,17 +394,8 @@
   "lended_settle_full": "Settle in full",
   "lended_settle_partial": "Partial payment",
   "lended_person_noDueDate": "No due date",
-  "lended_person_setDueFirst": "Set a due date first",
-  "lended_person_notifiedOnDue": "You'll be notified on the due date",
   "lended_person_getNotifiedWhenDue": "Get notified when this is due",
   "lended_person_thatTimePassed": "That time today has already passed — you'll be notified shortly instead.",
-  "lended_person_notificationFiresOn": "Notification fires on {date} at {time}.",
-  "@lended_person_notificationFiresOn": {
-    "placeholders": {
-      "date": {},
-      "time": {}
-    }
-  },
   "lended_person_saveChangesBtn": "Save Changes",
   "lended_person_addRecordBtn": "Add Record",
   "transactions_searchTransactions": "Search transactions...",
@@ -443,7 +434,6 @@
   "transactions_unsettled": "Unsettled",
   "onboarding_restoreFailed": "Restore failed: the file may be corrupted or not a Qirsh backup.",
   "onboarding_continue": "Continue",
-  "onboarding_getStarted": "Get Started",
   "onboarding_yourPersonalTracker": "Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?",
   "@onboarding_yourPersonalTracker": {
     "placeholders": {
@@ -453,14 +443,12 @@
     }
   },
   "onboarding_restoring": "Restoring...",
-  "onboarding_chooseBackupFile": "Choose Backup File",
   "onboarding_letsGetYouSetUp": "Let's get you set up",
   "onboarding_yourName": "Your name",
   "onboarding_accountName": "Account Name",
   "onboarding_bank": "Bank",
   "onboarding_cash": "Cash",
   "onboarding_savings": "Savings",
-  "onboarding_credit": "Credit",
   "onboarding_wallet": "Wallet",
   "onboarding_startingBalance": "Starting Balance",
   "categories_deleteTitle": "Delete \"{name}\"?",
@@ -594,7 +582,6 @@
   },
   "pacing_overPaced": "Pace Alert — slow down to stay in budget",
   "pacing_budgetExhausted": "Budget reached — no daily allowance left",
-  "netWorth_gam3yaCommitment": "Committed to circles",
   "goals_noPlan": "No date and no monthly target, so the forecast cannot plan for it",
   "pacing_afterCommitted": "after {amount} due by {date}",
   "pacing_onTrack": "On track",
@@ -751,17 +738,6 @@
   "add_transaction_descriptionOptional": "Description (optional)",
   "add_transaction_noteOptional": "Note (optional)",
   "add_transaction_saveChanges": "Save Changes",
-  "more_statistics": "Statistics",
-  "more_statisticsSub": "Charts & monthly summary",
-  "more_insights": "Insights",
-  "more_insightsSub": "Trends, averages & category analysis",
-  "more_currencyConverter": "Currency Converter",
-  "more_currencyConverterSub": "Convert between currencies instantly",
-  "more_wishlist": "Wishlist",
-  "more_wishlistSub": "{count, plural, =1{1 item} other{{count} items}}",
-  "more_lentMoney": "Lent Money",
-  "more_assets": "Assets",
-  "more_assetsSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_categories": "Categories",
   "more_categoriesSub": "{count, plural, =1{1 category} other{{countText} categories}}",
   "@more_categoriesSub": {
@@ -780,11 +756,7 @@
   "more_exportTransactionsSub": "Save as Excel (.xlsx)",
   "more_backupRestore": "Backup & Restore",
   "more_backupRestoreSub": "Save or load your data",
-  "more_settings": "Settings",
-  "more_settingsSub": "Theme, currency & preferences",
   "more_sectionTools": "Financial Tools",
-  "more_sectionAnalytics": "Analytics & Insights",
-  "more_sectionPreferences": "Preferences & Data",
   "home_income": "Income",
   "home_expenses": "Expenses",
   "home_editHint": "Drag to reorder. Pick a size, or remove a widget.",
@@ -1056,7 +1028,6 @@
   "home_seeAll": "See All",
   "insights_insights": "Insights",
   "lended_person_deletePerson": "Delete person",
-  "lended_person_saveChanges": "Save Changes",
   "lended_person_settled": "SETTLED",
   "lended_person_settle": "Settle",
   "lended_person_setADueDateFirstToEn": "Set a due date first to enable reminders.",
@@ -1071,10 +1042,8 @@
   "lended_overdue": "OVERDUE",
   "lended_color": "Color",
   "more_more": "More",
-  "onboarding_back": "Back",
   "onboarding_welcomeToExpensy": "Welcome to Qirsh!",
   "onboarding_restoreABackup": "Restore a Backup",
-  "onboarding_loadAPreviouslySaved": "Load a previously saved Qirsh JSON file",
   "onboarding_or": "or",
   "onboarding_startFresh": "Start Fresh",
   "onboarding_firstWhatShouldWeCal": "First, what should we call you?",
@@ -1133,14 +1102,7 @@
   "main_transactions": "Transactions",
   "main_recurring": "Recurring",
   "main_accounts": "Accounts",
-  "main_budgets": "Budgets",
   "main_more": "More",
-  "nav_debts": "Debts",
-  "nav_customizeTabs": "Customize tabs",
-  "nav_customizeTabsSubtitle": "Reorder tabs and pin the modules you use most.",
-  "nav_tabShown": "Shown",
-  "nav_tabHidden": "Hidden",
-  "nav_resetTabs": "Reset to default",
   "onboarding_chooseLanguage": "Choose Language",
   "error_required": "This field is required",
   "recurring_subscriptions": "Subscriptions ({count})",
@@ -1214,7 +1176,6 @@
   "settings_hapticFeedbackSub": "Vibrate on interactions",
   "savings_saveGoal": "Save Goal",
   "more_loans": "Loans",
-  "more_loansSub": "{count, plural, =1{1 active loan} other{{count} active loans}}",
   "loans_title": "Loans",
   "loans_addLoan": "Add Loan",
   "loans_editLoan": "Edit Loan",
@@ -1244,7 +1205,6 @@
       }
     }
   },
-  "loans_overdue": "Overdue",
   "loans_overdueSince": "Overdue since {date}",
   "loans_seededRow": "Recorded when the loan was added",
   "loans_overdueTotal": "Overdue total",
@@ -1267,8 +1227,6 @@
   "loans_monthlyObligation": "Monthly Obligation",
   "backup_loans": "Loans",
   "backup_loanPayments": "Loan Payments",
-  "more_yearlyAnalysis": "Yearly Analysis",
-  "more_yearlyAnalysisSub": "Month-by-month cash flow forecast",
   "yearly_title": "Yearly Analysis",
   "yearly_totalInflow": "Total Inflow",
   "yearly_totalOutflow": "Total Outflow",
@@ -1291,24 +1249,6 @@
   "split_transactions_breakdown": "Split Breakdown",
   "split_transactions_mismatchError": "Split amounts must equal the total amount.",
   "netWorth_title": "Net Worth",
-  "netWorth_subtitle": "Track total assets, liabilities & wealth over time",
-  "netWorth_current": "Current Net Worth",
-  "netWorth_trend": "Net Worth Trend",
-  "netWorth_totalAssets": "Total Assets",
-  "netWorth_totalLiabilities": "Total Liabilities",
-  "netWorth_liquidCash": "Cash & Bank Accounts",
-  "netWorth_goldValuation": "Physical Gold",
-  "netWorth_fixedAssets": "Property & Investments",
-  "netWorth_moneyLent": "Money Lent (Receivables)",
-  "netWorth_creditDebt": "Credit Cards & Overdraft",
-  "netWorth_loanDebt": "Loans Payable",
-  "netWorth_moneyBorrowed": "Money Borrowed (Payables)",
-  "netWorth_assetBreakdown": "Assets Breakdown",
-  "netWorth_liabilityBreakdown": "Liabilities Breakdown",
-  "netWorth_noHistory": "Net worth history will build up automatically over time as daily snapshots are recorded.",
-  "netWorth_debtRatio": "Debt Ratio",
-  "netWorth_quickActions": "Quick Actions",
-  "netWorth_history": "Snapshot History",
   "creditCard_utilization": "Credit Utilization",
   "creditCard_availableCredit": "Credit available",
   "creditCard_limit": "Limit",
@@ -1342,12 +1282,6 @@
   "creditCard_insufficientFunds": "Amount exceeds available balance",
   "creditCard_invalidAmount": "Please enter a valid payment amount",
   "onboarding_skipForNow": "Skip for now",
-  "onboarding_addCard": "Add a Card",
-  "onboarding_skipCardDesc": "You can skip this if you don't want to add a card right now.",
-  "onboarding_cardNameLabel": "Card Name (e.g. Visa Platinum)",
-  "onboarding_debitCard": "Debit Card",
-  "onboarding_creditLimit": "Credit Limit",
-  "onboarding_amountUsed": "Amount Used",
   "accounts_cardHolderOptional": "Card Holder Name (Optional)",
   "accounts_last4Digits": "Last {digits}",
   "@accounts_last4Digits": {
@@ -1413,7 +1347,6 @@
   "savings_selectDate": "Select date",
   "savings_amountRequired": "Amount is required",
   "savings_noteOptional": "Note (Optional)",
-  "loans_skipInstallment": "Skip the next loan installment?",
   "recurring_confirmDelete": "Are you sure you want to delete this recurring payment?",
   "export_formatExcelOption": "Excel (.xlsx)",
   "export_formatPdfOption": "PDF Report",
@@ -1425,8 +1358,6 @@
   "accounts_tapToAddCard": "Tap + to add your first card",
   "savings_noGoalsYet": "No Savings Goals",
   "savings_tapToAddGoal": "Tap + to set a new goal",
-  "netWorth_recordSnapshot": "Record Snapshot",
-  "netWorth_snapshotRecorded": "Snapshot recorded",
   "savings_noContributionsYet": "No contributions yet",
   "common_itemDeleted": "\"{name}\" deleted",
   "@common_itemDeleted": {
@@ -2105,22 +2036,9 @@
   },
   "insights_outstanding": "Outstanding",
   "insights_monthlyObligation": "Monthly Obligation",
-  "loans_principal": "Principal",
-  "loans_interestRate": "Interest Rate",
   "loans_duration": "Duration",
   "loans_transferTo": "Transfer Loan Amount To",
   "loans_payFrom": "Pay Installments From",
-  "loans_dueDayTime": "Due: Day {day} @ {time}",
-  "@loans_dueDayTime": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "more_activeCount": "{count, plural, =1{1 active} other{{countText} active}}",
   "@more_activeCount": {
     "placeholders": {
@@ -2128,54 +2046,6 @@
         "type": "int"
       },
       "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "more_totalWealthCaps": "TOTAL WEALTH",
-  "more_liveNetWorthSub": "Live aggregated net worth across all holdings",
-  "more_assetsAmount": "Assets: {amount}",
-  "@more_assetsAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "more_liabilitiesAmount": "Liabilities: {amount}",
-  "@more_liabilitiesAmount": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "netWorth_debtFree": "Debt-free",
-  "netWorth_showLess": "Show Less",
-  "netWorth_showAll": "Show All ({count})",
-  "@netWorth_showAll": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "netWorth_zeroLiabilities": "Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
-  "@netWorth_zeroLiabilities": {
-    "placeholders": {
-      "zero": {
-        "type": "String"
-      }
-    }
-  },
-  "netWorth_lentDebts": "Lent/Debts",
-  "netWorth_snapBreakdown": "Assets: {assets} · Accounts: {accounts}",
-  "@netWorth_snapBreakdown": {
-    "placeholders": {
-      "assets": {
-        "type": "String"
-      },
-      "accounts": {
         "type": "String"
       }
     }
@@ -3185,7 +3055,6 @@
   },
   "card_instalmentDesc": "What did you buy?",
   "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here.",
-  "netWorth_gam3yaSavings": "Gam3ya savings",
   "lended_payment_record": "Record payment",
   "lended_payment_amount": "Amount",
   "lended_payment_date": "Date",
@@ -3232,7 +3101,6 @@
   "add_transaction_otherAccount": "Other account",
   "add_transaction_accountSplitNeedTwo": "Pick at least two accounts",
   "add_transaction_accountSplitUnique": "Each account can be used once",
-  "more_sectionMoney": "Money",
   "more_accountsSub": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@more_accountsSub": {
     "placeholders": {
@@ -3407,7 +3275,6 @@
   "gam3ya_logPayoutTitle": "Log payout",
   "gam3ya_editPeriodTitle": "Edit contribution",
   "gam3ya_skip": "Skip",
-  "gam3ya_amount": "Amount",
   "gam3ya_account": "Account",
   "gam3ya_payoutTo": "Receive into",
   "gam3ya_note": "Note",
@@ -3442,7 +3309,6 @@
   "lended_payment_receive": "Receive debt payment",
   "lended_payment_flipToLent": "The extra amount turns this into money you lent",
   "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed",
-  "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth",
   "analysis_title": "Analysis",
   "analysis_tabMonth": "This month",
   "analysis_tabTrends": "Trends",
