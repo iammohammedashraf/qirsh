@@ -798,6 +798,14 @@ class AppProvider extends ChangeNotifier {
     try {
       await repairSplitTransferLegs();
     } catch (_) {}
+    // One ledger per card, applied by the app itself on the first open that
+    // finds rows still filed under a debit card. He asked for the repair to
+    // run without a screen to approve it: the card and its account are one
+    // pot of money, and a card holding its own copy of the balance is what
+    // made the card and the account disagree on screen.
+    try {
+      await _repairDebitLedgerOnce();
+    } catch (_) {}
     _loaded = true;
     notifyListeners();
 
@@ -2136,6 +2144,42 @@ class AppProvider extends ChangeNotifier {
       ));
     }
     return out;
+  }
+
+  /// The debit-card repair, once, at first open.
+  ///
+  /// The schema migration that first folded a debit card into its account ran
+  /// on an older database; any row written since was filed on the card, so
+  /// there is always something to move. This runs it on the first open that
+  /// finds anything to move, records what it moved in the activity log, and
+  /// marks the run so it never happens twice. His corrections are transactions
+  /// like any other here: the repair re-points rows and folds the card's stored
+  /// figure, it never deletes or edits one.
+  Future<void> _repairDebitLedgerOnce() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('debit_ledger_repaired_v1') == true) return;
+    final rows = await DBHelper.debitLedgerRows();
+    final work = rows.where((r) => r.txCount > 0 || r.cardBalance.abs() >= 0.005);
+    if (work.isEmpty) {
+      await prefs.setBool('debit_ledger_repaired_v1', true);
+      return;
+    }
+    final moved = work.fold<int>(0, (a, r) => a + r.txCount);
+    final folded = work.fold<double>(0, (a, r) => a + r.cardBalance);
+    await DBHelper.applyDebitLedgerRepair();
+    accounts = await DBHelper.getAccounts();
+    transactions = await DBHelper.getTransactions();
+    balanceEdits = await DBHelper.getBalanceEdits();
+    _rebuildSplitsCache();
+    _rebuildAccountSplitsCache();
+    await logActivity(
+      'repair',
+      'account',
+      null,
+      'Card movements merged into their accounts',
+      detail: '$moved rows moved, ${folded.toStringAsFixed(2)} folded in',
+    );
+    await prefs.setBool('debit_ledger_repaired_v1', true);
   }
 
   /// Runs the repair the review screen showed, then reloads so every figure on
