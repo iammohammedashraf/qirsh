@@ -233,6 +233,23 @@ class AppNumericKeypad extends StatelessWidget {
     }
 
     if (key == '⌫') {
+      // A plain amount (no operator) backs out of the integer part: the
+      // fraction is not what he is editing, and eating it digit by digit is
+      // how the figure got stuck at whatever it started with.
+      if (!current.contains(RegExp(r'[+\-×÷]')) && current.contains('.')) {
+        final dot = current.indexOf('.');
+        final intDigits = current.substring(0, dot).replaceAll(',', '');
+        final frac = current.substring(dot);
+        if (intDigits.isNotEmpty) {
+          final next = intDigits.length == 1
+              ? '0'
+              : intDigits.substring(0, intDigits.length - 1);
+          final text = '${groupThousandsText(next)}$frac';
+          controller.text = text;
+          onChanged?.call(text);
+          return;
+        }
+      }
       if (current.isNotEmpty) {
         // If ends with " + " etc., remove the whole operator and spaces
         if (current.endsWith(' ')) {
@@ -300,6 +317,10 @@ class AppNumericKeypad extends StatelessWidget {
         final lastPart = parts.isNotEmpty ? parts.last : '';
         if (!lastPart.contains('.')) {
           controller.text = '$current.';
+        } else if (lastPart.split('.').last.length >= 2) {
+          // Two decimals is the fraction's whole width: a third digit is a
+          // keystroke the figure cannot show, so it does nothing.
+          return;
         }
       }
       onChanged?.call(controller.text);
@@ -325,6 +346,28 @@ class AppNumericKeypad extends StatelessWidget {
     }
 
     // Digits 0-9
+    //
+    // A plain amount - no operator in it - takes the digit into its integer
+    // part and leaves the fraction where it is. Appending at the very end is
+    // what made 100.00 become 100.0099999: the digit landed in the fraction,
+    // and the only way to change the figure was to erase all of it first.
+    if (current.contains('.') && !current.contains(RegExp(r'[+\-×÷]'))) {
+      final dot = current.indexOf('.');
+      var intDigits = current.substring(0, dot).replaceAll(',', '');
+      final frac = current.substring(dot);
+      if (intDigits == '0' && key != '0') {
+        intDigits = key;
+      } else if (intDigits.isEmpty) {
+        intDigits = key;
+      } else {
+        intDigits = '$intDigits$key';
+      }
+      final text = '${groupThousandsText(intDigits)}$frac';
+      controller.text = text;
+      onChanged?.call(text);
+      return;
+    }
+
     if (current == '0' && key != '0') {
       controller.text = key;
     } else {
