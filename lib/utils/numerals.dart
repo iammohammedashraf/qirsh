@@ -284,6 +284,11 @@ class AppDate extends DateFormat {
     return pattern.replaceAll(RegExp(r'\bdd\b'), 'd');
   }
 
+  /// The Arabic name of month [month] (1 = January), for text written where
+  /// intl's locale data is not loaded yet - a start-up repair, not a screen.
+  static String monthNameAr(int month) =>
+      _months[(month - 1).clamp(0, 11)];
+
   static const List<String> _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
