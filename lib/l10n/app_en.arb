@@ -52,8 +52,6 @@
     }
   },
   "appTitle": "Qirsh",
-  "settings_title": "Settings",
-  "settings_appearance": "Appearance",
   "settings_theme": "Theme",
   "settings_system": "System",
   "settings_light": "Light",
@@ -80,38 +78,22 @@
   "@settings_systemDefault": {
     "description": "System default option in settings"
   },
-  "settings_dynamicColor": "Dynamic Color",
-  "@settings_dynamicColor": {
-    "description": "Dynamic Color toggle title"
-  },
-  "settings_dynamicColorSubtitle": "Use system wallpaper colors",
-  "@settings_dynamicColorSubtitle": {
-    "description": "Dynamic Color toggle subtitle"
-  },
   "settings_accentColor": "Accent Color",
   "@settings_accentColor": {
     "description": "Accent Color title"
   },
-  "settings_accentColorSubtitle": "Choose a seed color for the app",
-  "@settings_accentColorSubtitle": {
-    "description": "Accent Color subtitle"
-  },
   "settings_appFont": "App Font",
-  "settings_currency": "Currency",
   "settings_defaultCurrency": "Default Currency",
-  "settings_preferences": "Preferences",
   "settings_weekStartsOn": "Week Starts On",
   "settings_monday": "Monday",
   "settings_sunday": "Sunday",
   "settings_hideBalance": "Hide Balance",
   "settings_hideBalanceSubtitle": "Show ••••• instead of amounts",
   "settings_language": "Language",
-  "settings_profile": "Profile",
   "settings_displayName": "Display Name",
   "settings_notSet": "Not set",
   "settings_about": "About",
   "settings_version": "Version",
-  "settings_privacy": "Privacy",
   "settings_privacySubtitle": "All data stored locally — {percent}% offline",
   "@settings_privacySubtitle": {
     "placeholders": {
@@ -122,51 +104,20 @@
   },
   "settings_github": "GitHub",
   "settings_githubSubtitle": "View source code",
-  "settings_developer": "Developer",
-  "settings_developerSubtitle": "Discover more projects by Mina Android",
-  "settings_githubProfile": "GitHub Profile",
-  "settings_developerWebsite": "Developer Website",
-  "settings_close": "Close",
   "settings_yourName": "Your name",
   "settings_cancel": "Cancel",
   "settings_save": "Save",
-  "recurring_expenses": "Expenses ({count})",
-  "@recurring_expenses": {
-    "placeholders": {
-      "count": {}
-    }
-  },
-  "recurring_incomeList": "Income ({count})",
-  "@recurring_incomeList": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "recurring_monthly": "Monthly",
   "recurring_weekly": "Weekly",
   "recurring_noRecurringExpenses": "No recurring expenses",
   "recurring_noRecurringIncome": "No recurring income",
-  "recurring_addExpense": "Add Expense",
-  "recurring_addIncome": "Add Income",
   "recurring_tapPlusToAddOne": "Tap + to add one",
   "recurring_nextDue": "Next due {date}",
-  "recurring_fromOngoing": "From {date} · Ongoing",
-  "@recurring_fromOngoing": {
-    "placeholders": {
-      "date": {}
-    }
-  },
   "recurring_paidPayments": "{paid}/{total} paid",
   "@recurring_paidPayments": {
     "placeholders": {
       "paid": {},
       "total": {}
-    }
-  },
-  "recurring_totalAmount": "Total: {amount}",
-  "@recurring_totalAmount": {
-    "placeholders": {
-      "amount": {}
     }
   },
   "recurring_overdue": "Overdue!",
@@ -179,20 +130,8 @@
   },
   "recurring_edit": "Edit",
   "recurring_skipBtn": "Skip",
-  "recurring_nextDate": "Next: {date}",
-  "@recurring_nextDate": {
-    "placeholders": {
-      "date": {}
-    }
-  },
   "recurring_pay": "Pay",
   "recurring_del": "Del",
-  "recurring_historyCount": "History ({count})",
-  "@recurring_historyCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "recurring_paymentHistory": "Payment history",
   "recurring_notificationPermissionDenied": "Notification permission denied. Enable it in Settings → Apps → Qirsh → Notifications.",
   "recurring_remindMeAt": "Remind me at",
@@ -200,12 +139,6 @@
   "recurring_addRecurring": "Add a Recurring Payment",
   "recurring_name": "Name",
   "recurring_amountPerPayment": "Amount per payment",
-  "recurring_firstDate": "First: {date}",
-  "@recurring_firstDate": {
-    "placeholders": {
-      "date": {}
-    }
-  },
   "recurring_lastDate": "Last: {date}",
   "@recurring_lastDate": {
     "placeholders": {
@@ -550,18 +483,6 @@
   },
   "budget_lastWeek": "Last Week",
   "pacing_dailyBudget": "Daily budget",
-  "pacing_safeToSpend": "Safe to spend: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})",
-  "@pacing_safeToSpend": {
-    "placeholders": {
-      "amount": {},
-      "days": {
-        "type": "int"
-      },
-      "daysText": {
-        "type": "String"
-      }
-    }
-  },
   "pacing_leftInBudget": "Left in this budget: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})",
   "@pacing_leftInBudget": {
     "placeholders": {
@@ -1065,8 +986,6 @@
       }
     }
   },
-  "recurring_skipNextPayment": "Skip Next Payment?",
-  "recurring_cancel": "Cancel",
   "recurring_skip": "Skip",
   "recurring_noHistoryYet": "No history yet",
   "recurring_expense": "Expense",
@@ -1142,7 +1061,6 @@
   "debitLedger_apply": "Move them",
   "debitLedger_nothing": "Nothing to move.",
   "debitLedger_failed": "Could not read the ledger. Nothing was changed.",
-  "recurring_recurringType": "Recurring Type",
   "recurring_subscription": "Subscription",
   "recurring_installment": "Installment",
   "recurring_installmentsRequireEndDate": "Installments must have a final payment date.",
@@ -1240,10 +1158,7 @@
   "loans_deletePayment": "Delete Payment",
   "loans_confirmDeletePayment": "Are you sure you want to delete this payment record?",
   "split_transactions_title": "Split Categories",
-  "split_transactions_badge": "Split",
-  "split_transactions_addSplit": "Add Split",
   "split_transactions_removeSplit": "Remove Split",
-  "split_transactions_allocated": "Allocated",
   "split_transactions_remaining": "Remaining",
   "split_transactions_fillRemaining": "Fill Remaining",
   "split_transactions_breakdown": "Split Breakdown",
@@ -1351,7 +1266,6 @@
   "export_formatExcelOption": "Excel (.xlsx)",
   "export_formatPdfOption": "PDF Report",
   "export_pdfNoTransactions": "No transactions recorded within this date range.",
-  "savings_saved": "Saved",
   "export_pdfDate": "Date",
   "export_pdfDescription": "Description",
   "accounts_noCardsYet": "No Cards",
@@ -1404,8 +1318,6 @@
       }
     }
   },
-  "presets_addQuickPresets": "Add 1-Tap Quick Presets",
-  "presets_quickPresetsDesc": "Log frequent coffees, commute, or meals with one tap",
   "presets_loggedPreset": "Logged {title} ({amount})",
   "@presets_loggedPreset": {
     "placeholders": {
@@ -1594,12 +1506,6 @@
   "common_disabled": "Disabled",
   "freq_daily": "Daily",
   "freq_yearly": "Yearly",
-  "recurring_transfers": "Transfers ({count})",
-  "@recurring_transfers": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "recurring_transfer": "Transfer",
   "recurring_transferCaps": "TRANSFER",
   "recurring_noRecurringTransfers": "No recurring transfers",
@@ -1610,14 +1516,6 @@
         "type": "int"
       },
       "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "recurring_perWeek": "{amount} / week",
-  "@recurring_perWeek": {
-    "placeholders": {
-      "amount": {
         "type": "String"
       }
     }
@@ -1636,12 +1534,7 @@
   "recurring_autoPayAt": "Auto Pay at",
   "recurring_autoPayOnDueDate": "Auto pay on Due date",
   "recurring_autoPayEnabledSub": "Automatically recorded on due date",
-  "recurring_autoPayDisabledSub": "Automatically record this payment when due",
   "recurring_autoPayTime": "Auto pay time",
-  "recurring_reminderEnabledSub": "You'll be notified on the due date",
-  "recurring_reminderDisabledSub": "Get notified when a payment is due",
-  "recurring_earlyReminderEnabledSub": "Extra heads-up 2 days early at the same time",
-  "recurring_earlyReminderDisabledSub": "Also get notified 2 days before the due date",
   "recurring_addRecurringBtn": "Add Recurring",
   "recurring_paymentDetails": "Payment Details",
   "recurring_linkedAccount": "Linked Account",
@@ -2645,9 +2538,7 @@
   },
   "outlook_title": "Outlook",
   "outlook_availableNow": "Available now",
-  "outlook_safeToSpend": "Safe to spend this month",
   "outlook_reserve": "Minimum reserve",
-  "outlook_editReserve": "Tap to change",
   "outlook_closing": "Projected",
   "outlook_income": "In",
   "outlook_bills": "Bills",
@@ -2660,21 +2551,8 @@
   "outlook_reserveTitle": "Minimum cash reserve",
   "outlook_reserveBody": "Money you do not want to spend. It is kept out of safe-to-spend.",
   "outlook_save": "Save",
-  "outlook_subtitle": "Three-month cash-flow plan",
   "outlook_safeToSpendNow": "Safe to spend",
   "outlook_committed": "Committed",
-  "outlook_committedOf": "{committed} of {available} already committed",
-  "@outlook_committedOf": {
-    "placeholders": {
-      "committed": {
-        "type": "String"
-      },
-      "available": {
-        "type": "String"
-      }
-    }
-  },
-  "outlook_untilMonthEnd": "Until the end of the month",
   "outlook_nextPayday": "Next payday",
   "outlook_noPayday": "Add a recurring income so the plan can count to your payday",
   "outlook_inDays": "{count, plural, =1{in 1 day} other{in {countText} days}}",
@@ -2734,14 +2612,6 @@
   },
   "outlook_projection": "Longer view",
   "outlook_projectionSub": "Three months of scheduled bills against your spending",
-  "outlook_shortfall": "Short by {amount} before payday. Reduce a commitment or lower your reserve.",
-  "@outlook_shortfall": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "outlook_kindIncome": "Income",
   "outlook_kindBill": "Bill",
   "outlook_kindInstallment": "Instalment",
@@ -3263,12 +3133,10 @@
   "payConfirm_time": "Time",
   "payConfirm_skipNote": "A skipped payment moves the schedule on but does not count as paid.",
   "payEdit_title": "Edit payment",
-  "payEdit_status": "Status",
   "payEdit_save": "Save",
   "payEdit_delete": "Delete and restore to Upcoming",
   "payEdit_alsoRemoveExpense": "Also remove the expense it recorded",
   "payEdit_deleted": "Restored to Upcoming",
-  "payEdit_paidAmount": "Amount",
   "debts_borrowed": "Borrowed",
   "debts_lent": "Lent",
   "gam3ya_logPaymentTitle": "Log payment",
@@ -3291,7 +3159,6 @@
   "gam3ya_endDate": "End date",
   "add_transaction_deposit": "Deposit (not income)",
   "add_transaction_withdraw": "Withdraw (not spending)",
-  "picker_balancePrefix": "Balance",
   "gam3ya_editPayoutTitle": "Edit payout log",
   "gam3ya_markUnreceived": "Mark unreceived (undo)",
   "accountDetail_netThisPeriod": "Net this period",
@@ -3854,14 +3721,6 @@
       }
     }
   },
-  "settings_whatsNew": "What's new",
-  "@settings_whatsNew": {
-    "description": "Settings row"
-  },
-  "settings_whatsNewSub": "Changes in this version",
-  "@settings_whatsNewSub": {
-    "description": "Settings row"
-  },
   "settings_changelog": "Changelog",
   "@settings_changelog": {
     "description": "Settings row"
@@ -3958,10 +3817,6 @@
       }
     }
   },
-  "recurring_pauseBtn": "Pause",
-  "@recurring_pauseBtn": {
-    "description": "Recurring action"
-  },
   "recurring_resumeBtn": "Resume",
   "@recurring_resumeBtn": {
     "description": "Recurring action"
@@ -3993,10 +3848,6 @@
         "type": "String"
       }
     }
-  },
-  "recurring_pausedNotice": "A paused series stays out of what is due until you resume it",
-  "@recurring_pausedNotice": {
-    "description": "Recurring action"
   },
   "more_budgetsSub": "{count, plural, =1{1 budget} other{{countText} budgets}}",
   "@more_budgetsSub": {
@@ -4178,13 +4029,9 @@
   "picker_amount": "Amount",
   "picker_subcategories": "Subcategories",
   "picker_dateTimeTitle": "Date and time",
-  "picker_timeOfDay": "Time",
-  "picker_am": "AM",
   "picker_periodAm": "AM",
   "picker_periodPm": "PM",
-  "picker_pm": "PM",
   "picker_done": "Done",
-  "split_summaryPrefix": "Split",
   "card_instalmentsDueInMonth": "Due in {month}",
   "@card_instalmentsDueInMonth": {
     "placeholders": {
@@ -4348,7 +4195,6 @@
   "position_partInstalments": "Instalments",
   "position_partLoans": "Loans",
   "position_partOwed": "Owed to people",
-  "position_partSavings": "Savings and circles",
   "position_spent": "Spent",
   "position_transfers": "Transfers",
   "position_income": "Income",
@@ -4369,7 +4215,6 @@
   "position_cards": "Cards",
   "position_loans": "Loans",
   "position_instalments": "Instalments",
-  "position_circles": "Circles",
   "position_savingsGoals": "Savings goals",
   "position_totalAssets": "Total assets",
   "position_borrowed": "Borrowed from people",
@@ -4451,11 +4296,7 @@
       }
     }
   },
-  "settings_testNotification": "Test notification",
-  "settings_testNotificationSub": "Checks that notifications work on this phone",
-  "settings_testNotificationSent": "Sent just now",
   "settings_testNotificationBlocked": "Notifications are off in the phone settings",
-  "settings_dataCounts": "Your data",
   "settings_dataCountsLine": "{tx} transactions · {accounts} accounts · {cats} categories",
   "@settings_dataCountsLine": {
     "placeholders": {
@@ -4470,8 +4311,6 @@
       }
     }
   },
-  "settings_suggestCategory": "Suggest a category from the note",
-  "settings_suggestCategorySub": "From your own history, on the device",
   "settings_appLock": "App lock",
   "settings_appLockSub": "A PIN when the app opens",
   "settings_appLockDelay": "Lock after",
@@ -4486,26 +4325,11 @@
       }
     }
   },
-  "settings_pinSet": "Set a PIN",
-  "settings_pinChange": "Change PIN",
-  "settings_pinTitle": "PIN",
-  "settings_pinConfirm": "Confirm the PIN",
-  "settings_pinWrong": "Wrong PIN",
   "settings_textSize": "Text size",
   "settings_textSizeSub": "The size of figures and text in the app",
   "settings_textSizePreview": "12,345.67 EGP",
   "settings_defaultPeriod": "Default period",
   "settings_defaultPeriodSub": "The period the app opens on",
-  "settings_ratesUpdated": "Rates updated {when}",
-  "@settings_ratesUpdated": {
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
-  },
-  "settings_ratesRefresh": "Refresh rates",
-  "settings_ratesNever": "Not fetched yet",
   "settings_backupState": "Auto backup",
   "settings_backupStateOff": "Off",
   "settings_backupStateOn": "On · last copy {when}",
@@ -4516,20 +4340,6 @@
       }
     }
   },
-  "settings_ageToday": "today",
-  "settings_ageYesterday": "yesterday",
-  "settings_ageDays": "{count, plural, =1{1 day} other{{countText} days}}",
-  "@settings_ageDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "settings_backupStaleNudge": "Nudge me when the last copy is older than",
   "settings_trashRetention": "Trash retention",
   "settings_trashRetentionDays": "{count, plural, =1{day} other{{countText} days}}",
   "@settings_trashRetentionDays": {
@@ -4542,9 +4352,6 @@
       }
     }
   },
-  "settings_keepFor": "Keep for",
-  "settings_trashAuto": "Auto-delete old items",
-  "settings_trashAutoSub": "Items older than the period below are removed for good",
   "cashew_alreadyImportedTitle": "This file was already imported",
   "cashew_alreadyImportedBody": "{count, plural, one{It wrote 1 row.} other{It wrote {countText} rows.}}",
   "@cashew_alreadyImportedBody": {
