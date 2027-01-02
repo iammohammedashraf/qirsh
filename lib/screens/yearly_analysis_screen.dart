@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
+import '../theme/ember.dart';
 import '../widgets/analysis_figure.dart';
 import '../utils/numerals.dart';
 
@@ -126,103 +127,106 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
     // branch that used to live here could never run. A month with nothing
     // recorded still says so in its own row, below.
     final content = Column(
-              children: [
-                // Year Navigator Row
-                Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.55),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: hairlineBorderColor(cs),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left_rounded),
-                        onPressed: () {
-                          AppHaptics.tap(context, HapticStrength.selection);
-                          setState(() => _selectedYear--);
-                        },
-                      ),
-                      Text(
-                        '$_selectedYear',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 18),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right_rounded),
-                        onPressed: () {
-                          AppHaptics.tap(context, HapticStrength.selection);
-                          setState(() => _selectedYear++);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+      children: [
+        // Year Navigator Row
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.55),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: hairlineBorderColor(cs),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left_rounded),
+                onPressed: () {
+                  AppHaptics.tap(context, HapticStrength.selection);
+                  setState(() => _selectedYear--);
+                },
+              ),
+              Text(
+                '$_selectedYear',
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right_rounded),
+                onPressed: () {
+                  AppHaptics.tap(context, HapticStrength.selection);
+                  setState(() => _selectedYear++);
+                },
+              ),
+            ],
+          ),
+        ),
 
-                // Summary cards row
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AnalysisFigure(
-                          label: l10n.yearly_totalInflow,
-                          value: formatAmount(totalInflow, app.settings.currency),
-                          color: _kGreenAccent,
-                          onTap: () => _openYearLedger(type: 'income'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: AnalysisFigure(
-                          label: l10n.yearly_totalOutflow,
-                          value: formatAmount(totalOutflow, app.settings.currency),
-                          color: cs.error,
-                          onTap: () => _openYearLedger(type: 'expense'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: AnalysisFigure(
-                          label: l10n.yearly_netCashFlow,
-                          value: formatAmount(netCashFlow, app.settings.currency),
-                          color: netCashFlow >= 0 ? cs.primary : cs.error,
-                          onTap: () => _openYearLedger(type: 'all'),
-                        ),
-                      ),
-                    ],
-                  ),
+        // Summary cards row
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.yearly_totalInflow,
+                  value: moneyFigure(totalInflow),
+                  unit: emberCurrencyLabel(app.settings.currency,
+                      Localizations.localeOf(context).languageCode),
+                  color: _kGreenAccent,
+                  onTap: () => _openYearLedger(type: 'income'),
                 ),
-                const SizedBox(height: 12),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.yearly_totalOutflow,
+                  value: moneyFigure(totalOutflow),
+                  unit: emberCurrencyLabel(app.settings.currency,
+                      Localizations.localeOf(context).languageCode),
+                  color: cs.error,
+                  onTap: () => _openYearLedger(type: 'expense'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AnalysisFigure(
+                  label: l10n.yearly_netCashFlow,
+                  value: moneyFigure(netCashFlow),
+                  unit: emberCurrencyLabel(app.settings.currency,
+                      Localizations.localeOf(context).languageCode),
+                  color: netCashFlow >= 0 ? cs.primary : cs.error,
+                  onTap: () => _openYearLedger(type: 'all'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
 
-                // Month List
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 60),
-                    itemCount: 12,
-                    itemBuilder: (context, index) {
-                      final monthNum = index + 1;
-                      final monthDate = DateTime(_selectedYear, monthNum);
-                      final monthData = yearData[monthNum] ?? YearlyMonthData();
-                      return _MonthRow(
-                        month: monthDate,
-                        data: monthData,
-                        currency: app.settings.currency,
-                        onOpen: (type) =>
-                            _openMonthLedger(monthDate, type: type),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
+        // Month List
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 60),
+            itemCount: 12,
+            itemBuilder: (context, index) {
+              final monthNum = index + 1;
+              final monthDate = DateTime(_selectedYear, monthNum);
+              final monthData = yearData[monthNum] ?? YearlyMonthData();
+              return _MonthRow(
+                month: monthDate,
+                data: monthData,
+                currency: app.settings.currency,
+                onOpen: (type) => _openMonthLedger(monthDate, type: type),
+              );
+            },
+          ),
+        ),
+      ],
+    );
 
     if (widget.embedded) return content;
     return Scaffold(
@@ -308,7 +312,8 @@ class _MonthRow extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cs.surfaceContainer.withValues(
-            alpha: Theme.of(context).brightness == Brightness.dark ? 0.45 : 0.65),
+            alpha:
+                Theme.of(context).brightness == Brightness.dark ? 0.45 : 0.65),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: hairlineBorderColor(cs)),
       ),
@@ -321,7 +326,8 @@ class _MonthRow extends StatelessWidget {
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
-                      color: empty ? cs.onSurface.withValues(alpha: 0.45) : null)),
+                      color:
+                          empty ? cs.onSurface.withValues(alpha: 0.45) : null)),
             ),
             // A month with nothing in it still answers "what happened in May".
             // A bare bar that says only its name is worse than the card it
@@ -338,7 +344,9 @@ class _MonthRow extends StatelessWidget {
               Expanded(
                 child: AnalysisFigure(
                   label: l10n.statistics_income,
-                  value: formatAmount(data.actualInflow, currency),
+                  value: moneyFigure(data.actualInflow),
+                  unit: emberCurrencyLabel(
+                      currency, Localizations.localeOf(context).languageCode),
                   color: kSuccessColor,
                   onTap: () => onOpen('income'),
                 ),
@@ -347,7 +355,9 @@ class _MonthRow extends StatelessWidget {
               Expanded(
                 child: AnalysisFigure(
                   label: l10n.statistics_expenses,
-                  value: formatAmount(data.actualOutflow, currency),
+                  value: moneyFigure(data.actualOutflow),
+                  unit: emberCurrencyLabel(
+                      currency, Localizations.localeOf(context).languageCode),
                   color: kDangerColor,
                   onTap: () => onOpen('expense'),
                 ),
@@ -356,7 +366,9 @@ class _MonthRow extends StatelessWidget {
               Expanded(
                 child: AnalysisFigure(
                   label: l10n.statistics_net,
-                  value: formatAmount(data.netFlow, currency),
+                  value: moneyFigure(data.netFlow),
+                  unit: emberCurrencyLabel(
+                      currency, Localizations.localeOf(context).languageCode),
                   color: data.netFlow >= 0 ? kAssetsColor : kWarningColor,
                   onTap: () => onOpen('all'),
                 ),
