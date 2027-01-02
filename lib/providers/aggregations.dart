@@ -83,6 +83,17 @@ class FinancialAggregations {
   /// see this static, so isolate payloads carry the id set explicitly.
   static Set<String> Function()? gam3yaLinkedTxIdsSource;
 
+  /// Ids of the recurring plans that are instalment plans.
+  ///
+  /// A row an instalment plan wrote is money moving against a purchase already
+  /// made, not spending of the period it falls in - his ruling: an instalment
+  /// leaves Expense and sits in money in/out. A subscription's row is spending
+  /// and stays where it is, which is why this is the plans' own ids and not
+  /// every row that carries a `recurring_id`. Wired by AppProvider, and it
+  /// covers the rows already in his ledger because the rule is applied when
+  /// the list is drawn rather than stored on the row.
+  static Set<String> Function()? installmentPlanIdsSource;
+
   /// Set by the provider: true when a transaction's account is one the user
   /// left out of totals. An exclusion is a truth filter, not a display filter:
   /// money in an excluded account stays out of spending, the same way it stays
@@ -98,7 +109,10 @@ class FinancialAggregations {
         // category already keeps it out; the type keeps it out even if the
         // category is ever changed.
         t.isCorrection ||
-        (gam3yaLinkedTxIdsSource?.call().contains(t.id) ?? false);
+        (gam3yaLinkedTxIdsSource?.call().contains(t.id) ?? false) ||
+        (t.recurringId != null &&
+            (installmentPlanIdsSource?.call().contains(t.recurringId) ??
+                false));
   }
 
   /// Calculates total income and expense within a date range [start, end),

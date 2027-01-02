@@ -473,9 +473,15 @@ class AppProvider extends ChangeNotifier {
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
 
+  /// The plans that are instalments, for the rule that their rows are money
+  /// moved rather than spending.
+  late final Set<String> Function() _installmentPlanIdsFn = () =>
+      {for (final r in recurring) if (r.isInstallment) r.id};
+
   AppProvider() {
     FinancialAggregations.loanInterestSource = loanInterestItems;
     FinancialAggregations.gam3yaLinkedTxIdsSource = _gam3yaLinkedIdsFn;
+    FinancialAggregations.installmentPlanIdsSource = _installmentPlanIdsFn;
     FinancialAggregations.excludedAccountSource = accountExcludedFromTotals;
   }
 
@@ -893,6 +899,10 @@ class AppProvider extends ChangeNotifier {
   void dispose() {
     if (FinancialAggregations.loanInterestSource == loanInterestItems) {
       FinancialAggregations.loanInterestSource = null;
+    }
+    if (FinancialAggregations.installmentPlanIdsSource ==
+        _installmentPlanIdsFn) {
+      FinancialAggregations.installmentPlanIdsSource = null;
     }
     if (FinancialAggregations.gam3yaLinkedTxIdsSource ==
         _gam3yaLinkedIdsFn) {
