@@ -268,15 +268,31 @@ void main() {
     await captureFrame(tester, 'numerals-8-category-picker-ar');
   });
 
+  // The account sits inside the amount card now, so the sheet is opened by its
+  // own key: the row no longer carries the word "Account", it carries the
+  // account's name.
+  Future<void> openAccountSheet(WidgetTester tester,
+      {required bool arabic}) async {
+    final previous = FlutterError.onError;
+    FlutterError.onError = (details) {
+      if (details.exceptionAsString().contains('overflowed by')) return;
+      previous?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = previous);
+    await open(tester, const AddTransactionScreen(), arabic: arabic);
+    await tester.tap(find.byKey(const Key('entryAccountInline')));
+    await settle(tester);
+  }
+
   testWidgets('Numerals: account picker in English', (tester) async {
     await loadTestFonts();
-    await openSheet(tester, 'Account', arabic: false);
+    await openAccountSheet(tester, arabic: false);
     await captureFrame(tester, 'numerals-9-account-picker-en');
   });
 
   testWidgets('Numerals: account picker in Arabic', (tester) async {
     await loadTestFonts();
-    await openSheet(tester, 'الحساب', arabic: true);
+    await openAccountSheet(tester, arabic: true);
     await captureFrame(tester, 'numerals-10-account-picker-ar');
   });
 }

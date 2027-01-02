@@ -204,7 +204,7 @@ void main() {
     await open(tester);
     // Through the form's own row, not a harness list: what he opens is what
     // the screen passes to the sheet.
-    await tester.tap(find.byIcon(Icons.account_balance_wallet_outlined));
+    await tester.tap(find.byKey(const Key('entryAccountInline')));
     await settle(tester);
     // No card is offered here: a card is reached from the Cards screen.
     expect(find.textContaining('Debit Card'), findsNothing);
