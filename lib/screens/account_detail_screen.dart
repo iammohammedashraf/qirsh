@@ -19,7 +19,6 @@ import '../widgets/fintech_components.dart';
 import '../theme/ember.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
-import '../widgets/balance_changes_section.dart';
 import '../widgets/home/select_period_sheet.dart';
 import '../widgets/shared_widgets.dart';
 import 'accounts_screen.dart';
@@ -805,14 +804,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               ),
           ],
 
-          // ── Balances moved by hand ───────────────────────────────────
-          // Old, new, the difference, the date and why: the trace a hand
-          // edit leaves. Never a transaction, so never spending.
-          BalanceChangesSection(
-            accountId: acc.id,
-            currency: acc.currency,
-            hideAmount: hideBalance,
-          ),
+          // A balance moved by hand is a Balance Correction transaction and
+          // nothing else: it sits in the list below with the rest of them,
+          // openable and editable, and its own detail carries the before and
+          // after. The block that used to stand here said the same thing in a
+          // second shape, outside the list, and he read it as another kind of
+          // thing - so it is gone.
 
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
