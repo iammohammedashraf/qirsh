@@ -296,7 +296,6 @@
   "wrapped_nothingWentOutTitle": "لم يخرج شيء",
   "wrapped_noSplurge": "لم يُسجَّل أي مصروف هذا الشهر",
   "wrapped_heroHabitTitle": "أيام بلا إنفاق",
-  "wrapped_heroHabitDesc": "{count, plural, zero{لم يُسجَّل أي يوم بلا إنفاق.} one{قضيتَ يوماً واحداً بلا أي مصروفات.} two{قضيتَ يومين بلا أي مصروفات.} few{قضيتَ {countText} أيام بلا أي مصروفات.} many{قضيتَ {countText} يوماً بلا أي مصروفات.} other{قضيتَ {countText} يوم بلا أي مصروفات.}}",
   "wrapped_receiptTitle": "البيان الشهري",
   "wrapped_obscureToggle": "إخفاء المبالغ للمشاركة",
   "wrapped_showToggle": "إظهار المبالغ",
@@ -1903,17 +1902,6 @@
   "gam3ya_filterPaid": "مكتمل",
   "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
-  "gam3ya_monthsLeft": "{count, plural, one{متبقي شهر واحد} two{متبقي شهران} few{متبقي {countText} أشهر} many{متبقي {countText} شهرًا} other{متبقي {countText} شهر}}",
-  "@gam3ya_monthsLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "gam3ya_monthsCount": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
   "@gam3ya_monthsCount": {
     "placeholders": {
