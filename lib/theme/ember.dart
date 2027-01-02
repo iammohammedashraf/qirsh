@@ -3153,12 +3153,19 @@ class EmberAmountDisplay extends StatelessWidget {
     );
     final hero = variant == EmberMoneyVariant.hero;
     final fractionStyle = TextStyle(
-      color: empty ? Ember.faint : Ember.faint.withValues(alpha: 0.75),
+      // In Arabic-Indic numerals the zero is a dot, and a dot at a third of the
+      // figure's ink is no dot at all on a black card: the figure then reads as
+      // if it stopped short of the card's edge instead of ending on it. There
+      // the decimals keep the whole figure's ink. Latin keeps its quiet zeros.
+      color: empty
+          ? Ember.faint
+          : Numerals.arabicIndic
+              ? wholeColor
+              : Ember.faint.withValues(alpha: 0.75),
       // Only a hero headline splits its figure. Anywhere else the amount is
       // one size and one weight, so the decimals sit with the rest of it.
-      // In Arabic-Indic numerals the zero is a dot, so a shrunken ".00"
-      // reads as an ellipsis: there the hero fraction keeps its size and
-      // only dims.
+      // In Arabic-Indic numerals a shrunken ".00" reads as an ellipsis, so
+      // there the hero fraction keeps its size and only the weight carries it.
       fontSize: hero && !Numerals.arabicIndic
           ? figureSize * 0.52
           : figureSize,
