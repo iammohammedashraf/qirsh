@@ -18,36 +18,101 @@ import 'package:flutter_test/flutter_test.dart';
 /// be MSA too; everything below it is the archive being converted elsewhere.
 const String kFirstMsaEntry = '1.22.29.2.212';
 
-/// Words that are Egyptian and not MSA. Deliberately short: a word that MSA
-/// also uses would make the guard fire on correct writing, and a guard that
-/// cries wolf is turned off.
+/// Words that are Egyptian and not MSA, and that MSA does not also use.
+///
+/// Narrow on purpose. An earlier list also held هو، هي، يعني, and each of
+/// those is ordinary MSA, as are فيه meaning "in it", زي a dress, تاني second,
+/// فضل remained, بس only, هنا here. A guard carrying them fails correct
+/// writing, and a guard that cries wolf is switched off by whoever hits it -
+/// then it protects nothing. Only markers that no MSA sentence uses are here.
 const List<String> kEgyptian = <String>[
   'اللي',
   'مش',
   'مفيش',
-  'بقت',
-  'بقى',
+  'مكانش',
   'عشان',
   'كده',
   'كدا',
   'بتاع',
   'بتاعت',
+  'بتاعه',
   'حاجة',
   'حاجات',
-  'اتعمل',
-  'اتعملت',
-  'هيتعمل',
-  'خلي',
   'لسه',
   'ديه',
   'دي',
-  'هو',
-  'هي',
+  'ده',
+  'دا',
+  'دول',
   'النهارده',
   'امبارح',
   'برضه',
   'خلاص',
-  'يعني',
+  'دلوقتي',
+  'عايز',
+  'عايزة',
+  'جوه',
+  'جواه',
+  'بره',
+  'أوي',
+  'بقت',
+  'بقى',
+  'اتعمل',
+  'اتعملت',
+  'هيتعمل',
+  'بالظبط',
+];
+
+/// The بـ-prefixed present forms the record's Egyptian uses: بيقول، بتفتح،
+/// بيتكتب and their kin.
+///
+/// A list rather than a pattern, because MSA also starts words with بـ - بين،
+/// بناء، بينما، بنفس، بالترتيب - so `^ب[يتن]` fires on correct writing, and an
+/// exclusion list would only move the problem to the next such noun. A new
+/// verb form is one line here; a false alarm is somebody switching the guard
+/// off.
+const List<String> kEgyptianPresent = <String>[
+  'بيقول',
+  'بتقول',
+  'بنقول',
+  'بيقولوا',
+  'بيفتح',
+  'بتفتح',
+  'بيفضل',
+  'بيرسم',
+  'بترسم',
+  'بيترسم',
+  'بيتكتب',
+  'بتتكتب',
+  'بيتقرأ',
+  'بيتقرا',
+  'بيتقر',
+  'بيقرا',
+  'بيبعت',
+  'بيوصل',
+  'بتوصل',
+  'بيعيد',
+  'بيكتب',
+  'بيكتبه',
+  'بيحمل',
+  'بيشتغل',
+  'بتعرض',
+  'بيلف',
+  'بيطلب',
+  'بيفشل',
+  'بتتحسب',
+  'بينزل',
+  'بيعمل',
+  'بيسمي',
+  'بيدفع',
+  'بتدفع',
+  'بياخد',
+  'بتاخد',
+  'بيجي',
+  'بتجي',
+  'بيمشي',
+  'بيحصل',
+  'بتحصل',
 ];
 
 /// The Egyptian in [lines] between the two indexes, as "entry: «word»".
@@ -55,6 +120,12 @@ const List<String> kEgyptian = <String>[
 /// Comment blocks are skipped: a round's own short name in Arabic is not copy,
 /// and holding it to the record's voice would fail on «مش ائتمان» from a round
 /// that shipped a year ago.
+///
+/// Text inside «» is skipped too. A bullet that names the string it removed -
+/// 1.22.11.14.168 lists «مفيش» و«اللي» و«ده» as the words the round took out -
+/// is quoting evidence, not writing copy, and a guard cannot tell a quoted old
+/// string from new prose without the quotes. The record quotes with «» for
+/// exactly that, so what is inside them is left alone.
 List<String> scan(List<String> lines, int from, int to) {
   final offenders = <String>[];
   var entry = '(before the first entry)';
@@ -76,13 +147,15 @@ List<String> scan(List<String> lines, int from, int to) {
       continue;
     }
     // Diacritics are stripped before the comparison: «يُضبط» and «يضبط» are
-    // the same word, and a guard that misses one spelling is no guard.
+    // the same word, and a guard that misses one spelling is no guard. Quoted
+    // spans go first: what sits inside «» is the string being discussed.
     final tokens = line
+        .replaceAll(RegExp(r'«[^»]*»'), ' ')
         .replaceAll(RegExp(r'[\u064B-\u0652\u0670]'), '')
         .split(RegExp(r'[^\u0621-\u064A]+'))
         .where((t) => t.isNotEmpty);
     for (final t in tokens) {
-      if (kEgyptian.contains(t)) {
+      if (kEgyptian.contains(t) || kEgyptianPresent.contains(t)) {
         offenders.add('$entry: «$t»');
         break;
       }
@@ -144,5 +217,52 @@ void main() {
         reason:
             'the 211 entry is Egyptian, so the marker list must flag it; an '
             'empty result means the guard no longer reads what it is given');
+  });
+
+  test('a finished MSA entry carrying the words MSA also uses passes', () {
+    // The words that made an earlier list cry wolf: فيه meaning "in it", زي a
+    // dress, يعني means, تاني second, بس only, هنا here, فضل remained. All are
+    // MSA, and an entry built from them has to come through clean - otherwise
+    // the guard fails a finished entry and whoever hits it turns the guard off.
+    const entry = <String>[
+      '## [1.22.29.2.212] - 2027-01-02 · msa',
+      '',
+      '- **البطاقة تبيّن ما فيه من مبلغ، وزي الحساب في القائمة.** يعني ذلك أن '
+          'الرقم تاني مرة يظهر هنا، وفضل كما هو، بس بالاسم الجديد. هنا ينتهي '
+          'الأمر.',
+    ];
+    expect(scan(entry, 0, entry.length), isEmpty,
+        reason: 'these lines are MSA; the marker list must not flag them');
+  });
+
+  test('a quoted old string is evidence, and the guard leaves it alone', () {
+    // 1.22.11.14.168 names the strings its round removed: «مفيش» و«اللي» و«ده».
+    // Quoting a word is not writing it, so the bullet passes and the entry
+    // needs no exemption list of its own.
+    const entry = <String>[
+      '## [1.22.11.14.168] - 2026-12-26 · plain-screens',
+      '',
+      '- **ستة وأربعون نصًا.** خرجت تراكيب «مفيش» و«اللي» و«ده» من هذه الشاشات.',
+    ];
+    expect(scan(entry, 0, entry.length), isEmpty,
+        reason: 'a bullet that quotes a removed string is not colloquial copy');
+
+    const unquoted = <String>[
+      '## [1.22.11.14.168] - 2026-12-26 · plain-screens',
+      '',
+      '- **ستة وأربعون نصًا.** مفيش نص باقٍ على حاله.',
+    ];
+    expect(scan(unquoted, 0, unquoted.length), isNotEmpty,
+        reason: 'the same word outside the quotes is copy, and must bite');
+  });
+
+  test('the present-form list still bites on a form the record used', () {
+    const entry = <String>[
+      '## [1.22.29.1.211] - 2027-01-01 · egyptian',
+      '',
+      '- **الكرت بيقول الرقم غلط.**',
+    ];
+    expect(scan(entry, 0, entry.length), isNotEmpty,
+        reason: 'بيقول is Egyptian, so the present-form list must flag it');
   });
 }
