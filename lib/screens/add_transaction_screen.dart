@@ -1073,10 +1073,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       // the same question on a transfer that it asks on a payment - which
       // account pays it.
     } else {
-      accountRow = InkWell(
-        key: const Key('entryAccountInline'),
-        borderRadius: BorderRadius.circular(10),
-        onTap: _isAccSplit ? null : () async {
+      Future<void> pickAccountRow() async {
           final picked = await showEmberAccountSheet(
             context,
             // Every account but gold, so a card can hang under the account it
@@ -1126,36 +1123,21 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             });
           }
           _onAccountSelected(picked.id);
-        },
-        child: Row(
-          children: [
-            // The account as the confirm-payment sheet draws it: a dot, the
-            // name, a chevron. It sits inside the amount card, not in the row
-            // list below, so every entry form puts it in the same place.
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                _isAccSplit
-                    ? l10n.add_transaction_splitAccounts
-                    : (acc?.name ?? l10n.add_transaction_account),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Ember.text),
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded,
-                size: 18, color: Ember.muted),
-          ],
-        ),
+      }
+      // The account is a row of the form, not a line inside the amount card:
+      // his ruling, and the place every entry form puts it now. The card keeps
+      // the figure, the fee chip and the date line.
+      accountRow = EmberRow(
+        key: const Key('entryAccountInline'),
+        icon: Icons.account_balance_wallet_outlined,
+        label: l10n.add_transaction_account,
+        value: _isAccSplit
+            ? l10n.add_transaction_splitAccounts
+            : acc?.name,
+        accent: accent,
+        onTap: _isAccSplit ? null : pickAccountRow,
       );
+      rows.add(accountRow);
       rows.add(EmberRow(
         icon: Icons.sell_outlined,
         label: l10n.add_transaction_category,
@@ -1317,12 +1299,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   _isRepetitive ? accent : Ember.faint.withValues(alpha: 0.7)),
           onPressed: _openRepeatSheet,
         ),
-        // The account inside the card, then the fee chip: the confirm-payment
-        // sheet's order, and now every entry form's.
+        // The card carries the figure, the fee chip and the date line. The
+        // account is a row of the form below, on every entry form.
         underAmount: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (accountRow != null) accountRow,
             _feeChip(l10n, accent, app),
           ],
         ),
