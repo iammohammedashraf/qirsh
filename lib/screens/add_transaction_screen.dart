@@ -1232,13 +1232,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         }
       }
       if (edit != null) {
+        // Both figures whole: the row's value is one line, and the old figure
+        // was cut to "5,0..." at a phone's width. The pair is short enough to
+        // shrink rather than truncate, and it carries the same currency unit
+        // the rest of the screen writes.
+        final unit = emberCurrencyLabel(
+            _currency.isEmpty ? app.settings.currency : _currency,
+            Localizations.localeOf(context).languageCode);
+        final from = Numerals.amount(edit.oldBalance);
+        final to = Numerals.amount(edit.newBalance);
         rows.add(EmberRow(
           key: const Key('correctionRange'),
           icon: Icons.rule_rounded,
           label: l10n.entry_row_balanceChange,
-          value: l10n.balanceChanges_range(
-              formatAmount(edit.oldBalance, _currency),
-              formatAmount(edit.newBalance, _currency)),
+          value: '$from  ←  $to  $unit',
           accent: accent,
         ));
       }
