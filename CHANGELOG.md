@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+analysis:
+  en: Analysis
+  ar: التحليل
+  opened: 1.22.30.0.213
 his-figure:
   en: His Figure
   ar: رقمه
@@ -422,6 +426,15 @@ prune: 1.22.7.2.149
 clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.30.0.213] - 2027-01-02 · analysis
+
+### Added
+- **The year tab's figures are whole.** A year's totals sat in a tile a third of the screen wide with the currency written into the figure, so the two largest read «...11,525.00 E» and «...17,700.00 E» - the tab's own headline, cut. A figure now shrinks to the width it has instead of being ellipsized, and the unit takes a line of its own in the app's language: «11,525.00» over «جنيه مصري». (#422, #424)
+
+### Fixed
+- **The correction's before-and-after row reads whole.** It wrote both figures with their currency unit and an arrow between them, and the row's value column was narrower than that, so the old figure was cut to «...5,000.0» with the unit gone. The row takes the wider slot now and the pair shrinks to fit: «4,200.00 ← 5,000.00 جنيه مصري», two decimals each and the unit once at the end. (#418)
+- **The last Egyptian words in the app are gone.** «أرصدة الكروت» is «أرصدة البطاقات» and «الكروت واللوحات» is «البطاقات واللوحات» - the app changed its own word to «بطاقة» on 26 December and these were the last places saying «كروت» - and the debit ledger's three strings are MSA, with its intro rewritten as a paragraph rather than word by word. (#425)
 
 ## [1.22.29.2.212] - 2027-01-02 · his-figure
 
@@ -2080,6 +2093,15 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.30.0.213] - 2027-01-02 · analysis
+
+### مضاف
+- **أرقام تبويب السنة كاملة.** كانت إجماليات السنة في مربع بعرض ثلث الشاشة والعملة مكتوبة داخل الرقم، فكان أكبر رقمين يُقرآن «...11,525.00 E» و«...17,700.00 E» - عنوان التبويب نفسه، مقطوعاً. صار الرقم يصغر إلى العرض المتاح بدل أن يُقطع، والوحدة تأخذ سطراً خاصاً بها بلغة التطبيق: «11,525.00» فوق «جنيه مصري». (#422، #424)
+
+### مصلح
+- **سطر قبل وبعد في التصحيح يُقرأ كاملاً.** كان يكتب الرقمين مع وحدة العملة وسهماً بينهما، وعمود القيمة في السطر أضيق من ذلك، فكان الرقم القديم يُقطع إلى «...5,000.0» وتغيب الوحدة. صار السطر يأخذ العرض الأوسع والزوج يصغر حتى يدخل: «4,200.00 ← 5,000.00 جنيه مصري»، بخانتين عشريتين لكل رقم والوحدة مرة واحدة في آخره. (#418)
+- **آخر كلمات مصرية في التطبيق اختفت.** «أرصدة الكروت» صارت «أرصدة البطاقات» و«الكروت واللوحات» صارت «البطاقات واللوحات» - التطبيق غيّر كلمته إلى «بطاقة» في 26 ديسمبر وكانت هذه آخر المواضع التي تقول «كروت» - وسطور دفتر بطاقة الخصم الثلاثة بالفصحى، ومقدمته أُعيدت كتابتها كفقرة لا كلمة بكلمة. (#425)
 
 ## [1.22.29.2.212] - 2027-01-02 · his-figure
 
