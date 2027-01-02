@@ -1160,6 +1160,32 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       },
     ));
 
+    // A balance correction is a movement with a before and an after, and the
+    // only place that pair is written down is the balance edit behind it. It
+    // used to be a line in a block beside the list; the block is gone, so the
+    // pair is here, on the correction's own card.
+    if (widget.existing?.isCorrection == true) {
+      final accountId = widget.existing!.accountId;
+      BalanceEdit? edit;
+      for (final e in app.balanceEditsFor(accountId)) {
+        if (e.transactionId == widget.existing!.id) {
+          edit = e;
+          break;
+        }
+      }
+      if (edit != null) {
+        rows.add(EmberRow(
+          key: const Key('correctionRange'),
+          icon: Icons.rule_rounded,
+          label: l10n.entry_row_balanceChange,
+          value: l10n.balanceChanges_range(
+              formatAmount(edit.oldBalance, _currency),
+              formatAmount(edit.newBalance, _currency)),
+          accent: accent,
+        ));
+      }
+    }
+
     final showSuggestTransfer = !isEdit &&
         _type != 'transfer' &&
         RegExp(r'\b(deposit|withdraw(al)?|atm)\b|ايداع|إيداع|سحب',
