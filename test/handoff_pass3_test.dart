@@ -9,6 +9,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/debts_loans_screen.dart';
 import 'package:expensy/screens/lended_screen.dart';
 import 'package:expensy/screens/loans_screen.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -166,8 +167,14 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.text('Confirm payment'), findsOneWidget);
-    expect(find.text('30 Nov 2026'), findsOneWidget);
-    expect(find.text('10:00 AM'), findsOneWidget);
+    // The sheet states the moment on one line now, the way the entry card
+    // does: the weekday spelled out, the month named, then the time. The
+    // assertion is the sheet's own line rather than a fragment of it, so a
+    // date or a time that drifts off it fails here.
+    expect(
+        find.text(emberDateTime(DateTime(2026, 11, 30, 10, 0), 'en',
+            withWeekday: true)),
+        findsOneWidget);
     await tester.tap(find.byKey(const Key('payConfirmBtn')));
     await tester.pumpAndSettle();
     expect(result?.at, DateTime(2026, 11, 30, 10, 0));

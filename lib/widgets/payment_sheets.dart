@@ -11,10 +11,10 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import 'ember_date_sheet.dart';
 import 'entry_card.dart';
 import 'entry_fee_sheet.dart';
 import '../utils/snackbar.dart';
-import 'shared_widgets.dart';
 import '../utils/numerals.dart';
 
 
@@ -266,179 +266,217 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.read<AppProvider>();
     final color = widget.skip ? Ember.warn : Ember.accent;
+    final localeName = Localizations.localeOf(context).languageCode;
     // The line the caller built is "what · how much". The amount is this
-    // sheet's answer, so it leads as a figure and the name sits under it.
+    // sheet's answer, so it is the card's figure and the name sits over it -
+    // the entry card's shape, not a title floating above a figure.
     final parts = widget.summary.split(' · ');
     final subject = parts.first;
-    // On an Arabic screen the currency is جنيه مصري, never the code: the
-    // caller built the line with the code, so it is swapped here.
-    final currencyLabel = emberCurrencyLabel(
-        widget.currency, Localizations.localeOf(context).languageCode);
-    final figure = parts.length > 1
-        ? parts.sublist(1).join(' · ').replaceAll(widget.currency, currencyLabel)
-        : null;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-            20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.skip
-                  ? l10n.payConfirm_skipTitle
-                  : (widget.deposit
-                      ? l10n.payConfirm_confirmDeposit
-                      : l10n.payConfirm_payTitle),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w700, color: Ember.muted),
+    final code =
+        widget.currency.isEmpty ? app.settings.currency : widget.currency;
+    final currencyLabel = emberCurrencyLabel(code, localeName);
+    // The caller hands the figure in the summary line, so the card takes it
+    // from there: a fixed amount has no field of its own to read.
+    if (!widget.askAmount && _amtCtrl.text.isEmpty) {
+      final figure = parts.length > 1
+          ? parts.sublist(1).join(' · ').replaceAll(widget.currency, '').trim()
+          : (widget.amount > 0 ? widget.amount.toStringAsFixed(2) : '');
+      _amtCtrl.text = figure;
+    }
+    final choice = widget.choice;
+    final selected = app.accountById(choice?.accountId ?? '');
+
+    Future<void> pickWhen() async {
+      final picked = await showEmberDateTimeSheet(context, initial: _at);
+      if (picked != null && mounted) setState(() => _at = picked);
+    }
+
+    Future<void> pickAccount() async {
+      final picked = await showEmberAccountSheet(
+        context,
+        accounts: app.spendableAccounts,
+        selectedId: choice?.accountId,
+        title: l10n.add_transaction_account,
+        splitFormat: (v) => formatAmount(v, app.settings.currency),
+      );
+      if (picked == null || !mounted) return;
+      setState(() => choice?.accountId = picked.id);
+    }
+
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: code,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(choice?.accountId ?? ''))
+          ?.currency,
+    );
+
+    return EntryCard(
+      title: widget.skip
+          ? l10n.payConfirm_skipTitle
+          : (widget.deposit
+              ? l10n.payConfirm_confirmDeposit
+              : l10n.payConfirm_payTitle),
+      titleAction: IconButton(
+        key: const Key('payConfirmCancel'),
+        icon: const Icon(Icons.close_rounded),
+        onPressed: () => Navigator.pop(context),
+      ),
+      hero: widget.skip
+          ? null
+          : EntryAmountHero(
+              controller: _amtCtrl,
+              currencyLabel: currencyLabel,
+              eyebrow: subject,
+              meta: emberDateTime(_at, localeName, withWeekday: true),
+              accent: color,
+              // A fixed amount is the plan's, so tapping the figure opens
+              // nothing; the variable case types it in the field below.
+              onTapAmount: () {},
+              onTapMeta: pickWhen,
+              // Inside the amount card, under the figure: the account it is
+              // paid from, then the charge if there is one. The account was a
+              // pill of its own under the card, which read as a second card.
+              underAmount: choice == null
+                  ? null
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!choice.noTx)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: InkWell(
+                              key: const Key('payConfirmAccountRow'),
+                              onTap: pickAccount,
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 6),
+                                child: Row(children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: Color(selected?.colorValue ??
+                                          0xFF9E9E9E),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      selected?.name ?? '',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                  const Icon(Icons.chevron_right_rounded,
+                                      size: 18),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        if (!choice.noTx)
+                          EntryFeeChip(
+                            key: const Key('payConfirmFee'),
+                            amountText: _feeText,
+                            currency: currencyLabel,
+                            accent: color,
+                            available: feeDefault.available,
+                            onUnavailable: () => showAppSnackbar(context,
+                                l10n.entry_fee_noSameCurrencyAccount),
+                            onTap: () =>
+                                _openFeeSheet(context, currencyLabel),
+                          ),
+                      ],
+                    ),
             ),
-            if (figure != null) ...[
-              const SizedBox(height: 8),
-              Center(
-                child: EmberMoney(
-                  figure,
-                  key: const Key('payConfirmFigure'),
-                  size: 28,
-                  weight: FontWeight.w900,
-                  color: color,
+      rows: [
+        if (widget.skip)
+          EmberRow(
+            icon: Icons.event_rounded,
+            label: l10n.payConfirm_date,
+            value: emberDateTime(_at, localeName, withWeekday: true),
+            onTap: pickWhen,
+          ),
+      ],
+      extras: [
+        if (widget.askAmount)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TextField(
+              key: const Key('confirmAmount'),
+              controller: _amtCtrl,
+              autofocus: widget.amount <= 0,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
+              decoration: InputDecoration(
+                labelText: widget.deposit
+                    ? l10n.payConfirm_amountReceived
+                    : l10n.payConfirm_amount,
+                suffixText: currencyLabel,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+        if (widget.skip)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(l10n.payConfirm_skipNote,
+                style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
+          ),
+        if (!widget.skip && choice != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                  l10n.payment_noTransactionTitle,
+                  style: const TextStyle(fontSize: 12, color: Ember.muted),
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(subject,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12.5, color: Ember.muted)),
-            ] else ...[
-              const SizedBox(height: 8),
-              Text(widget.summary,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, color: Ember.text)),
-            ],
-            if (widget.skip) ...[
-              const SizedBox(height: 4),
-              Text(l10n.payConfirm_skipNote,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11, color: Ember.faint)),
-            ],
-            const SizedBox(height: 16),
-            if (widget.askAmount) ...[
-              TextField(
-                key: const Key('confirmAmount'),
-                controller: _amtCtrl,
-                autofocus: widget.amount <= 0,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                decoration: InputDecoration(
-                  labelText: widget.deposit
-                      ? l10n.payConfirm_amountReceived
-                      : l10n.payConfirm_amount,
-                  suffixText: currencyLabel,
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (!widget.skip)
-              DateTimeFields(
-                  value: _at, onChanged: (v) => setState(() => _at = v)),
-            if (!widget.skip && widget.choice != null) ...[
-              const SizedBox(height: 10),
-              PaymentAccountSelector(
-                accounts: context.read<AppProvider>().spendableAccounts,
-                selectedId: widget.choice!.accountId,
-                noTransaction: widget.choice!.noTx,
-                onAccount: (id) =>
-                    setState(() => widget.choice!.accountId = id),
-                onNoTransaction: (v) => setState(() {
-                  widget.choice!.noTx = v;
+              IconButton(
+                key: const Key('noTxToggle'),
+                tooltip: l10n.payment_noTransactionTitle,
+                visualDensity: VisualDensity.compact,
+                isSelected: choice.noTx,
+                icon: const Icon(Icons.block),
+                selectedIcon: const Icon(Icons.block, color: Ember.accent),
+                onPressed: () => setState(() {
+                  choice.noTx = !choice.noTx;
                   // A payment that posts nothing has no account to charge, so
                   // the fee is cleared with it rather than kept and dropped.
-                  if (v) {
+                  if (choice.noTx) {
                     _feeText = '';
                     _feeTarget = 'same';
                     _feeOtherId = null;
                   }
                 }),
               ),
-            ],
-            if (!widget.skip &&
-                (widget.choice == null || !widget.choice!.noTx)) ...[
-              const SizedBox(height: 10),
-              Builder(builder: (ctx) {
-                final code = widget.currency.isEmpty
-                    ? context.read<AppProvider>().settings.currency
-                    : widget.currency;
-                final feeDefault = feeAccountDefault(
-                  accounts: context.read<AppProvider>().spendableAccounts,
-                  currencyCode: code,
-                  sameAccountCurrency: context
-                      .read<AppProvider>()
-                      .accountById(context.read<AppProvider>().balanceAccountIdFor(
-                          widget.choice?.accountId ?? ''))
-                      ?.currency,
-                );
-                return EntryFeeChip(
-                  key: const Key('payConfirmFee'),
-                  amountText: _feeText,
-                  currency: currencyLabel,
-                  accent: color,
-                  available: feeDefault.available,
-                  onUnavailable: () => showAppSnackbar(
-                      ctx, l10n.entry_fee_noSameCurrencyAccount),
-                  onTap: () => _openFeeSheet(context, currencyLabel),
-                );
-              }),
-            ],
-            const SizedBox(height: 18),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                      // The same height as the action beside it: 46 next to 56
-                      // left Cancel five points short at top and bottom.
-                      minimumSize: const Size.fromHeight(56)),
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(l10n.recurring_cancel),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                // The same action as every other form: solid dark, the
-                // record's colour on its edge, a light label. It used to be a
-                // slab of the payment's own colour.
-                child: EmberSaveButton(
-                  key: const Key('payConfirmBtn'),
-                  color: color,
-                  onPressed: widget.askAmount &&
-                          (parseAmountText(_amtCtrl.text) ?? 0) <= 0
-                      ? null
-                      : () => Navigator.pop(
-                          context,
-                          PaymentConfirmResult(
-                              _at,
-                              widget.askAmount
-                                  ? parseAmountText(_amtCtrl.text)
-                                  : null,
-                              // The amount is the amount whichever account
-                              // pays it; the target only decides which one.
-                              feeAmount: parseAmountText(_feeText) ?? 0,
-                              feeAccountId: _feeTarget == 'other'
-                                  ? _feeOtherId
-                                  : widget.choice?.accountId)),
-                  label: widget.skip
-                      ? l10n.recurring_skip
-                      : l10n.recurring_pay,
-                ),
-              ),
             ]),
-          ],
-        ),
-      ),
+          ),
+      ],
+      saveLabel: widget.skip ? l10n.recurring_skip : l10n.recurring_pay,
+      saveKey: const Key('payConfirmBtn'),
+      onSave: widget.askAmount &&
+              (parseAmountText(_amtCtrl.text) ?? 0) <= 0
+          ? null
+          : () => Navigator.pop(
+              context,
+              PaymentConfirmResult(
+                  _at,
+                  widget.askAmount ? parseAmountText(_amtCtrl.text) : null,
+                  feeAmount: parseAmountText(_feeText) ?? 0,
+                  feeAccountId: _feeTarget == 'other'
+                      ? _feeOtherId
+                      : widget.choice?.accountId)),
     );
   }
 }
