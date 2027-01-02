@@ -40,7 +40,7 @@ Future<AppProvider> _withPaylaterPlan({
   await app.load();
   final plan = RecurringPayment(
     id: 'plan_1',
-    name: 'TNT H7 Mirror',
+    name: 'Wall Mirror',
     accountId: 'acc_fawry',
     categoryId: 'cat_vehicle',
     amount: planAmount,

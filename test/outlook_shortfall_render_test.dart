@@ -111,10 +111,10 @@ Future<AppProvider> _seed() async {
   ));
   await app.addRecurring(RecurringPayment(
     id: 'rec_mirror',
-    name: 'TNT H7 Mirror',
+    name: 'Wall Mirror',
     accountId: 'acc_cib',
     categoryId: 'cat_home',
-    amount: 200.98,
+    amount: 175.50,
     freqVal: 1,
     freqUnit: 'months',
     recurringType: 'installment',
@@ -124,10 +124,10 @@ Future<AppProvider> _seed() async {
   ));
   await app.addRecurring(RecurringPayment(
     id: 'rec_oil',
-    name: 'Mannol Engine Oil',
+    name: 'Engine Oil',
     accountId: 'acc_cib',
     categoryId: 'cat_home',
-    amount: 200.98,
+    amount: 175.50,
     freqVal: 1,
     freqUnit: 'months',
     recurringType: 'installment',

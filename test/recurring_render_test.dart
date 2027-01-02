@@ -81,12 +81,12 @@ Future<AppProvider> _seed() async {
         name: 'Music',
         amount: 500,
         next: todayOnly),
-    // TNT as he photographed it: 200.98, 2 of 3 paid, one payment left in
+    // A plan of 175.50, 2 of 3 paid, one payment left in
     // January, term ends the same day.
     _plan(
         id: 'r_tnt',
-        name: 'TNT H7 Mirror',
-        amount: 200.98,
+        name: 'Wall Mirror',
+        amount: 175.50,
         next: DateTime(today.year + 1, 1, 1),
         end: DateTime(today.year + 1, 1, 1),
         type: 'installment',
@@ -144,9 +144,9 @@ void main() {
   pinnedTestWidgets('recurring: the figures walk the real due dates', (tester) async {
     await loadTestFonts();
     await open(tester, arabic: false);
-    // 6,000 (twelve months) + 200.98 (TNT's one payment left) + 3,600
-    // (four quarters) + 5,300 (53 weeks inside twelve months) = 15,100.98.
-    expect(find.textContaining('15,100.98'), findsOneWidget);
+    // 6,000 (twelve months) + 175.50 (one payment left on the plan) + 3,600
+    // (four quarters) + 5,300 (53 weeks inside twelve months) = 15,075.50.
+    expect(find.textContaining('15,075.50'), findsOneWidget);
     // The month figure is the subscription, the quarter and every weekly
     // payment still inside this month. A literal here was true only until the
     // weekly run stepped over the month's end, so it is counted from the

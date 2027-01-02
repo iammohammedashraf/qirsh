@@ -518,15 +518,15 @@ void main() {
           ],
           extraItems: [
             ForecastItem(
-                label: 'TNT H7 Mirror',
+                label: 'Wall Mirror',
                 date: DateTime(2027, 1, 1),
-                amount: 200.98,
+                amount: 175.50,
                 kind: ForecastItemKind.installment,
                 source: ForecastSource.installment),
             ForecastItem(
-                label: 'Mannol Engine Oil',
+                label: 'Engine Oil',
                 date: DateTime(2027, 1, 1),
-                amount: 200.98,
+                amount: 175.50,
                 kind: ForecastItemKind.installment,
                 source: ForecastSource.installment),
             ForecastItem(
@@ -551,14 +551,14 @@ void main() {
       expect(plan.hasShortfall, isTrue);
     });
 
-    test('the first day under the reserve is 1 January, at -700.19', () {
+    test('the first day under the reserve is 1 January, at -649.23', () {
       final plan = buildCashFlowPlan(inputs());
       expect(plan.firstBreachDate, DateTime(2027, 1, 1));
-      expect(plan.firstBreachBalance, closeTo(-700.19, 0.001));
+      expect(plan.firstBreachBalance, closeTo(-649.23, 0.001));
       // At that date he is 1,200.19 short of keeping the 500 reserve.
-      expect(plan.minReserve - plan.firstBreachBalance, closeTo(1200.19, 0.001));
+      expect(plan.minReserve - plan.firstBreachBalance, closeTo(1149.23, 0.001));
       // The shortfall on the card is the worst point, not the first one.
-      expect(plan.shortfall, closeTo(3053.34, 0.001));
+      expect(plan.shortfall, closeTo(3002.38, 0.001));
     });
 
     test('the lines responsible are named and they add up', () {
@@ -566,23 +566,23 @@ void main() {
       expect(plan.breachItems.map((i) => i.label),
           containsAll(['50K Gam3ya', '60K Gam3ya']));
       final total = plan.breachItems.fold<double>(0, (s, i) => s + i.amount);
-      expect(total, closeTo(8705.10, 0.001));
+      expect(total, closeTo(8654.14, 0.001));
     });
 
     test('the lowest point is later and lower than the first breach', () {
       final plan = buildCashFlowPlan(inputs());
       expect(plan.lowest, lessThan(plan.firstBreachBalance));
       expect(plan.lowestDate, DateTime(2027, 2, 1));
-      expect(plan.lowest, closeTo(-2553.34, 0.001));
+      expect(plan.lowest, closeTo(-2502.38, 0.001));
     });
 
     test('the monthly cards reproduce the screen he was looking at', () {
       final months = buildForecast(inputs());
       expect(months[0].closing, closeTo(8004.91, 0.001));
-      expect(months[1].commitments, closeTo(8705.10, 0.001));
-      expect(months[1].closing, closeTo(5594.81, 0.001));
+      expect(months[1].commitments, closeTo(8654.14, 0.001));
+      expect(months[1].closing, closeTo(5645.77, 0.001));
       expect(months[2].commitments, closeTo(8148.15, 0.001));
-      expect(months[2].closing, closeTo(3741.66, 0.001));
+      expect(months[2].closing, closeTo(3792.62, 0.001));
     });
 
     test('February is the two circles plus the internet bill, each once', () {
