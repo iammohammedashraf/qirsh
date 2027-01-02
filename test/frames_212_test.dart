@@ -138,8 +138,14 @@ void main() {
         .pumpWidget(app(provider, AddTransactionScreen(existing: correction)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    // Both figures whole and one unit at the end: 4,200.00 ← 5,000.00 جنيه مصري.
-    expect(find.textContaining('←'), findsOneWidget);
+    // Both figures whole, two decimals each, and the unit once at the end.
+    // A value that does not fit is ellipsized, and an ellipsis on this row is
+    // exactly the defect the frame exists to catch: assert the whole string is
+    // one Text, not that an arrow is somewhere on the screen.
+    expect(find.text('4,200.00  ←  5,000.00  جنيه مصري'), findsOneWidget,
+        reason: 'the pair must be whole, with its unit once at the end');
+    expect(find.textContaining('...'), findsNothing,
+        reason: 'nothing on this card may be cut');
     await captureFrame(tester, '212-ar-correction-pair');
     await unmount(tester);
   });
