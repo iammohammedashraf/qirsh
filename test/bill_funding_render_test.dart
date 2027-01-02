@@ -420,10 +420,11 @@ void main() {
       // under it.
       expect(find.byKey(const Key('billSquare')), findsOneWidget,
           reason: 'an existing entry can take a bill split');
-      expect(find.byKey(const Key('entryReviewBox')), findsOneWidget,
-          reason: 'the form ends in one review box');
-      await tester.ensureVisible(find.byKey(const Key('entryReviewBox')));
-      await settle(tester);
+      // The grey summary line is gone from the form (2 Jan): the rows above
+      // it already say what it said, and the height it took is the height
+      // between the last row and the keys.
+      expect(find.byKey(const Key('entryReviewBox')), findsNothing,
+          reason: 'the form draws no summary line under its rows');
       await captureFrame(tester, 'edit-rows-$lang');
     });
 

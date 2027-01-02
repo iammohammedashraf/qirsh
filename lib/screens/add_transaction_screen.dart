@@ -1247,7 +1247,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         if (!isLocked && !_isTransferMode)
           _entrySquares(l10n, accent, app, openKeypad),
         // One box under the form, and it only reads.
-        if (!isLocked) _reviewBox(app, l10n, categoryLabel),
+        // The grey summary line that used to sit here is gone: he read it
+        // once and asked for it back off the form. The rows above already
+        // say what it said, and the height it took is the height between
+        // the last row and the keys.
         if (_isTransferMode)
           Row(children: [
             const Icon(Icons.lock_outline_rounded, size: 14, color: Ember.faint),
@@ -1683,122 +1686,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ),
       ]),
     );
-  }
-
-  Widget _reviewBox(
-      AppProvider app, AppLocalizations l10n, String categoryLabel) {
-    final currency = app.settings.currency;
-    final rows = <Widget>[];
-    void line(String label, String value, {Color? color}) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 96,
-              child: Text(label,
-                  style: const TextStyle(
-                      color: Ember.faint,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600)),
-            ),
-            Expanded(
-              child: Text(value,
-                  style: TextStyle(
-                      color: color ?? Ember.muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600)),
-            ),
-          ],
-        ),
-      ));
-    }
-
-    final accountText = _isAccSplit
-        ? _accSplits
-            .where((s) => s.amount > 0)
-            .map((s) =>
-                '${app.accountById(s.accountId)?.name ?? ''} ${_bareAmount(s.amount)}')
-            .join(' · ')
-        : (app.accountById(_accountId ?? '')?.name ?? '—');
-    line(l10n.add_transaction_account, accountText);
-
-    final categoryText = _isSplit
-        ? _splits
-            .where((s) => s.amount > 0)
-            .map((s) {
-              final c = app.categoryById(s.categoryId);
-              return '${c == null ? '' : AppProvider.localizeCategoryName(c, l10n)} ${_bareAmount(s.amount)}';
-            })
-            .join(' · ')
-        : categoryLabel;
-    // A transfer's category is locked, set automatically and never picked (23
-    // Dec), and the lock line under this box already says so. A row offering
-    // to choose one asks for something the screen will not take.
-    if (_type != 'transfer') {
-      line(l10n.add_transaction_category, categoryText);
-    }
-
-    line(l10n.add_transaction_amount, formatAmount(_totalAmount, currency),
-        color: Ember.text);
-    line(l10n.add_transaction_date,
-        emberDateTime(_date, Localizations.localeOf(context).languageCode));
-
-    if (_billLines.isNotEmpty) {
-      final own = _totalAmount -
-          _billLines.fold<double>(0, (sum, l) => sum + l.amount);
-      line(
-          l10n.bill_pill,
-          '${l10n.bill_peopleCount(_billLines.length, Numerals.count(_billLines.length))} · '
-              '${l10n.bill_yourShare}: ${formatAmount(own < 0 ? 0 : own, currency)}');
-    }
-
-    final flags = <String>[
-      if (_subType == 'repetitive') l10n.entry_pill_repeat,
-      if (_isNeutral)
-        _type == 'income'
-            ? l10n.add_transaction_deposit
-            : l10n.add_transaction_withdraw,
-    ];
-
-    // One quiet line instead of the gold box: what is about to be saved, said
-    // once, in the app's own colours. The box repeated the four rows directly
-    // above it, printed the date a second time when the header already carries
-    // it, and cost the height of a card between the keypad and Save - in a
-    // gold that belongs to no other part of the app.
-    final parts = <String>[
-      accountText,
-      if (_type != 'transfer') categoryText,
-      formatAmount(_totalAmount, currency),
-      ...flags,
-    ];
-    return Padding(
-      key: const Key('entryReviewBox'),
-      padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-      child: Text(
-        parts.join(' · '),
-        key: const Key('entryReviewLine'),
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: Ember.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          height: 1.35,
-        ),
-      ),
-    );
-  }
-
-  /// A figure without its currency: the line carries the symbol once, at the
-  /// end, so several lines stay readable.
-  String _bareAmount(double v) {
-    final rounded = (v.abs() * 100).round() / 100;
-    // Whole pounds read as 400, not 400.00: the line has to stay one line.
-    if (rounded == rounded.roundToDouble()) {
-      return Numerals.digits(rounded.round().toString());
-    }
-    return Numerals.digits(rounded.toStringAsFixed(2));
   }
 
   /// The category split as one line: what it is, what each line took, and the
