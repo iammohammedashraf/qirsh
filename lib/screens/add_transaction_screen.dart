@@ -1245,7 +1245,25 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           key: const Key('correctionRange'),
           icon: Icons.rule_rounded,
           label: l10n.entry_row_balanceChange,
-          value: '$from  ←  $to  $unit',
+          // The pair is wider than the row's fixed value column, so it was
+          // ellipsized to "...5,000.0" with the unit gone - the one figure on
+          // the row that must be whole. It takes the row's wider value slot
+          // and shrinks to fit rather than cut: two figures, two decimals each,
+          // and the unit once at the end.
+          hugValue: true,
+          valueWidget: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              '$from  ←  $to  $unit',
+              maxLines: 1,
+              style: TextStyle(
+                color: accent,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
           accent: accent,
         ));
       }
