@@ -577,17 +577,6 @@
   "wrapped_nothingWentOutTitle": "Nothing Went Out",
   "wrapped_noSplurge": "No expense was recorded this month",
   "wrapped_heroHabitTitle": "Zero-Spend Days",
-  "wrapped_heroHabitDesc": "{count, plural, =1{You had 1 day with no expenses.} other{You had {countText} days with no expenses.}}",
-  "@wrapped_heroHabitDesc": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
   "wrapped_receiptTitle": "Monthly Statement",
   "wrapped_obscureToggle": "Hide amounts for sharing",
   "wrapped_showToggle": "Show amounts",
@@ -3286,17 +3275,6 @@
         "type": "String"
       },
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "gam3ya_monthsLeft": "{count, plural, =1{1 month left} other{{countText} months left}}",
-  "@gam3ya_monthsLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
         "type": "String"
       }
     }

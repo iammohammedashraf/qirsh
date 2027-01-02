@@ -15,7 +15,6 @@ void main() {
     expect(ar.bank_months(11, _fig(11)), contains('١١ شهرًا'));
     expect(ar.bill_peopleCount(2, _fig(2)), contains('شخصان'));
     expect(ar.cardDetail_reconcileBodyFrom(2, _fig(2)), contains('معاملتين'));
-    expect(ar.gam3ya_monthsLeft(2, _fig(2)), contains('شهران'));
     expect(ar.presets_count(2, _fig(2)), contains('قالبان'));
     expect(ar.settings_periodLast30(30, _fig(30)), contains('٣٠ يومًا'));
     expect(ar.settings_trashRetentionDays(7, _fig(7)), contains('٧ أيام'));
