@@ -353,6 +353,16 @@ class AppNumericKeypad extends StatelessWidget {
     // and the only way to change the figure was to erase all of it first.
     if (current.contains('.') && !current.contains(RegExp(r'[+\-×÷]'))) {
       final dot = current.indexOf('.');
+      final fracSoFar = current.substring(dot + 1);
+      // A fraction he has just started takes the digit, up to its two places.
+      // The rule exists to stop a digit landing in a prefilled fraction; it
+      // must not stop him typing one.
+      if (current.endsWith('.') || (fracSoFar.isNotEmpty && fracSoFar.length < 2)) {
+        final text = '$current$key';
+        controller.text = text;
+        onChanged?.call(text);
+        return;
+      }
       var intDigits = current.substring(0, dot).replaceAll(',', '');
       final frac = current.substring(dot);
       if (intDigits == '0' && key != '0') {

@@ -1606,7 +1606,7 @@
   "cardDetail_reconcileMatches": "مطابق لمعاملاته",
   "cardDetail_reconcileStored": "المخزون {amount}",
   "cardDetail_reconcileComputed": "والمعاملات تقول {amount}",
-  "cardDetail_reconcileTarget": "الرصيد اللي المفروض يكون",
+  "cardDetail_reconcileTarget": "الرصيد الذي ينبغي أن يكون",
   "cardDetail_reconcileBodyStored": "الرصيد المخزون: {amount}",
   "cardDetail_reconcileBodyFrom": "من {count, plural, one{معاملة واحدة} two{معاملتين} few{{countText} معاملات} many{{countText} معاملة} other{{countText} معاملة}}",
   "@cardDetail_reconcileBodyFrom": {
@@ -1620,8 +1620,8 @@
     }
   },
   "cardDetail_reconcileBodyChange": "الفرق: {amount}",
-  "cardDetail_reconcileNote": "الرصيد بيتظبط على الرقم اللي هتكتبه، والفرق بيتسجل كتصحيح رصيد تقدر تفتحه أو تحذفه بعدين. المعاملات نفسها مش بتتغير.",
-  "cardDetail_reconcileWillSet": "المطابقة هتخلّي الرصيد {amount} وتسجّل الفرق.",
+  "cardDetail_reconcileNote": "يُضبط الرصيد على الرقم الذي تكتبه، ويُسجَّل الفرق تصحيحاً للرصيد يمكنك فتحه أو حذفه لاحقاً. ولا تتغير المعاملات نفسها.",
+  "cardDetail_reconcileWillSet": "ستضبط المطابقة الرصيد على {amount} وتسجّل الفرق.",
   "@cardDetail_reconcileWillSet": {
     "placeholders": {
       "amount": {
