@@ -85,14 +85,9 @@ void main() {
               _eastern.hasMatch(e.value as String))
             e.key,
       ];
-      // Four messages no screen calls; they are the known debt, and this list
+      // No message carries an Eastern digit of its own any more, and this list
       // is what keeps a new literal from slipping in unnoticed.
-      expect(carrying, unorderedEquals([
-        'insights_12MonthTrend',
-        'statistics_6MonthOverviewAccount',
-        'statistics_6MonthOverview',
-        'settings_textSizePreview',
-      ]));
+      expect(carrying, isEmpty);
     });
 
     test('a label that names a count follows the setting too', () {

@@ -1,5 +1,6 @@
-// The eleven counts batch 5 converted, in Arabic, at the numbers that make the
-// language change its noun. Each assertion is the string the app draws.
+// The counts batch 5 converted that a screen still draws, in Arabic, at the
+// numbers that make the language change its noun. Each assertion is the string
+// the app draws.
 import 'package:expensy/l10n/app_localizations_ar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
