@@ -484,10 +484,23 @@ void main() {
         'the gam3ya log sheet in Arabic');
     await shot(tester, 'walk_gam3ya_ar');
     await tester.tap(find.byKey(const Key('gam3yaSave')));
-    await waitFor(tester, find.byType(NetWorthCard),
-        'the home screen after the gam3ya payment');
+    // The sheet sits over Home, so Home is in the tree whether the save ran or
+    // not: waiting for Home proves nothing. The sheet's own save key leaving is
+    // what says the sheet closed, and the sheet only closes after it writes.
+    final closesBy = DateTime.now().add(const Duration(seconds: 30));
+    while (find.byKey(const Key('gam3yaSave')).evaluate().isNotEmpty &&
+        DateTime.now().isBefore(closesBy)) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byKey(const Key('gam3yaSave')), findsNothing,
+        reason: 'the gam3ya sheet did not close after its save was tapped, so '
+            'nothing was written');
 
     // 3. The ledger: the account paid, the card did not.
+    debugPrint('PAY PATH bank=${p.accountById('pay_bank')!.balance} '
+        'card=${p.accountById('pay_card')!.balance} '
+        'transactions=${p.transactions.length} '
+        'records=${p.gam3yaPaymentsFor('pay_circle').length}');
     expect(p.accountById('pay_bank')!.balance, bankBefore - 200,
         reason: 'the payment did not land on the account the card draws on');
     expect(p.accountById('pay_card')!.balance, cardBefore,
