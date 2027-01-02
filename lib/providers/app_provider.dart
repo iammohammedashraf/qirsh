@@ -501,6 +501,22 @@ class AppProvider extends ChangeNotifier {
   /// Ids of transactions auto-logged by a Gam3ya circle (contribution or
   /// payout): those stay out of income/expense totals. Manual transactions
   /// filed under the Gam3ya category are not in this set and do count.
+  /// Money that moved rather than was spent: a gam3ya contribution or payout
+  /// the circle logged, a neutral flow, a balance correction. It keeps its own
+  /// type and the moved-money colour wherever it is drawn, instead of being
+  /// called an expense and painted in the expense colour.
+  bool isMovedMoney(AppTransaction t) =>
+      t.isNeutralFlow ||
+      t.isCorrection ||
+      gam3yaLinkedTransactionIds.contains(t.id) ||
+      // An instalment plan's row settles a purchase already made, so it moves
+      // money rather than spending it - and the totals already say so: the
+      // aggregation has excluded these rows since the instalment ruling. Only
+      // the row's dress was still saying Expense. The plan ids are what tell it
+      // apart from a subscription, whose row is spending.
+      (t.recurringId != null &&
+          recurring.any((r) => r.id == t.recurringId && r.isInstallment));
+
   Set<String> get gam3yaLinkedTransactionIds => {
         for (final p in gam3yaPayments)
           if ((p.transactionId ?? '').isNotEmpty) p.transactionId!,

@@ -3949,6 +3949,10 @@
   "@debt_movedMoney": {
     "description": "The debt page and its payment sheet."
   },
+  "tx_movedMoney": "Moved money",
+  "@tx_movedMoney": {
+    "description": "A row that moved money rather than spending it: a gam3ya payment, a payout, a bill share, a correction. It is the row's type where no income or expense segment applies."
+  },
   "debt_noTransaction": "No transaction",
   "@debt_noTransaction": {
     "description": "The debt page and its payment sheet."
